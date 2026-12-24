@@ -124,7 +124,7 @@ static func now(id: String) -> String:
 ## The small jobs inside the current step: [text, done].
 static func parts(id: String) -> Array:
 	if id == "parity" and state(id) == "open":
-		return [["%d found so far" % G.bits, G.bits >= int(side(id)[5][step(id)][2])]]
+		return [["%d of %d found so far" % [G.bits, G.BITS], G.bits >= int(side(id)[5][step(id)][2])]]
 	if id != "main":
 		return []
 	var f := func(x): return G.flags.has(x)

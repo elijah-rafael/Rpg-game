@@ -43,9 +43,12 @@ func _ready() -> void:
 	for ri in LIT:
 		var L := Crowd._len(roads[ri][0])
 		var many: bool = ri in BUSES
+		var hid := PackedByteArray()   # every 8 units along: under a junction or not
+		for i in int(L / 8) + 2:
+			hid.append(int(Pave.crossing(ri, Crowd.at(roads[ri][0], i * 8.0)[0])))
 		for lane in lanes(ri):
 			for i in maxi(1, int(L / (1500.0 if many else 900.0))):
-				pulses.append({"p": roads[ri][0], "len": L, "o": lane, "s": rng.randf() * L, "v": rng.randf_range(150, 260) * (1 if lane > 0 else -1),
+				pulses.append({"p": roads[ri][0], "hid": hid, "len": L, "o": lane, "s": rng.randf() * L, "v": rng.randf_range(150, 260) * (1 if lane > 0 else -1),
 					"l": rng.randf_range(46, 120), "c": City.CYAN if many else City.district(roads[ri][0][roads[ri][0].size() / 2])[2]})
 	for l in LINES:
 		lines.append(PackedVector2Array(l))
@@ -79,8 +82,9 @@ func lanes(ri: int) -> Array:
 	if ri in BUSES:
 		# the system bus really is eight parallel lines
 		var a := []
-		for k in 8:
-			a.append((k - 3.5) * w * .075)
+		for k in 4:
+			a.append((k + 1.3) * w * .065)
+			a.append(-(k + 1.3) * w * .065)
 		return a
 	return [-w * .16, w * .16]
 
@@ -165,9 +169,13 @@ func _draw() -> void:
 	for ri in LIT:
 		var tint: Color = City.CYAN if ri in BUSES else City.district(roads[ri][0][roads[ri][0].size() / 2])[2]
 		for o in lanes(ri):
-			var p := offset(roads[ri][0], o)
-			draw_polyline(p, Color(.012, .018, .032), 5)
-			draw_polyline(p, Color(tint, .16), 1.5)
+			for p in Pave.along(ri, offset(roads[ri][0], o)):
+				draw_polyline(p, Color(.012, .018, .032), 5)
+				draw_polyline(p, Color(tint, .16), 1.5)
+				# the wire goes down through a pad and under the junction
+				for e in [p[0], p[-1]]:
+					draw_circle(e, 3.5, Color(.012, .018, .032))
+					draw_circle(e, 2, Color(tint, .30))
 
 static func offset(l: PackedVector2Array, o: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -190,11 +198,14 @@ func _draw_live() -> void:
 		# the tail follows the street round a corner
 		var last: Vector2 = a[0] + n
 		for i in range(1, 5):
-			var b := Crowd.at(c.p, clampf(c.s + back * i / 4, 0, c.len))
+			var s := clampf(c.s + back * i / 4, 0, c.len)
+			var b := Crowd.at(c.p, s)
 			var q: Vector2 = b[0] + b[1].orthogonal() * c.o
-			live.draw_line(last, q, Color(c.c, .62 * (1 - (i - 1) / 4.0)), 3)
+			if not c.hid[int(s / 8)] and not c.hid[int(clampf(c.s + back * (i - 1) / 4, 0, c.len) / 8)]:
+				live.draw_line(last, q, Color(c.c, .62 * (1 - (i - 1) / 4.0)), 3)
 			last = q
-		live.draw_circle(a[0] + n, 2.6, c.c.lerp(Color.WHITE, .6))
+		if not c.hid[int(c.s / 8)]:
+			live.draw_circle(a[0] + n, 2.6, c.c.lerp(Color.WHITE, .6))
 	for c in cars:
 		# both axles stay in the lane, so long trucks swing round instead of spinning on the spot
 		var axle: float = {"car": 18.0, "van": 21.0, "truck": 40.0}[c.k] * signf(c.v)

@@ -648,7 +648,7 @@ func _take_bit(e: Ent) -> void:
 	G.bits += 1
 	G.tokens += 3
 	Snd.play("coin")
-	G.main.toast("Parity bit %d of 20+   +3 tokens" % G.bits)
+	G.main.toast("Parity bit %d of %d   +3 tokens" % [G.bits, G.BITS])
 	refresh()
 
 func ping() -> void:
@@ -784,20 +784,36 @@ func _draw_fx() -> void:
 			Art.line(fx, Vector2(0, sweep_y), Vector2(w, sweep_y), c, 3)
 
 func _draw_bad() -> void:
-	if G.stage >= 13:
-		return
 	var rng := RandomNumberGenerator.new()
+	const C := 14.0
 	for b in City.BAD:
-		if G.stage < b[2]:
+		if not City.is_bad(b):
 			continue
 		rng.seed = int(b[0].x)
-		var n := int(b[1] / 3)
-		for i in n:
-			var o: Vector2 = Vector2.from_angle(rng.randf() * TAU) * b[1] * sqrt(rng.randf())
-			o = (o / 22).round() * 22
-			var s: float = 22.0 * rng.randi_range(1, 3)
-			bad.draw_rect(Rect2(b[0] + o - Vector2(s, s) / 2, Vector2(s, s)), Color(0, 0, .008, 1))
+		var gone := {}
+		for i in int(b[1] / 2.2):
+			var o: Vector2 = (Vector2.from_angle(rng.randf() * TAU) * (b[1] - 12) * rng.randf() / C).round()
+			var s := rng.randi_range(1, 4)
+			for x in s:
+				for y in s:
+					gone[Vector2i(o) + Vector2i(x - s / 2, y - s / 2)] = true
+		var red := Color("ff3b52")
+		for c in gone:
+			var p: Vector2 = b[0] + Vector2(c) * C - Vector2(C, C) / 2
+			bad.draw_rect(Rect2(p, Vector2(C, C)), Color(0, 0, .008))
+		for c in gone:
+			var p: Vector2 = b[0] + Vector2(c) * C - Vector2(C, C) / 2
+			# the cut edge of the paving: you look down on the far side of it
+			if not gone.has(c + Vector2i.UP):
+				bad.draw_rect(Rect2(p, Vector2(C, 7)), Color(.13, .16, .25))
+				bad.draw_line(p, p + Vector2(C, 0), Color(red, .55), 1.5)
+			if not gone.has(c + Vector2i.DOWN):
+				bad.draw_line(p + Vector2(0, C), p + Vector2(C, C), Color(red, .28), 1)
+			for e in [[Vector2i.LEFT, 0.0], [Vector2i.RIGHT, C]]:
+				if not gone.has(c + e[0]):
+					bad.draw_line(p + Vector2(e[1], 0), p + Vector2(e[1], C), Color(red, .28), 1)
+		# tiles that are about to go
 		for i in 10:
-			var o2: Vector2 = Vector2.from_angle(rng.randf() * TAU) * b[1] * 1.1
-			o2 = (o2 / 22).round() * 22
-			bad.draw_rect(Rect2(b[0] + o2, Vector2(11, 11)), Color("ff3b52", .30), false, 1)
+			var o2: Vector2 = (Vector2.from_angle(rng.randf() * TAU) * b[1] * rng.randf_range(1, 1.35) / C).round()
+			if not gone.has(Vector2i(o2)):
+				bad.draw_rect(Rect2(b[0] + o2 * C - Vector2(5, 5), Vector2(10, 10)), Color(red, .3), false, 1)

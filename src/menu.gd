@@ -380,7 +380,7 @@ func _toggle(id: String) -> void:
 		say("Only %d at a time. Turn one off first." % G.slots())
 
 func _items(b: Rect2) -> void:
-	Art.text(self, G.bold, b.position + Vector2(0, 24), "%d tokens     parity bits %d" % [G.tokens, G.bits], 22, Art.AMBER)
+	Art.text(self, G.bold, b.position + Vector2(0, 24), "%d tokens     parity bits %d of %d" % [G.tokens, G.bits, G.BITS], 22, Art.AMBER)
 	var i := 0
 	for id in G.items:
 		var r := Rect2(b.position.x, b.position.y + 46 + i * 92, b.size.x, 80)
@@ -416,10 +416,9 @@ func _map(b: Rect2) -> void:
 	var o := tf.origin
 	for s in City.BUS:
 		draw_rect(Rect2(o + s[1] * k - Vector2(5, 5), Vector2(10, 10)), City.CYAN)
-	if G.stage < 13 and G.stage >= 3:
-		for x in City.BAD:
-			if G.stage >= x[2]:
-				draw_circle(o + x[0] * k, x[1] * k, Color(0, 0, 0, .9))
+	for x in City.BAD:
+		if City.is_bad(x):
+			draw_circle(o + x[0] * k, x[1] * k, Color(0, 0, 0, .9))
 	for id in Cases.list("open"):
 		for g in Cases.points(id):
 			if g[0] == "city":

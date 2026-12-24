@@ -399,14 +399,17 @@ static func entities() -> Array:
 		["gc", "gc1", "q", ""], ["gc", "gc1", "p", ""], ["gc", "gc2", "r", ""], ["gc", "gc2", "a", ""],
 		["kernel", "subs", "q", "s=12"], ["kernel", "subs", "r", "s=12"], ["kernel", "subs", "t", "s=12"]]:
 		a.append({"m": e[0], "id": "e%d" % a.size(), "t": "enemy", "enc": e[1], "p": e[2], "c": e[3], "s": "", "look": ""})
-	# parity bits: invisible until pinged
+	# parity bits: invisible until pinged. Exactly G.BITS of them. The numbers that are left out were in
+	# older versions, so a save can hold them; then the last ones left over go once all twenty are in.
 	var n := 0
 	for p in [["city", Vector2(470, 2085)], ["city", Vector2(1267, 2000)], ["city", Vector2(1595, 1840)], ["city", Vector2(1970, 1845)], ["city", Vector2(677, 2620)], ["city", Vector2(2390, 1890)],
 		["city", Vector2(3100, 2300)], ["city", Vector2(2800, 1110)], ["city", Vector2(2060, 350)], ["city", Vector2(470, 930)], ["city", Vector2(1890, 600)], ["city", Vector2(4350, 275)], ["city", Vector2(5170, 1000)],
 		["city", Vector2(4805, 1390)], ["city", Vector2(5205, 1980)], ["city", Vector2(4316, 2050)], ["city", Vector2(3560, 4080)], ["city", Vector2(5310, 3660)], ["city", Vector2(2300, 3660)],
 		["city", Vector2(1290, 3960)], ["city", Vector2(580, 3560)], ["city", Vector2(2080, 3960)], ["city", Vector2(500, 3960)], ["bar", "g"], ["swap", "g"]]:
 		n += 1
-		a.append({"m": p[0], "id": "bit%d" % n, "t": "bit", "p": p[1], "c": "!bit%d" % n, "hidden": true, "s": "", "look": ""})
+		if n in [4, 6, 11, 15, 22]:
+			continue
+		a.append({"m": p[0], "id": "bit%d" % n, "t": "bit", "p": p[1], "c": "!bit%d !bits>=%d" % [n, G.BITS], "hidden": true, "s": "", "look": ""})
 	return a
 
 const ENC := {

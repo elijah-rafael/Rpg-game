@@ -39,7 +39,7 @@ static func roads() -> Array:
 	for i in 33:
 		ring.append(Vector2(2800, 640) + Vector2.from_angle(lerpf(-.17, PI + .405, i / 32.0)) * 610)
 	# $PATH splits into a roundabout under the clock tower
-	var east := PackedVector2Array([Vector2(2800, 1240), Vector2(2800, 1690)])
+	var east := PackedVector2Array([Vector2(2800, 1250), Vector2(2800, 1690)])
 	var west := PackedVector2Array([Vector2(2800, 1690)])
 	for i in range(1, 12):
 		east.append(Vector2(2800, 1900) + Vector2.from_angle(-PI / 2 + PI * i / 12) * 210)
@@ -51,20 +51,22 @@ static func roads() -> Array:
 		[PackedVector2Array([Vector2(190, 2420), Vector2(5410, 2420)]), 160.0, "SYSTEM BUS", true],
 		[PackedVector2Array([Vector2(2190, 2420), Vector2(2190, 3330), Vector2(5410, 3330)]), 96.0, "BUS B", true],
 		[ring, 110.0, "RING ROAD", true],
-		[PackedVector2Array([Vector2(230, 1495), Vector2(2140, 1495)]), 110.0, "mkdir lane", true],
-		[PackedVector2Array([Vector2(835, 1430), Vector2(835, 2340)]), 84.0, "rm st", true],
-		[PackedVector2Array([Vector2(2090, 1120), Vector2(2090, 2340)]), 74.0, "bin st", true],
-		[PackedVector2Array([Vector2(3535, 1120), Vector2(3535, 2340)]), 90.0, "sbin st", true],
-		[PackedVector2Array([Vector2(3890, 1700), Vector2(4840, 1700)]), 120.0, "journal walk", true],
+		[PackedVector2Array([Vector2(230, 1495), Vector2(2090, 1495)]), 110.0, "mkdir lane", true],
+		[PackedVector2Array([Vector2(835, 1495), Vector2(835, 2420)]), 84.0, "rm st", true],
+		[PackedVector2Array([Vector2(2090, 1120), Vector2(2090, 2420)]), 74.0, "bin st", true],
+		[PackedVector2Array([Vector2(3535, 1120), Vector2(3535, 2420)]), 90.0, "sbin st", true],
+		[PackedVector2Array([Vector2(3925, 1700), Vector2(4768, 1700)]), 120.0, "journal walk", true],
 		[PackedVector2Array([Vector2(230, 2820), Vector2(5400, 2820)]), 104.0, "stack st", true],
-		[PackedVector2Array([Vector2(230, 1120), Vector2(2400, 1120)]), 80.0, "home row", true],
-		[PackedVector2Array([Vector2(3200, 1120), Vector2(5400, 1120)]), 80.0, "mount rd", true],
-		[PackedVector2Array([Vector2(230, 400), Vector2(2220, 400)]), 70.0, "", true],
-		[PackedVector2Array([Vector2(230, 730), Vector2(2190, 730)]), 70.0, "tilde ave", true],
-		[PackedVector2Array([Vector2(3390, 540), Vector2(4600, 540)]), 90.0, "udev way", true],
-		[PackedVector2Array([Vector2(1400, 2890), Vector2(1370, 3260), Vector2(1400, 3700), Vector2(1350, 4090)]), 80.0, "malloc", false],
+		[PackedVector2Array([Vector2(230, 1120), Vector2(2424, 1120)]), 80.0, "home row", true],
+		[PackedVector2Array([Vector2(3176, 1120), Vector2(5400, 1120)]), 80.0, "mount rd", true],
+		[PackedVector2Array([Vector2(230, 400), Vector2(2239, 400)]), 70.0, "", true],
+		[PackedVector2Array([Vector2(230, 730), Vector2(2197, 730)]), 70.0, "tilde ave", true],
+		[PackedVector2Array([Vector2(3401, 537), Vector2(4600, 540)]), 90.0, "udev way", true],
+		[PackedVector2Array([Vector2(1400, 2820), Vector2(1370, 3230), Vector2(1400, 3700), Vector2(1350, 4090)]), 80.0, "malloc", false],
 		[west, 130.0, "", true],
 		[PackedVector2Array([Vector2(230, 3210), Vector2(1370, 3230), Vector2(2190, 3230)]), 80.0, "free()", false],
+		[PackedVector2Array([Vector2(3884, 1120), Vector2(3884, 1550), Vector2(3925, 1640), Vector2(3925, 2420)]), 38.0, "", false],
+		[PackedVector2Array([Vector2(4768, 1120), Vector2(4768, 2420)]), 38.0, "", false],
 	]
 
 static func b(x: float, y: float, w: float, h: float, z: float, c: Color, s := "rect", nm := "", extra := {}) -> Dictionary:
@@ -297,9 +299,20 @@ const BUS := [
 	["/var", Vector2(4350, 2318)], ["the ports", Vector2(3380, 3412)], ["the heap", Vector2(1345, 3420)],
 ]
 
-## Bad sectors: [polygon centre, radius, stage they appear at]. The city is quietly dying.
+## Bad sectors, holes in the paving with nothing under them: [centre, radius, stage they appear at].
+## The ones from stage 0 have always been there, everybody walks round them. The rest are the city quietly
+## dying, and they heal when it does. They lie in the open street and never stop anybody.
 const BAD := [
-	[Vector2(4650, 1180), 70.0, 3], [Vector2(1960, 1440), 60.0, 4], [Vector2(3300, 3420), 80.0, 5], [Vector2(620, 3240), 90.0, 6],
-	[Vector2(5050, 1980), 90.0, 6], [Vector2(2560, 1200), 80.0, 7], [Vector2(1100, 2230), 90.0, 9], [Vector2(3100, 2080), 100.0, 9],
-	[Vector2(1550, 700), 120.0, 9], [Vector2(4300, 3420), 110.0, 9], [Vector2(3000, 2700), 100.0, 9], [Vector2(480, 2800), 100.0, 9],
+	[Vector2(600, 1132), 40.0, 0], [Vector2(1010, 712), 34.0, 0], [Vector2(1340, 1512), 46.0, 0], [Vector2(2076, 1330), 32.0, 0],
+	[Vector2(1700, 2440), 72.0, 0], [Vector2(2212, 2960), 40.0, 0], [Vector2(790, 2842), 44.0, 0], [Vector2(1376, 3580), 46.0, 0],
+	[Vector2(1800, 3240), 38.0, 0], [Vector2(2480, 2060), 56.0, 0], [Vector2(3210, 1000), 56.0, 0], [Vector2(3518, 1960), 40.0, 0],
+	[Vector2(3730, 556), 38.0, 0], [Vector2(5000, 1133), 40.0, 0], [Vector2(5080, 2410), 74.0, 0], [Vector2(2772, 2680), 46.0, 0],
+	[Vector2(4080, 2842), 48.0, 0], [Vector2(2960, 3345), 56.0, 0], [Vector2(4560, 3400), 64.0, 0], [Vector2(3560, 3950), 50.0, 0],
+	[Vector2(4600, 1130), 50.0, 3], [Vector2(2106, 1960), 34.0, 4], [Vector2(3720, 3340), 80.0, 5], [Vector2(620, 3225), 72.0, 6],
+	[Vector2(4280, 1700), 70.0, 6], [Vector2(2990, 1200), 74.0, 7], [Vector2(1080, 2420), 90.0, 9], [Vector2(3080, 1960), 90.0, 9],
+	[Vector2(1640, 738), 46.0, 9], [Vector2(5020, 3420), 90.0, 9], [Vector2(3240, 2820), 84.0, 9], [Vector2(420, 2815), 74.0, 9],
+	[Vector2(3700, 2430), 90.0, 9], [Vector2(2820, 1450), 60.0, 9],
 ]
+
+static func is_bad(b: Array) -> bool:
+	return b[2] == 0 or (G.stage >= b[2] and G.stage < 13)

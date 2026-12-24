@@ -208,7 +208,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			G.flags.erase("roll")
 			if randi() % 100 < int(a[1]):
 				G.flags["roll"] = true
-		"bits": M.toast("Parity bits found: %d" % G.bits)
+		"bits": M.toast("Parity bits found: %d of %d" % [G.bits, G.BITS])
 		_: push_error("unknown command " + cmd)
 
 func _process(dt: float) -> void:

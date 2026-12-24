@@ -57,7 +57,27 @@ func _ready() -> void:
 		print(id, " cells ", seen.size())
 		remove_child(w)
 		w.free()
-	for b in City.BUS:
-		pass
+	var town := World.new()
+	add_child(town)
+	town.build("city")
+	for b in City.BAD:
+		# a hole must lie in the open street, where you can see it, and with nobody standing in it
+		var open := 0
+		for i in 200:
+			if town.walkable(b[0] + Vector2.from_angle(i * 2.4) * b[1] * sqrt(i / 200.0), 2):
+				open += 1
+		if open < 180:
+			print("BAD hole under something ", b, " ", open / 2, "% open")
+			bad += 1
+		for e in town.ents:
+			if e.d.t in ["npc", "obj", "bus", "door"] and e.position.distance_to(b[0]) < b[1] + 14:
+				print("BAD hole under ", e.d.id, " ", b)
+				bad += 1
+	remove_child(town)
+	town.free()
+	var bits := Data.entities().filter(func(e): return e.t == "bit").size()
+	if bits != G.BITS:
+		print("BAD there are ", bits, " bits")
+		bad += 1
 	print("RESULT ", bad, " problems")
 	get_tree().quit()

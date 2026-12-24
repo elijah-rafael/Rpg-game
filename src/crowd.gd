@@ -18,7 +18,7 @@ func _ready() -> void:
 		var L := _len(rd[0])
 		var col: Color = City.district(rd[0][0])[2].lerp([Color("8fa6c8"), Color("c8b090"), Color("a0c8b0"), Color("c090c0")][rng.randi() % 4], .55)
 		peds.append({"p": rd[0], "len": L, "s": rng.randf() * L, "v": rng.randf_range(26, 58) * (1 if rng.randf() < .5 else -1), "o": rng.randf_range(rd[1] / 2 - 15, rd[1] / 2 + 6),
-			"shape": shapes[rng.randi() % 7], "c": col, "r": rng.randf_range(10, 15), "wait": 0.0, "ph": rng.randf() * 9})
+			"side": 1 if rng.randf() < .5 else -1, "shape": shapes[rng.randi() % 7], "c": col, "r": rng.randf_range(10, 15), "wait": 0.0, "ph": rng.randf() * 9})
 
 static func _len(p: PackedVector2Array) -> float:
 	var l := 0.0
@@ -42,11 +42,14 @@ func _process(dt: float) -> void:
 		if p.wait > 0:
 			p.wait -= dt
 		else:
-			p.s = fposmod(p.s + p.v * dt, p.len)
+			p.s += p.v * dt
+			# at the end of the street they turn round and walk back along the same pavement
+			if (p.s < 70 and p.v < 0) or (p.s > p.len - 70 and p.v > 0):
+				p.v = -p.v
 			if randf() < dt * .02:
 				p.wait = randf_range(1.5, 5)
 		var a := at(p.p, p.s)
-		p.pos = a[0] + a[1].orthogonal() * p.o * (1 if p.v > 0 else -1)
+		p.pos = a[0] + a[1].orthogonal() * p.o * p.side
 	say_cd -= dt
 	if say_cd <= 0 and not world.busy:
 		say_cd = randf_range(5, 9)

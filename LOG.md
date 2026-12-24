@@ -112,3 +112,7 @@
 - The duck floats in the pool, and leaves the map when picked up. Conditions like `!item:duck` were read as a story flag, so they were always true.
 - LIFEGUARD, REGEX and four people indoors no longer cut a passage in two (`tests/block.tscn`). DOTFILE still does, on purpose, until you talk to them; then they step aside. Walking into them gets an "Ow".
 - The body, the tag, AUDITD and the cordon disappear while the first fight is on screen. AUDITD leaves the matchbook with a note in it.
+- Exactly 20 parity bits (`G.BITS`), counted as "x of 20". There were 25. Saves that hold a bit that is gone still end on exactly 20 (`tests/save.tscn`).
+- The streets are one joined surface (`src/pave.gd`): one outline round all of them, paint and light channels cut at every junction, the same centre dashes everywhere, zebras on the arms, rounded ends and corners. Streets end on the middle line of the one they meet. Two lanes added in /var so journal walk joins something.
+- Bad sectors sat under the new buildings. Now 34 in the open street, 20 of them from the start, with a cut edge. They never block. `tests/reach.tscn` checks that each is in the open and that nobody stands in one.
+- Pedestrians turn round at the end of a street instead of jumping to the other end.

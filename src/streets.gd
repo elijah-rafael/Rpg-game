@@ -25,21 +25,26 @@ func _draw() -> void:
 	draw_circle(Vector2(2800, 640), 550, Color(.048, .062, .098))
 	for r in [540, 420, 300]:
 		draw_arc(Vector2(2800, 640), r, 0, TAU, 96, Color(City.ICE, .10), 2, true)
-	for rd in City.roads():
-		draw_polyline(rd[0], Color(.072, .092, .138), rd[1] + 26)
-	for rd in City.roads():
-		draw_polyline(rd[0], asphalt, rd[1])
+	# one joined surface: all the kerbs, then all the asphalt, then paint that stops at every junction
+	for q in Pave.surfaces(Pave.KERB):
+		draw_colored_polygon(q, Color(.072, .092, .138))
+	for q in Pave.surfaces(0):
+		draw_colored_polygon(q, asphalt)
 	var all := City.roads()
+	for o in [[-2.0, .22, 2.0], [11.0, .07, 1.0]]:
+		for l in Pave.outline(o[0]):
+			var p: PackedVector2Array = all[l[1]][0]
+			draw_polyline(l[0], Color(City.district(p[p.size() / 2])[2], o[1]), o[2])
 	for i in all.size():
 		_road(all[i], i)
 	# market square
-	draw_rect(Rect2(860, 2125, 760, 200), Color(.062, .052, .076))
-	for x in range(860, 1620, 40):
+	draw_rect(Rect2(892, 2125, 728, 200), Color(.062, .052, .076))
+	for x in range(892, 1620, 40):
 		draw_line(Vector2(x, 2125), Vector2(x, 2325), Color(City.ROSE, .05), 1)
 	for y in range(2125, 2326, 40):
-		draw_line(Vector2(860, y), Vector2(1620, y), Color(City.ROSE, .05), 1)
+		draw_line(Vector2(892, y), Vector2(1620, y), Color(City.ROSE, .05), 1)
 	# forecourt of the archive
-	draw_rect(Rect2(4060, 1600, 580, 60), Color(City.GREEN, .04))
+	draw_rect(Rect2(4060, 1600, 580, 26), Color(City.GREEN, .04))
 	# connection pool
 	draw_rect(Rect2(1310, 500, 520, 190), City.CYAN, false, 3)
 	draw_rect(Rect2(1296, 486, 548, 218), Color(City.CYAN, .18), false, 8)
@@ -148,24 +153,28 @@ func _alleys(rng: RandomNumberGenerator) -> void:
 		for e in [18.0, l - 18] if l < 400 else [l * .2, l * .5, l * .8]:
 			Art.halo(self, o + d * e, 62, Color(City.GOLD.lerp(c, .4), .20))
 
+## Centre dashes, the same on every street, and a zebra on each arm of a junction.
 func _road(rd: Array, ri: int) -> void:
 	var p: PackedVector2Array = rd[0]
 	var w: float = rd[1]
-	var tint: Color = City.district(p[p.size() / 2])[2]
-	for i in p.size() - 1:
-		var a := p[i]
-		var b := p[i + 1]
-		var d := (b - a).normalized()
-		var n := d.orthogonal()
-		var l := a.distance_to(b)
-		for s in [-1, 1]:
-			draw_line(a + n * s * (w / 2 - 2), b + n * s * (w / 2 - 2), Color(tint, .20), 2)
-			draw_line(a + n * s * (w / 2 + 11), b + n * s * (w / 2 + 11), Color(tint, .06), 1)
-		if not Traffic.LIT.has(ri):
-			var x := 10.0
-			while x < l - 20:
-				draw_line(a + d * x, a + d * (x + 20), Color(1, 1, 1, .11), 2.5)
-				x += 48
+	for l in Pave.along(ri, p):
+		var n := Crowd._len(l)
+		# whole dashes only, spread so that both ends of the street look alike
+		var many := int((n + 26) / 48)
+		var step := (n + 26) / maxi(1, many)
+		for i in many:
+			var a := Crowd.at(l, i * step)
+			draw_line(a[0], a[0] + a[1] * 22, Color(1, 1, 1, .17), 2.5)
+		if w < 60:
+			continue
+		for e in [[l[0], l[1]], [l[-1], l[-2]]]:
+			if Pave.open_end(p, e[0]):
+				continue
+			var d: Vector2 = (e[0] - e[1]).normalized()
+			var bars := int((w - 14) / 11)
+			for i in bars:
+				var q: Vector2 = e[0] + d * 8 + d.orthogonal() * (i - (bars - 1) / 2.0) * 11
+				draw_line(q, q + d * 15, Color(1, 1, 1, .085), 5)
 	if not Traffic.LIT.has(ri):
 		names(self, rd)
 

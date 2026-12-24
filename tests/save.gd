@@ -19,7 +19,7 @@ func _ready() -> void:
 		G.clues = Data.CLUES.keys().slice(0, 4)
 		G.flag_gear = ["polite"]
 		G.equipped = ["polite"]
-		G.bits = 21
+		G.bits = 20
 		if c[0] > 2:
 			G.flags["phil_known"] = true
 			G.flags["tcp_job"] = true
@@ -63,5 +63,30 @@ func _ready() -> void:
 	if G.pos != Maps.marker("stacks", "@"):
 		bad += 1
 		print("BAD old save lands at ", G.pos)
+	# older versions had 25 parity bits: whichever of them a save holds, it must end on exactly 20
+	for have in [[4, 6, 11, 15, 22], range(1, 26), range(1, 24), [1, 4, 25], []]:
+		G.reset()
+		G.stage = 4
+		G.map = "city"
+		G.pos = Vector2(1100, 2420)
+		G.bits = have.size()
+		for n in have:
+			G.flags["bit%d" % n] = true
+		G.testing = false
+		G.save_game()
+		G.load_game()
+		G.testing = true
+		var left := true
+		while left:
+			left = false
+			for e in Data.entities().filter(func(q): return q.t == "bit"):
+				if G.cond(e.c):
+					G.flags[e.id] = true
+					G.bits += 1
+					left = true
+					break
+		if G.bits != 20:
+			bad += 1
+			print("BAD old save with bits ", have, " ends on ", G.bits)
 	print("SAVE TEST ", "ok" if bad == 0 else "%d problems" % bad)
 	get_tree().quit(bad)

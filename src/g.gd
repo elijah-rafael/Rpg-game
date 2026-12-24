@@ -20,6 +20,7 @@ var has_temp := false
 var map := "city"
 var pos := Vector2.ZERO
 var playtime := 0.0
+const BITS := 20
 var bits := 0              # parity bits found, lifetime
 var beaten := {}
 var follow := "main"       # the case the arrow points to
@@ -198,7 +199,7 @@ func load_game() -> bool:
 		map = "city"
 		pos = START
 	playtime = d.playtime
-	bits = int(d.bits)
+	bits = mini(BITS, int(d.bits))   # there were 25 of them once
 	beaten = d.beaten
 	items = {}
 	for k in d.items:
