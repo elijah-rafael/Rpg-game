@@ -36,7 +36,9 @@ func prism(p: PackedVector2Array, h0: float, h1: float, neon: Color, seed_u: flo
 		uv.append(Vector2(0, h1))
 		col.append(Color(neon, ROOF))
 	if trim > 0:
-		outline(p, h1, neon, trim)
+		# kept inside the edge, so it never lies across the neighbour it shares a wall with
+		var ins := Geometry2D.offset_polygon(p, -trim, Geometry2D.JOIN_MITER)
+		outline(ins[0] if ins.size() == 1 and ins[0].size() == p.size() else p, h1, neon, trim)
 
 func outline(p: PackedVector2Array, h: float, neon: Color, w: float) -> void:
 	var o := Geometry2D.offset_polygon(p, w, Geometry2D.JOIN_MITER)
@@ -104,6 +106,13 @@ static func footprint(b: Dictionary) -> PackedVector2Array:
 		p = Transform2D(rot, Vector2.ZERO) * p
 	return p
 
+## The glow where a building meets the street. Drawn on the ground, under every building.
+static func foot(b: Dictionary) -> ArrayMesh:
+	var g := Build.new()
+	var c: Color = b.c
+	g.outline(footprint(b), 0.0, Color(c.r * .7, c.g * .7, c.b * .7), 9.0)
+	return g.mesh()
+
 static func building(b: Dictionary, idx: int) -> ArrayMesh:
 	var g := Build.new()
 	var p := footprint(b)
@@ -112,7 +121,7 @@ static func building(b: Dictionary, idx: int) -> ArrayMesh:
 	var s := (idx * 137) % 3000 + 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = idx * 7919 + 13
-	g.prism(p, 0, ht, c, s, 7.0, 9.0)
+	g.prism(p, 0, ht, c, s, 7.0)
 	if b.get("plain", false):
 		return g.mesh()
 	# stepped upper storey on the taller ones

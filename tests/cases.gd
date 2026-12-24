@@ -32,7 +32,7 @@ func _ready() -> void:
 	G.testing = true
 	seed(5)
 	var fake := GDScript.new()
-	fake.source_code = "extends \"res://src/main.gd\"\nfunc battle(_a: String, _b := \"\", _c := -1, _d := false) -> String:\n\tawait get_tree().process_frame\n\treturn \"win\"\n"
+	fake.source_code = "extends \"res://src/main.gd\"\nfunc battle(_a: String, _b := \"\", _c := -1, _d := false, _e := \"\") -> String:\n\tawait get_tree().process_frame\n\treturn \"win\"\n"
 	fake.reload()
 	M = load("res://main.tscn").instantiate()
 	M.set_script(fake)

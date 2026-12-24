@@ -35,7 +35,9 @@ var shake := 0.0
 var near: Ent = null
 var district_name := ""
 var busy := false                # a script, menu or battle is running
-var sort_t := 0.0
+var shapes: Array = []           # per building: outline, how high it reaches, roof sign
+var rows: Array = []             # who can hide whom: [a, b, normal, offset]; past the line, b is the nearer one
+var rows_was := PackedByteArray()
 var bad: Node2D
 var accent := Color.WHITE
 var sweep_y := -400.0
@@ -179,16 +181,24 @@ func _add_building(b: Dictionary, i: int) -> void:
 	n.z_index = 10
 	add_child(n)
 	bnodes.append(n)
+	var foot := MeshInstance2D.new()
+	foot.mesh = Build.foot(b)
+	foot.material = bmat
+	foot.position = n.position
+	foot.z_index = 9
+	add_child(foot)
 	var fp := Build.footprint(b)
 	var wp := PackedVector2Array()
 	for q in fp:
 		wp.append(q + n.position)
 	solids.append(wp)
+	shapes.append([Geometry2D.convex_hull(wp), b.z * (1.5 if b.z > 125 else 1.0) + 30, null])
 	if b.name != "":
 		var l := RoofSign.new()
 		l.setup(b)
-		l.z_index = 400
+		l.z_index = 11
 		add_child(l)
+		shapes[-1][2] = l
 		roofs.append(l)
 
 func _index_solids(bodies: bool) -> void:
@@ -291,6 +301,7 @@ func _room_block(ch: String, r: Rect2, i: int) -> void:
 	n.z_index = 10
 	add_child(n)
 	bnodes.append(n)
+	shapes.append([Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), 100.0, null])
 
 func _build_player() -> void:
 	player = CharacterBody2D.new()
@@ -369,8 +380,9 @@ func refresh() -> void:
 	if bad:
 		bad.queue_redraw()
 	if gate:
-		gate.visible = G.stage == 0
-		gate.collision_layer = 1 if G.stage == 0 else 0
+		var shut: bool = G.stage == 0 and not G.flags.has("alley_clear")
+		gate.visible = shut
+		gate.collision_layer = 1 if shut else 0
 	if id == "city":
 		bmat.set_shader_parameter("power", .55 if G.stage >= 9 and G.stage < 13 else 1.0)
 
@@ -483,10 +495,7 @@ func _process(dt: float) -> void:
 	bmat.set_shader_parameter("cam", cam.position)
 	for r in roofs:
 		r.follow(cam.position)
-	sort_t -= dt
-	if sort_t <= 0:
-		sort_t = .12
-		_sort_buildings()
+	_sort_buildings()
 	for p in pings:
 		p.r += dt * 520
 		_ping_hits(p)
@@ -496,20 +505,112 @@ func _process(dt: float) -> void:
 	hero.queue_redraw()
 	fx.queue_redraw()
 
+## Buildings lean away from the camera, so whichever of two stands nearer to it has to be drawn later.
+## Any two that don't overlap have a straight line between them, and the camera's side of that line says which
+## is nearer. When the camera crosses the line neither of them covers the other, so the swap can't be seen.
+func _find_rows() -> void:
+	for i in shapes.size():
+		for j in range(i + 1, shapes.size()):
+			var best := -INF
+			var row := []
+			for side in 2:
+				var p: PackedVector2Array = shapes[i if side == 0 else j][0]
+				var o: PackedVector2Array = shapes[j if side == 0 else i][0]
+				var mid := Vector2.ZERO
+				for q in p:
+					mid += q / p.size()
+				for k in p.size():
+					var a := p[k]
+					var b := p[(k + 1) % p.size()]
+					if a.distance_squared_to(b) < 1:
+						continue
+					var n := (b - a).orthogonal().normalized()
+					if n.dot(mid - a) > 0:
+						n = -n
+					var gap := INF
+					for q in o:
+						gap = minf(gap, n.dot(q - a))
+					if gap > best:
+						best = gap
+						row = [i, j, n, n.dot(a) + maxf(0, gap) / 2] if side == 0 else [j, i, n, n.dot(a) + maxf(0, gap) / 2]
+			# further apart than the taller one can lean on any screen
+			if best < 1.1 * maxf(shapes[i][1], shapes[j][1]):
+				rows.append(row)
+	rows_was.resize(rows.size())
+	rows_was.fill(2)
+
 func _sort_buildings() -> void:
+	if rows.is_empty():
+		if shapes.size() < 2:
+			return
+		_find_rows()
 	var c := cam.position
-	var vis := []
-	for n in bnodes:
-		var dd: float = n.position.distance_squared_to(c)
-		if dd < 1400 * 1400:
-			vis.append([dd, n])
-	vis.sort_custom(func(a, b): return a[0] > b[0])
-	for i in vis.size():
-		vis[i][1].z_index = 10 + mini(i, 380)
+	var same := true
+	for i in rows.size():
+		var r: Array = rows[i]
+		var s := 1 if r[2].dot(c) > r[3] else 0
+		if s != rows_was[i]:
+			rows_was[i] = s
+			same = false
+	if same:
+		return
+	# layers, from the far ones up
+	var n := shapes.size()
+	var over := []
+	var waits := PackedInt32Array()
+	var layer := PackedInt32Array()
+	waits.resize(n)
+	layer.resize(n)
+	for i in n:
+		over.append([])
+	for i in rows.size():
+		var r: Array = rows[i]
+		var far: int = r[0] if rows_was[i] == 1 else r[1]
+		var by: int = r[1] if rows_was[i] == 1 else r[0]
+		over[far].append(by)
+		waits[by] += 1
+	var todo := []
+	for i in n:
+		if waits[i] == 0:
+			todo.append(i)
+	var left := n
+	var k := 0
+	while left > 0:
+		if k == todo.size():
+			# a ring of buildings, each in front of the next: start with the farthest one
+			var pick := -1
+			var bd := -1.0
+			for i in n:
+				if waits[i] > 0 and bnodes[i].position.distance_squared_to(c) > bd:
+					bd = bnodes[i].position.distance_squared_to(c)
+					pick = i
+			waits[pick] = 0
+			todo.append(pick)
+		var a: int = todo[k]
+		k += 1
+		left -= 1
+		waits[a] = -1
+		for b in over[a]:
+			if waits[b] < 0:
+				continue
+			layer[b] = maxi(layer[b], layer[a] + 1)
+			waits[b] -= 1
+			if waits[b] == 0:
+				todo.append(b)
+	for i in n:
+		bnodes[i].z_index = 10 + mini(layer[i], 188) * 2
+		if shapes[i][2]:
+			shapes[i][2].z_index = bnodes[i].z_index + 1
 
 func _walk(dt: float) -> void:
 	player.velocity = move * SPEED
 	player.move_and_slide()
+	for i in player.get_slide_collision_count():
+		var hit = player.get_slide_collision(i).get_collider()
+		var e = hit.get_parent() if hit is StaticBody2D else null
+		if e is Ent and e.d.t == "npc" and e.hidden_now() and e.bark_t <= 0:
+			e.bark = "Ow. Somebody's standing here."
+			e.bark_t = 2.0
 	if move.length() > .1:
 		facing = facing.lerp(move.normalized(), 1 - exp(-dt * 14))
 		steps += dt * move.length()

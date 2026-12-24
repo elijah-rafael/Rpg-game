@@ -471,6 +471,9 @@ SQUATTER: Nobody remembers I'm here. That's not sad. That's rent control.
 # ---------------------------------------------------------------- HOME
 == home_a
 DOTFILE: You can't see me. I start with a dot. I've been hiding in plain sight since 1971.
+!if dot_met end
+!set dot_met
+DOTFILE: Am I in your way? Nobody's ever been able to tell me that. Hang on.
 
 == home_b
 BASHRC: Every time anyone comes home, I run through the whole list. Every time. Aliases, prompt, path. One day someone will ask me about my day.

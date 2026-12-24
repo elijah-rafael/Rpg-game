@@ -1650,6 +1650,19 @@ func _foe(f: Dictionary) -> void:
 		Art.panel(self, r, f.d.look.col)
 		Art.text(self, G.font, r.position + Vector2(16, 28), bub_say, 19, Color.WHITE)
 
+## The four ticks of BREAK go over anything written above the enemy, and stay up there once they had to move.
+func _dots_y(f: Dictionary) -> float:
+	var y: float = at(f).y - f.r - 44
+	if rounds == 0:
+		y = minf(y, at(f).y - f.r - 82)       # its name
+	if bub_t > 0 and bub_foe == f:
+		y = minf(y, at(f).y - f.r - 104)
+	for p in pops:
+		if absf(p.p.x - at(f).x) < p.w / 2 + 64 and p.y < at(f).y + f.r and p.y - p.h - 20 < y + 20 and p.y > y - 20:
+			y = minf(y, p.y - p.h - 24)
+	act.dots = minf(act.get("dots", y), y)
+	return maxf(act.dots, top() + 96)
+
 ## Two of a kind get numbers, here and in the turn order.
 func title_of(f: Dictionary) -> String:
 	return f.d.name + (" %d" % f.no if foes.filter(func(x): return x.n == f.n).size() > 1 else "")
@@ -1701,7 +1714,7 @@ func _effects(v: Vector2) -> void:
 				if d - i * 16 > 10:
 					draw_arc(a, d - i * 16, ang - .42, ang + .42, 30, Color(blue, .85 - i * .27), 5 - i, true)
 	if act.get("k", "") == "break":
-		var p := at(act.f) + Vector2(0, -act.f.r - 44)
+		var p := Vector2(at(act.f).x, _dots_y(act.f))
 		for i in 4:
 			var on: bool = i < act.ticks
 			var q := p + Vector2((i - 1.5) * 30, 0)

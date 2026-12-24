@@ -23,6 +23,8 @@ func setup(def: Dictionary, w, p: Vector2) -> void:
 	world = w
 	position = p
 	home = p
+	if def.has("aside") and G.flags.has(def.aside[0]):
+		position = def.aside[1]
 	r = d.get("r", 21.0)
 	if Data.LOOK.has(d.look):
 		look = Data.LOOK[d.look]
@@ -45,7 +47,11 @@ func setup(def: Dictionary, w, p: Vector2) -> void:
 		add_child(body)
 
 func hidden_now() -> bool:
-	return d.get("hidden", false) and revealed <= 0
+	return not moved_on() and d.get("hidden", false) and revealed <= 0
+
+## Some people step aside once you have dealt with them: "aside" is [flag, where to].
+func moved_on() -> bool:
+	return d.has("aside") and G.flags.has(d.aside[0])
 
 func can_use() -> bool:
 	return visible and d.t in ["npc", "obj", "door", "bus"] and not d.get("mute", false) and not hidden_now()
@@ -67,6 +73,8 @@ func _process(dt: float) -> void:
 	revealed = maxf(0, revealed - dt)
 	stun = maxf(0, stun - dt)
 	bark_t = maxf(0, bark_t - dt)
+	if moved_on() and position != d.aside[1]:
+		position = position.move_toward(d.aside[1], dt * 60)
 	if d.t == "enemy" and not world.frozen():
 		_enemy(dt)
 	if world.on_screen(global_position, 160):
@@ -108,9 +116,11 @@ func _enemy(dt: float) -> void:
 
 func _draw() -> void:
 	if hidden_now():
+		if d.t == "npc" and bark_t > 0:
+			_say(bark)
 		return
 	var fade := 1.0
-	if d.get("hidden", false):
+	if d.get("hidden", false) and not moved_on():
 		fade = clampf(revealed, 0, 1)
 	match d.t:
 		"npc":

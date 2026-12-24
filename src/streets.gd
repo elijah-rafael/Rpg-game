@@ -5,7 +5,7 @@ extends Node2D
 static func trees() -> Array:
 	return [Vector2(2560, 1640), Vector2(2480, 1800), Vector2(2470, 2190), Vector2(2570, 2250), Vector2(3060, 1640), Vector2(3150, 1980), Vector2(3130, 2130), Vector2(3040, 2280),
 		Vector2(4120, 1660), Vector2(4580, 1660), Vector2(3960, 1660), Vector2(4740, 1660),
-		Vector2(1290, 470), Vector2(1450, 470), Vector2(1620, 470), Vector2(1790, 470), Vector2(1900, 500), Vector2(1900, 690),
+		Vector2(1450, 470), Vector2(1620, 470), Vector2(1790, 470), Vector2(1900, 500), Vector2(1900, 690),
 		Vector2(2170, 860)]
 
 static func stalls() -> Array:  # market south of the bar: [where, colour]

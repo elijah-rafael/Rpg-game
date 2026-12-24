@@ -185,7 +185,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			M.level_to("temp", G.party.trace.lv)
 			M.world.refresh()
 		"battle":
-			var r: String = await M.battle(a[1], "", -1, true)
+			var r: String = await M.battle(a[1], "", -1, true, a[2] if a.size() > 2 else "")
 			if r != "win":
 				push_error("story battle ended with " + r)
 		"warp":

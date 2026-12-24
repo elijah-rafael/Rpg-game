@@ -77,15 +77,14 @@ AUDITD: It's a public directory. World-writable, even. Just finish the scene bef
 SCRUBBER: Pardon me! Just tidying. This area is scheduled to have never happened.
 AUDITD: That's not one of ours.
 TRACE: Then step back, officer. I'm going to ask it some questions.
-!battle scrubber_first
+!battle scrubber_first alley_clear
 * It came apart like cheap string handling. No ID, no parent I could find. Somebody sends a cleaner three nights late, and only once I start looking.
-AUDITD: I didn't see that.
-TRACE: You never do.
-AUDITD: No, I mean it. I didn't see it. It didn't raise an event. Things that kill are supposed to raise an event, Trace.
-AUDITD: ... She had a matchbook on her. "The Core Dump." It's a bar, round on the square. I didn't write it down. I thought you should know I didn't write it down.
+* When I looked up, the alley was spotless. No body. No tag. No AUDITD. While one of them kept me busy, somebody else had finished tidying.
+* AUDITD had left me something on the wet ground where he'd stood. A matchbook, "The Core Dump". It's a bar, round on the square.
+* There was handwriting inside the flap. "She had this on her. I didn't write it down. And that thing never raised an event. Things that kill are supposed to raise an event, Trace."
 !clue matchbook
 !stage 1
-* AUDITD drops the cordon. Out of the alley, right on rm street, then follow the noise.
+* He'd taken the cordon with him. Out of the alley, right on rm street, then follow the noise.
 !hint Practise fighting any time: case file, top right, then SETTINGS, Combat practice.
 
 == cat

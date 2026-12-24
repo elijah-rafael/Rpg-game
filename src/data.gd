@@ -224,9 +224,9 @@ static func entities() -> Array:
 		E("city", "fence", "obj", v.call(612, 4040), "", "fence_gate", "s<8", {"name": "Gate"}),
 		{"m": "archive", "id": "to_stacks", "t": "door", "p": "d", "to": "stacks", "at": "@", "name": "The stacks", "c": "s>=4", "s": "", "look": ""},
 		# --- the alley
-		E("city", "auditd", "npc", v.call(500, 1735), "AUDITD", "auditd_alley", "s<1"),
-		E("city", "body", "obj", v.call(445, 1650), "CANARY", "body", "s<1", {"name": "Body"}),
-		E("city", "tag", "obj", v.call(400, 1700), "tag", "tag", "s<1", {"name": "Toe tag"}),
+		E("city", "auditd", "npc", v.call(500, 1735), "AUDITD", "auditd_alley", "s<1 !alley_clear"),
+		E("city", "body", "obj", v.call(445, 1650), "CANARY", "body", "s<1 !alley_clear", {"name": "Body"}),
+		E("city", "tag", "obj", v.call(400, 1700), "tag", "tag", "s<1 !alley_clear", {"name": "Toe tag"}),
 		E("city", "token", "obj", v.call(400, 1880), "token", "token", "s<1 !clue_token", {"hidden": true, "name": "Something small"}),
 		E("city", "cat", "npc", v.call(410, 2050), "CAT", "cat"),
 		# --- the plaza
@@ -240,15 +240,15 @@ static func entities() -> Array:
 		E("city", "sudo2", "npc", v.call(2650, 1190), "SUBAGENT", "sudo_ring_a", "s<1 never"),
 		# --- /tmp
 		E("city", "orphan", "npc", v.call(1200, 2230), "CHILD", "orphan", "!orphan_with !orphan_done"),
-		E("city", "regex", "npc", v.call(1420, 2170), "REGEX", "regex"),
+		E("city", "regex", "npc", v.call(1430, 2285), "REGEX", "regex"),
 		E("city", "parity", "npc", v.call(2060, 2790), "PARITY", "parity"),
 		# --- /home, /dev
-		E("city", "dotfile", "npc", v.call(700, 590), "DOTFILE", "home_a", "", {"hidden": true}),
+		E("city", "dotfile", "npc", v.call(700, 590), "DOTFILE", "home_a", "", {"hidden": true, "aside": ["dot_met", v.call(645, 668)]}),
 		E("city", "bashrc", "npc", v.call(470, 690), "BASHRC", "home_b"),
 		E("city", "history", "npc", v.call(1220, 400), "HISTORY", "home_c"),
 		E("city", "readme", "npc", v.call(1990, 990), "README", "home_d"),
-		E("city", "lifeguard", "npc", v.call(1270, 590), "LIFEGUARD", "pool"),
-		E("city", "duck", "obj", v.call(1580, 712), "duck", "duck", "!item:duck !duck_done", {"name": "Something yellow"}),
+		E("city", "lifeguard", "npc", v.call(1290, 724), "LIFEGUARD", "pool"),
+		E("city", "duck", "obj", v.call(1580, 660), "duck", "duck", "!item:duck !duck_done", {"name": "Something yellow"}),
 		E("city", "smart", "npc", v.call(4600, 720), "SMART", "smart"),
 		E("city", "null", "obj", v.call(4160, 850), "", "null", "", {"name": "/dev/null"}),
 		# --- /var

@@ -273,7 +273,7 @@ func open_menu() -> void:
 
 # ------------------------------------------------------------------ fights
 
-func battle(enc: String, how := "", pick := -1, story := false) -> String:
+func battle(enc: String, how := "", pick := -1, story := false, flag := "") -> String:
 	moving = true
 	hud.release()
 	Snd.play("alert")
@@ -294,6 +294,10 @@ func battle(enc: String, how := "", pick := -1, story := false) -> String:
 		_layer(7).add_child(btl)
 		btl.mercy = maxf(.52, 1.0 - tries * .12)   # every retry hits a little softer
 		btl.start(enc, how, pick)
+		if flag != "":
+			# what changes in the street changes while nobody is looking at it
+			G.flags[flag] = true
+			world.refresh()
 		fade(0, .3)
 		res = await btl.done
 		if res == "win":

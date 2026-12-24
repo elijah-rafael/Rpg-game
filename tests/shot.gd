@@ -26,6 +26,35 @@ func _ready() -> void:
 	for a in args.slice(1):
 		var k := a.split(":")
 		match k[0]:
+			"dots":
+				# BREAK, with the enemy talking and with its name up
+				M.weather.visible = false
+				M.hud.visible = false
+				for say in 3:
+					G.reset()
+					setup(4)
+					for f in Battle.STATES:
+						G.flags["st_" + f] = true
+					var b := Battle.new()
+					M._layer(7).add_child(b)
+					b.start(k[1], "")
+					M.fader.color.a = 0
+					while b.menu != "cmd":
+						await get_tree().process_frame
+					b.choose("BREAK")
+					await get_tree().create_timer(.3).timeout
+					if b.menu == "target":
+						b.choose(b.alive_foes()[0])
+					while b.act.get("ticks", 0) < 1:
+						await get_tree().process_frame
+					if say == 1:
+						b.say(b.act.f, "Great question! Let me tidy that up.")
+					elif say == 2:
+						b.pop(b.at(b.act.f) + Vector2(0, -b.act.f.r - 14), "GROWING", Color("b8a0ff"), 22, "BREAK frees it")
+					while b.act.get("ticks", 0) < 2:
+						await get_tree().process_frame
+					await snap("dots_%s_%d" % [k[1], say])
+					b.queue_free()
 			"intro":
 				G.reset()
 				M.begin(false)

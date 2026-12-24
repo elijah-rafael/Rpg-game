@@ -45,7 +45,7 @@ func _ready() -> void:
 			if not ok:
 				bad += 1
 				print("BAD unreachable ", id, " ", e.d.id, " ", e.position)
-			if e.d.t in ["npc", "obj", "bus"] and id == "city" and not w.walkable(e.position, 4):
+			if e.d.id != "duck" and e.d.t in ["npc", "obj", "bus"] and id == "city" and not w.walkable(e.position, 4):
 				print("BAD inside something: ", e.d.id, " ", e.position)
 				bad += 1
 			if e.d.t == "enemy" and not w.walkable(e.position, 18):

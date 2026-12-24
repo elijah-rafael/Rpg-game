@@ -145,7 +145,7 @@ func cond(c: String) -> bool:
 		elif t.begins_with("tokens>="): ok = tokens >= int(t.substr(8))
 		elif t == "temp": ok = has_temp
 		elif t == "!temp": ok = not has_temp
-		elif t.begins_with("!"): ok = not flags.has(t.substr(1))
+		elif t.begins_with("!"): ok = not cond(t.substr(1))
 		else: ok = flags.has(t)
 		if not ok:
 			return false

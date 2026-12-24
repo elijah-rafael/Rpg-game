@@ -105,3 +105,10 @@
 - Seven new side cases: room 2207 (PID reuse), a fork bomb, `yes | head`, a payroll in floating point, spam at the post office, Heartbleed, and an expired certificate (the ACME HTTP challenge). Four have a fight, with new enemies.
 - .cache, the tmpfs flats and EJECT have wandering enemies.
 - `tests/cases.tscn` opens and closes all 15 side cases by going only where the case log points.
+
+# 1.7.1
+- Buildings popped over each other while walking, which showed once they touched. They were sorted by the distance to their middle, eight times a second. Now every pair that can overlap has a line between them, and the camera's side of the line decides (`World._sort_buildings()`). The order only swaps when neither covers the other. The glow at a building's foot is on the ground layer, and roof lines stay inside the edge. `tests/pop.tscn` compares pictures before and after every swap.
+- BREAK's four dots go above the name, the speech bubble or any floating text over the enemy.
+- The duck floats in the pool, and leaves the map when picked up. Conditions like `!item:duck` were read as a story flag, so they were always true.
+- LIFEGUARD, REGEX and four people indoors no longer cut a passage in two (`tests/block.tscn`). DOTFILE still does, on purpose, until you talk to them; then they step aside. Walking into them gets an "Ow".
+- The body, the tag, AUDITD and the cordon disappear while the first fight is on screen. AUDITD leaves the matchbook with a note in it.
