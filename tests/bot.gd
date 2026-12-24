@@ -39,7 +39,7 @@ func _ready() -> void:
 	G.reset()
 	M.begin(false)
 	if side:
-		todo = [["city", "orphan"], ["init", "kids"], ["noodles", "dijk"], ["noodles", "ph1"], ["vi", "vi"], ["city", "regex"], ["city", "duck"], ["city", "regex"], ["city", "tcp"], ["city", "post"], ["city", "tcp"], ["spool", "lp"], ["city", "parity"], ["city", "man"], ["city", "phisher"], ["city", "readme"], ["bar", "nice"], ["bar", "dump"], ["apt", "apt"], ["casino", "random"], ["swap", "desk"], ["city", "null"], ["city", "cat"], ["city", "udp"], ["ops", "screen"], ["archive", "slip"], ["city", "bus_/tmp"]]
+		todo = [["city", "orphan"], ["init", "kids"], ["noodles", "dijk"], ["noodles", "ph1"], ["vi", "vi"], ["city", "regex"], ["city", "duck"], ["city", "regex"], ["city", "tcp"], ["mail", "postmaster"], ["city", "tcp"], ["spool", "lp"], ["city", "parity"], ["man", "man"], ["city", "phisher"], ["city", "readme"], ["bar", "nice"], ["bar", "dump"], ["apt", "apt"], ["casino", "random"], ["swap", "desk"], ["city", "null"], ["city", "cat"], ["city", "udp"], ["ops", "screen"], ["archive", "slip"], ["city", "bus_/tmp"]]
 
 func _process(dt: float) -> void:
 	t += dt

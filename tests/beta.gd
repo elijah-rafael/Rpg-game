@@ -7,7 +7,7 @@ extends Node
 
 const S := 24.0
 const LIMIT := 14000.0
-const JOBS := [["city", "orphan"], ["init", "kids"], ["noodles", "dijk"], ["noodles", "ph1"], ["vi", "vi"], ["city", "regex"], ["city", "duck"], ["city", "regex"], ["city", "tcp"], ["city", "post"], ["city", "tcp"], ["spool", "lp"], ["city", "parity"], ["city", "man"], ["city", "phisher"], ["city", "readme"], ["bar", "nice"], ["bar", "dump"], ["apt", "apt"], ["casino", "random"], ["swap", "desk"], ["city", "null"], ["city", "cat"], ["city", "udp"], ["ops", "screen"], ["archive", "slip"], ["city", "bus_/tmp"]]
+const JOBS := [["city", "orphan"], ["init", "kids"], ["noodles", "dijk"], ["noodles", "ph1"], ["vi", "vi"], ["city", "regex"], ["city", "duck"], ["city", "regex"], ["city", "tcp"], ["mail", "postmaster"], ["city", "tcp"], ["spool", "lp"], ["city", "parity"], ["man", "man"], ["city", "phisher"], ["city", "readme"], ["bar", "nice"], ["bar", "dump"], ["apt", "apt"], ["casino", "random"], ["swap", "desk"], ["city", "null"], ["city", "cat"], ["city", "udp"], ["ops", "screen"], ["archive", "slip"], ["pidhotel", "concierge"], ["pidhotel", "room2207"], ["fork", "manager"], ["fork", "forkbomb"], ["pipes", "pipe_seller"], ["man", "head"], ["pipes", "yes"], ["tokenizer", "cobol"], ["ledger", "ledger"], ["tokenizer", "cobol"], ["mail", "mailer"], ["mail", "spam"], ["ssl", "heartbeat"], ["https", "bleeder"], ["ssl", "heartbeat"], ["https", "cert"], ["http", "board"], ["https", "cert"], ["dotcache", "box"], ["eject", "floppy"], ["router", "traceroute"], ["city", "bus_/tmp"]]
 
 var M
 var rng := RandomNumberGenerator.new()
@@ -264,6 +264,7 @@ func _forget() -> bool:
 
 func _end(how: String) -> void:
 	var g: Vector2 = M.world.goal_pos(true) if M.world else Vector2.INF
+	print("  shut: ", Cases.list("closed"), "  open: ", Cases.list("open"))
 	print("  cases: %d closed, %d open, %d unheard, following %s" % [Cases.list("closed").size(), Cases.list("open").size(), Cases.unheard(), Cases.following()])
 	print("%s in %.0fs  stage %d  level %d  fights %d  losses %d  quits %d  menus %d  talks %d  rooms %d  bits %d  gear %d  map %s pos %s goal %s target %s busy %s moving %s dlg %s '%s' flags %s" % [how, t, G.stage, G.party.trace.lv, fights, losses, quits, menus, talks, rooms.size(), G.bits, G.flag_gear.size(), G.map, G.pos.round(), g, target, M.world.busy if M.world else "-", M.moving, M.dlg.mode, M.dlg.line.left(40), G.flags.keys() if how == "STUCK" else G.flags.size()])
 	get_tree().quit()

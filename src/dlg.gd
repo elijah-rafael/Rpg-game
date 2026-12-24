@@ -21,7 +21,7 @@ var fast := false
 var line_t := 0.0
 
 func _ready() -> void:
-	for f in ["story1", "story2", "story3"]:
+	for f in ["story1", "story2", "story3", "story4"]:
 		var cur := ""
 		for raw in FileAccess.get_file_as_string("res://data/%s.txt" % f).split("\n"):
 			var s: String = raw.rstrip("\r")

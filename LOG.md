@@ -97,3 +97,11 @@
 - Chapter cards are gone. Chapters now exist only as headings inside the main case.
 - The title screen lost its subtitle, and shows TEMP next to TRACE once the saved game has them.
 - The tester's "frozen fight" alarm was a mistake: it counted several quick turns in a row as one long silence.
+
+# 1.7.0
+## Inside the buildings
+- Every building with a name has a door now: 24 new rooms in `src/maps.gd`, on top of the 16 there were. Doors are on the wall that faces a street or an alley; the ones in side walls have `side` set, so their name is drawn on the street and not under the building.
+- People who used to wait outside a named building moved into it (GREP, MAN, PAWN, SOCKET, TEE, SSH, TELNET, POSTMASTER, LEDGER and others), and about 35 new characters keep them company. Their lines are in `data/story4.txt`.
+- Seven new side cases: room 2207 (PID reuse), a fork bomb, `yes | head`, a payroll in floating point, spam at the post office, Heartbleed, and an expired certificate (the ACME HTTP challenge). Four have a fight, with new enemies.
+- .cache, the tmpfs flats and EJECT have wandering enemies.
+- `tests/cases.tscn` opens and closes all 15 side cases by going only where the case log points.

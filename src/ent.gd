@@ -163,11 +163,21 @@ func _door() -> void:
 		Art.text(self, G.disp, Vector2(0, 7), "BUS", 20, Color("bff6f8"), 1)
 		return
 	Art.halo(self, Vector2(0, 8), 84, Color(c, .30))
+	var nm := label()
+	var ink := Color(c.lerp(Color.WHITE, .4), .95)
+	var side: float = d.get("side", 0.0)
+	if side != 0:
+		# in a wall that faces east (1) or west (-1): the name goes on the street side, clear of the building
+		draw_rect(Rect2(-10 if side > 0 else -4, -26, 14, 52), Color(c, .28))
+		Art.line(self, Vector2(5 * side, -26), Vector2(5 * side, 26), c, 2.5)
+		if world.id == "city" and nm != "":
+			var w := G.disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			Art.text(self, G.disp, Vector2(16 if side > 0 else -16 - w, 6), nm, 17, ink)
+		return
 	draw_rect(Rect2(-26, -10, 52, 14), Color(c, .28))
 	Art.line(self, Vector2(-26, 5), Vector2(26, 5), c, 2.5)
-	var nm := label()
 	if world.id == "city" and nm != "":
-		Art.text(self, G.disp, Vector2(0, 32), nm, 17, Color(c.lerp(Color.WHITE, .4), .95), 1)
+		Art.text(self, G.disp, Vector2(0, 32), nm, 17, ink, 1)
 
 func _obj(fade: float) -> void:
 	match d.look:

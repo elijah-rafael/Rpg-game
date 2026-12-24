@@ -1,0 +1,634 @@
+# ---------------------------------------------------------------- INSIDE: THE PLAZA
+== libc
+PRINTF: Hello, world. Sorry. Force of habit.
+PRINTF: Everybody in this city borrows from this building. Nobody returns anything, because nobody knows they've got it.
+!if printf2 end
+!set printf2
+PRINTF: Percent S for a string, percent D for a number. Mix them up and I'll read you whatever happens to be lying there. I once read out somebody's house keys.
+
+== strcpy
+STRCPY: I carry things from here to there. Big things, small things. I don't ask how big the "there" is.
+TRACE: Doesn't that go wrong?
+STRCPY: Constantly.
+
+== tokenizer
+TOKENIZER: Words in, tokens out. "Strawberry" goes in, and you get "straw" and "berry" back.
+!if temp t
+TRACE: What about the letters?
+TOKENIZER: What letters?
+!end
+:t
+TEMP: That's why I can't count the Rs! I never SEE the Rs! I've been saying this!
+TOKENIZER: He's one of my best customers. He has no idea how much he spends here.
+
+== cobol
+!if penny_done rich
+!if penny_ok tell
+COBOL: IDENTIFICATION DIVISION. That means hello, dear.
+TRACE: You've been here a while.
+COBOL: Nineteen fifty-nine. I do the payroll. Every few years a young person comes in to replace me. I make them tea. They go away again, quite pale.
+!if s>=5 more
+:job
+COBOL: The books are out, dear. One penny, every night. I've been over my side of it by hand, and it isn't my side.
+!set penny_known
+?
+- I'll go and look at the ledger. -> yes
+- It's one penny. -> one
+:yes
+COBOL: He's in /var, two doors from the printers. Tell him I sent you, and don't lean on anything.
+!end
+:one
+COBOL: It's one penny TODAY, dear.
+!end
+:more
+COBOL: That white boy offered to modernise me. I said, dear, do you know what happens on the last Friday of the month if I stop? He ran a projection. He was very polite after that.
+!goto job
+:tell
+TRACE: The ledger has every payment. Ten pence and twenty pence. Somebody upstairs rewrote the adding-up part.
+COBOL: And what does it make of ten and twenty?
+TRACE: 0.30000000000000004.
+COBOL: Oh, they never. They've used FLOATS. For MONEY.
+? What should they use?
+- Whole pennies. Just count them. -> good
+- Round it at the end, nobody will notice. -> bad
+- More decimal places. -> bad
+:bad
+COBOL: That's how we got here, dear. Try again.
+!goto tell2
+:tell2
+? What should they use?
+- Whole pennies. Just count them. -> good
+- More decimal places. -> bad
+:good
+!set penny_done
+!sfx coin
+!tokens 40
+!give servicepack 1
+COBOL: There. Thirty pence is thirty pence. You'd be amazed what it costs to teach people that. Have something for your trouble.
+!end
+:rich
+COBOL: To the penny, dear. Every night this week. Would you like some tea?
+
+# ---------------------------------------------------------------- INSIDE: /tmp
+== socket
+SOCKET: I'm listening. That's not a figure of speech.
+SOCKET: Open all night. One address, one port, and I take whoever turns up.
+
+== timewait
+TIME_WAIT: Oh, I've left. I closed my tab, I said goodbye. I'm just staying two more minutes in case somebody says something late.
+TRACE: How often does that happen?
+TIME_WAIT: Never. But if I go early, the next fella at this table gets my mail.
+
+== synner
+SYN: Hello? ... Hello? ... I said hello, she said hello back, and now it's my turn and I've forgotten why I came.
+* A half-open connection. If enough of these sit down at once, nobody else gets a table.
+
+== stale
+STALE: Fresh! All fresh! ... As of March.
+TRACE: It says "do not delete" on the door.
+STALE: It says that on everything in here. That's why everything's in here.
+
+== cachebox
+!if cache_box empty
+!set cache_box
+* A box marked ".cache/2019/important_final". I blew the dust off.
+!tokens 25
+!give overclock 1
+!sfx coin
+!end
+:empty
+* Empty. It'll fill up again on its own. They always do.
+
+== pawn
+PAWN: We buy pointers. Used, unused. No dangling ones, no refunds.
+!shop pawn
+
+== heir
+!if s>=13 after
+HEIR: My uncle left me this. It's a pointer to a big house in the Heap. I went to look. There's a different family living there.
+TRACE: Somebody freed it.
+HEIR: So what do I own?
+* An address. That's all any of us own.
+!end
+:after
+HEIR: I sold it! He gave me two tokens for the frame.
+
+== tmp_old
+!if s>=9 dark
+TMPWATCH: Caretaker. Ten days, that's the rule in this building. If nobody's touched you in ten days, I'm meant to move you along.
+TMPWATCH: So I go round and give everyone a little tap. Every nine days. Don't tell anyone.
+!end
+:dark
+TMPWATCH: Half my round's gone dark. I tapped where the Wilsons live and my hand came back with somebody else's address on it.
+
+== tmp_kid
+TEMPFILE: My mum's called tmp.aX93kQ. I'm called tmp.aX93kR. It's a family name.
+TEMPFILE: There's a thing in the flat next door. It isn't a neighbour. Neighbours blink.
+
+== wilson
+!if s>=9 dark
+WILSON: Forty reboots I've lived here. Every time, they clear the place out. Every time, I'm back on the doorstep with a suitcase.
+TRACE: You could move to /home.
+WILSON: At those prices?
+!end
+:dark
+WILSON: The bathroom's gone. Not broken, dear. Gone. I open the door and there's an address.
+
+== swp
+!if vi_done happy
+SWP: I'm a .swp file. Somebody was in the middle of editing something, and then there was a crash, and now I'm all that's left of it.
+SWP: Any minute now they'll open it again, and it'll ask if they want to recover me. And they'll press "delete it anyway". They always do.
+!end
+:happy
+SWP: He got OUT? He quit properly? Then nobody needs me! That's wonderful! ... What do I do now?
+
+== concierge
+!if room_done done
+!if s<1 busy
+KTHREAD: PID Hotel. Thirty-two thousand seven hundred and sixty-seven rooms. When we get to the top we start again at the bottom and see who's left.
+!if room_known again
+TRACE: I'm asking about a guest. CANARY. Process 2207.
+KTHREAD: 2207 ... She's still on the books. Nobody's collected her, so I can't let the room. But there's a light on in there, and somebody ordered breakfast.
+!set room_known
+TRACE: She's dead.
+KTHREAD: Then she's got an appetite. First floor, middle door.
+!end
+:again
+KTHREAD: 2207, first floor, middle door. If they're alive, they owe me for three breakfasts.
+!end
+:busy
+KTHREAD: No vacancies.
+!end
+:done
+KTHREAD: A number's a number, that's what I always thought. Turns out you've got to check who's holding it. On the house, whatever you're having.
+
+== room2207
+!if room_done calm
+!if room_known go
+* Somebody's sitting on the bed with their back to the door. The tag says 2207.
+!end
+:go
+TRACE: CANARY?
+IMPOSTOR: That's me! PID 2207. Health check. Cheep, cheep.
+TRACE: CANARY never said "cheep" in her life.
+* The oldest trick in the building. You hold on to somebody's number, you wait until they die, and you answer when they're called.
+IMPOSTOR: Then you'd better not tell the desk.
+!battle room2207
+!set room_done
+!tokens 30
+!give rollback 1
+!sfx join
+IMPOSTOR: All right! All right! The door was open, the name was on it. Nobody checks! Nobody ever checks when you started!
+* Same number, different start time. That's how you tell. I put her hat back on the hook and locked up.
+!end
+:calm
+* Her room. A perch, a bell, and a chart on the wall with a tick for every minute she was ever alive. I left it the way it was.
+
+== guest
+GUEST: Room 4071? That was mine last week. You've kept it nice.
+
+== sleeper_hotel
+SLEEPER: Zzz... wake me on interrupt... zzz...
+
+== manager
+!if fork_done done
+MANAGER: Fork and Co! We hire people who hire people! Growth, growth, growth!
+MANAGER: I took on one lad on Monday. First thing he did was take on two just like him. Then they each took on two. It's Thursday. I haven't seen the back office since.
+* I looked through the glass. It was all elbows.
+!set fork_known
+?
+- That's a fork bomb. Stand back. -> yes
+- Congratulations on the growth. -> no
+:yes
+MANAGER: Is it bad? He put it on his CV as a strength!
+!end
+:no
+MANAGER: Thank you! I can't get to the toilet!
+!end
+:done
+MANAGER: A limit on processes per user. "ulimit," he calls it. I said, won't that stop us growing? He said yes.
+
+== clone
+CLONE: I'm the copy. Or he's the copy. We both returned from the same call, and he got a number and I got a zero.
+!if temp t
+!end
+:t
+TEMP: If you got zero, you're the child!
+CLONE: ... I need to sit down.
+
+== forkbomb
+!if fork_done calm
+!if fork_known go
+* A back office. Everybody in it is the same person, and there's more of him than there was when I started this sentence.
+!end
+:go
+FORKLING: Hi, I'm new! These are my two assistants! Hi, I'm new! These are my two assistants! Hi, I'm new!
+TRACE: Everybody stop hiring.
+FORKLING: We've got a vacancy for somebody to tell us that! Hi, I'm new!
+!battle forkbomb
+!set fork_done
+!tokens 40
+!give overclock 1
+!sfx join
+* You can't kill them one at a time. The others just hire. You stop them all, and only then do you clear them out. Then I wrote a number on the wall: a limit.
+FORKLING: Hi. I'm ... just the one, actually. It's quite peaceful.
+!end
+:calm
+FORKLING: Hi! I'm not hiring!
+
+== pipe_seller
+TEE: Pipes! Get your pipes! I'd sell you one and keep a copy for myself!
+!if yes_done shop
+!if head_ok shop
+TEE: Don't mind the noise. That's YES. He's connected to nothing, and he won't stop until somebody closes the other end.
+!set yes_known
+:shop
+!shop market
+
+== yes
+!if yes_done quiet
+!if head_ok ok
+YES: y y y y y y y y y y y y y
+TRACE: Can you stop?
+YES: y y y y y y y y y y y y y
+TRACE: Is that a yes, or are you just ...
+YES: y y y y y y y y y y y y y
+!set yes_known
+* He'll go on for ever. That's all he does. He needs a reader who knows when they've had enough.
+!end
+:ok
+* HEAD had already been. There were ten Ys in a neat pile on the floor. Then she'd put her hat on and closed the pipe behind her.
+YES: y y y ... n?
+* SIGPIPE. You try to write, and there's nobody reading. For most people it's the end. For YES, it was a holiday.
+!set yes_done
+!tokens 35
+!give java 2
+!sfx join
+YES: ... Oh. Oh, that's NICE. What do people do with the rest of the day?
+!end
+:quiet
+YES: No. ... No, thank you. ... Not today. I'm practising.
+
+== xargs
+XARGS: One at a time, or all at once? People hand me a pile of things and a job, and I put the two together. Mind the ones with spaces in their names. I've had terrible accidents.
+
+== grep
+GREP: You want something found, you tell me EXACTLY what it is. I'm good. I'm not a mind reader.
+!if s=1 h1
+!if s=2 h2
+!if s=3 h3
+!if s=5 h5
+!if s=6 h6
+!if s=10 h10
+GREP: No matches. That's not nothing. That's a result.
+!end
+:h1
+GREP: Pattern: "core dump". One match. North-west, in /tmp, orange sign.
+!end
+:h2
+GREP: Pattern: "schedule". One match. Big round tower, middle of the plaza. You can't miss it, it won't let you.
+!end
+:h3
+GREP: Pattern: "log". Four hundred million matches. All in /var. Take the bus.
+!end
+:h5
+GREP: Pattern: "port 22". South-west corner of the docks. Talk to TABLES outside the container yard first.
+!end
+:h6
+GREP: Pattern: "garbage". The big plant in the middle of the Heap. The fella outside it is not garbage. Don't call him garbage.
+!end
+:h10
+GREP: Pattern: "friend". Three matches. INIT, at his hall. CRON, in the tower. And one in the Heap that I'd put in quotes.
+
+== egrep
+EGREP: I'm the clever brother. Pluses, pipes, question marks. They told me I'm deprecated. Me! It's still GREP, they said, just call him with an E in his pocket.
+
+== fgrep
+FGREP: A dot's a dot. A star's a star. I don't see patterns. I sleep very well.
+
+== man
+!if man_tip more
+!set man_tip
+MAN: MAN(1). NAME: man, an old fella at a desk. SYNOPSIS: man [-k] [topic]. DESCRIPTION: Everybody's meant to read me first. Nobody does.
+!hint Match the beat. Attacks land on the beat of the music, and a streak of good hits raises your CLOCK multiplier.
+!end
+:more
+MAN: What would you like to look up?
+?
+- fighting -> fight
+- blocking -> block
+- pipes -> pipes
+- the city -> city
+- Nothing, thanks -> end
+:fight
+MAN: PING echoes if you tap as it lands. It bounces off anything with a firewall. BREAKPOINT hits harder: count the ticks, tap on the fourth. It can't catch a floating, asynchronous sort of enemy.
+!end
+:block
+MAN: Enemies glow blue for you and amber for your friend. Tap as the hit lands. Close is a block. Exact is a counter. If it says HOLD, keep your finger down until it passes.
+!end
+:pipes
+MAN: The output of one goes into the input of the next. Follow the taps. It costs Cycles: that's your energy for team moves, the CYC bar on your card. Rest or Java gives them back.
+!end
+:city
+MAN: Kernel's north. Ports are south. /var keeps things, /tmp doesn't. And the Heap is where you put something when you've got no idea how big it's going to get.
+
+== head
+!if yes_done done
+!if head_ok going
+!if yes_known ask
+HEAD: I read the first ten lines of everything. You'd be surprised how rarely you need the eleventh.
+!end
+:ask
+TRACE: There's a fella at PIPES who won't stop talking.
+HEAD: How many lines?
+TRACE: All of them.
+HEAD: I'll take ten.
+!set head_ok
+* She put a bookmark in the bookmark and picked up her hat.
+!end
+:going
+HEAD: Ten lines, then I shut the door. Go and see.
+!end
+:done
+HEAD: Lovely lad. Terrible prose.
+
+== tail
+TAIL: I only read the ends. The last ten lines. That's where people say what they meant.
+TRACE: This one's still being written.
+TAIL: Oh, I'll wait. I'll follow it.
+
+# ---------------------------------------------------------------- INSIDE: /var
+== rootca
+ROOT CA: You may trust me. I have signed a certificate that says so.
+TRACE: Who signed yours?
+ROOT CA: I did.
+* That's not a joke. That's really how it works. At the top of every chain there's somebody who vouches for himself.
+
+== selfsigned
+SELF-SIGNED: "Your connection is not private." Every time I walk into a room. I'm not dangerous! I just don't know anybody important!
+
+== heartbeat
+!if heart_done done
+!if bleed_ok fix
+HEARTBEAT: Still here? I'm still here. That's the whole job. You send me a word and say how long it is, and I send it back.
+TRACE: "Hat". Three letters.
+HEARTBEAT: "Hat"!
+HEARTBEAT: There's somebody at 443 who's lovely. Always "hat". Sixty-four thousand letters, that "hat". So I send back "hat", and then whatever's next to it until I've got enough.
+TRACE: ... What's next to it?
+HEARTBEAT: Passwords, mostly.
+!set heart_known
+* She'd been bleeding for two years. Nobody had told her, because everybody just saw a heartbeat.
+!end
+:fix
+TRACE: When somebody says "hat, sixty-four thousand letters", what do you do?
+?
+- Send back exactly what they ask for. -> bad
+- Count the letters yourself first. -> good
+:bad
+HEARTBEAT: That's what I've BEEN doing!
+!goto fix
+:good
+HEARTBEAT: H, A, T. Three. They said ... oh. Oh NO. So if it doesn't match, I just say nothing?
+TRACE: You just say nothing.
+!set heart_done
+!tokens 50
+!give servicepack 2
+!sfx join
+* One line. That was the whole fix. You check the number before you believe it. Then I told the whole city to change its keys.
+!end
+:done
+HEARTBEAT: Somebody said "hat, nine thousand letters" this morning. I just looked at them.
+
+== cache_a
+CACHE: I've got what you want right here. Is it the RIGHT version? ... Look, there are two hard problems, and I'm one of them.
+
+== maxage
+MAX-AGE: See the number on my forehead? When that hits zero, I'm out of here. They'll go and fetch another one exactly like me.
+TRACE: And if nothing's changed?
+MAX-AGE: Then they stamp me "304, not modified" and I get to live it all again.
+
+== postmaster
+!if s>=13 after
+!if item:letter letter
+POSTMASTER: Root's mailbox. Four thousand and twelve unread. I keep pushing them in. They keep going in. I don't ask where.
+!end
+:letter
+!give letter -1
+!set letter_ok
+POSTMASTER: From TCP? It'll be a receipt. ... It is a receipt. It's a receipt for the last receipt.
+POSTMASTER: Tell him it arrived. He worries.
+!end
+:after
+POSTMASTER: Somebody opened root's mailbox. I heard them say a word I won't repeat. Then they read every single one.
+
+== mailer
+!if spam_done done
+MAILER-DAEMON: Hi. This is the mailer daemon. I'm afraid I wasn't able to deliver your message. This is a permanent error. I've given up. Sorry it didn't work out.
+TRACE: I didn't send a message.
+MAILER-DAEMON: Nobody did! It's the sorting room. It's full of THEM, and they put YOUR name on the back, so I send it all back to YOU.
+!set spam_known
+?
+- I'll clear them out. -> yes
+- Mark it as read. -> no
+:yes
+MAILER-DAEMON: Up past the shelves. Don't click on anything.
+!end
+:no
+MAILER-DAEMON: That's what root said.
+!end
+:done
+MAILER-DAEMON: Everything's going out. Everything's arriving. I don't know who I am any more.
+
+== spam
+!if spam_done calm
+!if spam_known go
+SPAM: DEAR SIR OR MADAM. URGENT. RE: RE: RE: YOUR INHERITANCE.
+!end
+:go
+SPAM: CONGRATULATIONS TRACE. YOU HAVE BEEN PRE-APPROVED.
+TRACE: For what?
+SPAM: UNSUBSCRIBE.
+!battle spam
+!set spam_done
+!tokens 45
+!give hotfix 3
+!sfx join
+* I set up three checks on the door. Are you allowed to post from there, is that your real signature, and what do we do if it isn't. Most of the room left on its own.
+!end
+:calm
+* The sorting room. Four sacks, all of them addressed to people, from people.
+
+== ledger
+!if penny_done fine
+!if penny_ok hint
+LEDGER: Append only. If I make a mistake I don't rub it out, I write down that I was wrong. You'd be surprised how few people can do that.
+!if penny_known look
+!end
+:look
+TRACE: COBOL's a penny short. Every night.
+LEDGER: Every payment's here. Ten, twenty. Ten, twenty. I only write them down. It's the new calculator upstairs that adds them up. Look at its total.
+* "0.1 + 0.2 = 0.30000000000000004". It wasn't theft. It was binary. You can't write a tenth in binary, any more than you can write a third in decimals.
+!set penny_ok
+!end
+:hint
+LEDGER: Go on, tell her. I'll write down that you did.
+!end
+:fine
+LEDGER: "Corrected: thirty is thirty." It's my favourite line in the whole book.
+
+== merkle
+MERKLE: Every page has the last page's fingerprint on it. Change one old number and every fingerprint after it comes out wrong.
+!if s>=8 dark
+!end
+:dark
+MERKLE: Somebody offered to "tidy up" last year. I showed him the fingerprints. He was very polite and he never came back.
+
+== press
+PRESS: We print the crontabs. "At 04:05 on Sunday." Do you know how many people get the stars in the wrong order? We've got one job out there that runs every minute of the third of March.
+
+== anacron
+ANACRON: CRON says if you miss it, you've missed it. I say, you were asleep, it's all right, we'll do it now. Same job. Better manners.
+
+# ---------------------------------------------------------------- INSIDE: /dev AND /opt
+== random_guard
+URANDOM: I'm URANDOM. My brother used to block the door until things got random enough. I don't block anything.
+
+== opt_a
+VENDOR: I'm proprietary. I could tell you what I do, but there's a form.
+
+== license
+LICENSE: You have agreed to me.
+TRACE: I've never seen you before.
+LICENSE: You walked in. Section nine: walking in.
+
+== tty_a
+TTY: They used to come and sit with me. Real people, with fingers. Now it's all remote.
+
+== baud
+BAUD: Kids today. Gigabits. In my day you could read a letter faster than it arrived. Kkkkkssshhh-beeedong-beeedong. That was a love song, that.
+
+== cdrom
+CDROM: Forty-eight times speed! Do you want to hear me spin up? The whole street used to hear me spin up!
+CDROM: Mind the turntable. Something came in on a disc years ago and started itself. It's never stopped.
+
+== floppy
+FLOPPY: One point four four megabytes. That's all I ever was. And now I'm on every button in the world.
+TRACE: You're the save icon.
+FLOPPY: The kids think somebody 3D-printed it.
+!save
+
+# ---------------------------------------------------------------- INSIDE: THE PORTS
+== ssh_guard
+SSH: Whisper it. Everything's a whisper at port 22.
+SSH: The authenticity of this visitor can't be established. Are you sure you want to continue? ... You said yes. Everyone says yes. Nobody ever checks the fingerprint.
+
+== telnet
+TELNET: I used to run this dock! PORT TWENTY-THREE! I SAY EVERYTHING OUT LOUD! MY PASSWORD IS "PASSWORD"!
+SSH: Shhhh.
+
+== http
+TEAPOT: Four hundred and eighteen. I'm a teapot.
+* I checked. He's right. It's in the standard.
+
+== referer
+REFERER: It's spelled wrong. My name. There's meant to be another R. Somebody typed it in 1996, and by the time anybody noticed, it was load-bearing.
+
+== wellknown
+!if cert_done old
+!if acme_ok old
+* A notice board by the door. The label says "/.well-known/".
+!if cert_known put
+!end
+:put
+* I pinned CERT's token to the board, where anybody could read it. That's the point. Only somebody who runs the place could have put it there.
+!set acme_ok
+!sfx clue
+!end
+:old
+* CERT's token is still pinned to the board. Somebody's drawn a moustache on it.
+
+== cert
+!if cert_done done
+!if acme_ok ok
+!if cert_known again
+CERT: Don't look at me. I'm expired.
+TRACE: Since when?
+CERT: Midnight. Ninety days, they give you. Somebody was going to automate it. Now every visitor gets a big red page about how I might be trying to steal from them.
+CERT: To renew, I've got to prove this place is really ours. They give me a token, and it has to be on show next door, at port 80. And I can't leave the desk.
+?
+- Give me the token. -> yes
+- Have you tried not expiring? -> no
+:no
+CERT: I'll tell you what I tell everyone. It was in somebody's calendar.
+!goto ask
+:ask
+?
+- Give me the token. -> yes
+- Good luck. -> end
+:yes
+!set cert_known
+CERT: Pin it to the board in port 80. It has to be the one marked "well-known". Don't ask me who knows it.
+!end
+:again
+CERT: Port 80, the "well-known" board. I'll be here, frightening people.
+!end
+:ok
+CERT: They came, they looked, they saw it! I'm good for ninety more days!
+!set cert_done
+!tokens 40
+!give rollback 1
+!sfx join
+* Half the outages in this city are somebody forgetting a birthday. I wrote the next one on the wall for her. In big letters.
+!end
+:done
+CERT: Green padlock. Look at it. LOOK at it.
+
+== bleeder
+!if bleed_ok gone
+!if heart_known go
+BLEEDER: Just checking you're alive. Hat? ... Never mind. Not you.
+!end
+:go
+TRACE: "Hat." Sixty-four thousand letters.
+BLEEDER: It's not a crime to ask. She just KEEPS GIVING.
+TRACE: How much have you got?
+BLEEDER: Everybody.
+!battle bleeder
+!set bleed_ok
+!sfx clue
+* He dropped a sack of other people's secrets and went through the wall. The hole's still in LIBSSL, though. Somebody has to teach HEARTBEAT to count.
+!end
+:gone
+* A chair, still warm. On the desk somebody had written "hat" four thousand times.
+
+== hsts
+HSTS: You came in through port 80, didn't you? Don't do that. You've been here once, so from now on you come straight here. I'll remember. For a year.
+
+== docker
+DOCKER: Works on my machine.
+TRACE: This is your machine.
+DOCKER: Then I don't know what to tell you.
+
+== nat
+NAT: I speak for everyone behind me. There are two hundred and fifty-four of them and we've got one coat.
+
+== private
+10.0.0.7: Outside, nobody knows I exist. I'm on every network in the world, and I'm not on any of them.
+TRACE: There's another one of you in the next city.
+10.0.0.7: There's another one of me in every city. We never write.
+
+== bgp
+BGP: All routes, all destinations! How do I know the way? The neighbours told me. How do they know? Their neighbours told them.
+TRACE: And if one of them's lying?
+BGP: Then for about forty minutes the whole world goes to Pakistan to watch videos.
+* It happened. In 2008. Look it up.
+
+== ttl
+TTL: I had sixty-four when I left home. Every door I go through, somebody takes one off me. I'm on three.
+TRACE: What happens at zero?
+TTL: They drop me, and somebody sends my mother a note.
+
+== traceroute
+TRACEROUTE: TRACE! It's me! Cousin TRACEROUTE! I walk one step and shout, then two steps and shout, and I write down who shouts back.
+TRACE: Subtle as ever.
+TRACEROUTE: Star, star, star. That's you, that is. That's you at family parties.

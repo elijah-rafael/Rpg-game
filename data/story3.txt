@@ -52,32 +52,6 @@ SYSLOG: I'm not allowed to shout any more. Everything's been set to "debug". Nob
 :e
 SYSLOG: SEVERITY: EMERGENCY! Oh, I've MISSED this! Read all about it!
 
-== man
-!if man_tip more
-!set man_tip
-MAN: MAN(1). NAME: man, an old fella on a bench. SYNOPSIS: man [-k] [topic]. DESCRIPTION: Everybody's meant to read me first. Nobody does.
-!hint Match the beat. Attacks land on the beat of the music, and a streak of good hits raises your CLOCK multiplier.
-!end
-:more
-MAN: What would you like to look up?
-?
-- fighting -> fight
-- blocking -> block
-- pipes -> pipes
-- the city -> city
-- Nothing, thanks -> end
-:fight
-MAN: PING echoes if you tap as it lands. It bounces off anything with a firewall. BREAKPOINT hits harder: count the ticks, tap on the fourth. It can't catch a floating, asynchronous sort of enemy.
-!end
-:block
-MAN: Enemies glow blue for you and amber for your friend. Tap as the hit lands. Close is a block. Exact is a counter. If it says HOLD, keep your finger down until it passes.
-!end
-:pipes
-MAN: The output of one goes into the input of the next. Follow the taps. It costs Cycles: that's your energy for team moves, the CYC bar on your card. Rest or Java gives them back.
-!end
-:city
-MAN: Kernel's north. Ports are south. /var keeps things, /tmp doesn't. And the Heap is where you put something when you've got no idea how big it's going to get.
-
 == lorem
 LOREM: Lorem ipsum dolor sit amet!
 !if temp t
@@ -87,15 +61,6 @@ LOREM: Lorem ipsum dolor sit amet!
 TEMP: He says he loves the architecture!
 TRACE: Does he?
 TEMP: I'm at sixty percent.
-
-== cobol
-COBOL: IDENTIFICATION DIVISION. That means hello, dear.
-TRACE: You've been here a while.
-COBOL: Nineteen fifty-nine. I do the payroll. Every few years a young person comes in to replace me. I make them tea. They go away again, quite pale.
-!if s>=5 more
-!end
-:more
-COBOL: That white boy offered to modernise me. I said, dear, do you know what happens on the last Friday of the month if I stop? He ran a projection. He was very polite after that.
 
 == todo_plaza
 FIXME: Don't mind me. I'm load-bearing.
@@ -148,9 +113,6 @@ TRACE: ... I'm not telling anyone about this.
 !end
 :sq
 TRACE: So this is where all my best lines are going.
-
-== random_guard
-URANDOM: I'm URANDOM. My brother blocks the door. I don't block anything.
 
 == dice
 RANDOM: Welcome to /dev/random, home of true chance. No patterns, no favourites, no seed. Ten tokens a throw.
@@ -271,9 +233,6 @@ PHILOSOPHER: Me? The other hand first? But then the cycle is... broken. But then
 PHILOSOPHER: Sixty years. The noodles were still warm. I have so many questions about the noodles.
 
 # ---------------------------------------------------------------- SIDE JOB: VI
-== vi_door_note
-* Somebody is knocking on the inside of the glass.
-
 == vi
 !if vi_done done
 NEWBIE: Oh thank the kernel. A person. I only came in to change one line.
@@ -385,20 +344,6 @@ UDP: Package for you, or not, I don't know, doesn't matter, bye!
 !give hotfix 1
 * He'd thrown a Hotfix at me from across the street. Most of it arrived.
 
-== postmaster
-!if s>=13 after
-!if item:letter letter
-POSTMASTER: Root's mailbox. Four thousand and twelve unread. I keep pushing them in. They keep going in. I don't ask where.
-!end
-:letter
-!give letter -1
-!set letter_ok
-POSTMASTER: From TCP? It'll be a receipt. ... It is a receipt. It's a receipt for the last receipt.
-POSTMASTER: Tell him it arrived. He worries.
-!end
-:after
-POSTMASTER: Somebody opened root's mailbox. I heard them say a word I won't repeat. Then they read every single one.
-
 # ---------------------------------------------------------------- SIDE JOB: PRINTER
 == lp0
 !if lp_done done
@@ -464,56 +409,6 @@ PARITY: Twenty. All of them. I can finally tell if something's wrong. ... Nothin
 PARITY: Even. Even. Even. Lovely.
 
 # ---------------------------------------------------------------- /tmp
-== tmp_kid
-TEMPFILE: My mum's called tmp.aX93kQ. I'm called tmp.aX93kR. It's a family name.
-
-== tmp_old
-!if s>=9 dark
-TMPWATCH: Ten days. That's the rule here. If nobody's touched you in ten days, I'm meant to move you along.
-TMPWATCH: So I go round and give everyone a little tap. Every nine days. Don't tell anyone.
-!end
-:dark
-TMPWATCH: Half my round's gone dark. I tapped where the Wilsons live and my hand came back with somebody else's address on it.
-
-== socket
-SOCKET: I'm listening. That's not a figure of speech.
-
-== pawn
-PAWN: We buy pointers. Used, unused. No dangling ones, no refunds.
-!shop pawn
-
-== pipe_seller
-TEE: Pipes! Get your pipes! I'd sell you one and keep a copy for myself!
-!shop market
-
-== grep
-GREP: You want something found, you tell me EXACTLY what it is. I'm good. I'm not a mind reader.
-!if s=1 h1
-!if s=2 h2
-!if s=3 h3
-!if s=5 h5
-!if s=6 h6
-!if s=10 h10
-GREP: No matches. That's not nothing. That's a result.
-!end
-:h1
-GREP: Pattern: "core dump". One match. West, in /tmp, orange sign.
-!end
-:h2
-GREP: Pattern: "schedule". One match. Big round tower, middle of the plaza. You can't miss it, it won't let you.
-!end
-:h3
-GREP: Pattern: "log". Four hundred million matches. All in /var. Take the tram.
-!end
-:h5
-GREP: Pattern: "port 22". South-west corner of the docks. Talk to TABLES outside the container yard first.
-!end
-:h6
-GREP: Pattern: "garbage". The big plant in the middle of the Heap. The fella outside it is not garbage. Don't call him garbage.
-!end
-:h10
-GREP: Pattern: "friend". Three matches. INIT, at his hall. CRON, in the tower. And one in the Heap that I'd put in quotes.
-
 == apt_shop
 !if s>=13 after
 APT: Reading package lists... Done. Building dependency tree... Done. What do you need?
@@ -558,27 +453,8 @@ PHISHER: Take this and don't tell the others.
 :again
 PHISHER: Nothing's biting. You've ruined me.
 
-== nat
-NAT: I speak for everyone behind me. There are two hundred and fifty-four of them and we've got one coat.
-
-== ssh_guard
-SSH: Whisper it. Everything's a whisper at port 22.
-SSH: The authenticity of this square can't be established. Are you sure you want to continue? ... You said yes. Everyone says yes. Nobody ever checks the fingerprint.
-
-== telnet
-TELNET: I used to run this dock! PORT TWENTY-THREE! I SAY EVERYTHING OUT LOUD! MY PASSWORD IS "PASSWORD"!
-
-== docker
-DOCKER: Works on my machine.
-TRACE: This is your machine.
-DOCKER: Then I don't know what to tell you.
-
 == beacon
 BEACON: Every hundred milliseconds. "I'm here. I'm here. I'm here." It isn't a conversation. It's just nice for the ships to know.
-
-== http
-TEAPOT: Four hundred and eighteen. I'm a teapot.
-* I checked. He's right. It's in the standard.
 
 # ---------------------------------------------------------------- HEAP
 == malloc
@@ -610,22 +486,7 @@ README: Nobody's come round in ages. I've got a whole section on "Getting Starte
 !tokens 12
 README: You're actually reading me? All the way down? Here. Take something. Nobody ever gets this far.
 
-== opt_a
-VENDOR: I'm proprietary. I could tell you what I do, but there's a form.
-
-== tty_a
-TTY: They used to come and sit with me. Real people, with fingers. Now it's all remote.
-
 # ---------------------------------------------------------------- VAR
-== cache_a
-CACHE: I've got what you want right here. Is it the RIGHT version? ... Look, there are two hard problems, and I'm one of them.
-
-== press
-PRESS: We print the crontabs. "At 04:05 on Sunday." Do you know how many people get the stars in the wrong order? We've got one job out there that runs every minute of the third of March.
-
-== ledger
-LEDGER: Append only. If I make a mistake I don't rub it out, I write down that I was wrong. You'd be surprised how few people can do that.
-
 == swap_desk
 SWAPPINESS: Welcome to the Swap Hotel. You get paged out, you sleep on the disk, you get paged back in when somebody wants you. Six tokens.
 ?
