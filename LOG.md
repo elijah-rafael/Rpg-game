@@ -69,3 +69,10 @@
 ## Motorway corners and a new icon (1.5.0)
 - The motorway round the map now has square 90 degree corners. Each lane is its own path: straight, a tight turn, straight again. Before, cars followed a wide polygon arc and jerked at each of its segments. Both axles are placed on the lane, so trucks swing round. Cars ease off before the corner. Lanes are a little wider apart.
 - Icon: a neon fedora on a pointer that dangles over an empty dashed slot, with the city behind. It replaces the hero's square. Three ideas were drawn; this one stayed readable at 36 px. Sources are the SVGs in `tools/icon/`, rendered by `tools/icon/render.js`. Everything that matters is inside the part Android never crops. There is a one-colour version for phones with themed icons.
+
+## Final checks for 1.5.0
+- 240 full games on the final game code (seeds 1001 to 1240): 239 finished, about 40 minutes of game time each, about 5,200 fights, no bugs reported. Before that, about 140 warm-up games found the bugs listed above.
+- Seed 1055 crashed once inside the engine (`malloc(): smallbin double linked list corrupted`). The same seed then finished 4 of 4 times, and a fifth time under valgrind with no invalid reads or writes. A sound stress test (about 250,000 plays and music changes) also survived. Cause unknown.
+- Three seeds stood next to a spot they could not stand on and searched for a path forever. That was the tester, not the game; it now gives up on such spots.
+- Balance after softening three bosses (2 fights each, 23 encounters, good timing): reading the enemy 94 turns, pipes then PING 137, only BREAK 172, only PING 185, GUESS 192, best number on the buttons 93.
+- Touch (three screen shapes), combat, save and reach tests pass. Not run on a real phone.

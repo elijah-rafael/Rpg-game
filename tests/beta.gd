@@ -582,6 +582,10 @@ func _roam(dt: float) -> void:
 		path = _solve(w, pl, g, 12.0 if want == null else (66.0 if arrive_t == 0 else 40.0))
 		if path.is_empty():
 			path = _solve(w, pl, g, 96.0)
+			if want == null and path.size() == 1:
+				target = null      # as close to that spot as anyone can stand
+				path = []
+				return
 		if path.is_empty():
 			_blocked(w, pl, g)
 			return
