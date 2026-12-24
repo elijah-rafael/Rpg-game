@@ -76,7 +76,44 @@ func _ready() -> void:
 				b.queue_free()
 				M.world.visible = true
 				M.hud.visible = true
+			"screen":
+				M.fader.color.a = 0
+				M.screens.open(k[1], {"id": "apt", "here": "/tmp", "story": false, "text": "Start a new case?", "sub": "This replaces your saved one.", "yes": "Start over", "no": "Keep it"})
+				if k[1] == "term":
+					M.screens.play_terminal("Everything is not fine. Please wake up.")
+					await get_tree().create_timer(22).timeout
+				await get_tree().create_timer(.4).timeout
+				await snap(a)
+				M.screens.visible = false
+			"result":
+				M.fader.color.a = 0
+				for mode in ["result", "levelup", "spin"]:
+					var b := Battle.new()
+					M._layer(7).add_child(b)
+					b.start("tmp1", "")
+					b.over = true
+					b.result = {"xp": 24, "tok": 11, "drop": "java", "ups": []}
+					b.stats = {"perfect": 6, "good": 2, "miss": 0}
+					b.roul = {"p": "trace", "stat": "pow", "n": 2, "stop": false}
+					b.menu = mode
+					await get_tree().create_timer(.9).timeout
+					await snap("result_" + mode)
+					b.queue_free()
+			"pick":
+				M.dlg.run(k[1])
+				for i in 60:
+					await get_tree().process_frame
+					if M.dlg.mode == "say":
+						M.dlg.shown = 999
+						M.dlg.line_t = 1
+						M.dlg.tap_empty(Vector2.ZERO)
+				await get_tree().create_timer(.4).timeout
+				await snap(a)
+				M.dlg.active = false
+				M.dlg.visible = false
 			"menu":
+				if M.world:
+					M.world.busy = false
 				M.open_menu()
 				G.clues = Data.CLUES.keys().slice(0, 7)
 				G.flag_gear = Data.FLAGS.keys()

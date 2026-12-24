@@ -21,7 +21,7 @@ var pos := Vector2.ZERO
 var playtime := 0.0
 var bits := 0              # parity bits found, lifetime
 var beaten := {}
-var settings := {"music": 0.8, "sfx": 0.9, "cues": true, "offset": 0.03, "shake": true, "assist": false}
+var settings := {"music": 0.8, "sfx": 0.8, "cues": true, "offset": 0.03, "shake": true, "assist": false}
 var testing := false       # set by the automated playthrough
 var main
 var font: Font

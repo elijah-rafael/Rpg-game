@@ -47,9 +47,10 @@ func _ready() -> void:
 	fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer(20).add_child(fader)
 	card = Ui.new()
-	card.set_process_input(false)
 	card.draw.connect(_draw_card)
 	_layer(21).add_child(card)
+	# after add_child: becoming ready switches input back on, and this layer would eat every tap
+	card.set_process_input(false)
 	hud.visible = false
 	weather.visible = false
 	if not G.testing:
@@ -191,6 +192,7 @@ func go(id: String, at) -> void:
 
 func _swap(id: String, at) -> void:
 	var busy_was := world.busy if world else false
+	hud.place_t = 0
 	if world and world.id == id and id == "city":
 		world.place(at)
 	else:
@@ -360,6 +362,11 @@ func begin(loaded: bool) -> void:
 	_swap(G.map, at)
 	if loaded:
 		fade(0, .6)
+		if G.stage >= 13 and not G.flags.has("compacted"):
+			# the game was closed during the ending: play it again rather than lose it
+			world.busy = true
+			await dlg.run("resume_ending")
+			world.busy = false
 		return
 	world.busy = true
 	await dlg.run("intro")

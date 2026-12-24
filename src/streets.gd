@@ -44,7 +44,7 @@ func _draw() -> void:
 	draw_rect(Rect2(1296, 486, 548, 218), Color(City.CYAN, .18), false, 8)
 	for i in range(1, 5):
 		draw_line(Vector2(1310, 500 + i * 38), Vector2(1830, 500 + i * 38), Color(1, 1, 1, .10), 2)
-	Art.text(self, G.disp, Vector2(1570, 488), "CONNECTION POOL  /  max 100", 18, Color(City.CYAN, .85), 1)
+	Art.text(self, G.disp, Vector2(1570, 768), "CONNECTION POOL  /  max 100", 18, Color(City.CYAN, .85), 1)
 	# docks
 	draw_rect(Rect2(2230, 3395, 3190, 330), Color(.058, .064, .084))
 	for x in range(2260, 5420, 80):

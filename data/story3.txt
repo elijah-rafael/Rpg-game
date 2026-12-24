@@ -695,3 +695,6 @@ TEMP: He's looking at us. No, he's looking at everyone. It's sort of worse.
 
 == flavor_bad
 * A bad sector. The street just isn't. There's a clean, square hole in the world, and the rain goes in and doesn't land.
+
+== resume_ending
+!ending

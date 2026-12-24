@@ -22,6 +22,7 @@ var todo: Array = []
 var picks := {}
 var log_b := {}
 var was_btl := false
+var edit := false  # take the "edit the objective" ending
 var btl_t := 0.0
 var hp0 := 0
 var idle := 0.0
@@ -30,7 +31,8 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	seed(int(a[0]))
 	skill = float(a[1])
-	side = a.size() > 2
+	side = a.has("side")
+	edit = a.has("edit")
 	G.testing = true
 	M = load("res://main.tscn").instantiate()
 	add_child(M)
@@ -77,11 +79,20 @@ func _process(dt: float) -> void:
 			was_btl = true
 			fights += 1
 			btl_t = t
-			hp0 = G.party.trace.hp
+			hp0 = 100
+			log_b = {}
+		var hp := 0
+		var mh := 0
+		for p in M.btl.heroes:
+			hp += G.party[p].hp
+			mh += G.party[p].mhp
+		hp0 = mini(hp0, 100 * hp / mh)
+		log_b = {"enc": M.btl.enc_id, "boss": M.btl.is_boss, "rounds": M.btl.rounds, "st": M.btl.stats}
 		_fight(M.btl)
 		return
 	if was_btl:
 		was_btl = false
+		print("      %-15s rounds %d  %3.0fs  party low %d%%  %s" % [log_b.enc, log_b.rounds, t - btl_t, hp0, log_b.st])
 	if M.dlg.active:
 		if M.dlg.mode == "say":
 			M.dlg.shown = 9999
@@ -90,6 +101,10 @@ func _process(dt: float) -> void:
 		elif M.dlg.mode == "pick":
 			var n: int = M.dlg.choices.size()
 			var key: String = M.dlg.choices[0][0]
+			if edit and key.begins_with("kill -9"):
+				print("      ending: ", M.dlg.choices[1][0])
+				M.dlg.pick(1)
+				return
 			picks[key] = int(picks.get(key, -1)) + 1
 			M.dlg.pick((n - 1 - picks[key] % n) if key.begins_with("Throw") or key.begins_with("Drop") else picks[key] % n)
 		return
@@ -220,6 +235,7 @@ func _roam(dt: float) -> void:
 		if not todo.is_empty() and todo[0][0] == w.id and G.stage >= 1:
 			print("   side: ", todo[0])
 			todo.pop_front()
+			stage_t = 0
 		w.interact(tg[1])
 		return
 	if g != goal or path.is_empty():

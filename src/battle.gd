@@ -46,11 +46,15 @@ var bub_say := ""
 var bub_t := 0.0
 var bub_foe: Dictionary = {}
 var roul := {}
+var tutor := false
+var first_duo := false
 
 # ------------------------------------------------------------------ set-up
 
 func start(enc: String, how: String, pick := -1) -> void:
 	enc_id = enc
+	tutor = enc == "scrubber_first"
+	first_duo = G.has_temp and not G.flags.has("tut_duo")
 	is_boss = Data.BOSSES.has(enc)
 	var pool: Array = Data.ENC[enc]
 	var names: Array = pool[pick] if pick >= 0 else pool[randi() % pool.size()]
@@ -91,10 +95,16 @@ func alive_heroes() -> Array:
 
 func _process(dt: float) -> void:
 	super(dt)
+	if tutor and not G.testing:
+		# the first fight slows down around each press, like training wheels
+		for c in cues:
+			if c.res == "" and absf(c.b - beat) < .55 and not c.feint:
+				dt *= .42
+				break
 	clock += dt
 	var spb := 60.0 / bpm
 	var mp := Snd.music_pos()
-	if mp >= 0 and not G.testing:
+	if mp >= 0 and not G.testing and not tutor:
 		var diff := fposmod(mp - clock + spb / 2, spb) - spb / 2
 		clock += diff * minf(1, dt * 2.5)
 	beat = clock / spb
@@ -279,7 +289,7 @@ func hurt_hero(p: String, f: Dictionary, m: float, r: String) -> void:
 		dry = false
 		pop(at(p) + Vector2(0, -30), "--dry-run: 0", Color("a0ffd0"), 24)
 		return
-	var n := dmg_calc(f.d.pow, G.stat(p, "def"), m * (.7 if G.settings.assist else 1.0))
+	var n := dmg_calc(f.d.pow, G.stat(p, "def"), m * (.85 if G.settings.assist else 1.4))
 	G.party[p].hp = maxi(0, G.party[p].hp - n)
 	heroes[p].hurt = 1.0
 	shake = maxf(shake, 12 if r == "miss" else 4)
@@ -739,6 +749,8 @@ func _hit_cb(r: String, f: Dictionary, w: String, a: Array, rec: Dictionary, ln:
 
 func _win() -> void:
 	over = true
+	if first_duo:
+		G.flags["tut_duo"] = true
 	set_banner("exit 0", 2)
 	var xp := 0
 	var tok := 0
@@ -918,6 +930,8 @@ func _draw() -> void:
 	if menu == "":
 		for p in heroes:
 			_button(p)
+	if tutor or first_duo:
+		_tutor(v)
 	if flash_a > 0:
 		draw_rect(Rect2(Vector2.ZERO, v), Color(.75, .88, 1, flash_a * .8))
 
@@ -1101,6 +1115,29 @@ func _cue(c: Dictionary) -> void:
 		Art.text(self, G.disp, p + Vector2(0, -74), "HOLD", 24, Color.WHITE, 1)
 	elif c.len > 0 and k < 1.5:
 		Art.text(self, G.disp, p + Vector2(0, -74), "HOLD", 24, Color(1, 1, 1, .7), 1)
+
+func _tutor(v: Vector2) -> void:
+	var s := ""
+	if not atk.is_empty():
+		s = "The enemy glows in the colour it is aiming at. Tap that button as the ring closes: close blocks, exact counters." if first_duo else "Incoming. Tap the blue button as the big ring meets the small one: close blocks, exact counters."
+	elif menu == "cmd":
+		s = "Left button is TRACE, right button is TEMP, always. PIPES use you both." if first_duo else "Your move. PING hits twice if you tap as it lands. BREAK hits hard if you tap on the fourth tick."
+	elif act.get("k", "") == "ping":
+		s = "Tap when the ring closes on the target."
+	elif act.get("k", "") == "break":
+		s = "Three ticks to count you in. Tap on the fourth."
+	elif act.get("k", "") == "prompt":
+		s = "Tap the amber button as each token lands."
+	elif act.get("k", "") == "guess":
+		s = "Tap the amber button when the needle is far right."
+	if s == "" or over:
+		return
+	var w := minf(700, v.x - 420)
+	var h := G.font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 19).y
+	var r := Rect2((v.x - w) / 2, v.y - (h + 26) - (150 if menu == "cmd" else 24), w, h + 24)
+	draw_rect(r, Color(.03, .05, .09, .9))
+	draw_rect(r, Color(Art.BLUE, .55), false, 1.5)
+	draw_multiline_string(G.font, r.position + Vector2(20, 30), s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 19, -1, Color(.86, .94, 1))
 
 func _button(w: String) -> void:
 	var p := btn_pos(w)

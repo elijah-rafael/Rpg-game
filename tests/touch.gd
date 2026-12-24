@@ -1,0 +1,155 @@
+extends Node
+# Plays the opening with nothing but touch events, the way a phone sends them.
+# Starts a new game, so it replaces user://save.json: only run it on a test machine.
+# xvfb-run godot --path . --resolution 1600x720 res://tests/touch.tscn -- OUT_DIR
+
+var M: Node
+var out := ""
+var fails := 0
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	out = a[0] if a.size() else ""
+	if FileAccess.file_exists("user://save.json"):
+		DirAccess.remove_absolute("user://save.json")
+	M = load("res://main.tscn").instantiate()
+	add_child(M)
+	await _go()
+	print("TOUCH TEST ", "ok" if fails == 0 else "%d problems" % fails)
+	get_tree().quit(fails)
+
+func wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+func touch(p: Vector2, on: bool, i := 0) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.pressed = on
+	e.position = get_viewport().get_screen_transform() * p
+	Input.parse_input_event(e)
+
+func drag(p: Vector2, rel: Vector2, i := 0) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = i
+	e.position = get_viewport().get_screen_transform() * p
+	e.relative = rel
+	Input.parse_input_event(e)
+
+func tap(p: Vector2) -> void:
+	touch(p, true)
+	await wait(.05)
+	touch(p, false)
+	await wait(.05)
+
+func check(ok: bool, what: String) -> void:
+	print("ok   " if ok else "FAIL ", what)
+	if not ok:
+		fails += 1
+
+func snap(n: String) -> void:
+	if out != "":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out + "/touch_" + n + ".png")
+
+# taps through dialogue, always taking the first choice
+func talk(limit := 60.0) -> void:
+	var end := Time.get_ticks_msec() + limit * 1000
+	while M.dlg.active and M.btl == null and Time.get_ticks_msec() < end:
+		if M.dlg.mode == "pick" and not M.dlg.hits.is_empty():
+			await tap(M.dlg.hits[0][0].get_center())
+		else:
+			await tap(get_viewport().get_visible_rect().size / 2)
+		await wait(.05)
+
+func _go() -> void:
+	var v := get_viewport().get_visible_rect().size
+	await wait(1.0)
+	await tap(M.screens.hits[0][0].get_center())
+	await wait(2.0)
+	check(M.world != null, "New case starts the game")
+	await talk()
+	await wait(.5)
+	check(not M.world.busy, "the intro ends and hands over control")
+	await snap("start")
+	var p0: Vector2 = M.world.player.position
+	for dir in [Vector2.RIGHT, Vector2.UP, Vector2.LEFT, Vector2.DOWN]:
+		var o := Vector2(v.x * .3, v.y * .6)
+		touch(o, true)
+		for i in 10:
+			drag(o + dir * i * 9, dir * 9)
+			await get_tree().process_frame
+		await wait(.4)
+		if dir == Vector2.RIGHT:
+			await snap("stick")
+		touch(o + dir * 90, false)
+		await wait(.1)
+		if M.dlg.active:
+			await talk()
+	var e = null
+	for x in M.world.ents:
+		if x.d.t == "npc" and x.visible and x.position.distance_to(p0) < 900:
+			e = x
+			break
+	check(M.hud.stick_id < 0 and M.world.move == Vector2.ZERO, "lifting the thumb stops the hero")
+	var p1: Vector2 = M.world.player.position
+	touch(Vector2(300, 400), true)
+	drag(Vector2(380, 400), Vector2(80, 0))
+	await wait(.3)
+	drag(Vector2(220, 400), Vector2(-160, 0))
+	await wait(.15)
+	touch(Vector2(220, 400), false)
+	await wait(.1)
+	check(M.world.player.position != p1, "the pad moves the hero")
+	check(e != null, "somebody is near the start")
+	if e:
+		M.world.player.position = e.position + Vector2(0, 70)
+		await wait(.6)
+		check(M.world.near != null, "a speech bubble appears")
+		await snap("bubble")
+		await tap(M.hud.bubble.get_center())
+		await wait(.3)
+		check(M.dlg.active or M.btl != null, "tapping the bubble talks")
+		await talk()
+		await wait(.4)
+	if M.btl == null:
+		await tap(M.hud.hits[0][0].get_center())
+		await wait(.4)
+		check(M.menu != null, "the case file opens")
+		if M.menu:
+			await tap(Vector2(v.x * .5, 45))
+			await wait(.2)
+			M.menu.close()
+			await wait(.3)
+		M.battle("tmp1", "", -1)
+		await wait(1.2)
+	# fight it by touch: ping, then press on every cue
+	var b = M.btl
+	check(b != null, "a fight starts")
+	var end := Time.get_ticks_msec() + 150000
+	var done := {}
+	var shot := false
+	while M.btl != null and is_instance_valid(b) and Time.get_ticks_msec() < end:
+		if M.screens.visible:
+			check(false, "lost the fight")
+			break
+		if b.menu != "":
+			if not b.hits.is_empty() and b.menu != "target":
+				await tap(b.hits[0][0].get_center())
+			elif b.menu == "target" and not b.alive_foes().is_empty():
+				await tap(b.at(b.alive_foes()[0]))
+			else:
+				await tap(v / 2)
+			await wait(.15)
+		else:
+			for c in b.cues:
+				if c.res == "" and not done.has(c) and absf(c.b - b.beat) < .07 and not c.feint:
+					touch(Vector2(120 if c.who == "trace" else v.x - 120, v.y - 110), true, 1)
+					await get_tree().process_frame
+					touch(Vector2(120 if c.who == "trace" else v.x - 120, v.y - 110), false, 1)
+					if not shot:
+						shot = true
+						await snap("hit")
+					break
+			await get_tree().process_frame
+	print("     fight stats: ", b.stats if is_instance_valid(b) else {})
+	check(M.btl == null, "the fight finishes by touch")
