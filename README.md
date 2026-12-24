@@ -15,7 +15,7 @@ Fonts: JetBrains Mono and Oxanium, SIL Open Font License (see `assets/fonts/OFL.
 
 ## Build and test
 
-The signed APK is on the [Releases page](https://github.com/elijah-rafael/Rpg-game/releases). To build it: `tools/build_apk.sh` (needs the signing key, which is not in this repository).
+To build the signed APK: `tools/build_apk.sh` (needs the signing key, which is not in this repository).
 
 ```
 godot --headless --path . --import
