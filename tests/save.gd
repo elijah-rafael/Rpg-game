@@ -4,7 +4,7 @@ extends Node
 # godot --headless --fixed-fps 60 --path . res://tests/save.tscn
 
 func state() -> String:
-	return JSON.stringify([G.stage, G.flags, G.items, G.clues, G.flag_gear, G.equipped, G.tokens, G.party, G.has_temp, G.map, [G.pos.x, G.pos.y], G.bits, G.beaten], "", true)
+	return JSON.stringify([G.stage, G.flags, G.items, G.clues, G.flag_gear, G.equipped, G.tokens, G.party, G.has_temp, G.map, [G.pos.x, G.pos.y], G.bits, G.beaten, G.follow, G.case_order, G.case_seen], "", true)
 
 func _ready() -> void:
 	G.testing = true
@@ -20,6 +20,12 @@ func _ready() -> void:
 		G.flag_gear = ["polite"]
 		G.equipped = ["polite"]
 		G.bits = 21
+		if c[0] > 2:
+			G.flags["phil_known"] = true
+			G.flags["tcp_job"] = true
+			G.follow = "phil"
+			G.case_order = ["tcp", "phil"]
+			G.case_seen = {"tcp": "open 0"}
 		if c[1] != "city":
 			G.pos = Vector2(300, 300)
 		G.party.trace.hp = 11

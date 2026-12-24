@@ -134,7 +134,8 @@ func _draw() -> void:
 	var free: bool = not w.busy
 	if free:
 		# objective
-		var g: String = Data.GOALS[G.stage][0]
+		var on := Cases.following()
+		var g := Cases.now(on)
 		if w.in_alley():
 			g = "Before you leave the alley:"
 			for j in jobs():
@@ -143,7 +144,7 @@ func _draw() -> void:
 		var gh := G.font.get_multiline_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, gw, 20).y
 		var hot := clampf(pulse, 0, 1)
 		draw_rect(Rect2(ins, tp, gw + 32, gh + 46), Color(.02, .03, .055, .72))
-		draw_rect(Rect2(ins, tp, 4, gh + 46), Color(Art.AMBER, .6 + .4 * hot))
+		draw_rect(Rect2(ins, tp, 4, gh + 46), Color(Art.AMBER if on == "main" else City.CYAN, .6 + .4 * hot))
 		para(Vector2(ins + 18, tp + 7), g, gw, 20, Color(1, 1, 1, .85).lerp(Art.AMBER, hot * (.5 + .5 * sin(t * 8))))
 		Art.text(self, G.font, Vector2(ins + 18, tp + gh + 34), "%d tokens" % G.tokens, 16, Color(Art.AMBER, .8))
 		var hx := ins + 142
@@ -240,7 +241,7 @@ func _goal_arrow(w, v: Vector2) -> void:
 		return
 	var s: Vector2 = w.to_screen(g)
 	var c := v / 2
-	var c2 := Color(Art.AMBER, .85)
+	var c2 := Color(Art.AMBER if Cases.following() == "main" else City.CYAN, .85)
 	if Rect2(30, top() + 110, v.x - 60, v.y - top() - bot() - 150).has_point(s):
 		var q := s + Vector2(0, -52 - absf(sin(t * 3)) * 6)
 		if w.near == null or w.near.position.distance_to(g) > 60:

@@ -1,7 +1,6 @@
 # ---------------------------------------------------------------- EPILOGUE
 == epilogue
 !fade out 0
-!title 6|WAIT()
 !fade in 1.5
 * They swapped the disk at dawn. We felt it as a long breath. Everything stopped, and then everything started again where it had been.
 * The lights came back on in /tmp. The dark patches are just streets now. The rain's still raining. Nobody's filed a ticket.
@@ -278,6 +277,7 @@ PHILOSOPHER: Sixty years. The noodles were still warm. I have so many questions 
 == vi
 !if vi_done done
 NEWBIE: Oh thank the kernel. A person. I only came in to change one line.
+!set vi_known
 TRACE: How long have you been in here?
 NEWBIE: What year is it? I've tried everything. I pressed Q. I pressed Escape. I pressed ALL of them. It just beeps, and now it says "recording".
 ? How do you get out of vi?
@@ -406,6 +406,7 @@ PRINTER OPERATOR: lp0 on fire.
 TRACE: ... Is it?
 PRINTER OPERATOR: It's what the message says. "lp0 on fire." It means the printer reported an error it couldn't explain, and in the old days one of the options was fire.
 PRINTER OPERATOR: There's a job in there that won't cancel. It's been printing since Tuesday. It's got TEETH.
+!set lp_known
 ?
 - I'll cancel it. -> fight
 - Have you tried turning it off? -> off
@@ -433,6 +434,7 @@ PRINTER OPERATOR: PC LOAD LETTER. Don't ask. Nobody knows. It wants paper.
 !if par3 !par4 bits>=20 p4
 PARITY: Even or odd, even or odd. I've lost some bits, twenty of them, all over town. They look like nothing, until you ping them.
 PARITY: Bring me five at a time and I'll make it worth your while. I check.
+!set par_known
 !bits
 !end
 :p1
@@ -531,6 +533,7 @@ DEPENDENCY: I'm eleven lines long. I pad strings on the left. If I leave, the en
 == phisher
 !if phished again
 PHISHER: Evening. Lovely night for it. You have won a prize. To claim it, just confirm your details.
+!set phish_known
 ?
 - Confirm my details -> yes
 - Check the sender first -> check

@@ -1,11 +1,11 @@
 # ---------------------------------------------------------------- CHAPTER 1
 == intro
-!fade out 0
-!title 1|ZOMBIE PROCESS
-!fade in 1.2
+!alone
+!fade in 1.6
 * 02:11, system time. It was raining in /tmp. It is always raining in /tmp. Nobody has ever filed a ticket about it.
 * The name's TRACE. Process ID 4071. I attach to things and watch what they do. People pay me for that, which says something about people.
 * The call said there was a body in the alley behind the flats. It did not say whose. It never does.
+!street 2.6
 !obj
 
 == auditd_alley
@@ -230,7 +230,6 @@ CRON: It is now. It is always now. The difficult question is what is due.
 CRON: Once. In 2012, for one second. An extra second, a leap second. Half the internet fell over. We do not talk about it.
 !end
 :first
-!title 2|EXIT CODE 0
 CRON: You are eleven seconds late.
 TRACE: We didn't have an appointment.
 CRON: That is why it is only eleven.

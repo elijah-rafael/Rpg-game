@@ -65,7 +65,7 @@ func _notification(what: int) -> void:
 			if btl.menu == "practice":
 				btl.choose("done")
 		elif menu:
-			if not moving:
+			if not moving and not menu.back():
 				menu.close()
 		elif world and not world.busy and not moving and btl == null:
 			open_menu()

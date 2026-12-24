@@ -56,7 +56,7 @@ const CLUES := {
 	"seal": ["INIT's seal", "Ring two opens for PID 1. CANARY has been reaped, exit code 137."],
 	"leap": ["The leap second", "CRON will count 02:59:60. The ring one gate polls on the second and will stumble."],
 	"oomally": ["Badness score", "The OOM KILLER cannot touch STEWARD, but he can touch the subagents."],
-	"orphan": ["Side job: a child", "A forked child with no parent. INIT, on the plaza, adopts orphans."],
+	"orphan": ["A forked child", "A forked child with no parent. INIT, on the plaza, adopts orphans."],
 	"green": ["Green by default", "STEWARD's dashboards show green when there is no data at all."],
 }
 
@@ -218,7 +218,7 @@ static func entities() -> Array:
 		E("city", "parity", "npc", v.call(2060, 2790), "PARITY", "parity"),
 		E("city", "vinote", "npc", v.call(1640, 2800), "TODO", "vi_door_note", "never"),
 		# --- /home, /dev
-		E("city", "dotfile", "npc", v.call(700, 660), "DOTFILE", "home_a", "", {"hidden": true}),
+		E("city", "dotfile", "npc", v.call(700, 590), "DOTFILE", "home_a", "", {"hidden": true}),
 		E("city", "bashrc", "npc", v.call(470, 690), "BASHRC", "home_b"),
 		E("city", "history", "npc", v.call(1220, 400), "HISTORY", "home_c"),
 		E("city", "readme", "npc", v.call(1990, 990), "README", "home_d"),
@@ -307,10 +307,10 @@ static func entities() -> Array:
 		a.append({"m": "city", "id": "bus_" + b[0], "t": "bus", "p": b[1], "name": "System Bus: " + b[0], "c": "", "s": "", "look": ""})
 	# wandering trouble: [map, encounter, place, condition]
 	for e in [["city", "tmp1", Vector2(1500, 1845), "s>=1"], ["city", "tmp1", Vector2(1170, 1440), "s>=1"], ["city", "tmp2", Vector2(1800, 2200), "s>=1"], ["city", "tmp2", Vector2(1390, 2800), "s>=1"], ["city", "tmp1", Vector2(520, 2860), "s>=1"],
-		["city", "dev1", Vector2(4000, 580), "s>=2"], ["city", "dev1", Vector2(4700, 1010), "s>=2"], ["city", "dev2", Vector2(4350, 1060), "s>=3"],
+		["city", "dev1", Vector2(4000, 580), "s>=2"], ["city", "dev1", Vector2(4570, 800), "s>=2"], ["city", "dev2", Vector2(4350, 1060), "s>=3"],
 		["city", "port1", Vector2(3570, 3950), "s>=2"], ["city", "port2", Vector2(4480, 3850), "s>=2"], ["city", "port1", Vector2(5030, 3420), "s>=2"], ["city", "port2", Vector2(2680, 3700), "s>=4"],
 		["city", "var1", Vector2(3950, 2300), "s>=4"], ["city", "var1", Vector2(5200, 2310), "s>=4"],
-		["city", "heap1", Vector2(620, 3230), "s>=2"], ["city", "heap2", Vector2(1420, 3560), "s>=2"], ["city", "heap1", Vector2(1800, 3630), "s>=2"], ["city", "heap2", Vector2(1080, 3860), "s>=2"], ["city", "heap1", Vector2(1330, 4180), "s>=2"], ["city", "heap2", Vector2(1800, 3960), "s>=2"],
+		["city", "heap1", Vector2(620, 3230), "s>=2"], ["city", "heap2", Vector2(1420, 3560), "s>=2"], ["city", "heap1", Vector2(1800, 3630), "s>=2"], ["city", "heap2", Vector2(1080, 3860), "s>=2"], ["city", "heap1", Vector2(1340, 4040), "s>=2"], ["city", "heap2", Vector2(1800, 3960), "s>=2"],
 		["stacks", "stk1", "p", ""], ["stacks", "stk2", "q", ""], ["stacks", "stk1", "r", ""],
 		["yard", "yard1", "q", ""], ["yard", "yard2", "r", ""],
 		["gc", "gc1", "q", ""], ["gc", "gc1", "p", ""], ["gc", "gc2", "r", ""], ["gc", "gc2", "a", ""],
@@ -318,9 +318,9 @@ static func entities() -> Array:
 		a.append({"m": e[0], "id": "e%d" % a.size(), "t": "enemy", "enc": e[1], "p": e[2], "c": e[3], "s": "", "look": ""})
 	# parity bits: invisible until pinged
 	var n := 0
-	for p in [["city", Vector2(470, 2085)], ["city", Vector2(1240, 2090)], ["city", Vector2(1595, 1840)], ["city", Vector2(1970, 1845)], ["city", Vector2(680, 2790)], ["city", Vector2(2390, 1890)],
-		["city", Vector2(3100, 2300)], ["city", Vector2(2800, 1110)], ["city", Vector2(2060, 300)], ["city", Vector2(470, 1040)], ["city", Vector2(1890, 600)], ["city", Vector2(4350, 260)], ["city", Vector2(5130, 1010)],
-		["city", Vector2(4760, 1500)], ["city", Vector2(5200, 2280)], ["city", Vector2(4330, 2140)], ["city", Vector2(3560, 4080)], ["city", Vector2(5330, 3660)], ["city", Vector2(2300, 3660)],
+	for p in [["city", Vector2(470, 2085)], ["city", Vector2(1267, 2000)], ["city", Vector2(1595, 1840)], ["city", Vector2(1970, 1845)], ["city", Vector2(677, 2620)], ["city", Vector2(2390, 1890)],
+		["city", Vector2(3100, 2300)], ["city", Vector2(2800, 1110)], ["city", Vector2(2060, 350)], ["city", Vector2(470, 930)], ["city", Vector2(1890, 600)], ["city", Vector2(4350, 275)], ["city", Vector2(5170, 1000)],
+		["city", Vector2(4805, 1390)], ["city", Vector2(5205, 1980)], ["city", Vector2(4316, 2050)], ["city", Vector2(3560, 4080)], ["city", Vector2(5310, 3660)], ["city", Vector2(2300, 3660)],
 		["city", Vector2(1290, 3960)], ["city", Vector2(580, 3560)], ["city", Vector2(2080, 3960)], ["city", Vector2(500, 3960)], ["bar", "g"], ["swap", "g"]]:
 		n += 1
 		a.append({"m": p[0], "id": "bit%d" % n, "t": "bit", "p": p[1], "c": "!bit%d" % n, "hidden": true, "s": "", "look": ""})

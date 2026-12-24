@@ -6,7 +6,7 @@ signal changed
 const SAVE := "user://save.json"
 const CONF := "user://settings.json"
 const PING_RANGE := 280.0
-const START := Vector2(445, 1990)
+const START := Vector2(450, 1890)
 
 var stage := 0
 var flags := {}
@@ -22,6 +22,10 @@ var pos := Vector2.ZERO
 var playtime := 0.0
 var bits := 0              # parity bits found, lifetime
 var beaten := {}
+var follow := "main"       # the case the arrow points to
+var case_order := []       # side cases, last one to move at the end
+var case_seen := {}        # case -> how far it was when you last read it
+var case_at := {}          # case -> how far it was when last checked (not saved)
 var settings := {"music": 0.8, "sfx": 0.8, "cues": true, "offset": 0.03, "shake": true, "assist": false}
 var testing := false       # set by the automated playthrough
 var main
@@ -70,6 +74,10 @@ func reset() -> void:
 	playtime = 0.0
 	bits = 0
 	beaten = {}
+	follow = "main"
+	case_order = []
+	case_seen = {}
+	case_at = {}
 	map = "city"
 	pos = START
 	party = {
@@ -146,10 +154,18 @@ func cond(c: String) -> bool:
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE)
 
+## Does the saved game have TEMP in it? For the title screen, before anything is loaded.
+func saved_partner() -> bool:
+	if not has_save():
+		return false
+	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	return d is Dictionary and d.get("has_temp", false) == true
+
 func save_game() -> void:
 	var d := {"v": 2, "stage": stage, "flags": flags, "items": items, "clues": clues, "flag_gear": flag_gear,
 		"equipped": equipped, "tokens": tokens, "party": party, "has_temp": has_temp, "map": map,
-		"x": pos.x, "y": pos.y, "playtime": playtime, "bits": bits, "beaten": beaten}
+		"x": pos.x, "y": pos.y, "playtime": playtime, "bits": bits, "beaten": beaten,
+		"follow": follow, "case_order": case_order, "case_seen": case_seen}
 	# write then swap, so a crash mid-write never eats the only save
 	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
 	if f == null:
@@ -190,4 +206,8 @@ func load_game() -> bool:
 	for p in d.party:
 		for k in d.party[p]:
 			party[p][k] = d.party[p][k] if k == "name" else int(d.party[p][k])
+	follow = d.get("follow", "main")
+	case_order = d.get("case_order", [])
+	case_seen = d.get("case_seen", {})
+	Cases.check(true)
 	return true

@@ -76,3 +76,24 @@
 - Three seeds stood next to a spot they could not stand on and searched for a path forever. That was the tester, not the game; it now gives up on such spots.
 - Balance after softening three bosses (2 fights each, 23 encounters, good timing): reading the enemy 94 turns, pipes then PING 137, only BREAK 172, only PING 185, GUESS 192, best number on the buttons 93.
 - Touch (three screen shapes), combat, save and reach tests pass. Not run on a real phone.
+
+# 1.6.0
+## A closed city edge
+- You could walk round the outside of the city behind the outermost buildings. Now the outermost buildings stand on the edge itself with no gaps (`City.edge()`): a terrace along /home, blocks either side of the kernel, slanted ones in the heap, and low portals where streets run out of the city. The ring road is a horseshoe, because the kernel's north wall is the edge.
+- The motorway sits directly behind those buildings, so it is the edge of the map.
+- `tests/reach.tscn` now fails if any walkable spot touches the edge.
+## One harbour
+- The sea is one sheet of water from the quay to the horizon, and the piers are longer. The working side of each pier is fenced off for cranes.
+- `src/port.gd`: a ship comes in from the sea, turns into its berth and ties up. A crane moves its 12 boxes to the pier one by one, loads 12 others, and the ship backs out, turns and sails off. While the berth is empty the crane moves what came in to the row that goes out next. A ferry does the same with passengers. Only one ship at a time moves near the piers.
+## Case log
+- Looked at how other RPG quest logs work: main and side quests apart, active and completed apart, the broad goal plus its small steps (Skyrim), newest movement first, and a way to track one quest.
+- The CASES tab lists the main case and side cases, open or closed. Tapping one opens it: what it is about, what to do now with ticks for the small jobs, what is done, how it ended and what it paid, and the evidence. "Follow" points the arrow, the objective line and the bus map at that case.
+- `src/cases.gd` works everything out from the story flags, so old saves get a correct log.
+## Streets instead of gaps
+- Buildings used to stand apart, so you could cut through anywhere. Now they share side walls in blocks (`City.strip()`), and the only ways through are main streets, side streets and about thirty narrow alleys. Alleys are darker, with a gutter, bins, puddles and a lamp (`Streets._alleys()`). The heap keeps its crooked shapes, but they touch.
+- Seven bus stops, one per district, at least 1,100 units apart. Before, three of the five were on the same street.
+## Opening and title screen
+- The game opens on black with only TRACE and the narration. Then the alley, the rain and the HUD fade in. TRACE starts in the middle of the alley, out of reach of the cat.
+- Chapter cards are gone. Chapters now exist only as headings inside the main case.
+- The title screen lost its subtitle, and shows TEMP next to TRACE once the saved game has them.
+- The tester's "frozen fight" alarm was a mistake: it counted several quick turns in a row as one long silence.

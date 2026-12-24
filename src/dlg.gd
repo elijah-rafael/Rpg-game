@@ -132,12 +132,14 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 		"set":
 			G.flags[a[1]] = true
 			M.world.refresh()
+			Cases.check()
 		"clr":
 			G.flags.erase(a[1])
 			M.world.refresh()
 		"stage":
 			G.stage = int(a[1])
 			M.world.refresh()
+			Cases.check()
 			M.hud.objective_pulse()
 			Snd.play("quest", -4)
 			G.save_game()
@@ -149,6 +151,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 				Snd.play("clue", -5)
 		"give":
 			G.add_item(a[1], int(a[2]))
+			Cases.check()
 			if int(a[2]) > 0:
 				M.toast("+%s  %s" % [a[2], Data.ITEMS[a[1]][0]])
 				Snd.play("coin", -4)
@@ -167,6 +170,8 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			var p := rest.split("|")
 			await M.title_card(p[0], p[1])
 		"fade": await M.fade(1.0 if a[1] == "out" else 0.0, float(a[2]))
+		"alone": M.world.alone()
+		"street": await M.world.street(float(a[1]))
 		"wait": await M.pause(float(a[1]))
 		"sfx": Snd.play(a[1])
 		"music": Snd.music(a[1] if a.size() > 1 else M.place_music())

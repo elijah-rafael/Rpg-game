@@ -1,6 +1,6 @@
 extends Node
 # Screenshots: godot --path . res://tests/shot.tscn -- OUT_DIR SPEC...
-# SPEC: title | map:x,y[:stage] | room:id[:stage] | battle:enc | menu:tab[:clues[:how far down, 0-1]] | dlg:label
+# SPEC: title | map:x,y[:stage] | room:id[:stage] | battle:enc | menu:tab[:clues[:how far down, 0-1[:case, open or closed]]] | dlg:label
 var M
 var out := ""
 
@@ -26,6 +26,28 @@ func _ready() -> void:
 	for a in args.slice(1):
 		var k := a.split(":")
 		match k[0]:
+			"intro":
+				G.reset()
+				M.begin(false)
+				await get_tree().create_timer(2.6).timeout
+				await snap("intro1")
+				while M.dlg.active and M.world.veil:
+					M.dlg.tap_empty(Vector2.ZERO)
+					await get_tree().create_timer(.3).timeout
+					if M.dlg.mode == "" and M.world.veil:
+						await get_tree().create_timer(1.1).timeout
+						await snap("intro2")
+						await get_tree().create_timer(2.5).timeout
+				await snap("intro3")
+			"title2":
+				G.reset()
+				G.has_temp = true
+				G.save_game()
+				M.fader.color.a = 0
+				M.screens.open("title")
+				await get_tree().create_timer(.6).timeout
+				await snap(a)
+				M.screens.visible = false
 			"title":
 				M.fader.color.a = 0
 				M.screens.open("title")
@@ -147,6 +169,17 @@ func _ready() -> void:
 				G.equipped = ["polite", "watch"]
 				M.menu.tab = k[1]
 				await get_tree().create_timer(.4).timeout
+				if k.size() > 4:
+					# a story in full swing: every side case at a different point
+					G.stage = 10
+					for f in ["ally_init", "orphan_with", "phil_known", "duck_known", "tcp_job", "letter_ok", "lp_done", "phished", "par_known", "par1"]:
+						G.flags[f] = true
+					G.bits = 7
+					Cases.check(true)
+					G.case_seen = {"phil": Cases.mark("phil"), "main": Cases.mark("main")}
+					M.menu._shelve("closed" if k[4] == "closed" else "open")
+					M.menu._read("" if k[4] in ["open", "closed"] else k[4])
+					await get_tree().create_timer(.3).timeout
 				if k.size() > 3:
 					M.menu.scroll = M.menu.scroll_max * float(k[3])
 				await snap(a)

@@ -14,6 +14,8 @@ var paint_t := 0.0
 func open(m: String, d := {}) -> void:
 	mode = m
 	data = d
+	if m == "title":
+		data.pair = G.saved_partner()
 	appear = 0
 	scroll = 0
 	visible = true
@@ -68,12 +70,18 @@ func _title(v: Vector2) -> void:
 	draw_set_transform(hp, 0, Vector2(1, .45))
 	draw_arc(Vector2.ZERO, 60 + pr * 520, 0, TAU, 80, Color(Art.BLUE, (1 - pr) * .5), 3, true)
 	draw_set_transform(Vector2.ZERO)
+	if data.get("pair", false):
+		var tp := hp + Vector2(78, 6)
+		Art.halo(self, tp, 190, Color(Data.LOOK["TEMP"].col, .16))
+		var lk: Dictionary = Data.LOOK["TEMP"].duplicate()
+		lk.ctx = .4
+		Art.actor(self, tp + Vector2(0, sin(t * 1.7) * 3), lk, 40, t)
+		hp.x -= 62
 	Art.actor(self, hp, Data.LOOK["TRACE"], 46, t)
 	var ly := top() + v.y * .10
 	Art.halo(self, Vector2(v.x / 2, ly + 40), 420, Color(Art.BLUE, .10))
 	Art.text(self, G.disp, Vector2(v.x / 2, ly + 60), "DANGLING", 112, Color(.82, .92, 1), 1)
 	Art.text(self, G.disp, Vector2(v.x / 2, ly + 162), "POINTER", 112, Color(.82, .92, 1), 1)
-	Art.text(self, G.font, Vector2(v.x / 2, ly + 212), "a reference to something that is no longer there", 20, Color(.6, .78, 1, .75), 1)
 	var y := v.y - bot() - v.y * .07 - (188 if G.has_save() else 92)
 	if G.has_save():
 		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
@@ -136,7 +144,7 @@ func _bus(v: Vector2) -> void:
 	draw_rect(Rect2(at, Vector2(mw, mw * ratio)), Color(.02, .03, .05))
 	var tf := CityMap.draw(self, at, mw, true)
 	draw_rect(Rect2(at, Vector2(mw, mw * ratio)), Color(City.CYAN, .4), false, 1.5)
-	for g in Data.goal_points():
+	for g in Cases.points():
 		if g[0] == "city":
 			var q: Vector2 = tf * g[1]
 			draw_circle(q, 7, Art.AMBER)

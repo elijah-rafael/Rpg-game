@@ -7,6 +7,7 @@ const WALL_H := 74.0
 const ALLEY := Rect2(358, 1575, 176, 530)          # where the game starts
 const GATE := Rect2(531, 1790, 12, 95)             # its one way out, shut until the scene is done
 const ALLEY_ZOOM := 1.75
+var veil: ColorRect
 
 var id := "city"
 var m := {}
@@ -97,13 +98,9 @@ func _build_city() -> void:
 	water.material = wat
 	water.z_index = -19
 	water.draw.connect(func():
-		for r in City.voids():
-			if r.position.y > 3700:
-				water.draw_rect(r, Color.WHITE)
 		water.draw_rect(Rect2(1310, 500, 520, 190), Color.WHITE)
-		# open sea, past the piers and off the map
-		water.draw_rect(Rect2(2230, 4320, 5000, 1200), Color.WHITE)
-		water.draw_rect(Rect2(5420, 3725, 1800, 600), Color.WHITE))
+		# the harbour is the sea: one sheet of water from the quay to the horizon
+		water.draw_rect(Rect2(2230, Port.QUAY, 5600, 2600), Color.WHITE))
 	add_child(water)
 	var streets := Streets.new()
 	streets.z_index = -15
@@ -113,6 +110,8 @@ func _build_city() -> void:
 		i += 1
 		_add_building(b, i)
 	for v in City.voids():
+		solids.append(Build.rect(v.position.x, v.position.y, v.size.x, v.size.y))
+	for v in City.aprons():
 		solids.append(Build.rect(v.position.x, v.position.y, v.size.x, v.size.y))
 	for p in City.pits():
 		solids.append(Art.poly(20, p[1], 0, p[0]))
@@ -136,6 +135,9 @@ func _build_city() -> void:
 	var traffic := Traffic.new()
 	traffic.world = self
 	add_child(traffic)
+	var port := Port.new()
+	port.world = self
+	add_child(port)
 	_add_gate()
 	crowd = Crowd.new()
 	crowd.world = self
@@ -326,6 +328,31 @@ func place(p: Vector2) -> void:
 	safe_t = 1.6
 	near = null
 
+## The opening: nothing but the hero on black, until street() brings the city up around them.
+func alone() -> void:
+	veil = ColorRect.new()
+	veil.color = Color(.004, .006, .012)
+	veil.size = Vector2(4000, 4000)
+	veil.position = player.position - veil.size / 2
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.z_index = 3000
+	player.z_index = 3001
+	add_child(veil)
+	G.main.weather.modulate.a = 0
+	G.main.hud.modulate.a = 0
+
+func street(s: float) -> void:
+	if veil == null:
+		return
+	var tw := create_tween().set_parallel()
+	tw.tween_property(veil, "color:a", 0.0, s).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(G.main.weather, "modulate:a", 1.0, s)
+	tw.tween_property(G.main.hud, "modulate:a", 1.0, s * .5).set_delay(s * .6)
+	await tw.finished
+	veil.queue_free()
+	veil = null
+	player.z_index = 0
+
 func default_spawn() -> Vector2:
 	return Maps.marker(id, "@") + Vector2(0, -8)
 
@@ -390,7 +417,7 @@ func to_screen(p: Vector2) -> Vector2:
 
 func goal_pos(all := false) -> Vector2:
 	## Nearest objective on this map, or the way out towards it.
-	var g := Data.goal_points(all)
+	var g := Data.goal_points(true) if all else Cases.points()
 	var best := Vector2.INF
 	for x in g:
 		if x[0] != id:
@@ -404,7 +431,7 @@ func goal_pos(all := false) -> Vector2:
 		best = Maps.marker(id, "Y" if id == "gc" and G.flags.has("gc_done") else "X")
 	if id == "city" and best != Vector2.INF:
 		# lost+found sits behind a fence: point at the gate in it first
-		var yard := Rect2(180, 3890, 400, 440)
+		var yard := Rect2(200, 3890, 380, 430)
 		if yard.has_point(player.position) != yard.has_point(best) and player.position.distance_to(Vector2(581, 4040)) > 70:
 			best = Vector2(545, 4040) if yard.has_point(player.position) else Vector2(617, 4040)
 	return best

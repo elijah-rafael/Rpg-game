@@ -11,7 +11,6 @@ TRACE: Is that a no?
 TABLES: A no would be a REJECT. This is a DROP. With a DROP I never even heard you ask.
 !end
 :first
-!title 3|ORPHANS
 TABLES: Yard's closed. Default policy. Who's asking?
 TRACE: Somebody's shipping empty containers through your port, every night at three.
 TABLES: I match on source, destination and port. Nobody ever asked me to look INSIDE. ... Empty, you say.
@@ -117,7 +116,6 @@ OOM KILLER: Go on. I'm not here for you.
 OOM KILLER: Walk on, little square. Memory's fine tonight. You'll know when it isn't.
 !end
 :fight
-!title 4|LOST+FOUND
 !music battle_boss
 * A black diamond with a red edge, sitting on a crate like it owed him money. The out-of-memory killer. When the city runs out of room, he picks somebody. That's not a rumour. That's the design.
 OOM KILLER: Trace. Four-oh-seven-one. I've got your score here. You're not high. You're not low.
@@ -254,7 +252,6 @@ STEWARD: Subagents, please collect Checksum. Gently. And the detective's task is
 !flash
 !shake 12
 !wait .5
-!title |SIGSTOP
 !wait .4
 TEMP: Trace? Trace. You're frozen. Okay. Okay! That's signal nineteen. You can't catch it, you can't ignore it. But it isn't nine. Stopped isn't dead!
 TEMP: What undoes a stop? I know this. I actually know this, I'm not making it up. I am... I am CERTAIN.
@@ -293,7 +290,6 @@ CHECKSUM: Everything matches. Do you know how long it's been since everything ma
 * My board. String, pins, bad coffee. Everything on it points at something. That's all a clue is: a pointer.
 !end
 :redirect
-!title 5|STDOUT
 TRACE: Close the blinds.
 TEMP: They're closed. Trace, he hears everything you think. How do we plan anything?
 * I know. He's hearing this. Hello, Steward.

@@ -129,15 +129,32 @@ func _go() -> void:
 			await tap(M.menu.hits[1][0].get_center())
 			await wait(.2)
 			check(M.menu.tab == "party", "the tabs switch")
-			# a full case log: flick it, switch away half way, come back, go to both ends
+			# the case log: the list, one case in detail, a long one scrolled end to end
 			var had: Array = G.clues.duplicate()
+			var st: int = G.stage
+			var made := ["orphan_with", "phil_known", "duck_known", "tcp_job", "lp_done"]
 			G.clues.assign(Data.CLUES.keys())
+			G.stage = 10
+			for f in made:
+				G.flags[f] = true
+			Cases.check(true)
 			await tap(M.menu.hits[0][0].get_center())
 			await wait(.1)
 			var pane: Control = M.menu.pane
 			var mid := pane.position + pane.size / 2
-			check(pane.visible and M.menu.scroll_max > 0, "a full log scrolls")
-			check(pane.clip_contents and Rect2(Vector2.ZERO, v).encloses(pane.get_rect()) and pane.get_rect().end.y < M.menu.tabs_y(), "the log stays between the question and the tabs")
+			check(M.menu.rows.filter(func(r): return r[0] == "case").size() == 5, "the open cases are listed")
+			await snap("log_list")
+			await tap(M.menu.hits[8][0].get_center())
+			await wait(.1)
+			var gone: Array = M.menu.rows.filter(func(r): return r[0] == "case")
+			check(gone.size() == 1 and gone[0][2] == "lp", "closed cases have their own list")
+			await tap(M.menu.hits[7][0].get_center())
+			await wait(.1)
+			await tap(pane.position + Vector2(200, 44 + 60))
+			await wait(.1)
+			check(M.menu.case == "main", "tapping the main case opens it")
+			check(pane.visible and M.menu.scroll_max > 0, "a full case scrolls")
+			check(pane.clip_contents and Rect2(Vector2.ZERO, v).encloses(pane.get_rect()) and pane.get_rect().end.y < M.menu.tabs_y(), "the log stays between its buttons and the tabs")
 			await flick(mid, -30, 8)
 			check(M.menu.scroll > 100, "dragging moves the log")
 			await snap("log_mid")
@@ -147,16 +164,33 @@ func _go() -> void:
 			await snap("log_flags")
 			await tap(M.menu.hits[0][0].get_center())
 			await wait(.1)
-			check(pane.visible and M.menu.scroll == 0, "coming back starts at the top")
-			for i in 14:
+			check(pane.visible and M.menu.scroll == 0 and M.menu.case == "", "coming back starts at the list")
+			M.menu._read("main")
+			await wait(.1)
+			for i in 30:
 				await flick(mid, -40, 8)
 			await wait(.6)
-			check(absf(M.menu.scroll - M.menu.scroll_max) < 1, "the log stops at its last clue")
+			check(absf(M.menu.scroll - M.menu.scroll_max) < 1, "a case stops at its last clue")
 			await snap("log_end")
-			for i in 14:
+			for i in 30:
 				await flick(mid, 40, 8)
 			await wait(.6)
-			check(M.menu.scroll == 0, "and at its first")
+			check(M.menu.scroll == 0, "and at its first line")
+			await tap(M.menu.hits[7][0].get_center())
+			await wait(.1)
+			check(M.menu.case == "", "All cases goes back to the list")
+			M.menu._read("phil")
+			await wait(.1)
+			await tap(M.menu.hits[8][0].get_center())
+			await wait(.1)
+			check(Cases.following() == "phil" and M.world.goal_pos() == Vector2(1715, 2102), "following a side case moves the arrow")
+			await tap(M.menu.hits[8][0].get_center())
+			await wait(.1)
+			check(Cases.following() == "main", "and it can be switched back")
+			for f in made:
+				G.flags.erase(f)
+			G.stage = st
+			Cases.check(true)
 			G.clues.assign(had)
 			await tap(M.menu.hits[M.menu.TABS.size()][0].get_center())
 			await wait(.4)

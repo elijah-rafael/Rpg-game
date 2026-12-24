@@ -5,8 +5,8 @@ extends Node2D
 static func trees() -> Array:
 	return [Vector2(2560, 1640), Vector2(2480, 1800), Vector2(2470, 2190), Vector2(2570, 2250), Vector2(3060, 1640), Vector2(3150, 1980), Vector2(3130, 2130), Vector2(3040, 2280),
 		Vector2(4120, 1660), Vector2(4580, 1660), Vector2(3960, 1660), Vector2(4740, 1660),
-		Vector2(1290, 470), Vector2(1450, 470), Vector2(1620, 470), Vector2(1790, 470), Vector2(1880, 540), Vector2(1880, 660),
-		Vector2(460, 300), Vector2(700, 480), Vector2(960, 300), Vector2(1220, 860), Vector2(1700, 860), Vector2(1960, 860), Vector2(450, 960), Vector2(720, 990)]
+		Vector2(1290, 470), Vector2(1450, 470), Vector2(1620, 470), Vector2(1790, 470), Vector2(1900, 500), Vector2(1900, 690),
+		Vector2(2170, 860)]
 
 static func stalls() -> Array:  # market south of the bar: [where, colour]
 	return [[Vector2(980, 2235), City.ORANGE], [Vector2(1320, 2210), City.ROSE], [Vector2(1520, 2230), City.GOLD], [Vector2(1100, 2255), City.TEAL]]
@@ -52,16 +52,6 @@ func _draw() -> void:
 		draw_line(Vector2(x, 3395), Vector2(x, 3725), Color(1, .7, .4, .035), 2)
 	for x in range(2230, 5420, 44):
 		draw_line(Vector2(x, 3712), Vector2(x + 22, 3724), Color(City.GOLD, .4), 4)
-	for p in [[2600, "22"], [3500, "80"], [4400, "443"]]:
-		draw_rect(Rect2(p[0], 3725, 160, 405), Color(.044, .048, .062))
-		draw_rect(Rect2(p[0], 3725, 160, 405), Color(City.ORANGE, .35), false, 2)
-		for y in range(3750, 4130, 26):
-			draw_line(Vector2(p[0], y), Vector2(p[0] + 160, y), Color(0, 0, 0, .35), 2)
-		Art.text(self, G.disp, Vector2(p[0] + 80, 3850), p[1], 60, Color(City.ORANGE, .28), 1)
-	_ship(Vector2(2420, 3960), .0, City.TEAL)
-	_ship(Vector2(2930, 3930), .0, City.ORANGE)
-	_ship(Vector2(4080, 3950), .0, City.BLUE)
-	_ship(Vector2(4900, 3990), .0, City.ROSE)
 	# /dev/sda: the platter's recess (the platter itself turns, see Decor)
 	draw_circle(Vector2(4910, 600), 296, Color(.03, .035, .055))
 	draw_arc(Vector2(4910, 600), 296, 0, TAU, 80, Color(City.MAG, .4), 3, true)
@@ -94,7 +84,15 @@ func _draw() -> void:
 	for y in [1610, 1690]:
 		for x in range(366, 526, 18):
 			draw_line(Vector2(x, y), Vector2(x + 9, y), Color("ffe27a", .55), 3)
-	draw_rect(City.BOUNDS, Color(.5, .6, .9, .25), false, 3)
+	_alleys(rng)
+	# where a street runs out of the city, under a building
+	for p in City.PORTALS:
+		var e: float = City.BOUNDS.position.x + p[3] if p[0] == "w" else City.BOUNDS.end.x - p[3]
+		var d := 1.0 if p[0] == "w" else -1.0
+		draw_primitive(PackedVector2Array([Vector2(e, p[4] - p[5] / 2), Vector2(e + d * 90, p[4] - p[5] / 2), Vector2(e + d * 90, p[4] + p[5] / 2), Vector2(e, p[4] + p[5] / 2)]),
+			PackedColorArray([Color(0, 0, 0, .75), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, .75)]), PackedVector2Array())
+		for y in range(int(p[4] - p[5] / 2) + 6, int(p[4] + p[5] / 2) - 6, 16):
+			draw_line(Vector2(e + d * 6, y), Vector2(e + d * 15, y + 9), Color(City.GOLD, .6), 4)
 	# past the edge there is only unmapped address space
 	var B := City.BOUNDS
 	for i in 260:
@@ -118,6 +116,37 @@ func _draw() -> void:
 		for i in 5:
 			draw_circle(o + Vector2(-34 + i * 17, 6), 4.5, Color(c.lerp(Color.WHITE, .3), .8))
 		draw_rect(Rect2(o + Vector2(-44, -26), Vector2(88, 44)), Color(c, .7), false, 1.5)
+
+## The gaps between buildings: darker, a gutter down the middle, puddles, bins and one lamp each.
+func _alleys(rng: RandomNumberGenerator) -> void:
+	for r in City.alleys:
+		var c: Color = City.district(r.get_center())[2]
+		var down: bool = r.size.y > r.size.x
+		var o: Vector2 = r.position + (Vector2(r.size.x / 2, 0) if down else Vector2(0, r.size.y / 2))
+		var d := Vector2.DOWN if down else Vector2.RIGHT
+		var l: float = maxf(r.size.x, r.size.y)
+		var w: float = minf(r.size.x, r.size.y)
+		draw_rect(r, Color(.030, .034, .054, .9))
+		var x := 6.0
+		while x < l - 12:
+			draw_line(o + d * x, o + d * (x + 12), Color(c, .13), 5)
+			x += 22
+		x = rng.randf_range(20, 60)
+		while x < l - 24:
+			var side := 1.0 if rng.randf() < .5 else -1.0
+			var q := o + d * x + d.orthogonal() * side * (w / 2 - 13)
+			match rng.randi() % 3:
+				0:
+					draw_rect(Rect2(q - Vector2(9, 9), Vector2(18, 18)), Color(.07, .08, .12))
+					draw_rect(Rect2(q - Vector2(9, 9), Vector2(18, 18)), Color(c, .35), false, 1.5)
+				1:
+					draw_set_transform(q, 0, Vector2(1, .55))
+					draw_circle(Vector2.ZERO, rng.randf_range(12, 20), Color(c, .10))
+					draw_set_transform(Vector2.ZERO)
+				_: draw_line(q - d * 14, q + d * 14, Color(c, .22), 2)
+			x += rng.randf_range(46, 90)
+		for e in [18.0, l - 18] if l < 400 else [l * .2, l * .5, l * .8]:
+			Art.halo(self, o + d * e, 62, Color(City.GOLD.lerp(c, .4), .20))
 
 func _road(rd: Array, ri: int) -> void:
 	var p: PackedVector2Array = rd[0]
@@ -152,19 +181,3 @@ static func names(ci: CanvasItem, rd: Array) -> void:
 			Art.text(ci, G.disp, Vector2(0, rd[1] * .32), rd[2], int(minf(30, rd[1] * .26)), Color(City.district(p[p.size() / 2])[2], .30), 1)
 			x += 1000
 	ci.draw_set_transform(Vector2.ZERO)
-
-func _ship(p: Vector2, rot: float, c: Color) -> void:
-	draw_set_transform(p, rot)
-	var hull := PackedVector2Array([Vector2(-52, -120), Vector2(0, -165), Vector2(52, -120), Vector2(56, 120), Vector2(40, 140), Vector2(-40, 140), Vector2(-56, 120)])
-	Art.halo(self, Vector2.ZERO, 210, Color(c, .10))
-	draw_colored_polygon(hull, Color(.045, .055, .08))
-	Art.neon(self, Art.closed(hull), c, 2, .8)
-	var pal := [City.ORANGE, City.TEAL, City.BLUE, City.ROSE, City.GOLD]
-	for y in 5:
-		for x in 3:
-			var q: Color = pal[(x * 3 + y * 2) % 5]
-			draw_rect(Rect2(-42 + x * 29, -100 + y * 34, 26, 30), Color(q.r * .25, q.g * .25, q.b * .25))
-			draw_rect(Rect2(-42 + x * 29, -100 + y * 34, 26, 30), Color(q, .55), false, 1.5)
-	draw_rect(Rect2(-34, 84, 68, 34), Color(.09, .1, .14))
-	draw_rect(Rect2(-28, 90, 56, 8), Color(1, .9, .6, .7))
-	draw_set_transform(Vector2.ZERO)

@@ -45,6 +45,7 @@ var seen_id := ""
 var seen_pos := Vector2.ZERO
 var travelled := ""            # a reason to be somewhere else: a door, the bus, a reload
 var quiet_t := 0.0
+var act_was := ""
 var stage_t := 0.0
 var stage := -1
 var field_t := 0.0
@@ -263,6 +264,7 @@ func _forget() -> bool:
 
 func _end(how: String) -> void:
 	var g: Vector2 = M.world.goal_pos(true) if M.world else Vector2.INF
+	print("  cases: %d closed, %d open, %d unheard, following %s" % [Cases.list("closed").size(), Cases.list("open").size(), Cases.unheard(), Cases.following()])
 	print("%s in %.0fs  stage %d  level %d  fights %d  losses %d  quits %d  menus %d  talks %d  rooms %d  bits %d  gear %d  map %s pos %s goal %s target %s busy %s moving %s dlg %s '%s' flags %s" % [how, t, G.stage, G.party.trace.lv, fights, losses, quits, menus, talks, rooms.size(), G.bits, G.flag_gear.size(), G.map, G.pos.round(), g, target, M.world.busy if M.world else "-", M.moving, M.dlg.mode, M.dlg.line.left(40), G.flags.keys() if how == "STUCK" else G.flags.size()])
 	get_tree().quit()
 
@@ -277,6 +279,12 @@ func _watch(dt: float) -> void:
 		var d: Dictionary = G.party[p]
 		if d.hp < 0 or d.hp > d.mhp or d.cyc < 0 or d.cyc > d.mcyc:
 			bug("STATS", "%s %s" % [p, d])
+	for c in Cases.SIDE:
+		var st := Cases.state(c[0])
+		if st != "" and not G.case_order.has(c[0]) or st == "" and G.case_order.has(c[0]):
+			bug("CASES", "%s is '%s' but the list says otherwise" % [c[0], st])
+	if Cases.state(Cases.following()) != "open" and G.stage < 13:
+		bug("CASES", "following %s, which is closed" % G.follow)
 	if G.tokens < 0 or G.equipped.size() > G.slots() and G.equipped.size() > 3:
 		bug("STATS", "tokens %d, flags %s" % [G.tokens, G.equipped])
 	for k in G.items:
@@ -336,6 +344,9 @@ func _watch(dt: float) -> void:
 		quiet_t += dt
 		if quiet_t > 14:
 			bug("FROZEN", "nothing to do: busy %s moving %s dlg %s" % [w.busy, M.moving, M.dlg.active])
+	elif M.btl and str(M.btl.act.get("k", "")) != act_was:
+		act_was = str(M.btl.act.get("k", ""))      # something new is happening
+		quiet_t = 0
 	elif M.btl and M.btl.menu == "" and M.btl.cues.is_empty() and not M.btl.frozen:
 		quiet_t += dt
 		if quiet_t > 25:

@@ -25,6 +25,13 @@ func _ready() -> void:
 				if not seen.has(n) and w.walkable(Vector2(n) * S, 17):
 					seen[n] = true
 					q.append(n)
+		if id == "city":
+			# the outermost buildings close the city off, so nobody can slip round the outside
+			for c in seen:
+				var p := Vector2(c) * S
+				if not City.BOUNDS.grow(-40).has_point(p):
+					print("BAD walkable edge at ", p)
+					bad += 1
 		for e in w.ents:
 			var near := 40.0 if e.d.t in ["bit", "enemy"] else 88.0
 			var ok := false

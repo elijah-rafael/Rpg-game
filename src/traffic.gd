@@ -4,7 +4,7 @@ extends Node2D
 ## running through channels in the paving. Trams run far overhead on a monorail that crosses from
 ## roof to roof, drawn with the same lean as the buildings so it plainly sits above them.
 ## Cars keep to a motorway round the outside of the map, past the edge of anywhere you can walk.
-## Ships and boats, out on the water, live here too.
+## The motorway runs right behind the outermost buildings. The harbour has its own file, port.gd.
 
 const K := .00105                # how much things lean with height, as in building.gdshader
 const Z := 330.0                 # height of the monorail: over every roof it crosses
@@ -20,7 +20,7 @@ const LINES := [
 ]
 
 ## The motorway: up the west side, along the north, down the east, then away over the water.
-const RING := [Vector2(2070, 5500), Vector2(2070, 4490), Vector2(10, 4490), Vector2(10, -110), Vector2(5590, -110), Vector2(5590, 3560), Vector2(7200, 3560)]
+const RING := [Vector2(2070, 6000), Vector2(2070, 4423), Vector2(97, 4423), Vector2(97, 27), Vector2(5523, 27), Vector2(5523, 3560), Vector2(7600, 3560)]
 const RING_HALF := 76.0
 const TURN := 48.0                # how tightly a car takes a corner
 
@@ -28,10 +28,8 @@ var world
 var ring := PackedVector2Array()
 var cars: Array = []
 var ways := {}                   # lane offset -> its path
-var ships: Array = []
 var pulses: Array = []
 var trams: Array = []
-var boats: Array = []
 var roads: Array = []
 var lines: Array = []
 var live: Node2D                 # the moving light, redrawn every frame
@@ -66,10 +64,6 @@ func _ready() -> void:
 			var kind := "car" if rng.randf() < .7 else ("van" if rng.randf() < .6 else "truck")
 			cars.append({"s": s, "v": v, "o": lane, "k": kind, "c": [City.CYAN, City.ROSE, City.ICE, City.GOLD, City.ORANGE, City.VIOLET][rng.randi() % 6]})
 			s += rng.randf_range(210, 620)
-	for q in [[4395, 46.0, "cargo"], [4395, 46.0, "ferry"], [4560, -34.0, "cargo"], [4560, -34.0, "cargo"], [4720, 58.0, "ferry"], [4720, 58.0, "cargo"]]:
-		ships.append({"y": float(q[0]), "v": q[1], "k": q[2], "s": (ships.size() % 2) * 2300.0 + rng.randf() * 900, "seed": ships.size()})
-	for i in 7:
-		boats.append({"s": rng.randf() * 3140, "v": rng.randf_range(40, 70) * (1 if i % 2 else -1)})
 	live = Node2D.new()
 	live.draw.connect(_draw_live)
 	add_child(live)
@@ -93,8 +87,6 @@ func lanes(ri: int) -> Array:
 func _process(dt: float) -> void:
 	for c in pulses + trams:
 		c.s = fposmod(c.s + c.v * dt, c.len)
-	for b in boats:
-		b.s = fposmod(b.s + b.v * dt, 3140.0)
 	for c in cars:
 		# ease off for the corner, then pick up again
 		var way: Array = ways[c.o]
@@ -102,14 +94,10 @@ func _process(dt: float) -> void:
 		for x in way[2]:
 			d = minf(d, absf(c.s - x))
 		c.s = fposmod(c.s + c.v * dt * lerpf(.55, 1.0, smoothstep(30, 210, d)), way[1][-1])
-	for b in ships:
-		b.s = fposmod(b.s + b.v * dt, SEA)
 	live.queue_redraw()
 	sky.queue_redraw()
 
 # ------------------------------------------------------------------ in the paving
-
-const SEA := 4600.0              # how far a ship sails before it starts again, out of sight
 
 ## One lane of the motorway: dead straight to each corner, then a tight turn and dead straight again.
 ## [points, distance along at each point, distance along at each corner]
@@ -143,7 +131,7 @@ static func _on_lane(lane: Array, s: float) -> Array:
 
 ## Is this patch off the map taken by the motorway or the sea?
 static func beyond(p: Vector2) -> bool:
-	if p.x > 2200 and p.y > 4300 or p.x > 5400 and p.y > 3400:
+	if p.x > 2200 and p.y > 3700:
 		return true
 	for i in RING.size() - 1:
 		if Geometry2D.get_closest_point_to_segment(p, RING[i], RING[i + 1]).distance_to(p) < RING_HALF + 70:
@@ -215,18 +203,6 @@ func _draw_live() -> void:
 		var p := (front + back) / 2
 		if world.on_screen(p, 200):
 			_car(c, p, (front - back).angle())
-	for b in ships:
-		var p := Vector2(1900 + b.s, b.y)
-		if p.x > 2560 and world.on_screen(p, 420):
-			_ship(b, p)
-	live.draw_set_transform(Vector2.ZERO)
-	for b in boats:
-		var p := Vector2(2260 + b.s, 4274 if b.v > 0 else 4206)
-		if world.on_screen(p, 80):
-			live.draw_set_transform(p, 0.0 if b.v > 0 else PI)
-			live.draw_colored_polygon(PackedVector2Array([Vector2(26, 0), Vector2(10, -11), Vector2(-24, -9), Vector2(-24, 9), Vector2(10, 11)]), Color(.07, .08, .11))
-			live.draw_circle(Vector2(-6, 0), 4, Color(City.GOLD, .9))
-			Art.halo(live, Vector2(-6, 0), 50, Color(City.GOLD, .25))
 	live.draw_set_transform(Vector2.ZERO)
 
 func _car(c: Dictionary, p: Vector2, ang: float) -> void:
@@ -255,45 +231,6 @@ func _car(c: Dictionary, p: Vector2, ang: float) -> void:
 	for s in [-1.0, 1.0]:
 		live.draw_circle(Vector2(l - 3, s * w * .62), 2.8, Color(1, .98, .9))
 		live.draw_rect(Rect2(-l - 1, s * w * .62 - 3, 4, 6), Color(1, .18, .24))
-
-func _ship(b: Dictionary, p: Vector2) -> void:
-	var f := signf(b.v)
-	var cargo: bool = b.k == "cargo"
-	var l := 190.0 if cargo else 120.0
-	var w := 44.0 if cargo else 32.0
-	live.draw_set_transform(p, 0.0 if f > 0 else PI)
-	# wake: two lines of foam opening out behind the bow, and churned water astern
-	for s in [-1.0, 1.0]:
-		for i in 3:
-			var k := i * 26.0
-			live.draw_line(Vector2(l - 34 - k, s * (w * .5 + i * 9)), Vector2(-l - 190 - k, s * (w + 66 + i * 12)), Color(.6, .95, 1, .17 - i * .045), 3)
-	live.draw_primitive(PackedVector2Array([Vector2(-l + 4, -w * .7), Vector2(-l - 230, -w * .35), Vector2(-l - 230, w * .35), Vector2(-l + 4, w * .7)]),
-		PackedColorArray([Color(.6, .95, 1, .20), Color(.6, .95, 1, 0), Color(.6, .95, 1, 0), Color(.6, .95, 1, .20)]), PackedVector2Array())
-	var hull := PackedVector2Array([Vector2(-l, -w * .8), Vector2(-l + 16, -w), Vector2(l - 62, -w), Vector2(l - 20, -w * .52), Vector2(l, 0), Vector2(l - 20, w * .52), Vector2(l - 62, w), Vector2(-l + 16, w), Vector2(-l, w * .8)])
-	var col: Color = [City.ORANGE, City.CYAN, City.TEAL, City.ROSE, City.GOLD, City.BLUE][b.seed % 6]
-	Art.halo(live, Vector2.ZERO, l * 1.5, Color(col, .15))
-	live.draw_colored_polygon(hull, Color(.045, .056, .084))
-	live.draw_polyline(Art.closed(hull), Color(col, .9), 2.5, true)
-	if cargo:
-		var pal := [City.ORANGE, City.TEAL, City.BLUE, City.ROSE, City.GOLD]
-		for x in 6:
-			for y in 3:
-				var q: Color = pal[(x * 2 + y * 3 + int(b.seed)) % 5]
-				var r := Rect2(-l + 74 + x * 37, -w + 7 + y * 26, 34, 23)
-				live.draw_rect(r, Color(q.r * .26, q.g * .26, q.b * .26))
-				live.draw_rect(r, Color(q, .6), false, 1.5)
-		live.draw_rect(Rect2(-l + 20, -w + 9, 38, w * 2 - 18), Color(.09, .11, .15))
-		live.draw_rect(Rect2(-l + 47, -w + 13, 7, w * 2 - 26), Color(1, .9, .62, .85))
-	else:
-		live.draw_rect(Rect2(-l + 22, -w + 9, l * 2 - 86, w * 2 - 18), Color(.085, .105, .15))
-		for i in 11:
-			for s in [-1.0, 1.0]:
-				live.draw_rect(Rect2(-l + 29 + i * 13, s * (w - 14) - 3, 8, 6), Color(1, .88, .6, .85))
-		live.draw_rect(Rect2(l - 74, -w + 13, 9, w * 2 - 26), Color(.65, .88, 1, .8))
-	# red to port, green to starboard, white at the stern
-	live.draw_circle(Vector2(l - 58, -w), 4, Color(1, .2, .25))
-	live.draw_circle(Vector2(l - 58, w), 4, Color(.25, 1, .5))
-	live.draw_circle(Vector2(-l + 6, 0), 4, Color(1, 1, .9))
 
 # ------------------------------------------------------------------ overhead
 
