@@ -71,7 +71,7 @@ const ITEMS := {
 }
 
 const FLAGS := {
-	"polite": ["--polite", "NICE +8: more criticals, better prices."],
+	"polite": ["--priority", "PRI +8: more critical hits, better prices."],
 	"strict": ["--strict", "Defence +3."],
 	"force": ["--force", "Attack +25%, defence -25%."],
 	"async": ["--async", "Speed +5: act earlier in the run queue."],

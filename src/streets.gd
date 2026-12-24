@@ -130,12 +130,12 @@ func _road(rd: Array, ri: int) -> void:
 		for s in [-1, 1]:
 			draw_line(a + n * s * (w / 2 - 2), b + n * s * (w / 2 - 2), Color(tint, .20), 2)
 			draw_line(a + n * s * (w / 2 + 11), b + n * s * (w / 2 + 11), Color(tint, .06), 1)
-		if not Traffic.GLASS.has(ri):
+		if not Traffic.LIT.has(ri):
 			var x := 10.0
 			while x < l - 20:
 				draw_line(a + d * x, a + d * (x + 20), Color(1, 1, 1, .11), 2.5)
 				x += 48
-	if not Traffic.GLASS.has(ri):
+	if not Traffic.LIT.has(ri):
 		names(self, rd)
 
 static func names(ci: CanvasItem, rd: Array) -> void:

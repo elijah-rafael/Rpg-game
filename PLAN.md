@@ -41,7 +41,7 @@ The System Bus is a real tram line and the fast travel.
 | Bros. Attacks cost BP, need both, can fail | PIPES (`trace | temp`) cost Cycles, tap sequences |
 | Enemy tells show who is targeted; dodge or counter | same: colour tell, then tap on impact to block or counter |
 | Jump on a field enemy for a first strike | catch it in your ping ring first |
-| Level-up bonus roulette, Stache stat | bonus roulette, NICE stat (crits and shop prices) |
+| Level-up bonus roulette, Stache stat | bonus roulette, PRI (priority) stat (crits and shop prices) |
 | Badges, beans | command-line flags, parity bits |
 | Rhythm | attack impacts land on the battle music's beat; streaks raise the CLOCK multiplier |
 

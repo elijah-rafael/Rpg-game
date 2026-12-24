@@ -1,6 +1,6 @@
 extends Node
 # Screenshots: godot --path . res://tests/shot.tscn -- OUT_DIR SPEC...
-# SPEC: title | map:x,y[:stage] | room:id[:stage] | battle:enc | menu:tab | dlg:label
+# SPEC: title | map:x,y[:stage] | room:id[:stage] | battle:enc | menu:tab[:clues[:how far down, 0-1]] | dlg:label
 var M
 var out := ""
 
@@ -57,8 +57,17 @@ func _ready() -> void:
 				var b := Battle.new()
 				b.tint = City.CYAN
 				M._layer(7).add_child(b)
+				if k.size() > 2: setup(int(k[2]))
 				b.start(k[1], "")
 				M.fader.color.a = 0
+				if k.size() > 3:
+					# hold on one menu instead of playing on
+					await get_tree().create_timer(4.0).timeout
+					b.choose(k[3])
+					await get_tree().create_timer(.4).timeout
+					await snap(a)
+					b.queue_free()
+					continue
 				await get_tree().create_timer(2.0).timeout
 				await snap(a)
 				if b.menu == "cmd":
@@ -111,30 +120,32 @@ func _ready() -> void:
 				await snap(a)
 				M.dlg.active = false
 				M.dlg.visible = false
-			"over_tram":
-				# stand on the glass with the tram and a car passing underneath
-				G.reset()
-				setup(3)
-				M._swap("city", Vector2(2820, 2420))
-				M.hud.visible = true
-				M.weather.visible = true
-				M.fader.color.a = 0
-				var tr = M.world.get_children().filter(func(n): return n is Traffic)[0]
-				for c in tr.cars:
-					if c.tram:
-						c.s = 2560.0
-				for i in 5:
-					await get_tree().create_timer(.4).timeout
-					await snap("tram%d" % i)
+			"skyway":
+				# a tram crossing overhead: near the hero, then further off
+				for y in [2640, 2420]:
+					G.reset()
+					setup(3)
+					M._swap("city", Vector2(2800, y))
+					M.hud.visible = true
+					M.weather.visible = true
+					M.fader.color.a = 0
+					var tr = M.world.get_children().filter(func(n): return n is Traffic)[0]
+					for c in tr.trams.slice(0, 4):
+						c.s = 3000.0
+					for i in 2:
+						await get_tree().create_timer(.6).timeout
+						await snap("sky%d_%d" % [y, i])
 			"menu":
 				if M.world:
 					M.world.busy = false
 				M.open_menu()
-				G.clues = Data.CLUES.keys().slice(0, 7)
+				G.clues = Data.CLUES.keys().slice(0, int(k[2]) if k.size() > 2 else 7)
 				G.flag_gear = Data.FLAGS.keys()
 				G.equipped = ["polite", "watch"]
 				M.menu.tab = k[1]
 				await get_tree().create_timer(.4).timeout
+				if k.size() > 3:
+					M.menu.scroll = M.menu.scroll_max * float(k[3])
 				await snap(a)
 				M.menu.close()
 				await get_tree().create_timer(.1).timeout

@@ -1,179 +1,116 @@
 class_name Traffic
 extends Node2D
-## Cars and the tram run on their own level, under roads made of glass. Nobody up here can touch them,
-## and they can never cover anyone. Boats, out on the water, live here too.
+## Nothing drives on the streets, because the streets are for walking. What moves down here is data: light
+## running through channels in the paving. Trams run far overhead on a monorail that crosses from
+## roof to roof, drawn with the same lean as the buildings so it plainly sits above them.
+## Boats, out on the water, live here too.
 
-const DROP := .05                # how much smaller, and nearer the middle, the lower level looks
-const HW := .36                  # half the glass, as a share of the road's width
-const GLASS := [0, 16, 1, 2, 3, 4, 8, 9, 10, 11, 13, 14]
+const K := .00105                # how much things lean with height, as in building.gdshader
+const Z := 330.0                 # height of the monorail: over every roof it crosses
+const HALF := 9.0                # half the width of its single beam, slim so the roofs still show
+const LIT := [0, 16, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14]   # streets with channels
 const BUSES := [1, 2]
-const FLOOR := Color(.014, .021, .037)
+const NEAR := 250.0              # the monorail thins out this close to the hero
+
+## Lines are laid over blocks of buildings, never along a street.
+const LINES := [
+	[Vector2(-400, 2636), Vector2(6000, 2636)],
+	[Vector2(-400, 1308), Vector2(2280, 1308), Vector2(2440, 1380), Vector2(3160, 1380), Vector2(3320, 1308), Vector2(6000, 1308)],
+]
 
 var world
-var cars: Array = []
+var pulses: Array = []
+var trams: Array = []
 var boats: Array = []
 var roads: Array = []
-var boxes := {}                  # road -> rectangle around its glass, to skip far ones quickly
-var walls: ShaderMaterial
-var live: Node2D                 # redrawn every frame; everything else is drawn once
+var lines: Array = []
+var live: Node2D                 # the moving light, redrawn every frame
+var sky: Node2D
 
 func _ready() -> void:
 	z_index = -14
 	roads = City.roads()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31337
-	for q in [[0, 4], [3, 3], [4, 3], [9, 4], [8, 1], [10, 1], [11, 1], [13, 1], [14, 1]]:  # road, cars each way
-		var rd: Array = roads[q[0]]
-		var L := Crowd._len(rd[0])
-		for dir in [1, -1]:
-			# one speed per lane, so nobody drives through the car in front
-			var v := rng.randf_range(120, 190)
-			var start := rng.randf() * L
-			for i in q[1]:
-				cars.append({"p": rd[0], "len": L, "s": fposmod(start + (i + rng.randf() * .6) * L / q[1], L), "v": v * dir, "w": rd[1], "c": [City.CYAN, City.ORANGE, City.ROSE, City.ICE, City.GOLD][rng.randi() % 5], "tram": false})
-	for ri in BUSES:
-		cars.append({"p": roads[ri][0], "len": Crowd._len(roads[ri][0]), "s": 400.0, "v": 170.0, "w": roads[ri][1], "c": City.CYAN, "tram": true})
+	for ri in LIT:
+		var L := Crowd._len(roads[ri][0])
+		var many: bool = ri in BUSES
+		for lane in lanes(ri):
+			for i in maxi(1, int(L / (1500.0 if many else 900.0))):
+				pulses.append({"p": roads[ri][0], "len": L, "o": lane, "s": rng.randf() * L, "v": rng.randf_range(150, 260) * (1 if lane > 0 else -1),
+					"l": rng.randf_range(46, 120), "c": City.CYAN if many else City.district(roads[ri][0][roads[ri][0].size() / 2])[2]})
+	for l in LINES:
+		lines.append(PackedVector2Array(l))
+	for i in lines.size():
+		var L := Crowd._len(lines[i])
+		for j in 6:
+			trams.append({"p": lines[i], "len": L, "s": L * (j + rng.randf() * .3) / 6, "v": 190.0 * (1 if j % 2 else -1), "c": [City.CYAN, City.ROSE, City.ORANGE][i]})
 	for i in 4:
 		boats.append({"s": rng.randf() * 3140, "v": rng.randf_range(40, 70) * (1 if i % 2 else -1)})
-	for ri in GLASS:
-		var r := Rect2(roads[ri][0][0], Vector2.ZERO)
-		for q in roads[ri][0]:
-			r = r.expand(q)
-		boxes[ri] = r.grow(roads[ri][1] * HW)
-	var kerbs := _kerbs()
-	var wall := MeshInstance2D.new()
-	wall.mesh = _wall_mesh(kerbs)
-	walls = ShaderMaterial.new()
-	walls.shader = load("res://shaders/underpass.gdshader")
-	walls.set_shader_parameter("drop", DROP)
-	wall.material = walls
-	add_child(wall)
 	live = Node2D.new()
 	live.draw.connect(_draw_live)
 	add_child(live)
-	var glass := Node2D.new()
-	glass.draw.connect(_draw_glass.bind(glass, kerbs))
-	add_child(glass)
+	sky = Node2D.new()
+	sky.z_as_relative = false
+	sky.z_index = 392
+	sky.draw.connect(_draw_sky)
+	add_child(sky)
+
+## Where the channels run, as distances from the middle of the street.
+func lanes(ri: int) -> Array:
+	var w: float = roads[ri][1]
+	if ri in BUSES:
+		# the system bus really is eight parallel lines
+		var a := []
+		for k in 8:
+			a.append((k - 3.5) * w * .075)
+		return a
+	return [-w * .16, w * .16]
 
 func _process(dt: float) -> void:
-	for c in cars:
+	for c in pulses + trams:
 		c.s = fposmod(c.s + c.v * dt, c.len)
 	for b in boats:
 		b.s = fposmod(b.s + b.v * dt, 3140.0)
-	walls.set_shader_parameter("cam", world.cam.position)
 	live.queue_redraw()
+	sky.queue_redraw()
+
+# ------------------------------------------------------------------ in the paving
 
 func _draw() -> void:
-	for ri in GLASS:
-		draw_polyline(roads[ri][0], FLOOR, roads[ri][1] * HW * 2)
+	for ri in LIT:
+		var tint: Color = City.CYAN if ri in BUSES else City.district(roads[ri][0][roads[ri][0].size() / 2])[2]
+		for o in lanes(ri):
+			var p := offset(roads[ri][0], o)
+			draw_polyline(p, Color(.012, .018, .032), 5)
+			draw_polyline(p, Color(tint, .16), 1.5)
 
-# ------------------------------------------------------------------ the openings
-
-## Is p over the glass of any road except `skip`?
-func _over(p: Vector2, skip: int) -> bool:
-	for ri in GLASS:
-		if ri == skip or not boxes[ri].has_point(p):
-			continue
-		var hw: float = roads[ri][1] * HW - .5
-		var l: PackedVector2Array = roads[ri][0]
-		for i in l.size() - 1:
-			if Geometry2D.get_closest_point_to_segment(p, l[i], l[i + 1]).distance_squared_to(p) < hw * hw:
-				return true
-	return false
-
-## Edges of the glass as [from, to, direction inwards, colour], leaving gaps where roads meet.
-func _kerbs() -> Array:
-	var out := []
-	for ri in GLASS:
-		var l: PackedVector2Array = roads[ri][0]
-		var hw: float = roads[ri][1] * HW
-		var n := l.size()
-		var loop := l[0].distance_to(l[n - 1]) < 1.0
-		var tint: Color = City.CYAN if ri in BUSES else City.district(l[n / 2])[2]
-		for side in [-1.0, 1.0]:
-			var edge := PackedVector2Array()
-			for i in n:
-				var before := (l[i] - l[i - 1]).normalized() if i > 0 else ((l[0] - l[n - 2]).normalized() if loop else (l[1] - l[0]).normalized())
-				var after := (l[i + 1] - l[i]).normalized() if i < n - 1 else ((l[1] - l[0]).normalized() if loop else before)
-				var m := (before.orthogonal() + after.orthogonal()).normalized()
-				edge.append(l[i] + m * side * hw / maxf(.4, m.dot(after.orthogonal())))
-			for i in n - 1:
-				_split(out, edge[i], edge[i + 1], -(l[i + 1] - l[i]).normalized().orthogonal() * side, tint, ri)
-		if not loop:
-			for e in [[l[0], (l[1] - l[0]).normalized()], [l[n - 1], (l[n - 2] - l[n - 1]).normalized()]]:
-				var o: Vector2 = e[1].orthogonal() * hw
-				_split(out, e[0] - o, e[0] + o, e[1], tint, ri)
+static func offset(l: PackedVector2Array, o: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var n := l.size()
+	var loop := l[0].distance_to(l[n - 1]) < 1.0
+	for i in n:
+		var before := (l[i] - l[i - 1]).normalized() if i > 0 else ((l[0] - l[n - 2]).normalized() if loop else (l[1] - l[0]).normalized())
+		var after := (l[i + 1] - l[i]).normalized() if i < n - 1 else ((l[1] - l[0]).normalized() if loop else before)
+		var m := (before.orthogonal() + after.orthogonal()).normalized()
+		out.append(l[i] + m * o / maxf(.4, m.dot(after.orthogonal())))
 	return out
 
-func _split(out: Array, a: Vector2, b: Vector2, inward: Vector2, tint: Color, ri: int) -> void:
-	var steps := maxi(1, int(a.distance_to(b) / 4))
-	var from := -1
-	for i in steps + 1:
-		var open := i < steps and not _over(a.lerp(b, (i + .5) / steps), ri)
-		if open and from < 0:
-			from = i
-		elif not open and from >= 0:
-			out.append([a.lerp(b, float(from) / steps), a.lerp(b, float(i) / steps), inward, tint])
-			from = -1
-
-func _wall_mesh(kerbs: Array) -> ArrayMesh:
-	var v := PackedVector2Array()
-	var uv := PackedVector2Array()
-	var col := PackedColorArray()
-	for k in kerbs:
-		var c := Color(k[2].x * .5 + .5, k[2].y * .5 + .5, 0)
-		for q in [[k[0], 0], [k[1], 0], [k[1], 1], [k[0], 0], [k[1], 1], [k[0], 1]]:
-			v.append(q[0])
-			uv.append(Vector2(0, q[1]))
-			col.append(c)
-	var a := []
-	a.resize(Mesh.ARRAY_MAX)
-	a[Mesh.ARRAY_VERTEX] = v
-	a[Mesh.ARRAY_TEX_UV] = uv
-	a[Mesh.ARRAY_COLOR] = col
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	return m
-
-func _draw_glass(ci: Node2D, kerbs: Array) -> void:
-	for ri in GLASS:
-		var rd: Array = roads[ri]
-		var hw: float = rd[1] * HW
-		var x := 70.0
-		var L := Crowd._len(rd[0])
-		while x < L:
-			var a := Crowd.at(rd[0], x)
-			var d: Vector2 = a[1]
-			var n := d.orthogonal()
-			if not _over(a[0] + n * hw, ri) and not _over(a[0] - n * hw, ri):
-				# a seam between two panes, and the sky sliding off one of them
-				ci.draw_line(a[0] - n * hw, a[0] + n * hw, Color(.5, .7, 1, .12), 2)
-				ci.draw_line(a[0] - n * hw * .75 + d * 20, a[0] - n * hw * .1 + d * 46, Color(.7, .85, 1, .05), 9)
-			x += 130
-	for k in kerbs:
-		ci.draw_line(k[0], k[1], Color(k[3], .38), 2)
-	for ri in GLASS:
-		Streets.names(ci, roads[ri])
-
-# ------------------------------------------------------------------ the lower level
-
 func _draw_live() -> void:
-	var cam: Vector2 = world.cam.position
-	for ri in BUSES:
-		# the system bus really is eight parallel lines
-		var l: PackedVector2Array = roads[ri][0]
-		var hw: float = roads[ri][1] * HW
-		for i in l.size() - 1:
-			var n := (l[i + 1] - l[i]).normalized().orthogonal()
-			var lat := ((cam - l[i]) * DROP).dot(n)
-			for k in 8:
-				var o := lat + (k - 3.5) * hw * .2
-				if absf(o) < hw:
-					live.draw_line(l[i] + n * o, l[i + 1] + n * o, Color(City.CYAN, .13), 1.5)
-	for c in cars:
+	for c in pulses:
 		var a := Crowd.at(c.p, c.s)
-		if world.on_screen(a[0], 340):
-			_vehicle(c, a, cam)
+		if not world.on_screen(a[0], 160):
+			continue
+		var n: Vector2 = a[1].orthogonal() * c.o
+		var back: float = -signf(c.v) * c.l
+		# the tail follows the street round a corner
+		var last: Vector2 = a[0] + n
+		for i in range(1, 5):
+			var b := Crowd.at(c.p, clampf(c.s + back * i / 4, 0, c.len))
+			var q: Vector2 = b[0] + b[1].orthogonal() * c.o
+			live.draw_line(last, q, Color(c.c, .62 * (1 - (i - 1) / 4.0)), 3)
+			last = q
+		live.draw_circle(a[0] + n, 2.6, c.c.lerp(Color.WHITE, .6))
 	for b in boats:
 		var p := Vector2(2260 + b.s, 4274 if b.v > 0 else 4206)
 		if world.on_screen(p, 80):
@@ -183,35 +120,83 @@ func _draw_live() -> void:
 			Art.halo(live, Vector2(-6, 0), 50, Color(City.GOLD, .25))
 	live.draw_set_transform(Vector2.ZERO)
 
-func _vehicle(c: Dictionary, a: Array, cam: Vector2) -> void:
-	var d: Vector2 = a[1]
-	var shift: Vector2 = (cam - a[0]) * DROP
-	var lat := shift.dot(d.orthogonal())
-	live.draw_set_transform(a[0] + d * shift.dot(d), d.angle())
-	var hw: float = c.w * HW - 1
-	if c.tram:
-		for j in 3:
-			var x := -j * 88.0
-			_part(Rect2(x - 41, lat - 21, 82, 42), hw, Color(.045, .072, .10))
-			_part(Rect2(x - 41, lat - 21, 82, 2), hw, Color(City.CYAN, .42))
-			_part(Rect2(x - 41, lat + 19, 82, 2), hw, Color(City.CYAN, .42))
-			for i in 4:
-				_part(Rect2(x - 35 + i * 18, lat - 15, 13, 30), hw, Color(1, .93, .75, .20))
-		return
-	var f := signf(c.v)
-	var o: float = lat + f * c.w * .15
-	var bx := func(x: float, w: float) -> float: return x if f > 0 else -x - w
-	_part(Rect2(-14, o - 7.5, 28, 15), hw, Color(c.c, .30))
-	_part(Rect2(-12, o - 5.5, 24, 11), hw, Color(.045, .055, .085))
-	_part(Rect2(bx.call(-6, 9), o - 5, 9, 10), hw, Color(c.c, .12))
-	_part(Rect2(bx.call(12, 3), o - 6.5, 3, 13), hw, Color(1, .97, .85, .6))
-	_part(Rect2(bx.call(-15, 3), o - 6.5, 3, 13), hw, Color(1, .2, .25, .5))
-	for i in 6:
-		_part(Rect2(bx.call(15 + i * 12, 12), o - 7 - i, 12, 14 + i * 2), hw, Color(1, .97, .85, .075 - i * .012))
+# ------------------------------------------------------------------ overhead
 
-## Draws the piece of a rectangle that shows through the glass; the rest is under the pavement.
-func _part(r: Rect2, hw: float, c: Color) -> void:
-	var y0 := maxf(r.position.y, -hw)
-	var y1 := minf(r.end.y, hw)
-	if y1 > y0:
-		live.draw_rect(Rect2(r.position.x, y0, r.size.x, y1 - y0), c)
+## Where a point z above the street appears.
+func up(p: Vector2, z: float) -> Vector2:
+	return p + (p - world.cam.position) * z * K
+
+## 1 far from the hero, close to 0 right over them, so the monorail never hides them.
+func clear_of_hero(p: Vector2) -> float:
+	return lerpf(.10, 1.0, smoothstep(NEAR * .45, NEAR, p.distance_to(world.player.position)))
+
+func _draw_sky() -> void:
+	for l in lines:
+		for i in l.size() - 1:
+			var d: Vector2 = (l[i + 1] - l[i]).normalized()
+			var n := d.orthogonal() * HALF
+			var L: float = l[i].distance_to(l[i + 1])
+			var steps := int(ceil(L / 60))
+			for j in steps:
+				var a: Vector2 = l[i] + d * L * j / steps
+				var b: Vector2 = l[i] + d * L * (j + 1) / steps
+				var ua := up(a, Z)
+				if not world.on_screen(ua, 140):
+					continue
+				var f := clear_of_hero(ua)
+				var g := clear_of_hero(up(b, Z))
+				_slab(a, b, n, f, g)
+				if j % 4 == 0:
+					# a pylon going down to the roof below
+					for s in [-.5, .5]:
+						sky.draw_line(up(a + n * s, Z - 16), up(a + n * s, 170), Color(.10, .13, .19, f), 5)
+	for c in trams:
+		for car in 4:
+			var s: float = c.s - signf(c.v) * car * 104
+			if s < 60 or s > c.len - 60:
+				continue
+			var a := Crowd.at(c.p, s)
+			if world.on_screen(up(a[0], Z), 160):
+				_tram(a[0], a[1], c, car)
+
+func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color) -> void:
+	if ca.a > .01 or cb.a > .01:
+		sky.draw_primitive(PackedVector2Array([a, b, c, d]), PackedColorArray([ca, cb, cb, ca]), PackedVector2Array())
+
+func _slab(a: Vector2, b: Vector2, n: Vector2, f: float, g: float) -> void:
+	# the side we can see is the one facing the middle of the view
+	var side := n if (world.cam.position - a).dot(n) > 0 else -n
+	var under := Color(.035, .05, .08)
+	_quad(up(a + side, Z - 26), up(b + side, Z - 26), up(b + side, Z), up(a + side, Z), Color(under, f), Color(under, g))
+	var top := Color(.085, .11, .16)
+	_quad(up(a - n, Z), up(b - n, Z), up(b + n, Z), up(a + n, Z), Color(top, f), Color(top, g))
+	for s in [-1.0, 1.0]:
+		sky.draw_line(up(a + n * s, Z), up(b + n * s, Z), Color(City.ICE, .55 * minf(f, g)), 2)
+
+func _tram(p: Vector2, d: Vector2, c: Dictionary, car: int) -> void:
+	var f := clear_of_hero(up(p, Z + 30))
+	var n := d.orthogonal() * 19
+	var h := d * 47
+	var z1 := Z + 34
+	var body := Color(.10, .125, .18, f)
+	var box := [p - h - n, p + h - n, p + h + n, p - h + n]
+	for i in 4:
+		var a: Vector2 = box[i]
+		var b: Vector2 = box[(i + 1) % 4]
+		var out := ((a + b) / 2 - p)
+		if out.dot(world.cam.position - (a + b) / 2) > 0:
+			_quad(up(a, Z + 4), up(b, Z + 4), up(b, z1), up(a, z1), body, body)
+			if i % 2 == 0:
+				# a strip of lit windows along the side
+				var warm := Color(1, .86, .60, .9 * f)
+				_quad(up(a.lerp(b, .06), Z + 13), up(a.lerp(b, .94), Z + 13), up(a.lerp(b, .94), Z + 27), up(a.lerp(b, .06), Z + 27), warm, warm)
+	var roof := PackedVector2Array()
+	for q in box:
+		roof.append(up(q, z1))
+	sky.draw_colored_polygon(roof, Color(.075, .095, .14, f))
+	roof.append(roof[0])
+	sky.draw_polyline(roof, Color(c.c, .95 * f), 2.5, true)
+	sky.draw_line(up(p - h * .7, z1), up(p + h * .7, z1), Color(c.c, .5 * f), 5)
+	if car == 0:
+		var e := up(p + h * signf(c.v), Z + 12)
+		Art.halo(sky, e, 90, Color(1, .95, .8, .45 * f))

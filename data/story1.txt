@@ -176,7 +176,7 @@ ECHO: He left this. His shift card. "0 3 * * *."
 TRACE: Who keeps the schedule in this town?
 ECHO: CRON. The clock tower, on the plaza. Be on time. Seriously. Be on time.
 * If I need somewhere to lie down, my office is at TTY3, west side of the plaza. The bed is bad but the state persists.
-!hint Your office at TTY3 is free rest. The tram runs under the glass of System Bus: its stops are fast travel.
+!hint Your office at TTY3 is free rest. The tram runs above the rooftops: its BUS stops down here are fast travel.
 !end
 :late
 ECHO: You found him. And then you lost him.
@@ -199,10 +199,10 @@ TRACE: Nineteen what?
 NICE: Niceness. The higher it goes, the longer you wait. I ordered in spring.
 !if nice_tip end
 !set nice_tip
-NICE: Here. Someone left this and I felt bad picking it up before anyone else had a chance.
+NICE: Here, have my priority. I never use it. I'd only feel bad for whoever was behind me.
 !gear polite
-* A flag: --polite. It makes folks give you better prices, and it makes luck a little nicer.
-!hint Flags change how you fight. Equip them from the case file, top right.
+* A flag: --priority. The scheduler serves you first, so more of your hits land critical, and shops give you better prices.
+!hint Flags change how you fight. Switch them on in the case file, top right.
 
 == bar_leak
 LEAK: One more. Just one more. I'll give it all back at the end of the night.
@@ -357,7 +357,7 @@ TEMP: I'd love to be useful! It's the only thing I've ever been asked to be!
 !sfx join
 !clue temp
 !stage 4
-!hint In battle the left button is always TRACE and the right button is always TEMP. When an enemy flashes a colour, that is who it is aiming for.
+!hint In battle you now have two buttons: TRACE on the left, TEMP on the right. Only press the one that lights up. When an enemy flashes a colour, that is who it is aiming for.
 !end
 :waiting
 TEMP: Ready when you are!

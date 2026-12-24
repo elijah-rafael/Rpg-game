@@ -41,6 +41,14 @@ func tap(p: Vector2) -> void:
 	touch(p, false)
 	await wait(.05)
 
+func flick(p: Vector2, dy: float, n: int) -> void:
+	touch(p, true)
+	for i in n:
+		drag(p + Vector2(0, dy * (i + 1)), Vector2(0, dy))
+		await get_tree().process_frame
+	touch(p + Vector2(0, dy * n), false)
+	await wait(.05)
+
 func check(ok: bool, what: String) -> void:
 	print("ok   " if ok else "FAIL ", what)
 	if not ok:
@@ -119,6 +127,35 @@ func _go() -> void:
 			await tap(M.menu.hits[1][0].get_center())
 			await wait(.2)
 			check(M.menu.tab == "party", "the tabs switch")
+			# a full case log: flick it, switch away half way, come back, go to both ends
+			var had: Array = G.clues.duplicate()
+			G.clues.assign(Data.CLUES.keys())
+			await tap(M.menu.hits[0][0].get_center())
+			await wait(.1)
+			var pane: Control = M.menu.pane
+			var mid := pane.position + pane.size / 2
+			check(pane.visible and M.menu.scroll_max > 0, "a full log scrolls")
+			check(pane.clip_contents and Rect2(Vector2.ZERO, v).encloses(pane.get_rect()) and pane.get_rect().end.y < M.menu.tabs_y(), "the log stays between the question and the tabs")
+			await flick(mid, -30, 8)
+			check(M.menu.scroll > 100, "dragging moves the log")
+			await snap("log_mid")
+			await tap(M.menu.hits[2][0].get_center())
+			await wait(.1)
+			check(not pane.visible and M.menu.scroll == 0, "switching tabs takes the log away")
+			await snap("log_flags")
+			await tap(M.menu.hits[0][0].get_center())
+			await wait(.1)
+			check(pane.visible and M.menu.scroll == 0, "coming back starts at the top")
+			for i in 14:
+				await flick(mid, -40, 8)
+			await wait(.6)
+			check(absf(M.menu.scroll - M.menu.scroll_max) < 1, "the log stops at its last clue")
+			await snap("log_end")
+			for i in 14:
+				await flick(mid, 40, 8)
+			await wait(.6)
+			check(M.menu.scroll == 0, "and at its first")
+			G.clues.assign(had)
 			await tap(M.menu.hits[M.menu.TABS.size()][0].get_center())
 			await wait(.4)
 			check(M.menu == null, "the case file closes")

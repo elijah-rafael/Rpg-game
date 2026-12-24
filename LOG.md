@@ -26,3 +26,15 @@
 - Tried in the real game: traffic under a street grating (deep, but every road looked like a railway), flying overhead (faded near the hero, still clutter in front), pulses of light in the road (clean, but no trains left), and a glass road over an underpass. Glass won: the traffic is still there, clearly out of reach, and can never cover anyone.
 - New `src/traffic.gd` and `shaders/underpass.gdshader`: the lower level drops away from the kerbs as the camera moves. Cars are smaller and dimmer, one speed per lane. System Bus shows its eight lines under the tram.
 - Bus stops still work as fast travel.
+
+## Clearer fights (1.3.0)
+- Mislav's notes on 1.2.0: no way to know an attack's damage, unclear whether the timing buttons matter, unexplained cycles, overlapping numbers, unclear hits and blocks, cars still on the hero's level, odd case log when full. Also asked for a thematic name for NICE and real switches for flags.
+- Damage: every attack and pipe shows HIT (good to perfect timing) and MISS before you pick, worked out against the enemies present, then per enemy when choosing a target. Enemies show HP numbers. `tests/combat.tscn` plays all nine moves three ways at two levels and compares promise with result.
+- With numbers on show, BREAK turned out no better than PING, so it is now the bigger gamble: more on a hit, less on a miss.
+- Timing: only the buttons count. One wide button alone, one each with a partner. The one you need lights up and says TAP, BLOCK, HOLD or STOP, then says how it went. Tapping elsewhere does nothing except point at the buttons.
+- Cycles: number and label on each card, balance and explanation above the pipe list, "needs N" when short.
+- Floating text stacks instead of overlapping. Blocks raise a green shield, counters a ring, hits a red mark with the reason (too early, too late, no press).
+- NICE is now PRI (priority) and --polite is --priority. Saves keep the old internal names, so values carry over.
+- Flags and settings use sliding switches.
+- Traffic, third go: glass roads are gone and so are cars. Streets carry pulses of light in channels (System Bus has its eight), and trams run on a slim monorail above the rooftops, leaning with height like the buildings. It never runs along a street and goes see-through near the hero.
+- Case log: the list is now truly clipped between the question and the tabs, flicks, fades at the edges and shows the clue count. The touch test scrolls a full log at three screen shapes.

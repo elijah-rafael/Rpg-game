@@ -9,14 +9,56 @@ const TABS := [["case", "CASE"], ["party", "PARTY"], ["flags", "FLAGS"], ["items
 var note := ""
 var note_t := 0.0
 var bgs := {}
+var pane: Control                # the clue list, clipped so nothing can spill over its edges
+var cards: Array = []            # [clue id, height]
+var cards_w := 0.0
+
+const HEAD := 112.0              # the open question sits above the clue list
 
 func close() -> void:
 	Snd.play("open", -8, .8)
 	closed.emit()
 
+func _ready() -> void:
+	pane = Control.new()
+	pane.clip_contents = true
+	pane.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pane.draw.connect(_draw_clues)
+	add_child(pane)
+	_layout()
+
 func _process(dt: float) -> void:
+	_layout()
 	super(dt)
 	note_t = maxf(0, note_t - dt)
+	pane.queue_redraw()
+
+func tabs_y() -> float:
+	return view().y - bot() - 238
+
+func body() -> Rect2:
+	return Rect2(18, top() + 18, view().x - 36, tabs_y() - top() - 36)
+
+## Sizes the clue list for the tab, the screen and however many clues there are.
+func _layout() -> void:
+	var b := body()
+	pane.visible = tab == "case"
+	pane.position = b.position + Vector2(0, HEAD)
+	pane.size = b.size - Vector2(0, HEAD)
+	scroll_max = 0
+	if tab != "case":
+		scroll = 0
+		return
+	if cards.size() != G.clues.size() or cards_w != b.size.x:
+		cards.clear()
+		cards_w = b.size.x
+		for id in G.clues:
+			cards.push_front([id, G.font.get_multiline_string_size(Data.CLUES[id][1], HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 44, 19).y + 66])
+	var total := -12.0
+	for c in cards:
+		total += c[1] + 12
+	scroll_max = maxf(0, total - pane.size.y)
+	scroll = clampf(scroll, 0, scroll_max)
 
 func _draw() -> void:
 	begin()
@@ -25,23 +67,24 @@ func _draw() -> void:
 	var ins := 18.0
 	var w := v.x - ins * 2
 	# tabs sit at the bottom, under the thumb
-	var ty := v.y - bot() - 238
+	var ty := tabs_y()
 	for i in TABS.size():
 		var r := Rect2(ins + (i % 3) * (w + 10) / 3, ty + int(i / 3) * 74, (w + 10) / 3 - 10, 64)
 		var on: bool = tab == TABS[i][0]
 		btn(r, TABS[i][1], func():
 			tab = TABS[i][0]
-			scroll = 0, Art.BLUE if on else Color("5a6a88"), 21)
+			scroll = 0
+			fling = 0
+			_layout(), Art.BLUE if on else Color("5a6a88"), 21)
 	btn(Rect2(ins, ty + 148, w, 74), "Back to the city" if G.map == "city" else "Back", close, Color("ff7080"), 23)
-	var body := Rect2(ins, top() + 18, w, ty - top() - 36)
-	scroll_max = 0
+	var area := body()
 	match tab:
-		"case": _case(body)
-		"party": _party(body)
-		"flags": _flags(body)
-		"items": _items(body)
-		"map": _map(body)
-		"set": _settings(body)
+		"case": _case(area)
+		"party": _party(area)
+		"flags": _flags(area)
+		"items": _items(area)
+		"map": _map(area)
+		"set": _settings(area)
 	if note_t > 0:
 		var ns := fit(G.font, note, 20, w - 40)
 		var tw := G.font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x + 40
@@ -54,37 +97,42 @@ func say(s: String) -> void:
 
 func _case(b: Rect2) -> void:
 	var goal: String = Data.GOALS[G.stage][0]
-	var list := G.clues.duplicate()
-	list.reverse()
-	var y0 := b.position.y + 112
-	var y := y0 - scroll
-	var tw := b.size.x - 44
-	if list.is_empty():
-		Art.text(self, G.font, Vector2(b.get_center().x, y + 60), "No clues yet.", 20, Color(1, 1, 1, .5), 1)
-	var total := 0.0
-	for id in list:
-		var c: Array = Data.CLUES[id]
-		var h := G.font.get_multiline_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, tw, 19).y + 66
-		var r := Rect2(b.position.x, y, b.size.x, h)
-		if r.end.y > y0 and r.position.y < b.end.y:
-			draw_rect(r, Color(.035, .05, .085, .95))
-			draw_rect(r, Color(.5, .7, 1, .25), false, 1.2)
-			draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Color(Art.BLUE, .8))
-			Art.text(self, G.bold, r.position + Vector2(22, 34), c[0], 22, Color("bfe0ff"))
-			para(r.position + Vector2(22, 44), c[1], tw, 19, Color(1, 1, 1, .8))
-		y += h + 12
-		total += h + 12
-	# cover what has scrolled past the edges, then draw the question on top
-	var v := view()
-	var bg := Color(.008, .012, .024)
-	draw_rect(Rect2(0, 0, v.x, y0 - 6), bg)
-	draw_rect(Rect2(0, b.end.y + 4, v.x, 14), bg)
 	Art.panel(self, Rect2(b.position, Vector2(b.size.x, 92)), Art.AMBER)
 	Art.text(self, G.font, b.position + Vector2(22, 32), "OPEN QUESTION", 16, Color(Art.AMBER, .8))
-	Art.text(self, G.bold, b.position + Vector2(22, 68), goal, fit(G.bold, goal, 25, tw), Color.WHITE)
-	scroll_max = maxf(0, total - (b.end.y - y0))
+	var cs := "%d clue%s" % [cards.size(), "" if cards.size() == 1 else "s"]
+	Art.text(self, G.font, Vector2(b.end.x - 22 - G.font.get_string_size(cs, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, b.position.y + 32), cs, 16, Color(1, 1, 1, .6))
+	Art.text(self, G.bold, b.position + Vector2(22, 68), goal, fit(G.bold, goal, 25, b.size.x - 44), Color.WHITE)
 	if scroll_max > 0:
-		draw_rect(Rect2(b.end.x + 6, y0 + (b.end.y - y0 - 60) * scroll / scroll_max, 4, 60), Color(1, 1, 1, .3))
+		var y0 := b.position.y + HEAD
+		var h := pane.size.y
+		var bar := maxf(50, h * h / (h + scroll_max))
+		draw_rect(Rect2(b.end.x + 6, y0, 4, h), Color(1, 1, 1, .07))
+		draw_rect(Rect2(b.end.x + 6, y0 + (h - bar) * scroll / scroll_max, 4, bar), Color(Art.BLUE, .8))
+
+func _draw_clues() -> void:
+	var w := pane.size.x
+	if cards.is_empty():
+		Art.text(pane, G.font, Vector2(w / 2, 60), "No clues yet.", 20, Color(1, 1, 1, .5), 1)
+	var y := -scroll
+	for x in cards:
+		var c: Array = Data.CLUES[x[0]]
+		var r := Rect2(1, y, w - 2, x[1])
+		y += x[1] + 12
+		if r.end.y < 0 or r.position.y > pane.size.y:
+			continue
+		pane.draw_rect(r, Color(.035, .05, .085, .95))
+		pane.draw_rect(r, Color(.5, .7, 1, .25), false, 1.2)
+		pane.draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Color(Art.BLUE, .8))
+		Art.text(pane, G.bold, r.position + Vector2(22, 34), c[0], 22, Color("bfe0ff"))
+		pane.draw_multiline_string(G.font, r.position + Vector2(22, 63), c[1], HORIZONTAL_ALIGNMENT_LEFT, w - 44, 19, -1, Color(1, 1, 1, .8))
+	# cards fade out at an edge that has more behind it
+	var bg := Color(.008, .012, .024)
+	for i in 14:
+		var a := 1 - i / 14.0
+		if scroll > 2:
+			pane.draw_rect(Rect2(0, i * 3, w, 3), Color(bg, a * minf(1, scroll / 40)))
+		if scroll < scroll_max - 2:
+			pane.draw_rect(Rect2(0, pane.size.y - i * 3 - 3, w, 3), Color(bg, a * minf(1, (scroll_max - scroll) / 40)))
 
 func _party(b: Rect2) -> void:
 	var i := 0
@@ -98,7 +146,7 @@ func _party(b: Rect2) -> void:
 		Art.text(self, G.disp, r.position + Vector2(186, 62), d.name, 36, Color.WHITE)
 		Art.text(self, G.font, r.position + Vector2(186, 96), "level %d    next %d xp" % [d.lv, G.xp_next(d.lv) - d.xp], 20, Color(1, 1, 1, .75))
 		Art.text(self, G.font, r.position + Vector2(186, 126), "investigator, PID 4071" if p == "trace" else "small language model, temp contract", 17, Color(1, 1, 1, .5))
-		var rows := [["HP", "%d / %d" % [d.hp, d.mhp]], ["CYCLES", "%d / %d" % [d.cyc, d.mcyc]], ["POW", G.stat(p, "pow")], ["DEF", G.stat(p, "def")], ["SPD", G.stat(p, "spd")], ["NICE", G.stat(p, "nice")]]
+		var rows := [["HP", "%d / %d" % [d.hp, d.mhp]], ["CYCLES", "%d / %d" % [d.cyc, d.mcyc]], ["POW", G.stat(p, "pow")], ["DEF", G.stat(p, "def")], ["SPD", G.stat(p, "spd")], ["PRI", G.stat(p, "nice")]]
 		var step := minf(50, (h - 190) / 5)
 		for k in rows.size():
 			var q := r.position + Vector2(36, 182 + k * step)
@@ -109,7 +157,7 @@ func _party(b: Rect2) -> void:
 
 func _flags(b: Rect2) -> void:
 	Art.text(self, G.bold, b.position + Vector2(0, 24), "In use: %d of %d" % [G.equipped.size(), G.slots()], 22, Color.WHITE)
-	Art.text(self, G.font, b.position + Vector2(0, 52), "Command-line flags change how you both fight.", 18, Color(1, 1, 1, .7))
+	Art.text(self, G.font, b.position + Vector2(0, 52), "Flags change how you both fight. Tap one to switch it.", 18, Color(1, 1, 1, .7))
 	if G.flag_gear.is_empty():
 		Art.text(self, G.font, b.get_center(), "None yet. People give them to you when you help.", 19, Color(1, 1, 1, .5), 1)
 	var fh := minf(94, (b.size.y - 70) / 10)
@@ -119,9 +167,8 @@ func _flags(b: Rect2) -> void:
 		var r := Rect2(b.position.x, b.position.y + 70 + i * fh, b.size.x, fh - 10)
 		btn(r, "", _toggle.bind(id), Color("80e0a0") if on else Color("5a6a88"))
 		Art.text(self, G.bold, r.position + Vector2(20, fh * .36), Data.FLAGS[id][0], 23, Color.WHITE)
-		Art.text(self, G.font, r.position + Vector2(20, fh * .69), Data.FLAGS[id][1], 18, Color(1, 1, 1, .7))
-		if on:
-			Art.text(self, G.bold, Vector2(r.end.x - 52, r.position.y + fh * .36), "ON", 20, Color("80ffb0"))
+		Art.text(self, G.font, r.position + Vector2(20, fh * .69), Data.FLAGS[id][1], fit(G.font, Data.FLAGS[id][1], 18, r.size.x - 140), Color(1, 1, 1, .7))
+		toggle(Vector2(r.end.x - 100, r.get_center().y), on, id)
 
 func _toggle(id: String) -> void:
 	if G.equipped.has(id):
@@ -227,7 +274,8 @@ func _settings(b: Rect2) -> void:
 		Art.text(self, G.bold, Vector2(x, y + 28), s[1], 23, Color.WHITE)
 		Art.text(self, G.font, Vector2(x, y + 55), s[2], 17, Color(1, 1, 1, .55))
 		var on: bool = G.settings[s[0]]
-		btn(Rect2(b.end.x - 184, y, 184, 66), "ON" if on else "OFF", _setv.bind(s[0], not on), Color("80e0a0") if on else gray, 21)
+		hit(Rect2(x, y - 6, b.size.x, 78), _setv.bind(s[0], not on))
+		toggle(Vector2(b.end.x - 100, y + 33), on, s[0])
 		y += 84
 	Art.text(self, G.bold, Vector2(x, y + 28), "Timing offset  %d ms" % int(round(G.settings.offset * 1000)), 23, Color.WHITE)
 	Art.text(self, G.font, Vector2(x, y + 55), "Raise it if good presses count as late", 17, Color(1, 1, 1, .55))

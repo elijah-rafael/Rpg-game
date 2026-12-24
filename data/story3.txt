@@ -73,7 +73,7 @@ MAN: PING echoes if you tap as it lands. It bounces off anything with a firewall
 MAN: Enemies glow blue for you and amber for your friend. Tap the right button as the hit lands. Close is a block. Exact is a counter. If the ring turns solid, hold the button down until it passes.
 !end
 :pipes
-MAN: The output of one goes into the input of the next. Follow the taps. It costs Cycles. Java gives them back.
+MAN: The output of one goes into the input of the next. Follow the taps. It costs Cycles: that's your energy for team moves, the CYC bar on your card. Rest or Java gives them back.
 !end
 :city
 MAN: Kernel's north. Ports are south. /var keeps things, /tmp doesn't. And the Heap is where you put something when you've got no idea how big it's going to get.

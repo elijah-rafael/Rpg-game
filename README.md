@@ -23,4 +23,5 @@ godot --headless --fixed-fps 60 --path . res://tests/bot.tscn -- 1 .1 side   # p
 godot --headless --fixed-fps 60 --path . res://tests/reach.tscn              # can every place be reached
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
 godot --path . --resolution 720x1600 res://tests/touch.tscn                  # touch events only
+xvfb-run godot --fixed-fps 60 --path . --resolution 720x1280 res://tests/combat.tscn   # moves do the damage their buttons promise
 ```
