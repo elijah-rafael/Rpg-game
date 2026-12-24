@@ -25,16 +25,36 @@ func _process(dt: float) -> void:
 func view() -> Vector2:
 	return get_viewport_rect().size
 
-## Room to leave for a camera notch, in our units.
-static func inset() -> float:
+## Room to leave for a camera notch or the gesture bar, in our units.
+static func _safe(bottom: bool) -> float:
 	if OS.get_name() != "Android":
 		return 0.0
 	var win := DisplayServer.window_get_size()
 	var safe := DisplayServer.get_display_safe_area()
-	if win.x <= 0 or safe.size.x <= 0:
+	if win.x <= 0 or win.y <= 0 or safe.size.y <= 0:
 		return 0.0
-	var side := maxi(safe.position.x, win.x - safe.end.x)
-	return clampf(side * 720.0 / win.y, 0, 90)
+	var px: float = win.y - safe.end.y if bottom else safe.position.y
+	return clampf(px / minf(win.x / 720.0, win.y / 1280.0), 0, 130)
+
+static func top() -> float:
+	return _safe(false)
+
+static func bot() -> float:
+	# always leave a little for the gesture bar
+	return maxf(14, _safe(true))
+
+## Largest size up to `size` at which s fits in w.
+static func fit(f: Font, s: String, size: int, w: float) -> int:
+	while size > 10 and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > w:
+		size -= 1
+	return size
+
+## Centred paragraph; returns its height.
+func cpara(y: float, s: String, w: float, size: int, col: Color, f: Font = null) -> float:
+	if f == null:
+		f = G.font
+	draw_multiline_string(f, Vector2((view().x - w) / 2, y + size), s, HORIZONTAL_ALIGNMENT_CENTER, w, size, -1, col)
+	return f.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w, size).y
 
 func begin() -> void:
 	hits.clear()

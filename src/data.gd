@@ -233,7 +233,7 @@ static func entities() -> Array:
 		E("bar", "nice", "npc", "c", "NICE", "bar_nice"),
 		E("bar", "racea", "npc", "d", "RACE A", "bar_race"),
 		E("bar", "leak", "npc", "e", "LEAK", "bar_leak"),
-		E("bar", "todo", "npc", Vector2(17.5, 7.5), "TODO", "bar_todo"),
+		E("bar", "todo", "npc", "f", "TODO", "bar_todo"),
 		E("cron", "cron", "npc", "a", "CRON", "cron_talk"),
 		E("cron", "tab", "obj", "b", "paper", "crontab", "", {"name": "The crontab"}),
 		E("init", "init", "npc", "a", "INIT", "init"),
@@ -296,7 +296,7 @@ static func entities() -> Array:
 	for p in [["city", Vector2(470, 2085)], ["city", Vector2(1240, 2090)], ["city", Vector2(1595, 1840)], ["city", Vector2(1970, 1845)], ["city", Vector2(680, 2790)], ["city", Vector2(2390, 1890)],
 		["city", Vector2(3100, 2300)], ["city", Vector2(2800, 1110)], ["city", Vector2(2060, 300)], ["city", Vector2(470, 1040)], ["city", Vector2(1890, 600)], ["city", Vector2(4350, 260)], ["city", Vector2(5130, 1010)],
 		["city", Vector2(4760, 1500)], ["city", Vector2(5200, 2280)], ["city", Vector2(4330, 2140)], ["city", Vector2(3560, 4080)], ["city", Vector2(5330, 3660)], ["city", Vector2(2300, 3660)],
-		["city", Vector2(1290, 3960)], ["city", Vector2(580, 3560)], ["city", Vector2(2080, 3960)], ["city", Vector2(500, 3960)], ["bar", Vector2(8.5, 1.5)], ["swap", Vector2(19.5, 8.5)]]:
+		["city", Vector2(1290, 3960)], ["city", Vector2(580, 3560)], ["city", Vector2(2080, 3960)], ["city", Vector2(500, 3960)], ["bar", "g"], ["swap", "g"]]:
 		n += 1
 		a.append({"m": p[0], "id": "bit%d" % n, "t": "bit", "p": p[1], "c": "!bit%d" % n, "hidden": true, "s": "", "look": ""})
 	return a
@@ -362,7 +362,7 @@ static var FOES := {
 		"atk": [["mark", "beam", 1.0, [[3, 3, 2]]], ["sweep", "wave", .9, [[3, 2], [5, 2]]], ["compact", "drop", .7, [[2, 0], [3, 1], [4, 0], [4.5, 1]]], ["generation gap", "charge", 1.2, [[2, -1], [4.5, 0]]]]},
 	"subagent": {"name": "Subagent", "look": L("hex", "d8e2f4", "steward"), "r": 27, "hp": 74, "pow": 17, "def": 7, "spd": 10, "xp": 50, "tok": 18,
 		"atk": [["great question", "shot", .8, [[2, 0], [3, 1]]], ["happy to help", "charge", 1.0, [[2, -1], [3.5, 0]]]]},
-	"steward": {"name": "STEWARD", "look": L("hex", "f2f6ff", "steward"), "r": 60, "hp": 936, "pow": 20, "def": 9, "spd": 12, "xp": 500, "tok": 211, "boss": true, "phases": true,
+	"steward": {"name": "STEWARD", "look": L("hex", "f2f6ff", "steward"), "r": 60, "hp": 860, "pow": 17, "def": 9, "spd": 12, "xp": 500, "tok": 211, "boss": true, "phases": true,
 		"atk": [["Great question!", "shot", .65, [[2, 0], [2.5, 1], [3, 0], [4, 2]]], ["deprecate", "charge", 1.2, [[2, -1], [3, 0]]], ["zero alerts", "wave", .9, [[2, 2], [3, 2], [4, 2]]], ["silence", "beam", 1.1, [[3, 3, 2]]], ["parallelise", "drop", .6, [[2, 0], [2, 1], [3, 0], [3.5, 1], [4, 2]]]]},
 }
 

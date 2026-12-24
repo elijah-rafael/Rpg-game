@@ -10,6 +10,7 @@ var m := {}
 var player: CharacterBody2D
 var hero: Node2D
 var cam: Camera2D
+var zoom := .9                   # a tall screen is narrow, so pull back a little
 var ents: Array[Ent] = []
 var solids: Array = []           # polygons, for cheap point tests
 var grid := {}                   # coarse buckets into solids
@@ -34,7 +35,7 @@ var sort_t := 0.0
 var bad: Node2D
 var accent := Color.WHITE
 var last_pad := Vector2.ZERO
-var sweep_x := -400.0
+var sweep_y := -400.0
 var sweep_wait := 3.0
 var steps := 0.0
 var cam_to := Vector2.INF
@@ -264,7 +265,17 @@ func _build_player() -> void:
 	hero.draw.connect(_draw_hero)
 	player.add_child(hero)
 	cam = Camera2D.new()
+	_fit_zoom()
 	add_child(cam)
+
+## Small rooms come closer, so they fill the width of the phone.
+func _fit_zoom() -> void:
+	zoom = .9
+	if id != "city":
+		var v := G.main.get_viewport().get_visible_rect().size as Vector2
+		var sz := Vector2(Maps.size(m)) * Maps.CELL
+		zoom = clampf(minf(v.x / (sz.x + 24), (v.y - 300) / sz.y), .9, 1.3)
+	cam.zoom = Vector2(zoom, zoom)
 
 func place(p: Vector2) -> void:
 	player.position = p
@@ -325,12 +336,16 @@ func walkable(p: Vector2, r := 17.0) -> bool:
 				return false
 	return true
 
+## How much of the world fits on the screen.
+func view_size() -> Vector2:
+	return get_viewport_rect().size / zoom
+
 func on_screen(p: Vector2, margin := 0.0) -> bool:
-	var half := get_viewport_rect().size / 2 + Vector2(margin, margin)
+	var half := view_size() / 2 + Vector2(margin, margin)
 	return absf(p.x - cam.position.x) < half.x and absf(p.y - cam.position.y) < half.y
 
 func to_screen(p: Vector2) -> Vector2:
-	return get_viewport_rect().size / 2 + p - cam.position - cam.offset
+	return get_viewport_rect().size / 2 + (p - cam.position - cam.offset) * zoom
 
 func goal_pos(all := false) -> Vector2:
 	## Nearest objective on this map, or the way out towards it.
@@ -358,9 +373,11 @@ func cam_clamp(p: Vector2) -> Vector2:
 	if id == "city":
 		return p
 	var sz := Vector2(Maps.size(m)) * Maps.CELL
-	var half := get_viewport_rect().size / 2 - Vector2(60, 70)
+	var full := view_size()
+	# taller margins, so the top of a big room clears the objective and the notch
+	var half := full / 2 - Vector2(44, 180)
 	for i in 2:
-		if sz[i] <= half[i] * 2:
+		if sz[i] <= full[i] - (0 if i == 0 else 200):
 			p[i] = sz[i] / 2
 		else:
 			p[i] = clampf(p[i], half[i], sz[i] - half[i])
@@ -523,19 +540,19 @@ func exit_check() -> bool:
 	return Maps.at(m, c) == "X"
 
 func _sweep(dt: float) -> void:
-	var w := Maps.size(m).x * Maps.CELL
+	var len_ := Maps.size(m).y * Maps.CELL
 	var cell := Maps.at(m, Vector2i((player.position / Maps.CELL).floor()))
 	if cell == "*":
 		last_pad = player.position
 	if sweep_wait > 0:
 		sweep_wait -= dt
 		if sweep_wait <= 0:
-			sweep_x = maxf(-100, cam.position.x - 1100)
+			sweep_y = maxf(-100, cam.position.y - 1100)
 			Snd.play("sweep", -8)
 		return
-	var was := sweep_x
-	sweep_x += dt * 420
-	if was < player.position.x and sweep_x >= player.position.x and cell != "*" and safe_t <= 0:
+	var was := sweep_y
+	sweep_y += dt * 420
+	if was < player.position.y and sweep_y >= player.position.y and cell != "*" and safe_t <= 0:
 		Snd.play("hurt")
 		shake = 8
 		for p in G.who():
@@ -543,7 +560,7 @@ func _sweep(dt: float) -> void:
 		G.main.toast("Marked and swept: -3 HP. Wait on the lit pads.")
 		player.position = last_pad
 		safe_t = 1.0
-	if sweep_x > minf(w + 100, cam.position.x + 1100):
+	if sweep_y > minf(len_ + 100, cam.position.y + 1100):
 		sweep_wait = 4.2
 
 # ------------------------------------------------------------------ drawing
@@ -569,11 +586,11 @@ func _draw_fx() -> void:
 		fx.draw_arc(p.p, p.r * .93, 0, TAU, 64, Color(Art.BLUE, a * .25), 7, true)
 	if m.get("sweep", false):
 		if sweep_wait <= 0:
-			var h := Maps.size(m).y * Maps.CELL
+			var w := Maps.size(m).x * Maps.CELL
 			var c := Color("b9e04f")
 			for i in 6:
-				fx.draw_rect(Rect2(sweep_x - 20 - i * 22, 0, 22, h), Color(c, .16 - i * .025))
-			Art.line(fx, Vector2(sweep_x, 0), Vector2(sweep_x, h), c, 3)
+				fx.draw_rect(Rect2(0, sweep_y - 20 - i * 22, w, 22), Color(c, .16 - i * .025))
+			Art.line(fx, Vector2(0, sweep_y), Vector2(w, sweep_y), c, 3)
 
 func _draw_bad() -> void:
 	if G.stage >= 13:

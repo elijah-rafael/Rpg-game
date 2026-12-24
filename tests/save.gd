@@ -43,5 +43,19 @@ func _ready() -> void:
 			print("BAD resume ", c, " world ", m.world.id if m.world else "none")
 		m.queue_free()
 		await get_tree().process_frame
+	# a save made by 1.0, standing where a wall is now
+	G.reset()
+	G.stage = 4
+	G.map = "stacks"
+	G.pos = Vector2(1300, 200)
+	G.save_game()
+	var old := FileAccess.get_file_as_string(G.SAVE).replace('"v":2', '"v":1')
+	var f := FileAccess.open(G.SAVE, FileAccess.WRITE)
+	f.store_string(old)
+	f.close()
+	G.load_game()
+	if G.pos != Maps.marker("stacks", "@"):
+		bad += 1
+		print("BAD old save lands at ", G.pos)
 	print("SAVE TEST ", "ok" if bad == 0 else "%d problems" % bad)
 	get_tree().quit(bad)

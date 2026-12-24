@@ -240,47 +240,60 @@ func pick(i: int) -> void:
 func _draw() -> void:
 	begin()
 	var v := view()
-	var ins := inset() + 24
+	var ins := 16.0
+	var foot := v.y - bot() - 16
 	if mode == "say":
-		var h := 196.0
-		var r := Rect2(ins, v.y - h - 22 + (1 - appear) * 30, v.x - ins * 2, h)
-		if who == "*":
+		var tx := v.x - ins * 2 - 56
+		var th := G.font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, tx, 25).y
+		var told := who == "*"
+		var head := 48.0 if told else 104.0
+		var h := maxf(270, head + th + 44)
+		var r := Rect2(ins, foot - h + (1 - appear) * 30, v.x - ins * 2, h)
+		draw_rect(Rect2(0, foot - h - 40, v.x, v.y - foot + h + 40), Color(0, 0, 0, .35))
+		if told:
 			# the narration box is literally TRACE's standard output
 			var off := G.flags.has("quiet")
 			var c := Color("7fb4e8")
-			draw_rect(Rect2(0, v.y - h - 60, v.x, h + 60), Color(0, 0, 0, .35))
 			Art.panel(self, r, c, Color(.012, .020, .038, .96))
-			Art.text(self, G.font, r.position + Vector2(26, 30), "trace[4071] %s" % ("> /dev/null" if off else "stdout"), 14, Color(c, .55))
+			Art.text(self, G.font, r.position + Vector2(28, 34), "trace[4071] %s" % ("> /dev/null" if off else "stdout"), 16, Color(c, .6))
 			if line != "":
-				para(r.position + Vector2(26, 42), line.substr(0, int(shown)), r.size.x - 60, 24, Color(.72, .84, .97))
-			else:
-				if fmod(t, 1.0) < .5:
-					draw_rect(Rect2(r.position + Vector2(26, 60), Vector2(12, 22)), Color(c, .5))
+				para(r.position + Vector2(28, head), line.substr(0, int(shown)), tx, 25, Color(.72, .84, .97))
+			elif fmod(t, 1.0) < .5:
+				draw_rect(Rect2(r.position + Vector2(28, 66), Vector2(12, 22)), Color(c, .5))
 		else:
 			var lk: Dictionary = Data.LOOK.get(who, Data.LOOK["PID"])
 			var c: Color = lk.col
-			draw_rect(Rect2(0, v.y - h - 60, v.x, h + 60), Color(0, 0, 0, .35))
 			Art.panel(self, r, c)
-			var pc := r.position + Vector2(104, h * .50)
-			draw_line(r.position + Vector2(200, 24), r.position + Vector2(200, h - 24), Color(c, .25), 1.5)
+			# the speaker stands on the top edge of the box, next to their name
+			var pc := r.position + Vector2(76, 30)
 			var talk := 1.0 + (.03 * sin(t * 22) if shown < line.length() else 0.0)
-			Art.actor(self, pc, lk, 52, t, {"scale": Vector2(1, talk), "shadow": false})
-			Art.text(self, G.disp, r.position + Vector2(224, 42), who, 24, c.lerp(Color.WHITE, .3))
-			para(r.position + Vector2(224, 54), line.substr(0, int(shown)), r.size.x - 262, 24, Color(.93, .95, 1))
+			draw_circle(pc, 66, Color(.02, .03, .055, .96))
+			draw_arc(pc, 66, 0, TAU, 48, Color(c, .55), 2, true)
+			Art.actor(self, pc, lk, 40, t, {"scale": Vector2(1, talk), "shadow": false})
+			Art.text(self, G.disp, r.position + Vector2(160, 54), who, 30, c.lerp(Color.WHITE, .3))
+			draw_line(r.position + Vector2(160, 70), Vector2(r.end.x - 28, r.position.y + 70), Color(c, .22), 1.5)
+			para(r.position + Vector2(28, head), line.substr(0, int(shown)), tx, 25, Color(.93, .95, 1))
 		if shown >= line.length() and fmod(t, .9) < .6:
-			var q := r.end - Vector2(34, 26)
-			draw_colored_polygon(PackedVector2Array([q + Vector2(-8, -5), q + Vector2(8, -5), q + Vector2(0, 7)]), Color(1, 1, 1, .8))
+			var q := r.end - Vector2(34, 24)
+			draw_colored_polygon(PackedVector2Array([q + Vector2(-10, -6), q + Vector2(10, -6), q + Vector2(0, 8)]), Color(1, 1, 1, .8))
 	elif mode == "pick":
 		draw_rect(Rect2(0, 0, v.x, v.y), Color(0, 0, 0, .35 * appear))
-		var bh := 66.0
-		var tot := choices.size() * (bh + 12) + (64 if prompt != "" else 0)
-		var y := v.y - tot - 34
-		var w := minf(900, v.x - ins * 2)
-		var x := (v.x - w) / 2
+		var w := v.x - ins * 2
+		var hs := []
+		var tot := 0.0
+		for c in choices:
+			var ch := G.bold.get_multiline_string_size(c[0], HORIZONTAL_ALIGNMENT_LEFT, w - 48, 23).y
+			hs.append(maxf(84, ch + 42))
+			tot += hs[-1] + 14
+		var ph := 0.0
 		if prompt != "":
-			draw_rect(Rect2(x, y - 6, w, 54), Color(.02, .03, .05, .9))
-			Art.text(self, G.disp, Vector2(v.x / 2, y + 30), prompt, 25, Color(1, 1, 1, .95), 1)
-			y += 64
+			ph = G.disp.get_multiline_string_size(prompt, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 27).y + 32
+		var y := foot - tot
+		if prompt != "":
+			draw_rect(Rect2(ins, y - ph - 14, w, ph), Color(.02, .03, .05, .92))
+			cpara(y - ph - 2, prompt, w - 40, 27, Color(1, 1, 1, .95), G.disp)
 		for i in choices.size():
-			btn(Rect2(x, y, w, bh), choices[i][0], pick.bind(i), Art.BLUE, 22, true, 0)
-			y += bh + 12
+			var r := Rect2(ins, y, w, hs[i])
+			btn(r, "", pick.bind(i), Art.BLUE)
+			para(r.position + Vector2(24, 19 if hs[i] > 84 else 24), choices[i][0], w - 48, 23, Color.WHITE, G.bold)
+			y += hs[i] + 14

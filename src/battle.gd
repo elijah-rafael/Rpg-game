@@ -47,6 +47,7 @@ var bub_t := 0.0
 var bub_foe: Dictionary = {}
 var roul := {}
 var tutor := false
+var mercy := 1.0
 var first_duo := false
 
 # ------------------------------------------------------------------ set-up
@@ -68,19 +69,23 @@ func start(enc: String, how: String, pick := -1) -> void:
 
 func _add_foe(n: String, i: int, count: int) -> void:
 	var d: Dictionary = Data.FOES[n].duplicate(true)
-	foes.append({"n": n, "d": d, "hp": d.hp, "mhp": d.hp, "slot": i, "count": count, "off": Vector2.ZERO, "flash": 0.0, "alive": true, "fade": 1.0, "stun": 0, "tell": "", "r": float(d.r) * 1.22, "id": "foe%d" % foes.size()})
+	foes.append({"n": n, "d": d, "hp": d.hp, "mhp": d.hp, "slot": i, "count": count, "off": Vector2.ZERO, "flash": 0.0, "alive": true, "fade": 1.0, "stun": 0, "tell": "", "r": float(d.r) * 1.45, "id": "foe%d" % foes.size()})
 
+## The arena: enemies up the screen, partners side by side below them, each above their own button.
 func home(who) -> Vector2:
 	var v := view()
+	var y0 := top()
+	var h := v.y - y0 - bot()
 	if who is String:
 		if heroes.size() == 1:
-			return Vector2(v.x * .25, v.y * .47)
-		return Vector2(v.x * .27, v.y * .38) if who == "trace" else Vector2(v.x * .19, v.y * .56)
+			return Vector2(v.x * .40, y0 + h * .605)
+		return Vector2(v.x * (.27 if who == "trace" else .73), y0 + h * .605)
 	var n: int = who.count
 	if n == 1:
-		return Vector2(v.x * .72, v.y * .44)
-	var y: float = v.y * (.30 + .30 * who.slot / maxf(1, n - 1))
-	return Vector2(v.x * (.68 + (.10 if who.slot % 2 else 0.0)), y)
+		return Vector2(v.x * .56, y0 + h * .355)
+	if n == 2:
+		return Vector2(v.x * (.30 if who.slot == 0 else .70), y0 + h * (.375 if who.slot == 0 else .33))
+	return Vector2(v.x * [.22, .50, .78][who.slot % 3], y0 + h * [.385, .315, .385][who.slot % 3])
 
 func at(who) -> Vector2:
 	return home(who) + (heroes[who].off if who is String else who.off)
@@ -289,7 +294,7 @@ func hurt_hero(p: String, f: Dictionary, m: float, r: String) -> void:
 		dry = false
 		pop(at(p) + Vector2(0, -30), "--dry-run: 0", Color("a0ffd0"), 24)
 		return
-	var n := dmg_calc(f.d.pow, G.stat(p, "def"), m * (.85 if G.settings.assist else 1.4))
+	var n := dmg_calc(f.d.pow, G.stat(p, "def"), m * (.85 if G.settings.assist else 1.4) * mercy)
 	G.party[p].hp = maxi(0, G.party[p].hp - n)
 	heroes[p].hurt = 1.0
 	shake = maxf(shake, 12 if r == "miss" else 4)
@@ -802,8 +807,7 @@ func _win() -> void:
 
 func btn_pos(who: String) -> Vector2:
 	var v := view()
-	var i := inset() + 104
-	return Vector2(i, v.y - 104) if who == "trace" else Vector2(v.x - i, v.y - 104)
+	return Vector2(118 if who == "trace" else v.x - 118, v.y - bot() - 118)
 
 func _input(e: InputEvent) -> void:
 	if not handles():
@@ -861,13 +865,13 @@ func _animate() -> void:
 		f.off = f.off.lerp(Vector2.ZERO, .16)
 	if act.get("k", "") == "break" and menu == "":
 		var k := clampf(beat - act.b0 + 1, 0, 1)
-		var spot: Vector2 = at(act.f) - home("trace") + Vector2(-act.f.r - 60, 0)
+		var spot: Vector2 = at(act.f) - home("trace") + Vector2(0, act.f.r + 78)
 		var lunge := 0.0
 		if act.ticks >= 4:
 			lunge = 34.0
-		heroes.trace.off = spot * smoothstep(0, 1, k) + Vector2(lunge - 14 * maxf(0, act.ticks - 1) * (1 if act.ticks < 4 else 0), 0)
+		heroes.trace.off = spot * smoothstep(0, 1, k) - Vector2(0, lunge - 14 * maxf(0, act.ticks - 1) * (1 if act.ticks < 4 else 0))
 	if act.get("k", "") == "pipe" and act.id != "patch":
-		var tgt: Vector2 = at(act.f) if act.f else Vector2(view().x * .7, view().y * .42)
+		var tgt: Vector2 = at(act.f) if act.f else Vector2(view().x * .5, view().y * .37)
 		for s in act.seq:
 			var k: float = beat - (act.b0 + s[1])
 			if k > -.35 and k < .25:
@@ -881,7 +885,7 @@ func _animate() -> void:
 		for h in atk.hits:
 			var k: float = beat - h.b
 			if k > -1.0 and k < .5:
-				var tp: Vector2 = home(h.who[0]) - home(f) + Vector2(f.r + 24, 0)
+				var tp: Vector2 = home(h.who[0]) - home(f) - Vector2(0, f.r + 34)
 				var reach := clampf(1 + k, 0, 1)
 				reach = reach * reach * reach if k <= 0 else 1 - k * 1.4
 				if h.feint:
@@ -921,8 +925,8 @@ func _draw() -> void:
 		"pipes": _menu_pipes(v)
 		"items": _menu_items(v)
 		"target":
-			Art.text(self, G.disp, Vector2(v.x / 2, v.y - 90), "Tap a target", 28, Color.WHITE, 1)
-			Art.text(self, G.font, Vector2(v.x / 2, v.y - 60), "or tap empty space to go back", 16, Color(1, 1, 1, .5), 1)
+			Art.text(self, G.disp, Vector2(v.x / 2, v.y - bot() - 130), "Tap a target", 36, Color.WHITE, 1)
+			Art.text(self, G.font, Vector2(v.x / 2, v.y - bot() - 92), "or tap empty space to go back", 19, Color(1, 1, 1, .6), 1)
 			for f in alive_foes():
 				draw_arc(at(f), f.r + 22 + sin(t * 6) * 4, 0, TAU, 40, Color(1, 1, 1, .8), 2.5, true)
 		"result": _menu_result(v)
@@ -938,14 +942,14 @@ func _draw() -> void:
 func _backdrop(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.018, .024, .042))
 	var pulse := pow(1 - fposmod(beat, 1.0), 3)
-	var hz := v.y * .24
-	Art.halo(self, Vector2(v.x / 2, hz), v.x * .6, Color(tint, .13))
+	var hz := top() + (v.y - top() - bot()) * .20
+	Art.halo(self, Vector2(v.x / 2, hz), v.x * .9, Color(tint, .13))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(enc_id)
 	var x := -20.0
 	while x < v.x:
 		var w := rng.randf_range(46, 120)
-		var h := rng.randf_range(40, 150)
+		var h := rng.randf_range(40, 170)
 		draw_rect(Rect2(x, hz - h, w - 6, h), Color(.040, .053, .086))
 		draw_line(Vector2(x, hz - h), Vector2(x + w - 6, hz - h), Color(tint, .32), 1.5)
 		for i in int(w * h / 900):
@@ -953,29 +957,29 @@ func _backdrop(v: Vector2) -> void:
 			draw_rect(Rect2(q, Vector2(4, 6)), Color(tint.lerp(Color(1, .8, .5), rng.randf()), .35))
 		x += w
 	draw_rect(Rect2(0, hz, v.x, v.y - hz), Color(.036, .048, .078))
-	Art.halo(self, Vector2(v.x * .24, v.y * .52), 330, Color(Art.BLUE, .13))
-	Art.halo(self, Vector2(v.x * .74, v.y * .50), 360, Color(tint, .13))
+	Art.halo(self, Vector2(v.x * .5, v.y * .62), 400, Color(Art.BLUE, .13))
+	Art.halo(self, Vector2(v.x * .5, v.y * .36), 420, Color(tint, .13))
 	draw_line(Vector2(0, hz), Vector2(v.x, hz), Color(tint, .55), 2)
 	for i in 25:
 		var k := (i - 12) / 12.0
-		draw_line(Vector2(v.x / 2 + k * v.x * .55, hz), Vector2(v.x / 2 + k * v.x * 1.9, v.y), Color(tint, .18), 1.5)
+		draw_line(Vector2(v.x / 2 + k * v.x * .55, hz), Vector2(v.x / 2 + k * v.x * 2.6, v.y), Color(tint, .18), 1.5)
 	for i in 9:
 		var k := pow((i + fposmod(beat * .25, 1.0)) / 9.0, 2.2)
 		draw_line(Vector2(0, hz + k * (v.y - hz)), Vector2(v.x, hz + k * (v.y - hz)), Color(tint, .10 + .13 * k + pulse * .06), 1.5)
-	draw_rect(Rect2(0, v.y - 200, v.x, 200), Color(0, 0, 0, .28))
+	draw_rect(Rect2(0, v.y - 240 - bot(), v.x, 240 + bot()), Color(0, 0, 0, .30))
 
 func _hero(p: String) -> void:
 	var h: Dictionary = heroes[p]
 	var lk: Dictionary = Data.LOOK[G.party[p].name]
 	var pos := at(p)
 	if G.party[p].hp <= 0:
-		Art.actor(self, pos + Vector2(0, 14), lk, 32, 0, {"rot": 1.3, "dim": .35})
+		Art.actor(self, pos + Vector2(0, 14), lk, 40, 0, {"rot": 1.3, "dim": .35})
 		return
 	if actor == p:
-		draw_arc(pos + Vector2(0, 36), 54, 0, TAU, 40, Color(lk.col, .5 + .3 * sin(t * 5)), 2.5, true)
+		draw_arc(pos + Vector2(0, 44), 66, 0, TAU, 40, Color(lk.col, .5 + .3 * sin(t * 5)), 2.5, true)
 	var bob := sin(beat * PI) * 3
 	var j := Vector2(randf_range(-6, 6), 0) if h.hurt > .4 else Vector2.ZERO
-	Art.actor(self, pos + Vector2(0, bob) + j, lk, 48, t, {"scale": h.sq, "flash": h.flash * .7})
+	Art.actor(self, pos + Vector2(0, bob) + j, lk, 60, t, {"scale": h.sq, "flash": h.flash * .7})
 
 func _foe(f: Dictionary) -> void:
 	var pos := at(f)
@@ -996,11 +1000,11 @@ func _foe(f: Dictionary) -> void:
 		draw_rect(Rect2(q, Vector2(w, 7)), Color(1, 1, 1, .12))
 		draw_rect(Rect2(q, Vector2(w * f.hp / f.mhp, 7)), Color("ff5f6f"))
 		if menu in ["cmd", "target"]:
-			Art.text(self, G.font, pos + Vector2(0, f.r + 46), f.d.name, 15, Color(1, 1, 1, .75), 1)
+			Art.text(self, G.font, pos + Vector2(0, f.r + 52), f.d.name, 19, Color(1, 1, 1, .8), 1)
 	if bub_t > 0 and bub_foe == f:
 		var tw := G.font.get_string_size(bub_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 32
 		var r := Rect2(pos.x - tw / 2, pos.y - f.r - 78, tw, 42)
-		r.position.x = minf(r.position.x, view().x - tw - 16)
+		r.position.x = clampf(r.position.x, 12, maxf(12, view().x - tw - 12))
 		Art.panel(self, r, f.d.look.col)
 		Art.text(self, G.font, r.position + Vector2(16, 28), bub_say, 19, Color.WHITE)
 
@@ -1037,7 +1041,7 @@ func _effects(v: Vector2) -> void:
 				Art.halo(self, q, 40, Color(Art.AMBER, .5))
 				Art.text(self, G.bold, q + Vector2(0, 9), "tok", 22, Art.AMBER, 1)
 	if act.get("k", "") == "guess":
-		var q := at("temp") + Vector2(0, -92)
+		var q := at("temp") + Vector2(0, -108)
 		var val: float = act.stop if act.stop >= 0 else (needle() if beat >= act.b0 else 0.0)
 		draw_arc(q, 62, PI, TAU, 30, Color(1, 1, 1, .2), 12, true)
 		draw_arc(q, 62, TAU - .32, TAU, 8, Color("ffe27a"), 12, true)
@@ -1085,9 +1089,9 @@ func _effects(v: Vector2) -> void:
 						var u := 1 + k / 1.6
 						if h.feint and u > .6:
 							continue
-						var hx := lerpf(at(f).x, home("trace").x if heroes.size() == 1 else (home("trace").x + home("temp").x) / 2, u)
+						var hy := lerpf(at(f).y, home("trace").y, u)
 						for i in 5:
-							draw_line(Vector2(hx + i * 13, v.y * .25), Vector2(hx + i * 13 - 50, v.y * .72), Color(c, .8 - i * .15), 6 - i)
+							draw_line(Vector2(20, hy - i * 13 + 16), Vector2(v.x - 20, hy - i * 13 - 16), Color(c, .8 - i * .15), 6 - i)
 				"beam":
 					var a := at(f)
 					if k > -2 and k < 0:
@@ -1106,15 +1110,15 @@ func _cue(c: Dictionary) -> void:
 	var col: Color = Data.LOOK[G.party[c.who].name].col.lerp(Color.WHITE, .25)
 	if k < 1.5 and k > -.4:
 		var kk := maxf(k, 0)
-		var r0 := 46.0
+		var r0 := 58.0
 		draw_arc(p, r0, 0, TAU, 40, Color(col, .55), 3, true)
 		draw_arc(p, r0 + kk * 74, 0, TAU, 48, Color(col, clampf(1.5 - k, 0, 1)), 4.5, true)
 	if c.len > 0 and k <= 0:
 		var u: float = clampf((beat - c.b) / c.len, 0, 1)
-		draw_arc(p, 56, -PI / 2, -PI / 2 + TAU * u, 48, Color.WHITE, 8, true)
-		Art.text(self, G.disp, p + Vector2(0, -74), "HOLD", 24, Color.WHITE, 1)
+		draw_arc(p, 70, -PI / 2, -PI / 2 + TAU * u, 48, Color.WHITE, 8, true)
+		Art.text(self, G.disp, p + Vector2(0, -88), "HOLD", 30, Color.WHITE, 1)
 	elif c.len > 0 and k < 1.5:
-		Art.text(self, G.disp, p + Vector2(0, -74), "HOLD", 24, Color(1, 1, 1, .7), 1)
+		Art.text(self, G.disp, p + Vector2(0, -88), "HOLD", 30, Color(1, 1, 1, .7), 1)
 
 func _tutor(v: Vector2) -> void:
 	var s := ""
@@ -1132,12 +1136,12 @@ func _tutor(v: Vector2) -> void:
 		s = "Tap the amber button when the needle is far right."
 	if s == "" or over:
 		return
-	var w := minf(700, v.x - 420)
-	var h := G.font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 19).y
-	var r := Rect2((v.x - w) / 2, v.y - (h + 26) - (150 if menu == "cmd" else 24), w, h + 24)
+	var w := v.x - 48
+	var h := G.font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 21).y
+	var r := Rect2(24, top() + 140, w, h + 26)
 	draw_rect(r, Color(.03, .05, .09, .9))
 	draw_rect(r, Color(Art.BLUE, .55), false, 1.5)
-	draw_multiline_string(G.font, r.position + Vector2(20, 30), s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 19, -1, Color(.86, .94, 1))
+	draw_multiline_string(G.font, r.position + Vector2(20, 30), s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 21, -1, Color(.86, .94, 1))
 
 func _button(w: String) -> void:
 	var p := btn_pos(w)
@@ -1149,49 +1153,54 @@ func _button(w: String) -> void:
 	var down_: bool = held_btn[w] >= 0
 	var dead: bool = G.party[w].hp <= 0
 	var a := .25 if dead else 1.0
-	draw_circle(p, 74, Color(c, (.10 + .18 * near + (.2 if down_ else 0.0)) * a))
-	draw_arc(p, 74, 0, TAU, 60, Color(c, (.55 + .45 * near) * a), 3 + near * 4, true)
+	draw_circle(p, 88, Color(c, (.10 + .18 * near + (.2 if down_ else 0.0)) * a))
+	draw_arc(p, 88, 0, TAU, 60, Color(c, (.55 + .45 * near) * a), 3 + near * 4, true)
 	var lk: Dictionary = Data.LOOK[G.party[w].name]
-	var pl := Transform2D(0, p) * Art.shape(lk.shape, 32 if not down_ else 28)
+	var pl := Transform2D(0, p) * Art.shape(lk.shape, 38 if not down_ else 33)
 	Art.neon(self, Art.closed(pl), Color(c, a), 3)
 
 func _status(v: Vector2) -> void:
-	var ins := inset() + 16
-	var i := 0
+	var tp := top() + 14
+	# each partner's card sits under them, above their button
+	var cy := home("trace").y + 112
+	var w := (v.x - 48) / 2
 	for p in heroes:
 		var d: Dictionary = G.party[p]
 		var c: Color = Data.LOOK[d.name].col
-		var r := Rect2(ins + i * 236, 14, 224, 62)
+		var low: bool = d.hp <= d.mhp * .3
+		var r := Rect2(16 if p == "trace" else 32 + w, cy, w, 78)
 		Art.panel(self, r, c, Color(.02, .03, .055, .88), 8)
-		Art.text(self, G.disp, r.position + Vector2(14, 24), "%s  %d" % [d.name, d.lv], 17, c.lerp(Color.WHITE, .4))
-		Art.text(self, G.bold, r.position + Vector2(130, 24), "%d/%d" % [d.hp, d.mhp], 16, Color.WHITE if d.hp > d.mhp * .3 else Color("ff7080"))
-		draw_rect(Rect2(r.position + Vector2(14, 33), Vector2(196, 8)), Color(1, 1, 1, .10))
-		draw_rect(Rect2(r.position + Vector2(14, 33), Vector2(196.0 * d.hp / d.mhp, 8)), Color("62e08a") if d.hp > d.mhp * .3 else Color("ff5f6f"))
-		draw_rect(Rect2(r.position + Vector2(14, 46), Vector2(196, 5)), Color(1, 1, 1, .10))
-		draw_rect(Rect2(r.position + Vector2(14, 46), Vector2(196.0 * d.cyc / d.mcyc, 5)), Color("7fb0ff"))
-		i += 1
-	# run queue
-	var x := v.x - ins - 34
-	var q := order.slice(0, 6)
-	q.reverse()
-	for o in q:
-		var lk: Dictionary = Data.LOOK[G.party[o[1]].name] if o[1] is String else o[1].d.look
+		Art.text(self, G.disp, r.position + Vector2(16, 31), "%s  %d" % [d.name, d.lv], 21, c.lerp(Color.WHITE, .4))
+		var hs := "%d/%d" % [d.hp, d.mhp]
+		Art.text(self, G.bold, Vector2(r.end.x - 16 - G.bold.get_string_size(hs, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x, r.position.y + 31), hs, 20, Color("ff7080") if low else Color.WHITE)
+		var bw := w - 32
+		draw_rect(Rect2(r.position + Vector2(16, 43), Vector2(bw, 9)), Color(1, 1, 1, .10))
+		draw_rect(Rect2(r.position + Vector2(16, 43), Vector2(bw * d.hp / d.mhp, 9)), Color("ff5f6f") if low else Color("62e08a"))
+		draw_rect(Rect2(r.position + Vector2(16, 59), Vector2(bw, 6)), Color(1, 1, 1, .10))
+		draw_rect(Rect2(r.position + Vector2(16, 59), Vector2(bw * d.cyc / d.mcyc, 6)), Color("7fb0ff"))
+	# run queue: next up on the left
+	Art.text(self, G.font, Vector2(20, tp + 18), "run queue", 15, Color(1, 1, 1, .5))
+	var x := 38.0
+	for o in order.slice(0, 6):
 		if not (o[1] is String) and not o[1].alive:
 			continue
+		var lk: Dictionary = Data.LOOK[G.party[o[1]].name] if o[1] is String else o[1].d.look
 		var now: bool = o == order[0]
-		Art.neon(self, Art.closed(Transform2D(0, Vector2(x, 38)) * Art.shape(lk.shape, 16 if now else 11)), Color(lk.col, 1.0 if now else .6), 2, .6)
-		x -= 40
-	Art.text(self, G.font, Vector2(v.x - ins - 74, 72), "run queue", 12, Color(1, 1, 1, .4))
+		Art.neon(self, Art.closed(Transform2D(0, Vector2(x, tp + 48)) * Art.shape(lk.shape, 18 if now else 12)), Color(lk.col, 1.0 if now else .6), 2, .6)
+		x += 44
 	if mult > 1.01:
-		Art.text(self, G.disp, Vector2(v.x / 2, 38), "CLOCK x%.2f" % mult, 24, Color("9ff0ff"), 1)
-		draw_rect(Rect2(v.x / 2 - 70, 46, 140, 4), Color(1, 1, 1, .12))
-		draw_rect(Rect2(v.x / 2 - 70, 46, 140 * (mult - 1) / .6, 4), Color("9ff0ff"))
+		var cx := v.x - 110
+		Art.text(self, G.disp, Vector2(cx, tp + 34), "CLOCK x%.2f" % mult, 25, Color("9ff0ff"), 1)
+		draw_rect(Rect2(cx - 80, tp + 46, 160, 5), Color(1, 1, 1, .12))
+		draw_rect(Rect2(cx - 80, tp + 46, 160 * (mult - 1) / .6, 5), Color("9ff0ff"))
 	if banner_t > 0 and banner != "":
 		var a := clampf(banner_t * 2.5, 0, 1)
-		var tw := G.disp.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 44
-		draw_rect(Rect2(v.x / 2 - tw / 2, 88, tw, 40), Color(.02, .03, .05, .85 * a))
-		draw_line(Vector2(v.x / 2 - tw / 2, 128), Vector2(v.x / 2 + tw / 2, 128), Color(tint, .7 * a), 2)
-		Art.text(self, G.disp, Vector2(v.x / 2, 116), banner, 23, Color(1, 1, 1, a), 1)
+		var bs := fit(G.disp, banner, 27, v.x - 90)
+		var tw := G.disp.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, bs).x + 44
+		var by := tp + 76
+		draw_rect(Rect2(v.x / 2 - tw / 2, by, tw, 44), Color(.02, .03, .05, .88 * a))
+		draw_line(Vector2(v.x / 2 - tw / 2, by + 44), Vector2(v.x / 2 + tw / 2, by + 44), Color(tint, .7 * a), 2)
+		Art.text(self, G.disp, Vector2(v.x / 2, by + 31), banner, bs, Color(1, 1, 1, a), 1)
 
 func _menu_cmd(v: Vector2) -> void:
 	var c: Color = Data.LOOK[G.party[actor].name].col
@@ -1202,33 +1211,39 @@ func _menu_cmd(v: Vector2) -> void:
 	opts.append(["PIPES", "both of you" if can_pipe else ("needs two" if G.has_temp else "needs a partner"), "pipes", can_pipe, Color("c8a0ff")])
 	opts.append(["ITEMS", "%d kinds" % usable().size(), "items", not usable().is_empty(), Color("80e0a0")])
 	opts.append(["EXIT", "no" if is_boss else "leave", "flee", not is_boss, Color("90a0b8")])
-	var ins := inset() + 20
-	var w := minf(228, (v.x - ins * 2 - 48) / 5)
-	var x := (v.x - (w * 5 + 48)) / 2
-	for o in opts:
-		var r := Rect2(x, v.y - 132, w, 108)
+	# two big attacks, then the three quieter options underneath
+	var gap := 12.0
+	var full := v.x - 32
+	var y := v.y - bot() - 236
+	for i in opts.size():
+		var o: Array = opts[i]
+		var big := i < 2
+		var w := (full - gap) / 2 if big else (full - gap * 2) / 3
+		var h := 122.0 if big else 96.0
+		var r := Rect2(16 + (i if big else i - 2) * (w + gap), y if big else y + 122 + gap, w, h)
 		btn(r, "", choose.bind(o[2]), o[4], 26, o[3])
-		Art.text(self, G.disp, Vector2(r.get_center().x, r.position.y + 48), o[0], 28, Color(1, 1, 1, .95 if o[3] else .35), 1)
-		Art.text(self, G.font, Vector2(r.get_center().x, r.position.y + 80), o[1], 14, Color(1, 1, 1, .6 if o[3] else .3), 1)
-		x += w + 12
+		var cx := r.get_center().x
+		Art.text(self, G.disp, Vector2(cx, r.position.y + h * .48), o[0], 36 if big else 27, Color(1, 1, 1, .95 if o[3] else .35), 1)
+		Art.text(self, G.font, Vector2(cx, r.position.y + h * .77), o[1], fit(G.font, o[1], 18 if big else 16, w - 16), Color(1, 1, 1, .7 if o[3] else .3), 1)
 
 func usable() -> Array:
 	return G.items.keys().filter(func(k): return k in ["hotfix", "servicepack", "java", "rollback", "overclock"])
 
 func _menu_list(v: Vector2, rows: Array) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(0, 0, 0, .45))
-	var w := minf(820, v.x - 80)
-	var h := 74.0
-	var y := v.y - rows.size() * (h + 10) - 90
+	draw_rect(Rect2(Vector2.ZERO, v), Color(0, 0, 0, .55))
+	var w := v.x - 32
+	var h := 90.0
+	var foot := v.y - bot() - 86
+	btn(Rect2(16, foot, w, 74), "Back", choose.bind("back"), Color("90a0b8"), 24)
+	var y := foot - 14 - rows.size() * (h + 10)
 	for r in rows:
-		var q := Rect2((v.x - w) / 2, y, w, h)
+		var q := Rect2(16, y, w, h)
 		btn(q, "", choose.bind(r[3]), r[4], 22, r[5])
 		var a := 1.0 if r[5] else .4
-		Art.text(self, G.bold, q.position + Vector2(22, 32), r[0], 23, Color(1, 1, 1, a))
-		Art.text(self, G.font, q.position + Vector2(22, 58), r[1], 16, Color(1, 1, 1, .62 * a))
-		Art.text(self, G.bold, Vector2(q.end.x - 120, y + 45), r[2], 20, Color(r[4].lerp(Color.WHITE, .3), a))
+		Art.text(self, G.bold, q.position + Vector2(22, 38), r[0], 25, Color(1, 1, 1, a))
+		Art.text(self, G.font, q.position + Vector2(22, 69), r[1], 18, Color(1, 1, 1, .68 * a))
+		Art.text(self, G.bold, Vector2(q.end.x - 96, y + 38), r[2], 21, Color(r[4].lerp(Color.WHITE, .3), a))
 		y += h + 10
-	btn(Rect2(v.x / 2 - 90, v.y - 78, 180, 60), "Back", choose.bind("back"), Color("90a0b8"))
 
 func _menu_pipes(v: Vector2) -> void:
 	var rows := []
@@ -1243,36 +1258,37 @@ func _menu_items(v: Vector2) -> void:
 	_menu_list(v, rows)
 
 func _menu_result(v: Vector2) -> void:
-	var r := Rect2(v.x / 2 - 290, v.y / 2 - 170, 580, 330)
+	var r := Rect2(v.x / 2 - 310, v.y * .42 - 190, 620, 380)
 	Art.panel(self, r, Color("80e0a0"))
-	Art.text(self, G.disp, Vector2(v.x / 2, r.position.y + 54), "PROCESS COMPLETED", 34, Color.WHITE, 1)
-	var y := r.position.y + 104
+	Art.text(self, G.disp, Vector2(v.x / 2, r.position.y + 62), "PROCESS COMPLETED", 42, Color.WHITE, 1)
+	var y := r.position.y + 122
 	var lines := ["+%d experience" % result.xp, "+%d tokens" % result.tok, "in sync %d   ok %d   dropped %d" % [stats.perfect, stats.good, stats.miss]]
 	if stats.miss == 0 and stats.perfect + stats.good > 1:
 		lines.append("clean run: +20% experience")
 	if result.drop != "":
 		lines.append("found: " + Data.ITEMS[result.drop][0])
 	for l in lines:
-		Art.text(self, G.font, Vector2(v.x / 2, y), l, 21, Color(.85, .95, 1), 1)
-		y += 34
-	Art.text(self, G.font, Vector2(v.x / 2, r.end.y - 18), "tap to go on", 16, Color(1, 1, 1, .4 + .3 * sin(t * 4)), 1)
+		Art.text(self, G.font, Vector2(v.x / 2, y), l, 23, Color(.85, .95, 1), 1)
+		y += 40
+	Art.text(self, G.font, Vector2(v.x / 2, r.end.y - 18), "tap to go on", 19, Color(1, 1, 1, .4 + .3 * sin(t * 4)), 1)
 
 const STATS := [["mhp", "HP"], ["mcyc", "CYC"], ["pow", "POW"], ["def", "DEF"], ["spd", "SPD"], ["nice", "NICE"]]
 
 func _menu_level(v: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(0, 0, 0, .5))
+	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .012, .024, .9))
 	var d: Dictionary = G.party[roul.p]
 	var c: Color = Data.LOOK[d.name].col
-	Art.actor(self, Vector2(v.x / 2, 170), Data.LOOK[d.name], 54, t)
-	Art.text(self, G.disp, Vector2(v.x / 2, 276), "%s  VERSION %d.0" % [d.name, d.lv], 36, Color.WHITE, 1)
+	var y0 := v.y - bot() - 900
+	Art.actor(self, Vector2(v.x / 2, y0), Data.LOOK[d.name], 80, t)
+	Art.text(self, G.disp, Vector2(v.x / 2, y0 + 170), "%s  VERSION %d.0" % [d.name, d.lv], 46, Color.WHITE, 1)
 	if menu == "levelup":
-		Art.text(self, G.font, Vector2(v.x / 2, 312), "Everything went up a little. Pick one stat for a bonus.", 19, Color(1, 1, 1, .75), 1)
+		cpara(y0 + 196, "Everything went up a little. Pick one stat for a bonus.", v.x - 120, 22, Color(1, 1, 1, .75))
 		for i in 6:
-			var r := Rect2(v.x / 2 - 390 + (i % 3) * 264, 344 + int(i / 3) * 104, 252, 92)
+			var r := Rect2(16 + (i % 2) * (v.x - 20) / 2, y0 + 300 + int(i / 2) * 150, (v.x - 44) / 2, 136)
 			btn(r, "", choose.bind(STATS[i][0]), c)
-			Art.text(self, G.disp, r.position + Vector2(24, 56), STATS[i][1], 30, Color.WHITE)
-			Art.text(self, G.bold, r.position + Vector2(150, 56), str(d[STATS[i][0]]), 28, c.lerp(Color.WHITE, .3))
-		Art.text(self, G.font, Vector2(v.x / 2, 592), "NICE is luck: criticals and shop prices", 15, Color(1, 1, 1, .45), 1)
+			Art.text(self, G.disp, r.position + Vector2(28, 82), STATS[i][1], 38, Color.WHITE)
+			Art.text(self, G.bold, r.position + Vector2(208, 82), str(d[STATS[i][0]]), 36, c.lerp(Color.WHITE, .3))
+		Art.text(self, G.font, Vector2(v.x / 2, y0 + 790), "NICE is luck: criticals and shop prices", 18, Color(1, 1, 1, .45), 1)
 	else:
 		if not roul.stop:
 			roul.n = [1, 2, 3, 2, 4, 1, 2, 3][int(t * 9) % 8]
@@ -1280,5 +1296,5 @@ func _menu_level(v: Vector2) -> void:
 		for s in STATS:
 			if s[0] == roul.stat:
 				nm = s[1]
-		Art.text(self, G.disp, Vector2(v.x / 2, 440), "%s  +%d" % [nm, roul.n * (2 if roul.stat == "mhp" else 1)], 84, c.lerp(Color.WHITE, .4), 1)
-		Art.text(self, G.font, Vector2(v.x / 2, 510), "tap to stop it", 20, Color(1, 1, 1, .6), 1)
+		Art.text(self, G.disp, Vector2(v.x / 2, y0 + 440), "%s  +%d" % [nm, roul.n * (2 if roul.stat == "mhp" else 1)], 110, c.lerp(Color.WHITE, .4), 1)
+		Art.text(self, G.font, Vector2(v.x / 2, y0 + 530), "tap to stop it", 26, Color(1, 1, 1, .6), 1)

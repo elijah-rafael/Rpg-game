@@ -121,7 +121,7 @@ func _draw_card() -> void:
 	card.draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .012, .024, card_a * .96))
 	if card_text[0] != "":
 		Art.text(card, G.font, Vector2(v.x / 2, v.y / 2 - 56), "chapter %s" % card_text[0], 22, Color(.6, .8, 1, card_a * .8), 1)
-	Art.text(card, G.disp, Vector2(v.x / 2, v.y / 2 + 16), card_text[1], 66, Color(.88, .95, 1, card_a), 1)
+	Art.text(card, G.disp, Vector2(v.x / 2, v.y / 2 + 16), card_text[1], Ui.fit(G.disp, card_text[1], 72, v.x - 70), Color(.88, .95, 1, card_a), 1)
 	card.draw_line(Vector2(v.x / 2 - 220 * card_a, v.y / 2 + 44), Vector2(v.x / 2 + 220 * card_a, v.y / 2 + 44), Color(Art.BLUE, card_a), 2)
 
 func enter_district(d: Array) -> void:
@@ -273,6 +273,7 @@ func battle(enc: String, how := "", pick := -1, story := false) -> String:
 	var items: Dictionary = G.items.duplicate()
 	var res := ""
 	var talk := dlg.visible
+	var tries := 0
 	dlg.visible = false
 	while true:
 		await fade(1, .22)
@@ -283,6 +284,7 @@ func battle(enc: String, how := "", pick := -1, story := false) -> String:
 		btl = Battle.new()
 		btl.tint = world.accent if world.id != "city" else City.district(world.player.position)[2]
 		_layer(7).add_child(btl)
+		btl.mercy = maxf(.52, 1.0 - tries * .12)   # every retry hits a little softer
 		btl.start(enc, how, pick)
 		fade(0, .3)
 		res = await btl.done
@@ -300,9 +302,10 @@ func battle(enc: String, how := "", pick := -1, story := false) -> String:
 		G.party = before.duplicate(true)
 		G.items = items.duplicate()
 		for p in G.party:
-			G.party[p].hp = maxi(G.party[p].hp, int(G.party[p].mhp * .8))
-			G.party[p].cyc = maxi(G.party[p].cyc, G.party[p].mcyc / 2)
+			G.party[p].hp = G.party[p].mhp
+			G.party[p].cyc = G.party[p].mcyc
 		how = ""
+		tries += 1
 		if c == "assist":
 			G.settings.assist = true
 			G.save_settings()

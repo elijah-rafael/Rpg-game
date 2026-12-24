@@ -146,7 +146,7 @@ func has_save() -> bool:
 	return FileAccess.file_exists(SAVE)
 
 func save_game() -> void:
-	var d := {"v": 1, "stage": stage, "flags": flags, "items": items, "clues": clues, "flag_gear": flag_gear,
+	var d := {"v": 2, "stage": stage, "flags": flags, "items": items, "clues": clues, "flag_gear": flag_gear,
 		"equipped": equipped, "tokens": tokens, "party": party, "has_temp": has_temp, "map": map,
 		"x": pos.x, "y": pos.y, "playtime": playtime, "bits": bits, "beaten": beaten}
 	# write then swap, so a crash mid-write never eats the only save
@@ -173,6 +173,9 @@ func load_game() -> bool:
 	has_temp = d.has_temp
 	map = d.map
 	pos = Vector2(d.x, d.y)
+	if int(d.v) < 2 and map != "city":
+		# 1.0 had wide rooms; the tall ones have different walls, so start at the door
+		pos = Maps.marker(map, "@")
 	playtime = d.playtime
 	bits = int(d.bits)
 	beaten = d.beaten

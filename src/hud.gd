@@ -92,28 +92,30 @@ func _draw() -> void:
 	var w = G.main.world
 	if w == null:
 		return
-	var ins := inset() + 18
+	var ins := 16.0
+	var tp := top() + 14
 	var free: bool = not w.busy
 	if free:
 		# objective
 		var g: String = Data.GOALS[G.stage][0]
-		var gw := G.font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var gw := minf(v.x - ins * 2 - 140, G.font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 4)
+		var gh := G.font.get_multiline_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, gw, 20).y
 		var hot := clampf(pulse, 0, 1)
-		draw_rect(Rect2(ins, 16, gw + 46, 34), Color(.02, .03, .055, .72))
-		draw_rect(Rect2(ins, 16, 4, 34), Color(Art.AMBER, .6 + .4 * hot))
-		Art.text(self, G.font, Vector2(ins + 18, 40), g, 18, Color(1, 1, 1, .82).lerp(Art.AMBER, hot * (.5 + .5 * sin(t * 8))))
-		Art.text(self, G.font, Vector2(ins + 18, 72), "%d tokens" % G.tokens, 15, Color(Art.AMBER, .7))
-		var hx := ins + 130
+		draw_rect(Rect2(ins, tp, gw + 32, gh + 46), Color(.02, .03, .055, .72))
+		draw_rect(Rect2(ins, tp, 4, gh + 46), Color(Art.AMBER, .6 + .4 * hot))
+		para(Vector2(ins + 18, tp + 7), g, gw, 20, Color(1, 1, 1, .85).lerp(Art.AMBER, hot * (.5 + .5 * sin(t * 8))))
+		Art.text(self, G.font, Vector2(ins + 18, tp + gh + 34), "%d tokens" % G.tokens, 16, Color(Art.AMBER, .8))
+		var hx := ins + 142
 		for p in G.who():
 			var c: Color = Data.LOOK[G.party[p].name].col
-			draw_rect(Rect2(hx, 62, 90, 6), Color(c, .2))
-			draw_rect(Rect2(hx, 62, 90.0 * G.party[p].hp / G.party[p].mhp, 6), Color(c, .85))
-			hx += 104
+			draw_rect(Rect2(hx, tp + gh + 25, 74, 6), Color(c, .2))
+			draw_rect(Rect2(hx, tp + gh + 25, 74.0 * G.party[p].hp / G.party[p].mhp, 6), Color(c, .85))
+			hx += 86
 		# case file
-		var br := Rect2(v.x - ins - 74, 14, 74, 74)
+		var br := Rect2(v.x - ins - 80, tp, 80, 80)
 		Art.panel(self, br, Color("8fb8e8"), Color(.03, .045, .08, .85), 10)
 		for i in 3:
-			draw_rect(Rect2(br.position + Vector2(20, 22 + i * 13), Vector2(34, 4)), Color(.8, .9, 1, .85))
+			draw_rect(Rect2(br.position + Vector2(23, 25 + i * 13), Vector2(34, 4)), Color(.8, .9, 1, .85))
 		hit(br.grow(10), G.main.open_menu)
 		_goal_arrow(w, v)
 	if bub_a > 0 and w.near:
@@ -127,21 +129,22 @@ func _draw() -> void:
 		Art.neon(self, Art.closed(Transform2D(0, kp) * Art.shape("square", 26)), Art.BLUE, 2)
 	if place_t > 0:
 		var a := minf(1, minf(place_t, (3.2 - place_t) * 3))
-		Art.text(self, G.disp, Vector2(v.x / 2, 130), place, 44, Color(1, 1, 1, .9 * a), 1)
-		Art.text(self, G.font, Vector2(v.x / 2, 160), place_sub, 18, Color(.7, .85, 1, .7 * a), 1)
-	var y := 190.0
+		Art.text(self, G.disp, Vector2(v.x / 2, tp + 170), place, fit(G.disp, place, 48, v.x - 60), Color(1, 1, 1, .9 * a), 1)
+		Art.text(self, G.font, Vector2(v.x / 2, tp + 202), place_sub, 19, Color(.7, .85, 1, .7 * a), 1)
+	var y := tp + 230
 	for x in toasts:
 		var a := clampf(x[1], 0, 1)
-		var tw := G.font.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var ts := fit(G.font, x[0], 19, v.x - 70)
+		var tw := G.font.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x
 		draw_rect(Rect2(v.x / 2 - tw / 2 - 16, y, tw + 32, 34), Color(.02, .035, .06, .88 * a))
 		draw_rect(Rect2(v.x / 2 - tw / 2 - 16, y, tw + 32, 34), Color("7fe0b0", .5 * a), false, 1)
-		Art.text(self, G.font, Vector2(v.x / 2, y + 23), x[0], 18, Color(.85, 1, .93, a), 1)
+		Art.text(self, G.font, Vector2(v.x / 2, y + 23), x[0], ts, Color(.85, 1, .93, a), 1)
 		y += 40
 	if tip_t > 0 and free:
 		var a := clampf(tip_t, 0, 1)
-		var tw := minf(760, v.x - 80)
+		var tw := v.x - 60
 		var th := G.font.get_multiline_string_size(tip, HORIZONTAL_ALIGNMENT_CENTER, tw - 40, 20).y
-		var r := Rect2(v.x / 2 - tw / 2, v.y - th - 60, tw, th + 28)
+		var r := Rect2(v.x / 2 - tw / 2, v.y - bot() - th - 70, tw, th + 28)
 		draw_rect(r, Color(.03, .05, .09, .88 * a))
 		draw_rect(r, Color(Art.BLUE, .5 * a), false, 1.5)
 		draw_multiline_string(G.font, r.position + Vector2(20, 32), tip, HORIZONTAL_ALIGNMENT_CENTER, tw - 40, 20, -1, Color(.85, .93, 1, a))
@@ -149,7 +152,8 @@ func _draw() -> void:
 func _bubble(w) -> void:
 	var e: Ent = w.near
 	var p: Vector2 = w.to_screen(e.position) + Vector2(0, -e.r - 62 + sin(t * 3) * 3)
-	p.y = maxf(p.y, 120)
+	p.y = maxf(p.y, top() + 190)
+	p.x = clampf(p.x, 80, get_viewport_rect().size.x - 80)
 	var k := .6 + .4 * bub_a
 	var c: Color = e.look.get("col", w.door_color(e)) if e.d.t == "npc" else (Art.BLUE if e.d.t == "obj" else w.door_color(e))
 	var r := Rect2(p - Vector2(46, 34) * k, Vector2(92, 62) * k)
@@ -189,17 +193,16 @@ func _goal_arrow(w, v: Vector2) -> void:
 	var s: Vector2 = w.to_screen(g)
 	var c := v / 2
 	var c2 := Color(Art.AMBER, .85)
-	if Rect2(40, 40, v.x - 80, v.y - 80).has_point(s):
+	if Rect2(30, top() + 110, v.x - 60, v.y - top() - bot() - 150).has_point(s):
 		var q := s + Vector2(0, -52 - absf(sin(t * 3)) * 6)
 		if w.near == null or w.near.position.distance_to(g) > 60:
 			draw_colored_polygon(PackedVector2Array([q + Vector2(-9, -8), q + Vector2(9, -8), q + Vector2(0, 6)]), c2)
 		return
 	var d := (s - c)
-	var lim := v / 2 - Vector2(64, 60)
+	var lim := v / 2 - Vector2(48, 60)
 	var k := minf(lim.x / maxf(absf(d.x), .01), lim.y / maxf(absf(d.y), .01))
 	var p := c + d * k
-	if p.y < 100 and p.x > v.x - 170:
-		p.y = 110
+	p.y = clampf(p.y, top() + 150, v.y - bot() - 64)
 	var a := d.angle()
 	draw_circle(p, 24, Color(.03, .04, .07, .75))
 	draw_arc(p, 24, 0, TAU, 28, Color(c2, .5), 1.5, true)

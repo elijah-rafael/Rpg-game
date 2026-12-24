@@ -8,7 +8,7 @@ Godot 4.6.3, GDScript, Compatibility renderer. All art is drawn in code; all aud
 - [PLAN.md](PLAN.md): design and plot (spoilers)
 - [LOG.md](LOG.md): build log
 
-**Controls:** drag anywhere to walk, tap a speech bubble to talk, tap empty ground to ping.
+**Controls:** hold the phone upright. Drag anywhere to walk, tap a speech bubble to talk, tap empty ground to ping.
 In battle the left button is TRACE and the right button is TEMP: press on the beat to hit harder, block and counter.
 
 Fonts: JetBrains Mono and Oxanium, SIL Open Font License (see `assets/fonts/OFL.txt`).
@@ -22,5 +22,5 @@ godot --headless --path . --import
 godot --headless --fixed-fps 60 --path . res://tests/bot.tscn -- 1 .1 side   # plays the whole story
 godot --headless --fixed-fps 60 --path . res://tests/reach.tscn              # can every place be reached
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
-godot --path . --resolution 1600x720 res://tests/touch.tscn                  # touch events only
+godot --path . --resolution 720x1600 res://tests/touch.tscn                  # touch events only
 ```

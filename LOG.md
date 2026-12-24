@@ -10,3 +10,13 @@
 - Touch-only test (`tests/touch.tscn`) caught that an invisible layer swallowed every tap. Fixed before the first APK went out.
 - Tests at 1.0.0: story finishes with both endings, saves reload at six points, every place reachable (two spots open only in chapter 4), touch test passes at 20:9 and 4:3.
 - **1.0.0 (version code 1)**: first signed APK. Not yet run on a real phone.
+
+## Portrait (1.1.0)
+- Mislav asked for portrait instead of landscape, so every screen was laid out again rather than rotated.
+- World: camera shows a tall slice of the city; all 17 interiors redrawn tall and narrow so rooms fit the phone's width. The dungeons now climb (or, in the Garbage Collection plant, descend) and the sweep runs top to bottom.
+- Fights: enemies up the screen, TRACE bottom left and TEMP bottom right, each straight above their own button. Attacks travel up and down.
+- Menus, shops, bus and choices sit at the bottom, within reach of one thumb. Dialogue text wraps in a full-width box with the speaker standing on its edge.
+- The layout leaves room for a camera notch and the gesture bar.
+- Saves from 1.0 still load; if one was made indoors you start at that room's door, because the walls moved.
+- Version code 2, same signing key, so it installs over 1.0.
+- Replays showed loose timing could get stuck on the final boss, so it hits less hard, and every retry of any fight starts at full health against enemies that hit 12% softer than the last time.

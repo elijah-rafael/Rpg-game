@@ -49,7 +49,8 @@ func _process(dt: float) -> void:
 		print("%6.0fs stage %d  lv %d/%d  hp %d/%d  tokens %d  fights %d losses %d" % [t, G.stage, G.party.trace.lv, G.party.temp.lv, G.party.trace.hp, G.party.trace.mhp, G.tokens, fights, losses])
 		last_stage = G.stage
 		stage_t = 0
-	if stage_t > (1500 if not todo.is_empty() else 300) or t > 9000:
+	if stage_t > (1500 if not todo.is_empty() else 900) or t > 9000:
+		print("     fight: ", [M.btl.enc_id, M.btl.menu, M.btl.beat, M.btl.over, M.btl.rounds, M.btl.act, M.btl.atk, M.btl.cues.size()] if M.btl else "none")
 		print("STUCK stage %d map %s pos %s goal %s busy %s moving %s dlg %s '%s' flags %s" % [G.stage, G.map, G.pos, goal, M.world.busy, M.moving, M.dlg.mode, M.dlg.line, G.flags.keys()])
 		get_tree().quit()
 		return
@@ -262,7 +263,7 @@ func _roam(dt: float) -> void:
 			return
 	if w.m.get("sweep", false):
 		var cell := Maps.at(w.m, Vector2i((pl / Maps.CELL).floor()))
-		if cell == "*" and (w.sweep_wait < 1.8 or w.sweep_wait <= 0) and w.sweep_x < pl.x + 20:
+		if cell == "*" and (w.sweep_wait < 1.8 or w.sweep_wait <= 0) and w.sweep_y < pl.y + 20:
 			w.move = Vector2.ZERO
 			return
 	while not path.is_empty() and pl.distance_to(path[0]) < 6:

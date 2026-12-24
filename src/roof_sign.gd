@@ -24,7 +24,7 @@ func setup(d: Dictionary) -> void:
 
 func follow(c: Vector2) -> void:
 	var off := base - c
-	visible = absf(off.x) < 1000 and absf(off.y) < 700
+	visible = absf(off.x) < 750 and absf(off.y) < 1250
 	if visible:
 		var k := 1.0 + h * .00105
 		position = c + off * k

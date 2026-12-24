@@ -1,7 +1,7 @@
 extends Node
 # Plays the opening with nothing but touch events, the way a phone sends them.
 # Starts a new game, so it replaces user://save.json: only run it on a test machine.
-# xvfb-run godot --path . --resolution 1600x720 res://tests/touch.tscn -- OUT_DIR
+# xvfb-run godot --path . --resolution 720x1600 res://tests/touch.tscn -- OUT_DIR
 
 var M: Node
 var out := ""
@@ -116,10 +116,12 @@ func _go() -> void:
 		await wait(.4)
 		check(M.menu != null, "the case file opens")
 		if M.menu:
-			await tap(Vector2(v.x * .5, 45))
+			await tap(M.menu.hits[1][0].get_center())
 			await wait(.2)
-			M.menu.close()
-			await wait(.3)
+			check(M.menu.tab == "party", "the tabs switch")
+			await tap(M.menu.hits[M.menu.TABS.size()][0].get_center())
+			await wait(.4)
+			check(M.menu == null, "the case file closes")
 		M.battle("tmp1", "", -1)
 		await wait(1.2)
 	# fight it by touch: ping, then press on every cue
@@ -143,9 +145,9 @@ func _go() -> void:
 		else:
 			for c in b.cues:
 				if c.res == "" and not done.has(c) and absf(c.b - b.beat) < .07 and not c.feint:
-					touch(Vector2(120 if c.who == "trace" else v.x - 120, v.y - 110), true, 1)
+					touch(M.btl.btn_pos(c.who), true, 1)
 					await get_tree().process_frame
-					touch(Vector2(120 if c.who == "trace" else v.x - 120, v.y - 110), false, 1)
+					touch(M.btl.btn_pos(c.who), false, 1)
 					if not shot:
 						shot = true
 						await snap("hit")

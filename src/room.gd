@@ -47,9 +47,10 @@ func _draw() -> void:
 				"X":
 					Art.halo(self, p + Vector2(0, 10), 100, Color(c, .45))
 					draw_rect(Rect2(x * s + 4, y * s, s - 8, s), Color(c, .20))
+					var up := -1.0 if y == 0 else 1.0   # arrows point out of the room
 					for i in 3:
-						draw_line(p + Vector2(-9, -10 + i * 9), p + Vector2(0, -2 + i * 9), Color(1, 1, 1, .5), 2)
-						draw_line(p + Vector2(9, -10 + i * 9), p + Vector2(0, -2 + i * 9), Color(1, 1, 1, .5), 2)
+						draw_line(p + Vector2(-9, (-10 + i * 9) * up), p + Vector2(0, (-2 + i * 9) * up), Color(1, 1, 1, .5), 2)
+						draw_line(p + Vector2(9, (-10 + i * 9) * up), p + Vector2(0, (-2 + i * 9) * up), Color(1, 1, 1, .5), 2)
 				"T", "=":
 					Art.halo(self, p, 90, Color(c, .10))
 				"O":

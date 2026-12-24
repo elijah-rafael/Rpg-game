@@ -37,15 +37,15 @@ func _title(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.014, .019, .034))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
-	var hz := v.y * .74
-	Art.halo(self, Vector2(v.x * .5, hz), v.x * .55, Color(City.ROSE, .10))
-	Art.halo(self, Vector2(v.x * .74, hz - 60), v.x * .3, Color(City.CYAN, .12))
+	var hz := v.y * .56
+	Art.halo(self, Vector2(v.x * .5, hz), v.x * .9, Color(City.ROSE, .10))
+	Art.halo(self, Vector2(v.x * .74, hz - 60), v.x * .6, Color(City.CYAN, .12))
 	for layer in 3:
 		var x := -40.0 - fmod(t * (3 + layer * 4), 60)
 		rng.seed = 100 + layer
 		while x < v.x + 60:
 			var w := rng.randf_range(50, 130)
-			var h := rng.randf_range(90, 340) * (1.0 - layer * .22)
+			var h := rng.randf_range(110, 430) * (1.0 - layer * .22)
 			var c: Color = [City.VIOLET, City.CYAN, City.ROSE, City.TEAL][rng.randi() % 4]
 			var sh := .022 + layer * .010
 			draw_rect(Rect2(x, hz - h, w, h), Color(sh, sh * 1.25, sh * 2.0))
@@ -68,40 +68,45 @@ func _title(v: Vector2) -> void:
 	draw_arc(Vector2.ZERO, 60 + pr * 520, 0, TAU, 80, Color(Art.BLUE, (1 - pr) * .5), 3, true)
 	draw_set_transform(Vector2.ZERO)
 	Art.actor(self, hp, Data.LOOK["TRACE"], 46, t)
-	Art.halo(self, Vector2(v.x / 2, 150), 520, Color(Art.BLUE, .10))
-	Art.text(self, G.disp, Vector2(v.x / 2, 168), "DANGLING POINTER", 88, Color(.82, .92, 1), 1)
-	Art.text(self, G.font, Vector2(v.x / 2, 212), "a reference to something that is no longer there", 20, Color(.6, .78, 1, .75), 1)
-	var y := 262.0
+	var ly := top() + v.y * .10
+	Art.halo(self, Vector2(v.x / 2, ly + 40), 420, Color(Art.BLUE, .10))
+	Art.text(self, G.disp, Vector2(v.x / 2, ly + 60), "DANGLING", 112, Color(.82, .92, 1), 1)
+	Art.text(self, G.disp, Vector2(v.x / 2, ly + 162), "POINTER", 112, Color(.82, .92, 1), 1)
+	Art.text(self, G.font, Vector2(v.x / 2, ly + 212), "a reference to something that is no longer there", 20, Color(.6, .78, 1, .75), 1)
+	var y := v.y - bot() - v.y * .07 - (188 if G.has_save() else 92)
 	if G.has_save():
-		btn(Rect2(v.x / 2 - 170, y, 340, 70), "CONTINUE", out.bind("continue"), Art.BLUE, 26)
-		y += 84
-	btn(Rect2(v.x / 2 - 170, y, 340, 70), "NEW CASE", out.bind("new"), City.ROSE, 26)
-	Art.text(self, G.font, Vector2(inset() + 20, v.y - 18), "v" + str(ProjectSettings.get_setting("application/config/version")), 14, Color(1, 1, 1, .35))
+		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
+		y += 98
+	btn(Rect2(v.x / 2 - 230, y, 460, 84), "NEW CASE", out.bind("new"), City.ROSE, 30)
+	Art.text(self, G.font, Vector2(20, v.y - bot() - 6), "v" + str(ProjectSettings.get_setting("application/config/version")), 14, Color(1, 1, 1, .35))
 
 func _confirm(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.01, .015, .03, .97))
 	Art.text(self, G.disp, Vector2(v.x / 2, v.y / 2 - 90), data.text, 32, Color.WHITE, 1)
 	Art.text(self, G.font, Vector2(v.x / 2, v.y / 2 - 50), data.sub, 19, Color(1, 1, 1, .65), 1)
-	btn(Rect2(v.x / 2 - 290, v.y / 2, 280, 74), data.yes, out.bind(true), City.ROSE)
-	btn(Rect2(v.x / 2 + 10, v.y / 2, 280, 74), data.no, out.bind(false), Art.BLUE)
+	btn(Rect2(v.x / 2 - 230, v.y / 2, 460, 84), data.yes, out.bind(true), City.ROSE)
+	btn(Rect2(v.x / 2 - 230, v.y / 2 + 100, 460, 84), data.no, out.bind(false), Art.BLUE)
 
 func _shop(v: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .014, .022, .93))
+	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .014, .022, .95))
 	var s: Array = Data.SHOPS[data.id]
-	Art.text(self, G.disp, Vector2(v.x / 2, 60), s[0], 38, City.GREEN, 1)
-	Art.text(self, G.bold, Vector2(v.x / 2, 94), "%d tokens" % G.tokens, 21, Art.AMBER, 1)
-	var y := 118.0
-	var w := minf(860, v.x - 80)
+	var w := v.x - 40
+	var foot := v.y - bot() - 100
+	btn(Rect2(20, foot, w, 84), "Done", out.bind(0), Color("90a0b8"), 25)
+	var h := 106.0
+	# the list grows up from the button, within reach of a thumb
+	var y := maxf(top() + 150, foot - 30 - s[1].size() * h)
+	Art.text(self, G.disp, Vector2(v.x / 2, y - 70), s[0], fit(G.disp, s[0], 44, w), City.GREEN, 1)
+	Art.text(self, G.bold, Vector2(v.x / 2, y - 28), "%d tokens" % G.tokens, 24, Art.AMBER, 1)
 	for id in s[1]:
 		var p := G.price(Data.ITEMS[id][2])
-		var r := Rect2((v.x - w) / 2, y, w, 80)
+		var r := Rect2(20, y, w, h - 12)
 		btn(r, "", _buy.bind(id, p), City.GREEN, 22, G.tokens >= p)
-		Art.text(self, G.bold, r.position + Vector2(22, 36), Data.ITEMS[id][0], 23, Color.WHITE)
-		Art.text(self, G.font, r.position + Vector2(22, 62), Data.ITEMS[id][1], 16, Color(1, 1, 1, .65))
-		Art.text(self, G.font, Vector2(r.end.x - 230, y + 48), "have %d" % G.count(id), 16, Color(1, 1, 1, .55))
-		Art.text(self, G.bold, Vector2(r.end.x - 100, y + 50), "%d t" % p, 24, Art.AMBER)
-		y += 90
-	btn(Rect2(v.x / 2 - 110, v.y - 82, 220, 64), "Done", out.bind(0), Color("90a0b8"))
+		Art.text(self, G.bold, r.position + Vector2(22, 39), Data.ITEMS[id][0], 25, Color.WHITE)
+		Art.text(self, G.font, r.position + Vector2(22, 71), Data.ITEMS[id][1], 18, Color(1, 1, 1, .7))
+		Art.text(self, G.font, Vector2(r.end.x - 210, y + 38), "have %d" % G.count(id), 18, Color(1, 1, 1, .6))
+		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
+		y += h
 
 func _buy(id: String, p: int) -> void:
 	if G.tokens >= p:
@@ -110,24 +115,28 @@ func _buy(id: String, p: int) -> void:
 		Snd.play("coin", -3)
 
 func _bus(v: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .014, .022, .9))
-	Art.text(self, G.disp, Vector2(v.x / 2, 90), "SYSTEM BUS", 40, City.CYAN, 1)
-	Art.text(self, G.font, Vector2(v.x / 2, 126), "All stops. Everything in this town goes through here eventually.", 18, Color(1, 1, 1, .6), 1)
-	var y := 160.0
+	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .014, .022, .92))
+	var w := v.x - 40
+	var foot := v.y - bot() - 100
+	btn(Rect2(20, foot, w, 84), "Stay", out.bind(-1), Color("90a0b8"), 25)
+	var y := foot - 30 - City.BUS.size() * 98
+	Art.text(self, G.disp, Vector2(v.x / 2, y - 110), "SYSTEM BUS", 52, City.CYAN, 1)
+	cpara(y - 92, "All stops. Everything in this town goes through here eventually.", w - 40, 20, Color(1, 1, 1, .65))
 	for i in City.BUS.size():
 		var here: bool = City.BUS[i][0] == data.here
-		btn(Rect2(v.x / 2 - 260, y, 520, 68), City.BUS[i][0] + ("   (you are here)" if here else ""), out.bind(i), City.CYAN, 23, not here)
-		y += 80
-	btn(Rect2(v.x / 2 - 110, v.y - 82, 220, 64), "Stay", out.bind(-1), Color("90a0b8"))
+		btn(Rect2(20, y, w, 84), City.BUS[i][0] + ("   (you are here)" if here else ""), out.bind(i), City.CYAN, 25, not here)
+		y += 98
 
 func _over(v: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(.02, .008, .014, .95))
-	Art.text(self, G.disp, Vector2(v.x / 2, v.y * .26), "PROCESS TERMINATED", 52, Color("ff6070"), 1)
-	Art.text(self, G.font, Vector2(v.x / 2, v.y * .26 + 44), "trace.service: main process exited, code=killed. Restart policy: on-failure.", 18, Color(1, 1, 1, .65), 1)
-	btn(Rect2(v.x / 2 - 230, v.y * .45, 460, 72), "Restart the fight", out.bind("retry"), Art.BLUE)
-	btn(Rect2(v.x / 2 - 230, v.y * .45 + 86, 460, 72), "Restart with relaxed timing", out.bind("assist"), City.GREEN, 21)
+	draw_rect(Rect2(Vector2.ZERO, v), Color(.02, .008, .014, .96))
+	Art.text(self, G.disp, Vector2(v.x / 2, v.y * .28), "PROCESS", 84, Color("ff6070"), 1)
+	Art.text(self, G.disp, Vector2(v.x / 2, v.y * .28 + 76), "TERMINATED", 84, Color("ff6070"), 1)
+	cpara(v.y * .28 + 110, "trace.service: main process exited, code=killed. Restart policy: on-failure.", v.x - 100, 20, Color(1, 1, 1, .7))
+	var y := v.y - bot() - 330
+	btn(Rect2(40, y, v.x - 80, 84), "Restart the fight", out.bind("retry"), Art.BLUE, 24)
+	btn(Rect2(40, y + 98, v.x - 80, 84), "Restart with relaxed timing", out.bind("assist"), City.GREEN, 24)
 	if not data.story:
-		btn(Rect2(v.x / 2 - 230, v.y * .45 + 172, 460, 72), "Wake up at the office", out.bind("home"), Color("90a0b8"), 21)
+		btn(Rect2(40, y + 196, v.x - 80, 84), "Wake up at the office", out.bind("home"), Color("90a0b8"), 24)
 
 # ------------------------------------------------------------------ the ending
 
@@ -164,11 +173,12 @@ func play_terminal(msg: String) -> void:
 func _term(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.006, .010, .012))
 	var lines := term + [cur]
-	lines = lines.slice(maxi(0, lines.size() - 17))
-	var y := 60.0
+	var room := int((v.y - top() - bot() - 80) / 38)
+	lines = lines.slice(maxi(0, lines.size() - room))
+	var y := top() + 60
 	for i in lines.size():
 		var last := i == lines.size() - 1
 		var s: String = lines[i]
 		var c := Color("ff7080") if s.contains("CRITICAL") or s.contains("FAILED") else (Color("9fd8ff") if s.begins_with("\"It") else Color("a8f0c0"))
-		Art.text(self, G.font, Vector2(inset() + 60, y), s + ("_" if last and fmod(t, 1) < .5 else ""), 22, c)
-		y += 36
+		Art.text(self, G.font, Vector2(24, y), s + ("_" if last and fmod(t, 1) < .5 else ""), 18, c)
+		y += 38
