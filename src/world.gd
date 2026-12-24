@@ -44,8 +44,9 @@ var cam_to := Vector2.INF
 var gate: StaticBody2D
 var gate_t := 0.0                # time since somebody last leaned on it
 
+## Nobody moves, chases or talks while a script runs or a door is taking you somewhere.
 func frozen() -> bool:
-	return busy
+	return busy or G.main.moving
 
 func build(map_id: String) -> void:
 	id = map_id
@@ -431,7 +432,7 @@ func _process(dt: float) -> void:
 	t += dt
 	safe_t = maxf(0, safe_t - dt)
 	ping_cd = maxf(0, ping_cd - dt)
-	if not busy:
+	if not frozen():
 		_walk(dt)
 	else:
 		player.velocity = Vector2.ZERO
@@ -463,7 +464,7 @@ func _process(dt: float) -> void:
 		p.r += dt * 520
 		_ping_hits(p)
 	pings = pings.filter(func(p): return p.r < G.PING_RANGE)
-	if m.get("sweep", false) and not busy:
+	if m.get("sweep", false) and not frozen():
 		_sweep(dt)
 	hero.queue_redraw()
 	fx.queue_redraw()
@@ -523,7 +524,7 @@ func _take_bit(e: Ent) -> void:
 	refresh()
 
 func ping() -> void:
-	if ping_cd > 0 or busy:
+	if ping_cd > 0 or frozen():
 		return
 	ping_cd = .7
 	G.flags["pinged"] = true
@@ -545,7 +546,7 @@ func _ping_hits(p: Dictionary) -> void:
 				Snd.play("stun", -6)
 
 func touch_enemy(e: Ent) -> void:
-	if busy or safe_t > 0:
+	if frozen() or safe_t > 0:
 		return
 	var to := (e.position - player.position).normalized()
 	var how := ""
@@ -565,11 +566,11 @@ func bump_check() -> void:
 			touch_enemy(e)
 
 func _physics_process(_dt: float) -> void:
-	if not busy:
+	if not frozen():
 		bump_check()
 
 func interact(e: Ent) -> void:
-	if busy or e == null:
+	if frozen() or e == null:
 		return
 	busy = true
 	move = Vector2.ZERO

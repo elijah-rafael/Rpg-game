@@ -24,4 +24,6 @@ godot --headless --fixed-fps 60 --path . res://tests/reach.tscn              # c
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
 godot --path . --resolution 720x1600 res://tests/touch.tscn                  # touch events only
 xvfb-run godot --fixed-fps 60 --path . --resolution 720x1280 res://tests/combat.tscn   # moves do the damage their buttons promise
+godot --headless --fixed-fps 60 --path . res://tests/balance.tscn -- 6 .07   # is any one attack always best
+tests/beta.sh 1 200 /tmp/beta   # 200 different testers play the whole game by touch, then a list of what broke
 ```

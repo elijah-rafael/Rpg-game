@@ -222,6 +222,8 @@ func _swap(id: String, at) -> void:
 		world.place(world.free_spot(to))
 		world.refresh()
 	world.busy = busy_was
+	world.visible = true
+	world.process_mode = Node.PROCESS_MODE_INHERIT
 	world.move = Vector2.ZERO
 	G.map = id
 	G.pos = world.player.position

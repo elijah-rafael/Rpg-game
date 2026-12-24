@@ -22,6 +22,7 @@ var t := 0.0
 
 func _ready() -> void:
 	G.testing = true
+	G.settings.merge({"cues": true, "offset": .03, "assist": false}, true)   # whatever was last played with
 	var a := OS.get_cmdline_user_args()
 	var n := int(a[0]) if a.size() else 6
 	if a.size() > 1:

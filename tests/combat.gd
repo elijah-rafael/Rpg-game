@@ -78,6 +78,7 @@ func until_menu(who := "") -> void:
 
 func _ready() -> void:
 	G.testing = true
+	G.settings.merge({"cues": true, "offset": .03, "assist": false}, true)   # whatever was last played with
 	Engine.time_scale = 1.0
 	var a := OS.get_cmdline_user_args()
 	out = a[0] if a.size() else ""

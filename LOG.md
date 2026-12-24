@@ -48,3 +48,24 @@
 - Cars are back where nobody can walk: a motorway round the outside of the map. Cargo ships and ferries sail past the ports.
 - The bus screen has a simplified map with the stops numbered like their buttons, where you are, and where the case leads. Stops on the map can be tapped.
 - Tests: `touch.gd` now plays the alley and first fight by touch; `combat.gd` runs every practice drill at every speed.
+
+## Reading the enemy (1.5.0)
+- Mislav: fights came down to pipes, then PING. In Superstar Saga height decides which attack fits; here it is what the enemy is doing. Four states, drawn on the enemy and named under its health: SHIELDED (PING bounces, BREAK cracks it), RUNNING (BREAK misses, PING catches it), ENCRYPTED (only PING decodes it), CHARGING (next attack nearly doubled, BREAK stops it). Answering one leaves it WIDE OPEN: a third more damage for a while, which is when pipes pay off.
+- Every enemy has its own round of states and they change as it takes turns. Null Mites have none, guards shield, Race Conditions run, cookies and worms encrypt, sweepers charge, LOGROTATE cycles through three, the STEWARD changes habits each phase. Memory Leaks grow until a BREAK frees them.
+- TEMP: PROMPT is safe and gives Cycles back; GUESS ignores every state but is worth little when low.
+- Pipes are weaker each, and much weaker against a guarded enemy. "trace & temp" catches runners. kill -9 ignores everything. SPD now also builds the clock bonus faster.
+- The buttons say what fits ("cracks the shield", "weak: too fast") and their numbers include it. First meeting with a state gets one card of explanation, and Combat practice has a drill for each.
+- Enemies have more health so there is time for all this, and hit about a fifth harder (some bosses less).
+- `tests/balance.tscn` plays every fight with six habits. Reading the enemy needed 95 turns where pipes-then-PING needed 134, only PING 176 and only BREAK 172.
+- Levels: next to each enemy's name in a fight and above enemies on the street, coloured by how they compare with yours.
+- Turn order: everybody standing is always in it. Whoever acts goes to the back, and nothing is reshuffled, so it is a promise. Two of a kind are numbered.
+
+## Beta testers (1.5.0)
+- Mislav was moved to lost+found instead of walking. The script did that after the Collector. Now the plant has a back door, you walk down to the fence, and its gate has opened.
+- Leaving a room now always puts you at that room's street door. Before, the yard, the plant and the kernel let you out at whichever door you had used last. The sweep in the plant no longer drags you back to a pad; it only costs health.
+- `tests/beta.gd` plays the whole game through touch events with a personality from its seed: timing, curiosity, carelessness, menus, side jobs, walking away, closing the app at any moment. It reports jumps, walls, frozen screens, buttons that overlap or leave the screen, bad saves, wrong music and script errors.
+- Found and fixed: the first lesson froze for good after a tap just before time stopped; two fingers on a fight menu at once could stop the fight; closing the case file while practice was opening froze the game; an enemy catching you as you went through a door left the city black; the wrong music stayed on after some scenes; closing the app in the alley lost what you had done there.
+
+## Motorway corners and a new icon (1.5.0)
+- The motorway round the map now has square 90 degree corners. Each lane is its own path: straight, a tight turn, straight again. Before, cars followed a wide polygon arc and jerked at each of its segments. Both axles are placed on the lane, so trucks swing round. Cars ease off before the corner. Lanes are a little wider apart.
+- Icon: a neon fedora on a pointer that dangles over an empty dashed slot, with the city behind. It replaces the hero's square. Three ideas were drawn; this one stayed readable at 36 px. Sources are the SVGs in `tools/icon/`, rendered by `tools/icon/render.js`. Everything that matters is inside the part Android never crops. There is a one-colour version for phones with themed icons.

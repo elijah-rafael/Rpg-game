@@ -21,11 +21,13 @@ const LINES := [
 
 ## The motorway: up the west side, along the north, down the east, then away over the water.
 const RING := [Vector2(2070, 5500), Vector2(2070, 4490), Vector2(10, 4490), Vector2(10, -110), Vector2(5590, -110), Vector2(5590, 3560), Vector2(7200, 3560)]
-const RING_HALF := 64.0
+const RING_HALF := 76.0
+const TURN := 48.0                # how tightly a car takes a corner
 
 var world
 var ring := PackedVector2Array()
 var cars: Array = []
+var ways := {}                   # lane offset -> its path
 var ships: Array = []
 var pulses: Array = []
 var trams: Array = []
@@ -53,11 +55,12 @@ func _ready() -> void:
 		var L := Crowd._len(lines[i])
 		for j in 6:
 			trams.append({"p": lines[i], "len": L, "s": L * (j + rng.randf() * .3) / 6, "v": 190.0 * (1 if j % 2 else -1), "c": [City.CYAN, City.ROSE, City.ORANGE][i]})
-	ring = _rounded(RING, 170)
-	var ringL := Crowd._len(ring)
-	for lane in [-47.0, -19.0, 19.0, 47.0]:
+	ring = PackedVector2Array(RING)
+	for lane in [-54.0, -21.0, 21.0, 54.0]:
 		# everybody in a lane does the same speed, so nobody drives through the car in front
-		var v := (330.0 if absf(lane) < 30 else 240.0) * -signf(lane)
+		var v := (330.0 if absf(lane) < 40 else 240.0) * -signf(lane)
+		ways[lane] = _lane(lane)
+		var ringL: float = ways[lane][1][-1]
 		var s := rng.randf() * 300
 		while s < ringL - 200:
 			var kind := "car" if rng.randf() < .7 else ("van" if rng.randf() < .6 else "truck")
@@ -93,7 +96,12 @@ func _process(dt: float) -> void:
 	for b in boats:
 		b.s = fposmod(b.s + b.v * dt, 3140.0)
 	for c in cars:
-		c.s = fposmod(c.s + c.v * dt, Crowd._len(ring))
+		# ease off for the corner, then pick up again
+		var way: Array = ways[c.o]
+		var d := INF
+		for x in way[2]:
+			d = minf(d, absf(c.s - x))
+		c.s = fposmod(c.s + c.v * dt * lerpf(.55, 1.0, smoothstep(30, 210, d)), way[1][-1])
 	for b in ships:
 		b.s = fposmod(b.s + b.v * dt, SEA)
 	live.queue_redraw()
@@ -103,16 +111,35 @@ func _process(dt: float) -> void:
 
 const SEA := 4600.0              # how far a ship sails before it starts again, out of sight
 
-static func _rounded(l: Array, r: float) -> PackedVector2Array:
-	var out := PackedVector2Array([l[0]])
+## One lane of the motorway: dead straight to each corner, then a tight turn and dead straight again.
+## [points, distance along at each point, distance along at each corner]
+static func _lane(o: float) -> Array:
+	var l := offset(PackedVector2Array(RING), o)
+	var pts := PackedVector2Array([l[0]])
 	for i in range(1, l.size() - 1):
-		var a: Vector2 = l[i] + (l[i - 1] - l[i]).normalized() * r
-		var b: Vector2 = l[i] + (l[i + 1] - l[i]).normalized() * r
-		for j in 9:
-			var u := j / 8.0
-			out.append(a.lerp(l[i], u).lerp(l[i].lerp(b, u), u))
-	out.append(l[-1])
-	return out
+		var a: Vector2 = l[i] + (l[i - 1] - l[i]).normalized() * TURN
+		var b: Vector2 = l[i] + (l[i + 1] - l[i]).normalized() * TURN
+		var mid := a + b - l[i]
+		var from := (a - mid).angle()
+		var sweep := angle_difference(from, (b - mid).angle())
+		for j in 17:
+			pts.append(mid + Vector2.from_angle(from + sweep * j / 16.0) * TURN)
+	pts.append(l[-1])
+	var along := PackedFloat32Array([0.0])
+	for i in range(1, pts.size()):
+		along.append(along[-1] + pts[i].distance_to(pts[i - 1]))
+	var bends := []
+	for i in l.size() - 2:
+		bends.append((along[1 + i * 17] + along[17 + i * 17]) / 2)
+	return [pts, along, bends]
+
+## [position, direction] a distance s along a lane.
+static func _on_lane(lane: Array, s: float) -> Array:
+	s = clampf(s, 0, lane[1][-1])
+	var i := clampi(lane[1].bsearch(s), 1, lane[0].size() - 1)
+	var a: Vector2 = lane[0][i - 1]
+	var b: Vector2 = lane[0][i]
+	return [a.lerp(b, (s - lane[1][i - 1]) / maxf(.01, lane[1][i] - lane[1][i - 1])), (b - a).normalized()]
 
 ## Is this patch off the map taken by the motorway or the sea?
 static func beyond(p: Vector2) -> bool:
@@ -136,9 +163,10 @@ func _draw_ring() -> void:
 	while x < L:
 		var a := Crowd.at(ring, x)
 		var n: Vector2 = a[1].orthogonal()
-		for s in [-33.0, 33.0]:
+		var corner := RING.any(func(q): return q.distance_to(a[0]) < RING_HALF + 24)
+		for s in ([-37.5, 37.5] if not corner else []):
 			draw_line(a[0] + n * s, a[0] + n * s + a[1] * 26, Color(1, 1, 1, .15), 2.5)
-		if int(x / 74) % 5 == 0:
+		if int(x / 74) % 5 == 0 and not corner:
 			var q: Vector2 = a[0] + n * (RING_HALF + 11)
 			Art.halo(self, q - n * 40, 130, Color(City.WARM, .16))
 			draw_circle(q, 4, Color(1, .92, .78))
@@ -180,10 +208,13 @@ func _draw_live() -> void:
 			last = q
 		live.draw_circle(a[0] + n, 2.6, c.c.lerp(Color.WHITE, .6))
 	for c in cars:
-		var a := Crowd.at(ring, c.s)
-		var p: Vector2 = a[0] + a[1].orthogonal() * c.o
+		# both axles stay in the lane, so long trucks swing round instead of spinning on the spot
+		var axle: float = {"car": 18.0, "van": 21.0, "truck": 40.0}[c.k] * signf(c.v)
+		var front: Vector2 = _on_lane(ways[c.o], c.s + axle)[0]
+		var back: Vector2 = _on_lane(ways[c.o], c.s - axle)[0]
+		var p := (front + back) / 2
 		if world.on_screen(p, 200):
-			_car(c, p, a[1].angle() + (PI if c.v < 0 else 0.0))
+			_car(c, p, (front - back).angle())
 	for b in ships:
 		var p := Vector2(1900 + b.s, b.y)
 		if p.x > 2560 and world.on_screen(p, 420):
