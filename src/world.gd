@@ -125,6 +125,9 @@ func _build_city() -> void:
 	decor.world = self
 	decor.z_index = -6
 	add_child(decor)
+	var traffic := Traffic.new()
+	traffic.world = self
+	add_child(traffic)
 	crowd = Crowd.new()
 	crowd.world = self
 	crowd.z_index = -1

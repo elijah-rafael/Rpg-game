@@ -29,8 +29,9 @@ func _draw() -> void:
 		draw_polyline(rd[0], Color(.072, .092, .138), rd[1] + 26)
 	for rd in City.roads():
 		draw_polyline(rd[0], asphalt, rd[1])
-	for rd in City.roads():
-		_road(rd)
+	var all := City.roads()
+	for i in all.size():
+		_road(all[i], i)
 	# market square
 	draw_rect(Rect2(860, 2125, 760, 200), Color(.062, .052, .076))
 	for x in range(860, 1620, 40):
@@ -116,7 +117,7 @@ func _draw() -> void:
 			draw_circle(o + Vector2(-34 + i * 17, 6), 4.5, Color(c.lerp(Color.WHITE, .3), .8))
 		draw_rect(Rect2(o + Vector2(-44, -26), Vector2(88, 44)), Color(c, .7), false, 1.5)
 
-func _road(rd: Array) -> void:
+func _road(rd: Array, ri: int) -> void:
 	var p: PackedVector2Array = rd[0]
 	var w: float = rd[1]
 	var tint: Color = City.district(p[p.size() / 2])[2]
@@ -129,26 +130,26 @@ func _road(rd: Array) -> void:
 		for s in [-1, 1]:
 			draw_line(a + n * s * (w / 2 - 2), b + n * s * (w / 2 - 2), Color(tint, .20), 2)
 			draw_line(a + n * s * (w / 2 + 11), b + n * s * (w / 2 + 11), Color(tint, .06), 1)
-		if rd[2].contains("BUS"):
-			# tram rails: the system bus, eight parallel lines
-			for k in 8:
-				draw_line(a + n * (k - 3.5) * 9, b + n * (k - 3.5) * 9, Color(City.CYAN, .16), 2)
-			var x := 20.0
-			while x < l:
-				draw_line(a + d * x - n * 38, a + d * x + n * 38, Color(1, 1, 1, .03), 5)
-				x += 26
-		else:
+		if not Traffic.GLASS.has(ri):
 			var x := 10.0
 			while x < l - 20:
 				draw_line(a + d * x, a + d * (x + 20), Color(1, 1, 1, .11), 2.5)
 				x += 48
-		if rd[2] != "" and l > 300 and rd[2] != "RING ROAD":
-			var x := 330.0
-			while x < l - 100:
-				draw_set_transform(a + d * x, d.angle() if absf(d.x) > absf(d.y) else 0.0)
-				Art.text(self, G.disp, Vector2(0, w * .32), rd[2], int(minf(30, w * .26)), Color(tint, .30), 1)
-				draw_set_transform(Vector2.ZERO)
-				x += 1000
+	if not Traffic.GLASS.has(ri):
+		names(self, rd)
+
+static func names(ci: CanvasItem, rd: Array) -> void:
+	var p: PackedVector2Array = rd[0]
+	if rd[2] == "" or rd[2] == "RING ROAD":
+		return
+	for i in p.size() - 1:
+		var d := (p[i + 1] - p[i]).normalized()
+		var x := 330.0
+		while x < p[i].distance_to(p[i + 1]) - 100:
+			ci.draw_set_transform(p[i] + d * x, d.angle() if absf(d.x) > absf(d.y) else 0.0)
+			Art.text(ci, G.disp, Vector2(0, rd[1] * .32), rd[2], int(minf(30, rd[1] * .26)), Color(City.district(p[p.size() / 2])[2], .30), 1)
+			x += 1000
+	ci.draw_set_transform(Vector2.ZERO)
 
 func _ship(p: Vector2, rot: float, c: Color) -> void:
 	draw_set_transform(p, rot)

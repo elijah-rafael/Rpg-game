@@ -111,6 +111,21 @@ func _ready() -> void:
 				await snap(a)
 				M.dlg.active = false
 				M.dlg.visible = false
+			"over_tram":
+				# stand on the glass with the tram and a car passing underneath
+				G.reset()
+				setup(3)
+				M._swap("city", Vector2(2820, 2420))
+				M.hud.visible = true
+				M.weather.visible = true
+				M.fader.color.a = 0
+				var tr = M.world.get_children().filter(func(n): return n is Traffic)[0]
+				for c in tr.cars:
+					if c.tram:
+						c.s = 2560.0
+				for i in 5:
+					await get_tree().create_timer(.4).timeout
+					await snap("tram%d" % i)
 			"menu":
 				if M.world:
 					M.world.busy = false

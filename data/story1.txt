@@ -176,7 +176,7 @@ ECHO: He left this. His shift card. "0 3 * * *."
 TRACE: Who keeps the schedule in this town?
 ECHO: CRON. The clock tower, on the plaza. Be on time. Seriously. Be on time.
 * If I need somewhere to lie down, my office is at TTY3, west side of the plaza. The bed is bad but the state persists.
-!hint Your office at TTY3 is free rest. The tram stops on System Bus are fast travel.
+!hint Your office at TTY3 is free rest. The tram runs under the glass of System Bus: its stops are fast travel.
 !end
 :late
 ECHO: You found him. And then you lost him.

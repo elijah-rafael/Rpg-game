@@ -20,3 +20,9 @@
 - Saves from 1.0 still load; if one was made indoors you start at that room's door, because the walls moved.
 - Version code 2, same signing key, so it installs over 1.0.
 - Replays showed loose timing could get stuck on the final boss, so it hits less hard, and every retry of any fight starts at full health against enemies that hit 12% softer than the last time.
+
+## Traffic under glass (1.2.0)
+- Mislav: cars and trains on the hero's level felt like GTA, as if you should be able to use them. Asked for another layer, or off the street, and to try several ideas.
+- Tried in the real game: traffic under a street grating (deep, but every road looked like a railway), flying overhead (faded near the hero, still clutter in front), pulses of light in the road (clean, but no trains left), and a glass road over an underpass. Glass won: the traffic is still there, clearly out of reach, and can never cover anyone.
+- New `src/traffic.gd` and `shaders/underpass.gdshader`: the lower level drops away from the kerbs as the camera moves. Cars are smaller and dimmer, one speed per lane. System Bus shows its eight lines under the tram.
+- Bus stops still work as fast travel.
