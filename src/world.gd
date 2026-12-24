@@ -3,6 +3,7 @@ extends Node2D
 ## One map: the city, or an interior. Builds itself from City / Maps, runs movement, pings and meetings.
 
 const SPEED := 250.0
+const WALL_H := 74.0
 
 var id := "city"
 var m := {}
@@ -202,6 +203,24 @@ func _build_room() -> void:
 			_room_block(ch, rect, i)
 			x = x1 + 1
 	add_child(sb)
+	var e := Build.new()
+	for y in sz.y:
+		for x in sz.x:
+			if not Maps.at(m, Vector2i(x, y)) in ["#", "w"]:
+				continue
+			for d in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+				if Maps.at(m, Vector2i(x, y) + d) in ["#", "w", " "]:
+					continue
+				var n := Vector2(d)
+				var mid := (Vector2(x, y) + Vector2(.5, .5) + n * .5) * cs
+				var along := n.orthogonal() * cs * .5
+				var ec := Color(accent.r * .8, accent.g * .8, accent.b * .8, Build.TRIM)
+				e.quad(mid - along + n * 6, mid + along + n * 6, mid + along - n * 6, mid - along - n * 6, Vector2(1, WALL_H), Vector2(1, WALL_H), Vector2(-1, WALL_H), Vector2(-1, WALL_H), ec)
+	var en := MeshInstance2D.new()
+	en.mesh = e.mesh()
+	en.material = bmat
+	en.z_index = 395
+	add_child(en)
 	_index_solids(false)
 	last_pad = Maps.marker(id, "@")
 
@@ -212,7 +231,10 @@ func _room_block(ch: String, r: Rect2, i: int) -> void:
 	var dimc := Color(c.r * .55, c.g * .55, c.b * .55)
 	match ch:
 		"#", "w":
-			g.prism(Build.rect(-half.x, -half.y, r.size.x, r.size.y), 0, 74, Color(c.r * .75, c.g * .75, c.b * .75), 4000.0 if ch == "#" else i * 61.0, 0.0)
+			g.prism(Build.rect(-half.x, -half.y, r.size.x, r.size.y), 0, WALL_H, Color(c.r * .75, c.g * .75, c.b * .75), 4000.0 if ch == "#" else i * 61.0, 0.0)
+			for k in g.col.size():
+				if g.col[k].a > .8:
+					g.col[k].a = .86
 		"=": g.prism(Build.rect(-half.x, -half.y + 5, r.size.x, r.size.y - 10), 0, 26, c, 4000.0, 3.5)
 		"T": g.prism(Build.rect(-half.x + 3, -half.y + 3, r.size.x - 6, r.size.y - 6), 0, 20, dimc, 4000.0, 3.0)
 		"h": g.prism(Build.rect(-half.x, -half.y + 4, r.size.x, r.size.y - 8), 0, 58, dimc, i * 37.0, 3.5)
@@ -249,7 +271,7 @@ func place(p: Vector2) -> void:
 	trail.clear()
 	for i in 60:
 		trail.append(p)
-	cam.position = p
+	cam.position = cam_clamp(p) if is_inside_tree() else p
 	cam.reset_smoothing()
 	last_pad = p
 	safe_t = 1.6
@@ -310,27 +332,39 @@ func on_screen(p: Vector2, margin := 0.0) -> bool:
 func to_screen(p: Vector2) -> Vector2:
 	return get_viewport_rect().size / 2 + p - cam.position - cam.offset
 
-func goal_pos() -> Vector2:
+func goal_pos(all := false) -> Vector2:
 	## Nearest objective on this map, or the way out towards it.
-	var g: Array = Data.GOALS[G.stage][1]
+	var g := Data.goal_points(all)
 	var best := Vector2.INF
 	for x in g:
 		if x[0] != id:
 			continue
-		if G.stage == 4 and id == "stacks" and G.flags.has({"a": "frag1", "b": "frag2", "c": "frag3"}.get(x[1], "")):
-			continue
-		if G.stage == 10:
-			var p10 = x[1]
-			if (p10 is Vector2 and (p10.y == 1542 and G.flags.has("ally_init") or p10.y == 2002 and G.flags.has("ally_cron") or p10.y == 3290 and G.flags.has("ally_oom"))):
-				continue
-			if p10 is String and G.flags.has("ally_" + id):
-				continue
+		if x[1] is String and x[1] == "":
+			return Vector2.INF   # here, but the player has to look for it
 		var p: Vector2 = Maps.marker(id, x[1]) if x[1] is String else x[1]
 		if p.distance_to(player.position) < best.distance_to(player.position):
 			best = p
 	if best == Vector2.INF and id != "city" and not g.is_empty():
 		best = Maps.marker(id, "X")
+	if id == "city" and best != Vector2.INF:
+		# lost+found sits behind a fence: point at the gap in it first
+		var yard := Rect2(180, 3890, 400, 440)
+		if yard.has_point(player.position) != yard.has_point(best):
+			best = Vector2(552, 4040) if yard.has_point(player.position) else Vector2(612, 4040)
 	return best
+
+func cam_clamp(p: Vector2) -> Vector2:
+	## Rooms smaller than the screen sit still in the middle of it.
+	if id == "city":
+		return p
+	var sz := Vector2(Maps.size(m)) * Maps.CELL
+	var half := get_viewport_rect().size / 2 - Vector2(60, 70)
+	for i in 2:
+		if sz[i] <= half[i] * 2:
+			p[i] = sz[i] / 2
+		else:
+			p[i] = clampf(p[i], half[i], sz[i] - half[i])
+	return p
 
 # ------------------------------------------------------------------ running
 
@@ -343,7 +377,7 @@ func _process(dt: float) -> void:
 	else:
 		player.velocity = Vector2.ZERO
 	var want := player.position + facing * 26 * minf(1, move.length()) if cam_to == Vector2.INF else cam_to
-	cam.position = cam.position.lerp(want, 1 - exp(-dt * 6))
+	cam.position = cam.position.lerp(cam_clamp(want), 1 - exp(-dt * 6))
 	shake = maxf(0, shake - dt * 14)
 	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake if G.settings.shake else Vector2.ZERO
 	bmat.set_shader_parameter("cam", cam.position)
@@ -389,7 +423,7 @@ func _walk(dt: float) -> void:
 	G.pos = player.position
 	# nearest thing worth a bubble
 	near = null
-	var bd := 96.0
+	var bd := 112.0
 	for e in ents:
 		if e.can_use():
 			var dd := e.position.distance_to(player.position) - (e.r - 21)
@@ -450,14 +484,7 @@ func touch_enemy(e: Ent) -> void:
 
 func _fight(e: Ent, how: String) -> void:
 	busy = true
-	var res: String = await G.main.battle(e.d.enc, how, e.d.pick)
-	busy = false
-	safe_t = 2.0
-	if res == "win":
-		e.set_meta("gone", true)
-		refresh()
-	elif res == "flee":
-		e.stun = 5.0
+	G.main.field_fight(e, how)
 
 func bump_check() -> void:
 	for e in ents:
@@ -486,12 +513,7 @@ func interact(e: Ent) -> void:
 					G.flags["ret_y"] = player.position.y
 				G.main.go(e.d.to, e.d.at)
 			return
-		"bus":
-			await G.main.bus_menu(e)
-		_:
-			await G.main.dlg.run(e.d.s)
-	busy = false
-	safe_t = maxf(safe_t, 1.0)
+	G.main.use(e)
 
 func exit_check() -> bool:
 	## Stepping onto the exit cell leaves the room.
@@ -563,11 +585,11 @@ func _draw_bad() -> void:
 		rng.seed = int(b[0].x)
 		var n := int(b[1] / 3)
 		for i in n:
-			var o := Vector2.from_angle(rng.randf() * TAU) * b[1] * sqrt(rng.randf())
+			var o: Vector2 = Vector2.from_angle(rng.randf() * TAU) * b[1] * sqrt(rng.randf())
 			o = (o / 22).round() * 22
 			var s: float = 22.0 * rng.randi_range(1, 3)
 			bad.draw_rect(Rect2(b[0] + o - Vector2(s, s) / 2, Vector2(s, s)), Color(0, 0, .008, 1))
 		for i in 10:
-			var o2 := Vector2.from_angle(rng.randf() * TAU) * b[1] * 1.1
+			var o2: Vector2 = Vector2.from_angle(rng.randf() * TAU) * b[1] * 1.1
 			o2 = (o2 / 22).round() * 22
 			bad.draw_rect(Rect2(b[0] + o2, Vector2(11, 11)), Color("ff3b52", .30), false, 1)

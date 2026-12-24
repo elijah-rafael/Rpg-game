@@ -94,8 +94,8 @@ const GOALS := {
 	0: ["Look over the scene in the alley", [["city", Vector2(445, 1650)]]],
 	1: ["Ask about the canary at The Core Dump", [["city", Vector2(1060, 2122)], ["bar", "b"]]],
 	2: ["Ask CRON about the 03:00 job", [["city", Vector2(2800, 2002)], ["cron", "a"]]],
-	3: ["Find the job's output in /var/log", [["city", Vector2(4350, 1470)], ["archive", "a"]]],
-	4: ["Find three missing entries in the stacks", [["city", Vector2(4350, 1470)], ["archive", "d"], ["stacks", "a"], ["stacks", "b"], ["stacks", "c"]]],
+	3: ["Find the job's output in /var/log", [["city", Vector2(4350, 1470)], ["archive", "b"]]],
+	4: ["Find three missing entries in the stacks", [["city", Vector2(4350, 1470)], ["archive", "d"]]],
 	5: ["Look into the container yard at the ports", [["city", Vector2(3155, 3242)], ["yard", "b"]]],
 	6: ["Face the OOM KILLER outside the plant in the Heap", [["city", Vector2(1010, 3290)]]],
 	7: ["Get through the Garbage Collection plant", [["city", Vector2(1095, 3328)], ["gc", "b"]]],
@@ -106,6 +106,38 @@ const GOALS := {
 	12: ["Enter the kernel. Send one page.", [["city", Vector2(2800, 862)], ["kernel", "a"]]],
 	13: ["See how everyone is doing", []],
 }
+
+## Where the current objective is, in detail. `all` includes places the arrow keeps quiet about.
+static func goal_points(all := false) -> Array:
+	var f := G.flags
+	var g: Array = GOALS[G.stage][1]
+	match G.stage:
+		0:
+			g = []
+			if not f.has("clue_body"): g.append(["city", Vector2(445, 1650)])
+			if not f.has("clue_exit"): g.append(["city", Vector2(400, 1700)])
+			if g.is_empty() and all: g.append(["city", Vector2(400, 1880)])
+		2:
+			if f.has("cron_desk"): g = [g[0], ["cron", "b"]]
+		4:
+			var h := [g[0], g[1]]
+			for x in [["frag1", "a"], ["frag2", "b"], ["frag3", "c"]]:
+				if all and not f.has(x[0]): h.append(["stacks", x[1]])
+			if not all: h.append(["stacks", ""])
+			g = h
+		5:
+			if not f.has("yard_open"): g = [["city", Vector2(3080, 3285)]]
+		8:
+			if not f.has("fsck_ok"): g = [g[0], g[1]]
+			else: g = [g[0], ["lost", "a"]]
+		10:
+			g = []
+			if not f.has("ally_init"): g.append_array([["city", Vector2(2350, 1542)], ["init", "a"]])
+			if not f.has("ally_cron"): g.append_array([["city", Vector2(2800, 2002)], ["cron", "a"]])
+			if not f.has("ally_oom"): g.append(["city", Vector2(1010, 3290)])
+		12:
+			g = [g[0], ["kernel", "c" if not f.has("gate1") else ("s" if not f.has("gate2") else ("p" if not f.has("gate3") else "a"))]]
+	return g
 
 static func E(m: String, id: String, t: String, p, look: String, s: String, c := "", ex := {}) -> Dictionary:
 	var d := {"m": m, "id": id, "t": t, "p": p, "look": look, "s": s, "c": c}
@@ -129,7 +161,7 @@ static func entities() -> Array:
 		E("city", "gcdoor", "obj", v.call(1095, 3328), "door", "gc_door", "", {"name": "Garbage Collection"}),
 		E("city", "kdoor", "obj", v.call(2800, 862), "door", "kernel_door", "", {"name": "Kernel"}),
 		{"m": "city", "id": "fence_out", "t": "door", "p": Vector2(552, 4040), "to": "city", "at": Vector2(632, 4040), "name": "Through the fence", "c": "s>=8", "s": "", "look": ""},
-		{"m": "city", "id": "fence_in", "t": "door", "p": Vector2(612, 4040), "to": "city", "at": Vector2(520, 4040), "name": "lost+found", "c": "s>=9", "s": "", "look": ""},
+		{"m": "city", "id": "fence_in", "t": "door", "p": Vector2(612, 4040), "to": "city", "at": Vector2(520, 4040), "name": "lost+found", "c": "s>=8", "s": "", "look": ""},
 		{"m": "archive", "id": "to_stacks", "t": "door", "p": "d", "to": "stacks", "at": "@", "name": "The stacks", "c": "s>=4", "s": "", "look": ""},
 		# --- the alley
 		E("city", "auditd", "npc", v.call(500, 1735), "AUDITD", "auditd_alley", "s<1"),
@@ -262,7 +294,7 @@ static func entities() -> Array:
 	# parity bits: invisible until pinged
 	var n := 0
 	for p in [["city", Vector2(470, 2085)], ["city", Vector2(1240, 2090)], ["city", Vector2(1595, 1840)], ["city", Vector2(1970, 1845)], ["city", Vector2(680, 2790)], ["city", Vector2(2390, 1890)],
-		["city", Vector2(3100, 2300)], ["city", Vector2(2800, 1110)], ["city", Vector2(1900, 300)], ["city", Vector2(470, 1040)], ["city", Vector2(1890, 600)], ["city", Vector2(4350, 260)], ["city", Vector2(5130, 1010)],
+		["city", Vector2(3100, 2300)], ["city", Vector2(2800, 1110)], ["city", Vector2(2060, 300)], ["city", Vector2(470, 1040)], ["city", Vector2(1890, 600)], ["city", Vector2(4350, 260)], ["city", Vector2(5130, 1010)],
 		["city", Vector2(4760, 1500)], ["city", Vector2(5200, 2280)], ["city", Vector2(4330, 2140)], ["city", Vector2(3560, 4080)], ["city", Vector2(5330, 3660)], ["city", Vector2(2300, 3660)],
 		["city", Vector2(1290, 3960)], ["city", Vector2(580, 3560)], ["city", Vector2(2080, 3960)], ["city", Vector2(500, 3960)], ["bar", Vector2(8.5, 1.5)], ["swap", Vector2(19.5, 8.5)]]:
 		n += 1

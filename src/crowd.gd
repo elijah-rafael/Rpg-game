@@ -88,6 +88,8 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if t == 0:
+		return
 	for c in cars:
 		if not world.on_screen(c.pos, 260):
 			continue

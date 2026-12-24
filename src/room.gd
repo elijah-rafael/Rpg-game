@@ -17,7 +17,7 @@ func _draw() -> void:
 			if ch == " ":
 				continue
 			var r := Rect2(x * s, y * s, s, s)
-			var k := rng.randf_range(.85, 1.25)
+			var k := rng.randf_range(1.25, 1.75)
 			draw_rect(r, Color(f.r * k, f.g * k, f.b * k))
 			if rng.randf() < .10:
 				draw_rect(r.grow(-9), Color(c, .035))

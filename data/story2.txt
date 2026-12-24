@@ -118,7 +118,7 @@ OOM KILLER: Walk on, little square. Memory's fine tonight. You'll know when it i
 !end
 :fight
 !title 4|LOST+FOUND
-!music boss
+!music battle_boss
 * A black diamond with a red edge, sitting on a crate like it owed him money. The out-of-memory killer. When the city runs out of room, he picks somebody. That's not a rumour. That's the design.
 OOM KILLER: Trace. Four-oh-seven-one. I've got your score here. You're not high. You're not low.
 TRACE: Canary. PID 2207. Was that you?

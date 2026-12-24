@@ -12,27 +12,27 @@ static func stalls() -> Array:  # market south of the bar: [where, colour]
 	return [[Vector2(980, 2235), City.ORANGE], [Vector2(1320, 2210), City.ROSE], [Vector2(1520, 2230), City.GOLD], [Vector2(1100, 2255), City.TEAL]]
 
 func _draw() -> void:
-	var asphalt := Color(.028, .036, .058)
+	var asphalt := Color(.044, .056, .088)
 	# plaza first, streets over it
 	var pc := Vector2(2800, 1950)
-	draw_circle(pc, 405, Color(.036, .046, .072))
+	draw_circle(pc, 405, Color(.054, .068, .104))
 	for r in [404, 380, 250, 170]:
 		draw_arc(pc, r, 0, TAU, 96, Color(City.CYAN, .22 if r != 380 else .08), 2, true)
 	for i in 24:
 		var a := TAU * i / 24
 		draw_line(pc + Vector2.from_angle(a) * 250, pc + Vector2.from_angle(a) * 380, Color(City.CYAN, .07), 2)
 	Art.halo(self, pc, 480, Color(City.CYAN, .07))
-	draw_circle(Vector2(2800, 640), 550, Color(.032, .042, .068))
+	draw_circle(Vector2(2800, 640), 550, Color(.048, .062, .098))
 	for r in [540, 420, 300]:
 		draw_arc(Vector2(2800, 640), r, 0, TAU, 96, Color(City.ICE, .10), 2, true)
 	for rd in City.roads():
-		draw_polyline(rd[0], Color(.05, .064, .098), rd[1] + 26)
+		draw_polyline(rd[0], Color(.072, .092, .138), rd[1] + 26)
 	for rd in City.roads():
 		draw_polyline(rd[0], asphalt, rd[1])
 	for rd in City.roads():
 		_road(rd)
 	# market square
-	draw_rect(Rect2(860, 2125, 760, 200), Color(.040, .034, .050))
+	draw_rect(Rect2(860, 2125, 760, 200), Color(.062, .052, .076))
 	for x in range(860, 1620, 40):
 		draw_line(Vector2(x, 2125), Vector2(x, 2325), Color(City.ROSE, .05), 1)
 	for y in range(2125, 2326, 40):
@@ -46,7 +46,7 @@ func _draw() -> void:
 		draw_line(Vector2(1310, 500 + i * 38), Vector2(1830, 500 + i * 38), Color(1, 1, 1, .10), 2)
 	Art.text(self, G.disp, Vector2(1570, 488), "CONNECTION POOL  /  max 100", 18, Color(City.CYAN, .85), 1)
 	# docks
-	draw_rect(Rect2(2230, 3395, 3190, 330), Color(.040, .044, .058))
+	draw_rect(Rect2(2230, 3395, 3190, 330), Color(.058, .064, .084))
 	for x in range(2260, 5420, 80):
 		draw_line(Vector2(x, 3395), Vector2(x, 3725), Color(1, .7, .4, .035), 2)
 	for x in range(2230, 5420, 44):
@@ -82,7 +82,7 @@ func _draw() -> void:
 		draw_circle(Vector2(12, 6), rng.randf_range(14, 30), Color(City.ACID, .08))
 		draw_set_transform(Vector2.ZERO)
 	# the alley, close up
-	draw_rect(Rect2(362, 1580, 166, 520), Color(.030, .030, .048))
+	draw_rect(Rect2(362, 1580, 166, 520), Color(.050, .050, .078))
 	for y in range(1600, 2100, 34):
 		draw_line(Vector2(362, y), Vector2(528, y + 6), Color(1, 1, 1, .02), 1)
 	for q in [[385, 1840, 26], [505, 1990, 34], [430, 1760, 40]]:
@@ -94,6 +94,13 @@ func _draw() -> void:
 		for x in range(366, 526, 18):
 			draw_line(Vector2(x, y), Vector2(x + 9, y), Color("ffe27a", .55), 3)
 	draw_rect(City.BOUNDS, Color(.5, .6, .9, .25), false, 3)
+	# past the edge there is only unmapped address space
+	var B := City.BOUNDS
+	for i in 260:
+		var q: Vector2 = [Vector2(rng.randf_range(B.position.x - 700, B.position.x - 120), rng.randf_range(B.position.y - 300, B.end.y + 300)), Vector2(rng.randf_range(B.end.x + 30, B.end.x + 640), rng.randf_range(B.position.y - 300, B.end.y + 300)),
+			Vector2(rng.randf_range(B.position.x, B.end.x), rng.randf_range(B.position.y - 360, B.position.y - 20)), Vector2(rng.randf_range(B.position.x, B.end.x), rng.randf_range(B.end.y + 30, B.end.y + 380))][i % 4]
+		q = (q / 24).round() * 24
+		Art.text(self, G.font, q, "0x%08x" % (rng.randi() % 0x7fffffff), 14, Color(.45, .55, .85, rng.randf_range(.05, .17)))
 	for tr in trees():
 		draw_set_transform(tr)
 		Decor.tree(self, 34, City.district(tr)[2])

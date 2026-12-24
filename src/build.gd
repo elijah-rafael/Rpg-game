@@ -19,6 +19,8 @@ func prism(p: PackedVector2Array, h0: float, h1: float, neon: Color, seed_u: flo
 	if Geometry2D.is_polygon_clockwise(p):
 		p = p.duplicate()
 		p.reverse()
+	if base_trim > 0:
+		outline(p, 0.0, Color(neon.r * .7, neon.g * .7, neon.b * .7), base_trim)
 	var n := p.size()
 	var u := seed_u
 	var w := Color(neon, WALL)
@@ -35,8 +37,6 @@ func prism(p: PackedVector2Array, h0: float, h1: float, neon: Color, seed_u: flo
 		col.append(Color(neon, ROOF))
 	if trim > 0:
 		outline(p, h1, neon, trim)
-	if base_trim > 0:
-		outline(p, 0.0, Color(neon.r * .7, neon.g * .7, neon.b * .7), base_trim)
 
 func outline(p: PackedVector2Array, h: float, neon: Color, w: float) -> void:
 	var o := Geometry2D.offset_polygon(p, w, Geometry2D.JOIN_MITER)

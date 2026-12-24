@@ -1,0 +1,107 @@
+class_name Ui
+extends Control
+## Small immediate-mode kit: screens draw themselves each frame and register tap areas as they go.
+
+var hits: Array = []
+var down := -1
+var down_pos := Vector2.ZERO
+var held := Vector2.ZERO
+var held_rect := Rect2()
+var t := 0.0
+var scroll := 0.0
+var scroll_max := 0.0
+var dragging := false
+var appear := 0.0
+
+func _init() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _process(dt: float) -> void:
+	t += dt
+	appear = minf(1, appear + dt * 5)
+	queue_redraw()
+
+func view() -> Vector2:
+	return get_viewport_rect().size
+
+## Room to leave for a camera notch, in our units.
+static func inset() -> float:
+	if OS.get_name() != "Android":
+		return 0.0
+	var win := DisplayServer.window_get_size()
+	var safe := DisplayServer.get_display_safe_area()
+	if win.x <= 0 or safe.size.x <= 0:
+		return 0.0
+	var side := maxi(safe.position.x, win.x - safe.end.x)
+	return clampf(side * 720.0 / win.y, 0, 90)
+
+func begin() -> void:
+	hits.clear()
+
+func hit(r: Rect2, cb: Callable) -> void:
+	hits.append([r, cb])
+
+func btn(r: Rect2, s: String, cb: Callable, col := Color("4aa8ff"), size := 22, on := true, align := 1) -> void:
+	var press := held_rect == r and down >= 0 and not dragging
+	var c := col if on else Color(col.r * .45, col.g * .45, col.b * .45)
+	Art.panel(self, r.grow(-2 if press else 0), c, Color(c.r * .10, c.g * .11, c.b * .14, .96) if not press else Color(c.r * .3, c.g * .3, c.b * .3, .97), 10)
+	var y := r.position.y + r.size.y / 2 + size * .36
+	var tc := Color(1, 1, 1, .95 if on else .4)
+	if align == 1:
+		Art.text(self, G.bold, Vector2(r.get_center().x, y), s, size, tc, 1)
+	else:
+		Art.text(self, G.bold, Vector2(r.position.x + 20, y), s, size, tc, 0, r.size.x - 30)
+	if on and cb.is_valid():
+		hits.append([r, cb])
+
+## Wrapped paragraph; returns its height.
+func para(p: Vector2, s: String, w: float, size: int, col: Color, f: Font = null, max_lines := -1) -> float:
+	if f == null:
+		f = G.font
+	draw_multiline_string(f, p + Vector2(0, size), s, HORIZONTAL_ALIGNMENT_LEFT, w, size, max_lines, col)
+	return f.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, size, max_lines).y
+
+func handles() -> bool:
+	return visible and is_inside_tree()
+
+func _input(e: InputEvent) -> void:
+	if not handles():
+		return
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			if down < 0:
+				down = e.index
+				down_pos = e.position
+				held = e.position
+				dragging = false
+				held_rect = Rect2()
+				for i in range(hits.size() - 1, -1, -1):
+					if hits[i][0].has_point(e.position):
+						held_rect = hits[i][0]
+						break
+		elif e.index == down:
+			down = -1
+			if not dragging:
+				tap(e.position)
+		get_viewport().set_input_as_handled()
+	elif e is InputEventScreenDrag:
+		if e.index == down:
+			if not dragging and e.position.distance_to(down_pos) > 18:
+				dragging = scroll_max > 0 or held_rect.size == Vector2.ZERO
+			if dragging:
+				scroll = clampf(scroll - e.relative.y, 0, scroll_max)
+			held = e.position
+		get_viewport().set_input_as_handled()
+
+func tap(p: Vector2) -> void:
+	for i in range(hits.size() - 1, -1, -1):
+		if hits[i][0].has_point(p):
+			var cb: Callable = hits[i][1]
+			Snd.play("tick", -8)
+			cb.call()
+			return
+	tap_empty(p)
+
+func tap_empty(_p: Vector2) -> void:
+	pass

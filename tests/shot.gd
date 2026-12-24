@@ -1,0 +1,95 @@
+extends Node
+# Screenshots: godot --path . res://tests/shot.tscn -- OUT_DIR SPEC...
+# SPEC: title | map:x,y[:stage] | room:id[:stage] | battle:enc | menu:tab | dlg:label
+var M
+var out := ""
+
+func snap(n: String) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, n.replace(":", "_").replace(",", "_").replace("/", "_")])
+
+func setup(st: int) -> void:
+	G.stage = st
+	G.has_temp = st >= 5
+	for p in G.party:
+		M.level_to(p, 1 + int(st * .7))
+	G.heal_all()
+
+func _ready() -> void:
+	G.testing = true
+	M = load("res://main.tscn").instantiate()
+	add_child(M)
+	var args := OS.get_cmdline_user_args()
+	out = args[0]
+	for a in args.slice(1):
+		var k := a.split(":")
+		match k[0]:
+			"title":
+				M.fader.color.a = 0
+				M.screens.open("title")
+				await get_tree().create_timer(.6).timeout
+				await snap(a)
+				M.screens.visible = false
+			"map", "room":
+				G.reset()
+				setup(int(k[2]) if k.size() > 2 else 1)
+				M.weather.visible = true
+				M.hud.visible = true
+				if k[0] == "map":
+					var c := k[1].split(",")
+					M._swap("city", Vector2(float(c[0]), float(c[1])))
+				else:
+					M._swap(k[1], "@")
+				M.fader.color.a = 0
+				M.world.busy = false
+				M.world.safe_t = 99
+				M.world.district_name = City.district(M.world.player.position)[0]
+				if k.size() > 3:
+					M.world.ping()
+				await get_tree().create_timer(.5).timeout
+				await snap(a)
+			"battle":
+				M.weather.visible = false
+				M.hud.visible = false
+				if M.world: M.world.visible = false
+				var b := Battle.new()
+				b.tint = City.CYAN
+				M._layer(7).add_child(b)
+				b.start(k[1], "")
+				M.fader.color.a = 0
+				await get_tree().create_timer(2.0).timeout
+				await snap(a)
+				if b.menu == "cmd":
+					b.choose("PING")
+					for i in 3:
+						await get_tree().create_timer(.3).timeout
+						if b.menu == "target": b.choose(b.alive_foes()[0])
+						await snap(a + "_p%d" % i)
+				for i in 200:
+					await get_tree().process_frame
+					if not b.atk.is_empty():
+						break
+				await get_tree().create_timer(.7).timeout
+				await snap(a + "_atk")
+				b.queue_free()
+				M.world.visible = true
+				M.hud.visible = true
+			"menu":
+				M.open_menu()
+				G.clues = Data.CLUES.keys().slice(0, 7)
+				G.flag_gear = Data.FLAGS.keys()
+				G.equipped = ["polite", "watch"]
+				M.menu.tab = k[1]
+				await get_tree().create_timer(.4).timeout
+				await snap(a)
+				M.menu.close()
+				await get_tree().create_timer(.1).timeout
+			"dlg":
+				M.dlg.run(k[1])
+				await get_tree().create_timer(1.4).timeout
+				await snap(a)
+				M.dlg.active = false
+				M.dlg.visible = false
+	get_tree().quit()

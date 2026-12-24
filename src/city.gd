@@ -37,8 +37,16 @@ static func roads() -> Array:
 	var ring := PackedVector2Array()
 	for i in 41:
 		ring.append(Vector2(2800, 640) + Vector2.from_angle(PI / 2 + TAU * i / 40) * 610)
+	# $PATH splits into a roundabout under the clock tower
+	var east := PackedVector2Array([Vector2(2800, 1240), Vector2(2800, 1690)])
+	var west := PackedVector2Array([Vector2(2800, 1690)])
+	for i in range(1, 12):
+		east.append(Vector2(2800, 1900) + Vector2.from_angle(-PI / 2 + PI * i / 12) * 210)
+		west.append(Vector2(2800, 1900) + Vector2.from_angle(-PI / 2 - PI * i / 12) * 210)
+	east.append_array(PackedVector2Array([Vector2(2800, 2110), Vector2(2800, 3330)]))
+	west.append(Vector2(2800, 2110))
 	return [
-		[PackedVector2Array([Vector2(2800, 1240), Vector2(2800, 3330)]), 210.0, "$PATH", true],
+		[east, 130.0, "$PATH", true],
 		[PackedVector2Array([Vector2(190, 2420), Vector2(5410, 2420)]), 160.0, "SYSTEM BUS", true],
 		[PackedVector2Array([Vector2(2190, 2420), Vector2(2190, 3330), Vector2(5410, 3330)]), 96.0, "BUS B", true],
 		[ring, 110.0, "RING ROAD", true],
@@ -54,6 +62,7 @@ static func roads() -> Array:
 		[PackedVector2Array([Vector2(230, 730), Vector2(2190, 730)]), 70.0, "tilde ave", true],
 		[PackedVector2Array([Vector2(3390, 540), Vector2(4600, 540)]), 90.0, "udev way", true],
 		[PackedVector2Array([Vector2(1400, 2890), Vector2(1370, 3260), Vector2(1400, 3700), Vector2(1330, 4230)]), 80.0, "malloc", false],
+		[west, 130.0, "", true],
 		[PackedVector2Array([Vector2(230, 3210), Vector2(1370, 3230), Vector2(2190, 3230)]), 80.0, "free()", false],
 	]
 
@@ -77,7 +86,7 @@ static func buildings() -> Array:
 		for i in n:
 			var t0 := a0 + (a1 - a0) * i / n
 			var t1 := a0 + (a1 - a0) * (i + 1) / n
-			var mid := Vector2(2800, 640) + Vector2.from_angle((t0 + t1) / 2) * (seg[0] + seg[1]) / 2
+			var mid: Vector2 = Vector2(2800, 640) + Vector2.from_angle((t0 + t1) / 2) * (seg[0] + seg[1]) / 2
 			var p := PackedVector2Array()
 			for q in [[seg[0], t0], [seg[1], t0], [seg[1], t1], [seg[0], t1]]:
 				p.append(Vector2(2800, 640) + Vector2.from_angle(q[1]) * q[0] - mid)

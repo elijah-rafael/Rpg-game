@@ -48,7 +48,7 @@ func _ready() -> void:
 		var c: Color = City.district(q)[2].lerp(Color("ffdca8"), .55)
 		var s := Sprite2D.new()
 		s.texture = G.glow
-		s.modulate = Color(c, .17)
+		s.modulate = Color(c, .25)
 		s.scale = Vector2(3.6, 3.2)
 		s.position = q
 		pools.add_child(s)

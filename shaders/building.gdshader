@@ -18,8 +18,10 @@ void vertex() {
 void fragment() {
 	float kind = COLOR.a;
 	vec3 neon = COLOR.rgb;
-	vec3 base = vec3(0.030, 0.040, 0.068);
-	if (kind > 0.8) {
+	vec3 base = vec3(0.044, 0.057, 0.094);
+	if (kind > 0.8 && kind < 0.9) {
+		COLOR = vec4(base * 0.34, 1.0); // top of an interior wall
+	} else if (kind > 0.8) {
 		vec2 g = abs(fract(lp / 46.0) - 0.5);
 		float seam = smoothstep(0.47, 0.5, max(g.x, g.y));
 		float n = hash(floor(lp / 46.0));
@@ -41,7 +43,7 @@ void fragment() {
 		vec3 warm = mix(neon, vec3(1.0, 0.78, 0.48), step(0.5, fract(h * 7.0)));
 		vec3 c = base * 0.62 + neon * 0.10 * exp(-UV.y / 34.0);
 		c += base * 0.5 * win;
-		c += warm * win * lit * (0.30 + 0.35 * fract(h * 31.0)) * power;
+		c += warm * win * lit * (0.40 + 0.40 * fract(h * 31.0)) * power;
 		COLOR = vec4(c, 1.0);
 	} else {
 		float x = abs(UV.x);
