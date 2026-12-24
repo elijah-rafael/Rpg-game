@@ -279,7 +279,14 @@ func _roam(dt: float) -> void:
 		path = []
 
 func _fight(b: Battle) -> void:
+	if b.frozen and b.menu == "":
+		if b.act.get("k", "") == "guess":
+			b.act.stop = b.needle()
+		else:
+			b.press()
 	match b.menu:
+		"coach": _say(b, "ok")
+		"cmd" when b.only != "": _say(b, b.only)
 		"cmd":
 			if plan.has("t") and plan.t == b.beat: return
 			plan = {"t": b.beat}

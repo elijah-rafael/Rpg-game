@@ -101,6 +101,8 @@ func _draw() -> void:
 		var q: Vector2 = [Vector2(rng.randf_range(B.position.x - 700, B.position.x - 120), rng.randf_range(B.position.y - 300, B.end.y + 300)), Vector2(rng.randf_range(B.end.x + 30, B.end.x + 640), rng.randf_range(B.position.y - 300, B.end.y + 300)),
 			Vector2(rng.randf_range(B.position.x, B.end.x), rng.randf_range(B.position.y - 360, B.position.y - 20)), Vector2(rng.randf_range(B.position.x, B.end.x), rng.randf_range(B.end.y + 30, B.end.y + 380))][i % 4]
 		q = (q / 24).round() * 24
+		if Traffic.beyond(q):
+			continue
 		Art.text(self, G.font, q, "0x%08x" % (rng.randi() % 0x7fffffff), 14, Color(.45, .55, .85, rng.randf_range(.05, .17)))
 	for tr in trees():
 		draw_set_transform(tr)

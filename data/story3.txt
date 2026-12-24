@@ -70,7 +70,7 @@ MAN: What would you like to look up?
 MAN: PING echoes if you tap as it lands. It bounces off anything with a firewall. BREAKPOINT hits harder: count the ticks, tap on the fourth. It can't catch a floating, asynchronous sort of enemy.
 !end
 :block
-MAN: Enemies glow blue for you and amber for your friend. Tap the right button as the hit lands. Close is a block. Exact is a counter. If the ring turns solid, hold the button down until it passes.
+MAN: Enemies glow blue for you and amber for your friend. Tap as the hit lands. Close is a block. Exact is a counter. If it says HOLD, keep your finger down until it passes.
 !end
 :pipes
 MAN: The output of one goes into the input of the next. Follow the taps. It costs Cycles: that's your energy for team moves, the CYC bar on your card. Rest or Java gives them back.

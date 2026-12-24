@@ -7,7 +7,6 @@
 * The name's TRACE. Process ID 4071. I attach to things and watch what they do. People pay me for that, which says something about people.
 * The call said there was a body in the alley behind the flats. It did not say whose. It never does.
 !obj
-!hint Press anywhere and drag to walk. When a speech bubble appears, tap it.
 
 == auditd_alley
 !if !met_auditd met
@@ -23,7 +22,8 @@ TRACE: How long have you been waiting?
 AUDITD: ... Three nights.
 * Three nights. A body in the process table, and nobody has come to sign for it.
 TRACE: Mind if I look?
-AUDITD: It's a public directory. World-writable, even.
+AUDITD: It's a public directory. World-writable, even. Just finish the scene before you go. I've put a cordon up.
+!call alley_check
 
 == body
 !if clue_body again
@@ -62,14 +62,13 @@ AUDITD: It's a public directory. World-writable, even.
 * I've already bagged it.
 
 == alley_check
-!if clue_body clue_exit clue_token done
+!if clue_body clue_exit clue_token met_auditd done
 !if clue_body clue_exit needping
 !end
 :needping
 !if told_ping end
 !set told_ping
 * Something else is here. I can feel it in the reflections. Time to ping.
-!hint Tap once, anywhere empty, to send a radar ping. It shows hidden things and stuns enemies.
 !end
 :done
 !sfx alert
@@ -86,7 +85,8 @@ AUDITD: No, I mean it. I didn't see it. It didn't raise an event. Things that ki
 AUDITD: ... She had a matchbook on her. "The Core Dump." It's a bar, round on the square. I didn't write it down. I thought you should know I didn't write it down.
 !clue matchbook
 !stage 1
-* Out of the alley, right on rm street, then follow the noise.
+* AUDITD drops the cordon. Out of the alley, right on rm street, then follow the noise.
+!hint Practise fighting any time: case file, top right, then SETTINGS, Combat practice.
 
 == cat
 CAT: ...
@@ -357,7 +357,7 @@ TEMP: I'd love to be useful! It's the only thing I've ever been asked to be!
 !sfx join
 !clue temp
 !stage 4
-!hint In battle you now have two buttons: TRACE on the left, TEMP on the right. Only press the one that lights up. When an enemy flashes a colour, that is who it is aiming for.
+!hint In battle, one tap anywhere counts for whoever's moment it is. When an enemy flashes a colour, that is who it is aiming for.
 !end
 :waiting
 TEMP: Ready when you are!

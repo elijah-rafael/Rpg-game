@@ -1,5 +1,5 @@
 extends Node
-# Checks that every move does what its button promises, that only the buttons count, and that floating text never overlaps.
+# Checks that every move does what its button promises, that a tap anywhere counts, and that floating text never overlaps.
 # xvfb-run godot --path . --resolution 720x1280 res://tests/combat.tscn -- OUT_DIR [defence]
 var M
 var b: Battle
@@ -35,8 +35,8 @@ func _process(_dt: float) -> void:
 		if b.needle() > (.995 if how == 2 else .69) and (how == 2 or b.needle() < .74):
 			b.act.stop = 1.0 if how == 2 else .7
 	for c in b.cues:
-		if c.res == "" and not c.feint and how > 0 and c.from < 0 and b.clock >= b.secs(c.b) + (.0 if how == 2 else .10):
-			b.press(c.who)
+		if c.res == "" and not c.feint and how > 0 and c.from < 0 and b.clock >= b.secs(c.b) + G.settings.offset + (.0 if how == 2 else .10):
+			b.press()
 	for i in b.pops.size():
 		for j in i:
 			var p: Dictionary = b.pops[i]
@@ -136,24 +136,85 @@ func _ready() -> void:
 		await snap("defend%d" % q)
 		while not b.atk.is_empty(): await get_tree().process_frame
 	check(clash == 0, "floating text never overlaps (%d frames did)" % clash)
-	# only the buttons count
+	# a tap anywhere counts, and one tap is enough for both
+	for corner in [Vector2(30, 60), Vector2(690, 700)]:
+		await begin(9)
+		how = 0
+		await until_menu("trace")
+		b.choose("pipes")
+		while b.menu != "pipes": await get_tree().process_frame
+		b.choose(b.pipes().filter(func(x): return x[0] == "race")[0])
+		while b.cues.size() < 2: await get_tree().process_frame
+		var c: Dictionary = b.cues[0]
+		var c2: Dictionary = b.cues[1]
+		while b.clock < b.secs(c.b): await get_tree().process_frame
+		touch(corner, true)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		touch(corner, false)
+		check(c.res in ["good", "perfect"] and c2.res == c.res, "one tap at %s counts for both of them" % corner)
+		await snap("tap")
+	# too early, then nothing at all
 	await begin(3)
-	how = 0
 	await until_menu("trace")
 	b.choose("PING")
 	while b.cues.is_empty(): await get_tree().process_frame
-	var c: Dictionary = b.cues[0]
-	while b.clock < b.secs(c.b): await get_tree().process_frame
-	touch(Vector2(360, 500), true)
+	var d: Dictionary = b.cues[0]
+	while b.clock < b.secs(d.b) - .2: await get_tree().process_frame
+	touch(Vector2(360, 900), true)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	touch(Vector2(360, 500), false)
-	check(c.res == "" and b.nudge > 0, "a tap away from the buttons does not count, and says so")
-	await snap("nudge")
-	touch(b.btn_pos("temp"), true)
-	await get_tree().process_frame
-	touch(b.btn_pos("temp"), false)
-	await get_tree().process_frame
-	check(c.res == "", "the other partner's button does not count either")
+	touch(Vector2(360, 900), false)
+	check(d.res == "miss" and b.verdict.get("w", "") == "TOO EARLY", "an early tap says so")
+	await snap("early")
+	# practice: every drill, at every speed, and nothing is used up
+	b.over = true
+	b.queue_free()
+	b = null
+	how = 2
+	for duo in [false, true]:
+		G.reset()
+		G.stage = 12 if duo else 2
+		G.has_temp = duo
+		M._swap("city", Vector2(2440, 2150))
+		G.party.trace.hp = 7
+		G.party.trace.cyc = 3
+		var was := JSON.stringify([G.party, G.items, G.tokens, G.flags, G.beaten])
+		M.open_menu()
+		await get_tree().process_frame
+		M.practice()
+		while M.btl == null or M.btl.menu != "practice": await get_tree().process_frame
+		b = M.btl
+		await get_tree().create_timer(.4).timeout
+		await snap("practice%d" % int(duo))
+		var ids: Array = b.drills()
+		var clean := 0
+		for p in [0, 1, 2]:
+			b.choose(p)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			for id in ids:
+				b.choose(id)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				if b.menu == "coach":
+					await get_tree().create_timer(.3).timeout
+					await snap("coach_" + id)
+					b.choose("ok")
+				while b.menu != "practice":
+					if b.frozen:
+						await snap("frozen_" + id)
+					await get_tree().process_frame
+				if b.note.begins_with("Clean"):
+					clean += 1
+				else:
+					print("     slipped on ", id, " at pace ", p, " ", b.stats)
+		check(clean == ids.size() * 3, "practice %s: %d of %d drills clean with perfect taps" % ["with TEMP" if duo else "alone", clean, ids.size() * 3])
+		b.choose("done")
+		while M.btl != null or M.moving: await get_tree().process_frame
+		check(JSON.stringify([G.party, G.items, G.tokens, G.flags, G.beaten]) == was and M.menu != null and M.menu.visible, "practice leaves everything as it was, and goes back to settings")
+		M.menu.close()
+		await get_tree().process_frame
+		await get_tree().process_frame
 	print("COMBAT TEST ", "ok" if fails == 0 else "%d problems" % fails)
 	get_tree().quit(fails)

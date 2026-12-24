@@ -107,6 +107,14 @@ const GOALS := {
 	13: ["See how everyone is doing", []],
 }
 
+const TOKEN := Vector2(400, 1880)
+
+## Has a ping shown the thing under the pipe?
+static func token_seen() -> bool:
+	var w = G.main.world if G.main else null
+	var e = w.find("token") if w and w.id == "city" else null
+	return e != null and e.visible and e.revealed > 0
+
 ## Where the current objective is, in detail. `all` includes places the arrow keeps quiet about.
 static func goal_points(all := false) -> Array:
 	var f := G.flags
@@ -116,7 +124,8 @@ static func goal_points(all := false) -> Array:
 			g = []
 			if not f.has("clue_body"): g.append(["city", Vector2(445, 1650)])
 			if not f.has("clue_exit"): g.append(["city", Vector2(400, 1700)])
-			if g.is_empty() and all: g.append(["city", Vector2(400, 1880)])
+			if not f.has("met_auditd"): g.append(["city", Vector2(500, 1735)])
+			if not f.has("clue_token") and (all and g.is_empty() or token_seen()): g.append(["city", TOKEN])
 		2:
 			if f.has("cron_desk"): g = [g[0], ["cron", "b"]]
 		4:
@@ -326,6 +335,7 @@ const BOSSES := ["logrotate", "firewall", "oom", "collector", "steward", "printj
 
 ## attack = [name, kind, damage multiplier, hits]; hit = [beat, who] who: 0 target, 1 the other one, 2 both, -1 feint, 3 hold (then length in beats)
 static var FOES := {
+	"mock": {"name": "Mock Object", "look": L("hex", "8fb8e8", "x"), "r": 34, "hp": 9999, "pow": 9, "def": 3, "spd": 1, "xp": 0, "tok": 0, "atk": []},
 	"mite": {"name": "Null Mite", "look": L("tri_down", "ff5f6f", "slash"), "r": 24, "hp": 16, "pow": 6, "def": 1, "spd": 6, "xp": 6, "tok": 4,
 		"atk": [["dereference", "charge", 1.0, [[3, 0]]], ["double free", "charge", .6, [[3, 0], [4, 0]]]]},
 	"cookie": {"name": "Tracking Cookie", "look": L("circle", "e0a060", "dots"), "r": 26, "hp": 23, "pow": 7, "def": 2, "spd": 5, "xp": 8, "tok": 6,

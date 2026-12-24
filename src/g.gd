@@ -6,6 +6,7 @@ signal changed
 const SAVE := "user://save.json"
 const CONF := "user://settings.json"
 const PING_RANGE := 280.0
+const START := Vector2(445, 1990)
 
 var stage := 0
 var flags := {}
@@ -70,7 +71,7 @@ func reset() -> void:
 	bits = 0
 	beaten = {}
 	map = "city"
-	pos = Vector2(430, 1690)
+	pos = START
 	party = {
 		"trace": {"name": "TRACE", "lv": 1, "xp": 0, "hp": 32, "mhp": 32, "cyc": 12, "mcyc": 12, "pow": 7, "def": 4, "spd": 8, "nice": 5},
 		"temp": {"name": "TEMP", "lv": 2, "xp": 0, "hp": 30, "mhp": 30, "cyc": 16, "mcyc": 16, "pow": 8, "def": 3, "spd": 7, "nice": 8},
@@ -176,6 +177,10 @@ func load_game() -> bool:
 	if int(d.v) < 2 and map != "city":
 		# 1.0 had wide rooms; the tall ones have different walls, so start at the door
 		pos = Maps.marker(map, "@")
+	if stage == 0 and (map != "city" or not World.ALLEY.has_point(pos)):
+		# older versions let you wander off before the first case was done
+		map = "city"
+		pos = START
 	playtime = d.playtime
 	bits = int(d.bits)
 	beaten = d.beaten

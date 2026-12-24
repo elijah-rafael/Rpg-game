@@ -120,6 +120,8 @@ func _go() -> void:
 		await talk()
 		await wait(.4)
 	if M.btl == null:
+		await _alley()
+	if M.btl == null:
 		await tap(M.hud.hits[0][0].get_center())
 		await wait(.4)
 		check(M.menu != null, "the case file opens")
@@ -161,10 +163,66 @@ func _go() -> void:
 			check(M.menu == null, "the case file closes")
 		M.battle("tmp1", "", -1)
 		await wait(1.2)
+	await _touch_fight(v)
+
+# the opening alley: no way out until everything in it is done
+func _alley() -> void:
+	var w = M.world
+	check(w.zoom > 1.5, "the alley starts zoomed in")
+	w.player.position = Vector2(505, 1838)
+	var o := Vector2(300, 700)
+	touch(o, true)
+	drag(o + Vector2(90, 0), Vector2(90, 0))
+	await wait(1.0)
+	await snap("gate")
+	touch(o + Vector2(90, 0), false)
+	check(w.player.position.x < 540, "the cordon holds")
+	for id in ["auditd", "body", "tag"]:
+		if M.btl or w.find(id) == null or G.flags.has({"auditd": "met_auditd", "body": "clue_body", "tag": "clue_exit"}[id]):
+			continue
+		w.player.position = w.find(id).position + (Vector2(60, -10) if id == "body" else Vector2(0, 62))
+		await wait(.3)
+		await tap(M.hud.bubble.get_center())
+		await wait(.3)
+		await talk()
+		await wait(.3)
+	w.player.position = Vector2(445, 1850)
+	await wait(.4)
+	check(M.hud.waved and M.hud.tip.contains("ping"), "it asks for a ping")
+	await snap("askping")
+	await tap(Vector2(560, 900))
+	await wait(1.0)
+	check(Data.token_seen(), "one tap pings and shows the hidden thing")
+	await snap("pinged")
+	check(G.stage == 0, "still in the first case")
+	w.player.position = Data.TOKEN + Vector2(0, 50)
+	await wait(.3)
+	await tap(M.hud.bubble.get_center())
+	await wait(.3)
+	await talk()
+	await wait(1.5)
+	check(M.btl != null and M.btl.tutor, "then the first fight starts")
+	if M.btl:
+		await _touch_fight(get_viewport().get_visible_rect().size)
+	await wait(1.0)
+	await talk()
+	await wait(1.0)
+	check(G.stage == 1 and G.flags.has("tut_solo"), "the case moves on")
+	w.player.position = Vector2(505, 1838)
+	touch(o, true)
+	drag(o + Vector2(90, 0), Vector2(90, 0))
+	await wait(1.0)
+	touch(o + Vector2(90, 0), false)
+	check(w.player.position.x > 560, "the cordon is gone")
+	await wait(2.0)
+	check(w.zoom < 1.0, "and the view opens up")
+	w.player.position = Vector2(700, 1838)
+
+func _touch_fight(v: Vector2) -> void:
 	# fight it by touch: ping, then press on every cue
 	var b = M.btl
 	check(b != null, "a fight starts")
-	var end := Time.get_ticks_msec() + 150000
+	var end := Time.get_ticks_msec() + 200000
 	var done := {}
 	var shot := false
 	while M.btl != null and is_instance_valid(b) and Time.get_ticks_msec() < end:
@@ -172,6 +230,9 @@ func _go() -> void:
 			check(false, "lost the fight")
 			break
 		if b.menu != "":
+			if b.menu == "coach":
+				await snap("lesson_%s" % b.coach[0].validate_node_name())
+				await wait(.5)
 			if not b.hits.is_empty() and b.menu != "target":
 				await tap(b.hits[0][0].get_center())
 			elif b.menu == "target" and not b.alive_foes().is_empty():
@@ -181,10 +242,11 @@ func _go() -> void:
 			await wait(.15)
 		else:
 			for c in b.cues:
-				if c.res == "" and not done.has(c) and absf(c.b - b.beat) < .07 and not c.feint:
-					touch(M.btl.btn_pos(c.who), true, 1)
+				if c.res == "" and not done.has(c) and (absf(c.b - b.beat) < .07 or b.frozen) and not c.feint:
+					var where := Vector2(randf() * v.x, randf() * v.y)   # anywhere will do
+					touch(where, true, 1)
 					await get_tree().process_frame
-					touch(M.btl.btn_pos(c.who), false, 1)
+					touch(where, false, 1)
 					if not shot:
 						shot = true
 						await snap("hit")

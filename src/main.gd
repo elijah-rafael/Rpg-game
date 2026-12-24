@@ -61,7 +61,10 @@ func _notification(what: int) -> void:
 		if world and btl == null and not world.busy and not moving:
 			G.save_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if menu:
+		if btl and btl.practice:
+			if btl.menu == "practice":
+				btl.choose("done")
+		elif menu:
 			menu.close()
 		elif world and not world.busy and not moving and btl == null:
 			open_menu()
@@ -330,6 +333,40 @@ func battle(enc: String, how := "", pick := -1, story := false) -> String:
 		_swap("office", "@")
 	await fade(0, .25)
 	return res
+
+## Opened from the case file. Whatever happens in there, everything is put back afterwards.
+func practice() -> void:
+	if btl or moving or menu == null:
+		return
+	moving = true
+	var party: Dictionary = G.party.duplicate(true)
+	var items: Dictionary = G.items.duplicate()
+	await fade(1, .2)
+	menu.visible = false
+	world.visible = false
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	weather.visible = false
+	hud.visible = false
+	G.heal_all()
+	btl = Battle.new()
+	btl.tint = Art.BLUE
+	_layer(7).add_child(btl)
+	btl.start_practice()
+	fade(0, .25)
+	await btl.done
+	await fade(1, .2)
+	btl.queue_free()
+	btl = null
+	G.party = party
+	G.items = items
+	world.visible = true
+	world.process_mode = Node.PROCESS_MODE_INHERIT
+	weather.visible = true
+	hud.visible = true
+	menu.visible = true
+	Snd.music(place_music())
+	moving = false
+	await fade(0, .2)
 
 # ------------------------------------------------------------------ start and end
 

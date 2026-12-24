@@ -4,6 +4,9 @@ extends Node2D
 
 const SPEED := 250.0
 const WALL_H := 74.0
+const ALLEY := Rect2(358, 1575, 176, 530)          # where the game starts
+const GATE := Rect2(531, 1790, 12, 95)             # its one way out, shut until the scene is done
+const ALLEY_ZOOM := 1.75
 
 var id := "city"
 var m := {}
@@ -39,6 +42,8 @@ var sweep_y := -400.0
 var sweep_wait := 3.0
 var steps := 0.0
 var cam_to := Vector2.INF
+var gate: StaticBody2D
+var gate_t := 0.0                # time since somebody last leaned on it
 
 func frozen() -> bool:
 	return busy
@@ -95,7 +100,10 @@ func _build_city() -> void:
 		for r in City.voids():
 			if r.position.y > 3700:
 				water.draw_rect(r, Color.WHITE)
-		water.draw_rect(Rect2(1310, 500, 520, 190), Color.WHITE))
+		water.draw_rect(Rect2(1310, 500, 520, 190), Color.WHITE)
+		# open sea, past the piers and off the map
+		water.draw_rect(Rect2(2230, 4320, 5000, 1200), Color.WHITE)
+		water.draw_rect(Rect2(5420, 3725, 1800, 600), Color.WHITE))
 	add_child(water)
 	var streets := Streets.new()
 	streets.z_index = -15
@@ -128,10 +136,38 @@ func _build_city() -> void:
 	var traffic := Traffic.new()
 	traffic.world = self
 	add_child(traffic)
+	_add_gate()
 	crowd = Crowd.new()
 	crowd.world = self
 	crowd.z_index = -1
 	add_child(crowd)
+
+func _add_gate() -> void:
+	gate = StaticBody2D.new()
+	gate.position = GATE.get_center()
+	var cs := CollisionShape2D.new()
+	var rs := RectangleShape2D.new()
+	rs.size = GATE.size
+	cs.shape = rs
+	gate.add_child(cs)
+	gate.z_index = 7
+	gate.draw.connect(_draw_gate)
+	add_child(gate)
+
+func in_alley() -> bool:
+	return id == "city" and G.stage == 0
+
+func _draw_gate() -> void:
+	# a cordon of light, brighter when you lean on it
+	var c := Art.AMBER
+	var h := GATE.size.y / 2
+	for i in 4:
+		var x := (i - 1.5) * 4.0
+		gate.draw_line(Vector2(x, -h), Vector2(x, h), Color(c, .25 + .2 * sin(t * 3 + i) + .4 * maxf(0, 1 - gate_t)), 1.5)
+	for y in [-h, h]:
+		gate.draw_circle(Vector2(0, y), 7, Color(.06, .07, .1))
+		gate.draw_arc(Vector2(0, y), 7, 0, TAU, 20, c, 2, true)
+	Art.halo(gate, Vector2.ZERO, 90, Color(c, .22))
 
 func _add_building(b: Dictionary, i: int) -> void:
 	var n := MeshInstance2D.new()
@@ -273,7 +309,7 @@ func _build_player() -> void:
 
 ## Small rooms come closer, so they fill the width of the phone.
 func _fit_zoom() -> void:
-	zoom = .9
+	zoom = ALLEY_ZOOM if in_alley() else .9
 	if id != "city":
 		var v := G.main.get_viewport().get_visible_rect().size as Vector2
 		var sz := Vector2(Maps.size(m)) * Maps.CELL
@@ -281,6 +317,7 @@ func _fit_zoom() -> void:
 	cam.zoom = Vector2(zoom, zoom)
 
 func place(p: Vector2) -> void:
+	_fit_zoom()
 	player.position = p
 	trail.clear()
 	for i in 60:
@@ -306,6 +343,9 @@ func refresh() -> void:
 			e.body.collision_layer = 1 if on else 0
 	if bad:
 		bad.queue_redraw()
+	if gate:
+		gate.visible = G.stage == 0
+		gate.collision_layer = 1 if G.stage == 0 else 0
 	if id == "city":
 		bmat.set_shader_parameter("power", .55 if G.stage >= 9 and G.stage < 13 else 1.0)
 
@@ -373,6 +413,8 @@ func goal_pos(all := false) -> Vector2:
 
 func cam_clamp(p: Vector2) -> Vector2:
 	## Rooms smaller than the screen sit still in the middle of it.
+	if in_alley():
+		return Vector2(clampf(p.x, 435, 465), clampf(p.y, 1740, 1960))
 	if id == "city":
 		return p
 	var sz := Vector2(Maps.size(m)) * Maps.CELL
@@ -398,6 +440,19 @@ func _process(dt: float) -> void:
 		player.velocity = Vector2.ZERO
 	var want := player.position + facing * 26 * minf(1, move.length()) if cam_to == Vector2.INF else cam_to
 	cam.position = cam.position.lerp(cam_clamp(want), 1 - exp(-dt * 6))
+	if id == "city":
+		# the city opens up as you step out of the alley
+		var z := ALLEY_ZOOM if in_alley() else .9
+		if absf(z - zoom) > .001:
+			zoom = lerpf(zoom, z, 1 - exp(-dt * 1.6)) if z < zoom else z
+			cam.zoom = Vector2(zoom, zoom)
+	gate_t += dt
+	if in_alley():
+		gate.queue_redraw()
+		if not busy and move.x > .3 and gate_t > 4 and GATE.grow(24).has_point(player.position):
+			gate_t = 0
+			Snd.play("block", -10)
+			G.main.toast("Not yet. The scene isn't done.")
 	shake = maxf(0, shake - dt * 14)
 	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake if G.settings.shake else Vector2.ZERO
 	bmat.set_shader_parameter("cam", cam.position)
@@ -474,6 +529,7 @@ func ping() -> void:
 	if ping_cd > 0 or busy:
 		return
 	ping_cd = .7
+	G.flags["pinged"] = true
 	pings.append({"p": player.position, "r": 14.0, "hit": {}})
 	Snd.play("ping", -4)
 

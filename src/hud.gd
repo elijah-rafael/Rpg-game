@@ -18,6 +18,9 @@ var tip := ""
 var tip_t := 0.0
 
 const REACH := 88.0
+var idle := 0.0                  # how long since anything new turned up in the alley
+var found := -1
+var waved := false               # show a finger tapping
 
 func objective_pulse() -> void:
 	pulse = 4.0
@@ -80,11 +83,45 @@ func _process(dt: float) -> void:
 		x[1] -= dt
 	toasts = toasts.filter(func(x): return x[1] > 0)
 	var w = G.main.world
+	_teach(w, dt)
 	bub_a = move_toward(bub_a, 1.0 if w and w.near and handles() else 0.0, dt * 7)
 	if w and stick_id < 0 and handles() and not G.testing:
 		# keyboard, for desktop testing only
 		var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 		w.move = k.limit_length(1)
+
+## What there is to do in the opening alley, and whether it is done.
+func jobs() -> Array:
+	var f := G.flags
+	return [["Talk to AUDITD", f.has("met_auditd")], ["Examine the body", f.has("clue_body")], ["Read the toe tag", f.has("clue_exit")], ["Ping for what's hidden", f.has("clue_token")]]
+
+## The alley is the tutorial: say the next useful thing until the player does it.
+func _teach(w, dt: float) -> void:
+	waved = false
+	if w == null or not w.in_alley() or not handles():
+		return
+	var n := jobs().filter(func(j): return j[1]).size()
+	idle += dt
+	if n != found:
+		found = n
+		idle = 0
+	if w.move.length() > .1:
+		G.flags["walked"] = true
+	var s := ""
+	if not G.flags.has("walked"):
+		s = "Press anywhere and drag to walk."
+	elif n == 0:
+		s = "Tap the speech bubble." if w.near else "Walk up to somebody, or something."
+	elif Data.token_seen():
+		s = "There. Something small, under the pipe. Go and pick it up."
+	elif not G.flags.has("clue_token") and (n == 3 or idle > 14):
+		s = "Tap once, anywhere empty, to send a radar ping. It shows hidden things." if w.player.position.distance_to(Data.TOKEN) < G.PING_RANGE - 20 or not G.flags.has("pinged") else "Nothing here. Walk down the alley a little and ping again."
+		waved = stick_id < 0
+	elif idle > 14:
+		s = "Follow the amber marker to what's left."
+	if s != "":
+		tip = s
+		tip_t = 1.0
 
 func _draw() -> void:
 	begin()
@@ -98,7 +135,11 @@ func _draw() -> void:
 	if free:
 		# objective
 		var g: String = Data.GOALS[G.stage][0]
-		var gw := minf(v.x - ins * 2 - 140, G.font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 4)
+		if w.in_alley():
+			g = "Before you leave the alley:"
+			for j in jobs():
+				g += "\n%s %s" % ["[x]" if j[1] else "[ ]", j[0]]
+		var gw := minf(v.x - ins * 2 - 140, G.font.get_multiline_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 4)
 		var gh := G.font.get_multiline_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, gw, 20).y
 		var hot := clampf(pulse, 0, 1)
 		draw_rect(Rect2(ins, tp, gw + 32, gh + 46), Color(.02, .03, .055, .72))
@@ -140,6 +181,13 @@ func _draw() -> void:
 		draw_rect(Rect2(v.x / 2 - tw / 2 - 16, y, tw + 32, 34), Color("7fe0b0", .5 * a), false, 1)
 		Art.text(self, G.font, Vector2(v.x / 2, y + 23), x[0], ts, Color(.85, 1, .93, a), 1)
 		y += 40
+	if waved and free:
+		# a finger, tapping
+		var o := Vector2(v.x / 2, v.y - bot() - 190)
+		for i in 2:
+			var k := fposmod(t * .8 + i * .5, 1.0)
+			draw_arc(o, 18 + 70 * k, 0, TAU, 40, Color(Art.BLUE, .8 * (1 - k)), 3, true)
+		draw_circle(o, 15 + 3 * sin(t * 5), Color(.85, .94, 1, .85))
 	if tip_t > 0 and free:
 		var a := clampf(tip_t, 0, 1)
 		var tw := v.x - 60

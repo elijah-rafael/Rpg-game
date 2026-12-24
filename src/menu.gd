@@ -8,7 +8,6 @@ var tab := "case"
 const TABS := [["case", "CASE"], ["party", "PARTY"], ["flags", "FLAGS"], ["items", "ITEMS"], ["map", "MAP"], ["set", "SETTINGS"]]
 var note := ""
 var note_t := 0.0
-var bgs := {}
 var pane: Control                # the clue list, clipped so nothing can spill over its edges
 var cards: Array = []            # [clue id, height]
 var cards_w := 0.0
@@ -210,33 +209,9 @@ func _use(id: String) -> void:
 
 func _map(b: Rect2) -> void:
 	var cb := City.BOUNDS
-	var k := b.size.x / cb.size.x
-	var o := b.position + Vector2((b.size.x - cb.size.x * k) / 2, 0) - cb.position * k
-	for d in City.DISTRICTS:
-		draw_rect(Rect2(o + d[1].position * k, d[1].size * k), Color(d[2], .07))
-	for r in City.voids():
-		draw_rect(Rect2(o + r.position * k, r.size * k), Color(.08, .25, .32, .6))
-	for rd in City.roads():
-		var p := PackedVector2Array()
-		for q in rd[0]:
-			p.append(o + q * k)
-		draw_polyline(p, Color(.35, .45, .6, .35), maxf(2, rd[1] * k))
-	if bgs.is_empty():
-		var i := 0
-		for x in City.buildings():
-			var fp := Build.footprint(x)
-			for j in fp.size():
-				fp[j] += Vector2(x.x, x.y)
-			bgs[i] = [fp, x.c]
-			i += 1
-	for x in bgs.values():
-		var fp: PackedVector2Array = Transform2D(0, Vector2(k, k), 0, o) * x[0]
-		draw_colored_polygon(fp, Color(x[1], .30))
-	for p in City.pits():
-		draw_circle(o + p[0] * k, p[1] * k, Color(.02, .02, .04))
-		draw_arc(o + p[0] * k, p[1] * k, 0, TAU, 30, Color(City.MAG, .5), 1.5)
-	for d in City.DISTRICTS:
-		Art.text(self, G.disp, o + Vector2(d[1].get_center().x, d[1].position.y + 190) * k, d[0], 19, Color(d[2].lerp(Color.WHITE, .3), .95), 1)
+	var tf := CityMap.draw(self, b.position, b.size.x)
+	var k := tf.x.x
+	var o := tf.origin
 	for s in City.BUS:
 		draw_rect(Rect2(o + s[1] * k - Vector2(5, 5), Vector2(10, 10)), City.CYAN)
 	if G.stage < 13 and G.stage >= 3:
@@ -263,6 +238,10 @@ func _settings(b: Rect2) -> void:
 	var y := b.position.y
 	var x := b.position.x
 	var gray := Color("5a6a88")
+	btn(Rect2(x, y, b.size.x, 74), "", G.main.practice, Art.BLUE)
+	Art.text(self, G.bold, Vector2(x + 22, y + 32), "Combat practice", 23, Color.WHITE)
+	Art.text(self, G.font, Vector2(x + 22, y + 58), "Try every move%s. No XP, nothing used up." % (" with TEMP" if G.has_temp else ""), 17, Color(1, 1, 1, .7))
+	y += 100
 	for s in [["music", "Music"], ["sfx", "Sound"]]:
 		Art.text(self, G.bold, Vector2(x, y + 26), s[1], 23, Color.WHITE)
 		var bw := (b.size.x + 10) / 6

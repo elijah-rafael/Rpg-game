@@ -115,17 +115,46 @@ func _buy(id: String, p: int) -> void:
 		Snd.play("coin", -3)
 
 func _bus(v: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .014, .022, .92))
+	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .014, .022, .95))
 	var w := v.x - 40
-	var foot := v.y - bot() - 100
-	btn(Rect2(20, foot, w, 84), "Stay", out.bind(-1), Color("90a0b8"), 25)
-	var y := foot - 30 - City.BUS.size() * 98
-	Art.text(self, G.disp, Vector2(v.x / 2, y - 110), "SYSTEM BUS", 52, City.CYAN, 1)
-	cpara(y - 92, "All stops. Everything in this town goes through here eventually.", w - 40, 20, Color(1, 1, 1, .65))
-	for i in City.BUS.size():
+	var foot := v.y - bot() - 80
+	btn(Rect2(20, foot, w, 68), "Stay", out.bind(-1), Color("90a0b8"), 24)
+	var rows := City.BUS.size()
+	var y := foot - 14 - rows * 72
+	for i in rows:
 		var here: bool = City.BUS[i][0] == data.here
-		btn(Rect2(20, y, w, 84), City.BUS[i][0] + ("   (you are here)" if here else ""), out.bind(i), City.CYAN, 25, not here)
-		y += 98
+		var r := Rect2(20, y + i * 72, w, 64)
+		btn(r, City.BUS[i][0] + ("   (you are here)" if here else ""), out.bind(i), City.CYAN, 24, not here)
+		_stop(Vector2(r.position.x + 40, r.get_center().y), i, here)
+	# the map takes what is left above, as large as it fits
+	var y0 := top() + 74
+	Art.text(self, G.disp, Vector2(v.x / 2, top() + 56), "SYSTEM BUS", 42, City.CYAN, 1)
+	var ratio := City.BOUNDS.size.y / City.BOUNDS.size.x
+	var mw := minf(w, (y - 22 - y0) / ratio)
+	var at := Vector2((v.x - mw) / 2, y0 + (y - 22 - y0 - mw * ratio) / 2)
+	draw_rect(Rect2(at, Vector2(mw, mw * ratio)), Color(.02, .03, .05))
+	var tf := CityMap.draw(self, at, mw, true)
+	draw_rect(Rect2(at, Vector2(mw, mw * ratio)), Color(City.CYAN, .4), false, 1.5)
+	for g in Data.goal_points():
+		if g[0] == "city":
+			var q: Vector2 = tf * g[1]
+			draw_circle(q, 7, Art.AMBER)
+			draw_arc(q, 12 + 3 * sin(t * 4), 0, TAU, 24, Art.AMBER, 2.5, true)
+			Art.text(self, G.bold, Vector2(clampf(q.x, at.x + 34, at.x + mw - 34), q.y - 18), "case", 16, Art.AMBER, 1)
+	for i in rows:
+		var here: bool = City.BUS[i][0] == data.here
+		var q: Vector2 = tf * City.BUS[i][1]
+		if here:
+			draw_arc(q, 18 + fmod(t * 16, 20), 0, TAU, 32, Color(1, 1, 1, 1 - fmod(t * 16, 20) / 20), 2.5, true)
+		else:
+			hit(Rect2(q - Vector2(30, 30), Vector2(60, 60)), out.bind(i))
+		_stop(q, i, here)
+
+## A numbered stop, the same on the map and on its button.
+func _stop(p: Vector2, i: int, here: bool) -> void:
+	draw_circle(p, 17, Color(.02, .05, .07))
+	draw_circle(p, 15, Color.WHITE if here else City.CYAN)
+	Art.text(self, G.bold, p + Vector2(0, 7), str(i + 1), 20, Color(.02, .05, .08), 1)
 
 func _over(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.02, .008, .014, .96))

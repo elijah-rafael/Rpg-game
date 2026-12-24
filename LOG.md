@@ -38,3 +38,13 @@
 - Flags and settings use sliding switches.
 - Traffic, third go: glass roads are gone and so are cars. Streets carry pulses of light in channels (System Bus has its eight), and trams run on a slim monorail above the rooftops, leaning with height like the buildings. It never runs along a street and goes see-through near the hero.
 - Case log: the list is now truly clipped between the question and the tabs, flicks, fades at the edges and shows the clue count. The touch test scrolls a full log at three screen shapes.
+
+## Tap anywhere, and a tutorial alley (1.4.0)
+- Mislav: on-screen timing buttons were confusing. A tap anywhere now counts for whoever's moment it is, and one tap covers both when they act together.
+- Feedback: the word (PERFECT, GOOD, TOO EARLY, TOO LATE, NO TAP) large at the foot of the screen, the screen's edges in the same colour, a ripple where the finger was, and a bar showing how early or late the tap was.
+- The opening alley is the tutorial: zoomed in, a checklist, and a cordon across the way out until AUDITD, the body, the tag, the hidden token and the fight are done. If the player hasn't pinged, it shows them how.
+- The first fight teaches PING, BREAK and defending. Time stops at each moment until you tap, then the same again slowed down. The first fight with TEMP offers the same for the shared moves, and can be skipped.
+- Settings has Combat practice: every move known so far, alone or with TEMP, at three speeds. No XP, and health, Cycles and items are put back afterwards.
+- Cars are back where nobody can walk: a motorway round the outside of the map. Cargo ships and ferries sail past the ports.
+- The bus screen has a simplified map with the stops numbered like their buttons, where you are, and where the case leads. Stops on the map can be tapped.
+- Tests: `touch.gd` now plays the alley and first fight by touch; `combat.gd` runs every practice drill at every speed.
