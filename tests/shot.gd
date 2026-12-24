@@ -58,6 +58,9 @@ func _ready() -> void:
 				b.tint = City.CYAN
 				M._layer(7).add_child(b)
 				if k.size() > 2: setup(int(k[2]))
+				if k.size() > 3 and k[3] != "coach":
+					for f in Battle.STATES:
+						G.flags["st_" + f] = true
 				b.start(k[1], "")
 				M.fader.color.a = 0
 				if k.size() > 3:

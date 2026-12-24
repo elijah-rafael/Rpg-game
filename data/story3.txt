@@ -23,6 +23,7 @@ TRACE: They all are.
 !set compacted
 !fade in 1.5
 !heal
+* I carried it down to the street while it slept. It seemed right that it should wake up in the rain.
 TEMP: Hi! I'm TEMP! Great to meet you! I have a note here that says... oh.
 TEMP: Oh, it's YOU.
 * A dangling pointer is a reference to something that isn't there any more. Every clue I ever followed was one.

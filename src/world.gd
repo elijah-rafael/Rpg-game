@@ -37,7 +37,6 @@ var busy := false                # a script, menu or battle is running
 var sort_t := 0.0
 var bad: Node2D
 var accent := Color.WHITE
-var last_pad := Vector2.ZERO
 var sweep_y := -400.0
 var sweep_wait := 3.0
 var steps := 0.0
@@ -262,7 +261,6 @@ func _build_room() -> void:
 	en.z_index = 395
 	add_child(en)
 	_index_solids(false)
-	last_pad = Maps.marker(id, "@")
 
 func _room_block(ch: String, r: Rect2, i: int) -> void:
 	var g := Build.new()
@@ -324,7 +322,6 @@ func place(p: Vector2) -> void:
 		trail.append(p)
 	cam.position = cam_clamp(p) if is_inside_tree() else p
 	cam.reset_smoothing()
-	last_pad = p
 	safe_t = 1.6
 	near = null
 
@@ -403,12 +400,12 @@ func goal_pos(all := false) -> Vector2:
 		if p.distance_to(player.position) < best.distance_to(player.position):
 			best = p
 	if best == Vector2.INF and id != "city" and not g.is_empty():
-		best = Maps.marker(id, "X")
+		best = Maps.marker(id, "Y" if id == "gc" and G.flags.has("gc_done") else "X")
 	if id == "city" and best != Vector2.INF:
-		# lost+found sits behind a fence: point at the gap in it first
+		# lost+found sits behind a fence: point at the gate in it first
 		var yard := Rect2(180, 3890, 400, 440)
-		if yard.has_point(player.position) != yard.has_point(best):
-			best = Vector2(552, 4040) if yard.has_point(player.position) else Vector2(612, 4040)
+		if yard.has_point(player.position) != yard.has_point(best) and player.position.distance_to(Vector2(581, 4040)) > 70:
+			best = Vector2(545, 4040) if yard.has_point(player.position) else Vector2(617, 4040)
 	return best
 
 func cam_clamp(p: Vector2) -> Vector2:
@@ -583,26 +580,34 @@ func interact(e: Ent) -> void:
 			busy = false
 			if e.d.to == id:
 				G.main.go(id, e.d.at)
+			elif e.d.to == "city":
+				G.main.leave_room(true)
 			else:
-				if id == "city":
-					G.flags["ret_x"] = player.position.x
-					G.flags["ret_y"] = player.position.y
 				G.main.go(e.d.to, e.d.at)
 			return
 	G.main.use(e)
 
-func exit_check() -> bool:
-	## Stepping onto the exit cell leaves the room.
+## Stepping onto an exit cell leaves the room: "X" by the front, "Y" by the back once it is open.
+func exit_check() -> String:
 	if id == "city" or busy:
-		return false
-	var c := Vector2i((player.position / Maps.CELL).floor())
-	return Maps.at(m, c) == "X"
+		return ""
+	var c := Maps.at(m, Vector2i((player.position / Maps.CELL).floor()))
+	return c if c == "X" or (c == "Y" and G.flags.has("gc_done")) else ""
+
+## The closest place to stand: doors are set into walls, and old saves can sit where a wall is now.
+func free_spot(p: Vector2, r := 24.0) -> Vector2:
+	if walkable(p, minf(r, 17.0)):
+		return p
+	for ring in range(1, 40):
+		for i in 24:
+			var q := p + Vector2.from_angle(PI / 2 + i * TAU / 24) * ring * 8
+			if walkable(q, r) and (id == "city" or not Maps.at(m, Vector2i((q / Maps.CELL).floor())) in [" ", "X", "Y"]):
+				return q
+	return p
 
 func _sweep(dt: float) -> void:
 	var len_ := Maps.size(m).y * Maps.CELL
 	var cell := Maps.at(m, Vector2i((player.position / Maps.CELL).floor()))
-	if cell == "*":
-		last_pad = player.position
 	if sweep_wait > 0:
 		sweep_wait -= dt
 		if sweep_wait <= 0:
@@ -615,10 +620,8 @@ func _sweep(dt: float) -> void:
 		Snd.play("hurt")
 		shake = 8
 		for p in G.who():
-			G.party[p].hp = maxi(1, G.party[p].hp - 3)
-		G.main.toast("Marked and swept: -3 HP. Wait on the lit pads.")
-		player.position = last_pad
-		safe_t = 1.0
+			G.party[p].hp = maxi(1, G.party[p].hp - 5)
+		G.main.toast("Marked and swept: -5 HP. Wait on the lit pads.")
 	if sweep_y > minf(len_ + 100, cam.position.y + 1100):
 		sweep_wait = 4.2
 

@@ -60,6 +60,9 @@ func begin(lv: int, enc := "dev2") -> void:
 		f.hp = 99999
 		f.mhp = 99999
 		f.d.pow = 1
+		f.d.modes = []
+		f.st = ""
+		f.open = 0
 	b.stats.miss = 0
 
 func until_menu(who := "") -> void:
@@ -86,15 +89,21 @@ func _ready() -> void:
 	G.stage = 12
 	G.has_temp = true
 	G.flags["tut_duo"] = true
-	for lv in ([2, 9] if a.size() < 2 else []):
+	# every move at two levels, then every move against everything an enemy can be doing
+	for run in ([[2, ""], [9, ""], [9, "shield"], [9, "run"], [9, "crypt"], [9, "charge"], [9, "open"]] if a.size() < 2 else []):
+		var lv: int = run[0]
 		for id in ["PING", "BREAK", "PROMPT", "GUESS", "pipe", "race", "fork", "kill", "patch"]:
+			if id == "patch" and run[1] != "":
+				continue
 			for q in 3:
 				await begin(lv)
 				how = q
 				await until_menu("temp" if id in ["PROMPT", "GUESS"] else "trace")
 				var f: Dictionary = b.foes[0]
 				b.mult = 1.3 if q == 1 else 1.0
-				var want: Array = b.forecast(id, f)
+				f.st = run[1] if run[1] != "open" else ""
+				f.open = 1 if run[1] == "open" else 0
+				var want: Array = b.forecast(id, f) if not b.forecast(id, f).is_empty() else [0, 0, 0]
 				var hp: int = f.hp
 				for p in G.party:
 					G.party[p].cyc = 99
@@ -115,10 +124,41 @@ func _ready() -> void:
 				while b.menu != "": await get_tree().process_frame
 				if q == 2 and lv == 9:
 					await get_tree().create_timer(2.0).timeout
-					await snap(id)
+					await snap(id + run[1])
 				while b.actor != "": await get_tree().process_frame
 				var got: int = (G.party.trace.hp - 1) if id == "patch" else hp - f.hp
-				check(absf(got - want[q]) <= want[q] * .075 + 4, "lv %d %s %s: promised %d, did %d" % [lv, id, ["missed", "good", "perfect"][q], want[q], got])
+				check(absf(got - want[q]) <= want[q] * .075 + 4, "lv %d %s %s %s: promised %d, did %d" % [lv, id, run[1], ["missed", "good", "perfect"][q], want[q], got])
+				if run[1] != "" and run[1] != "open":
+					var gone: bool = f.st == ""
+					check(gone == Battle.answers(id, run[1], q) , "   and the state %s" % ("ends" if gone else "holds"))
+	# the turn order is a promise: everybody is in it, and they act in that order
+	await begin(9, "subagents")
+	how = 1
+	for f in b.foes:
+		f.d.modes = []
+	var said := []
+	var did := 0
+	var wrong := 0
+	while did < 15:
+		while b.menu != "cmd" and b.atk.is_empty(): await get_tree().process_frame
+		var who = b.actor if b.menu == "cmd" else b.atk.f
+		if not is_same(b.order[0], who) and not (who is String and b.order[0] is String and who == b.order[0]) or b.order.size() != 5:
+			wrong += 1
+		if said.size() == 5:
+			var next = said[0]
+			if typeof(next) != typeof(who) or (next != who if who is String else not is_same(next, who)):
+				wrong += 1
+		said = b.order.slice(1) + [who]
+		did += 1
+		if who is String:
+			var f: Dictionary = b.alive_foes()[0]
+			b.choose("PING" if who == "trace" else "PROMPT")
+			while b.menu == "cmd": await get_tree().process_frame
+			if b.menu == "target": b.choose(f)
+			while b.actor != "": await get_tree().process_frame
+		else:
+			while not b.atk.is_empty(): await get_tree().process_frame
+	check(wrong == 0, "15 turns went exactly as the turn order showed, with all five always in it")
 	# defence, for the words and the overlaps
 	for q in 3:
 		await begin(9, "steward")

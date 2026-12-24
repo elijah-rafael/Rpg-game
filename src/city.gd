@@ -184,7 +184,9 @@ static func buildings() -> Array:
 	# --- lost+found, at the edge of the disk
 	a.append({"x": 330.0, "y": 4100.0, "w": 210.0, "h": 210.0, "z": 96.0, "c": GOLD, "s": "round", "n": 5, "rot": -PI / 14 - PI / 2, "name": "lost+found"})
 	a.append(b(180, 3880, 390, 22, 40, Color("6b6480"), "rect", "", {"plain": true}))
-	a.append(b(570, 3880, 22, 440, 40, Color("6b6480"), "rect", "", {"plain": true}))
+	# the east side has a gate in it (see Data: fence1, fence2)
+	a.append(b(570, 3880, 22, 110, 40, Color("6b6480"), "rect", "", {"plain": true}))
+	a.append(b(570, 4090, 22, 230, 40, Color("6b6480"), "rect", "", {"plain": true}))
 	return a
 
 ## Solid areas with nothing standing on them.

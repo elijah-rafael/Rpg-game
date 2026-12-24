@@ -130,6 +130,9 @@ func _draw() -> void:
 				Art.arc(self, 33, t * .8 + PI, t * .8 + PI + 1.2, Color(c, .55), 1.5)
 			if bark_t > 0:
 				Art.text(self, G.disp, Vector2(0, -40), bark, 34, c, 1)
+			else:
+				var lv := Data.enc_level(d.enc, d.pick)
+				Art.text(self, G.bold, Vector2(0, -40), "Lv %d" % lv, 17, Color(Data.level_color(lv), .95), 1)
 		"gate":
 			var c := Color(d.col)
 			draw_rect(Rect2(-24, -24, 48, 48), Color(c, .10))

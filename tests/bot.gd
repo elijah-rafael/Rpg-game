@@ -128,8 +128,6 @@ func _target() -> Array:
 			return [e.position, e]
 		if w.id != "city":
 			return [Maps.marker(w.id, "X"), null]
-		if Rect2(180, 3890, 400, 440).has_point(w.player.position):
-			return [Vector2(552, 4040), w.find("fence_out")]
 		var d = w.find("door_" + j[0])
 		return [d.position, d]
 	if G.stage >= 12 and G.party.trace.hp < G.party.trace.mhp * .5:
@@ -298,7 +296,7 @@ func _fight(b: Battle) -> void:
 			elif b.alive_heroes().size() < b.heroes.size() and G.count("rollback") > 0: _say(b, "items")
 			elif G.has_temp and b.alive_heroes().size() > 1 and randf() < .4 and G.party[b.actor].cyc >= 6: _say(b, "pipes")
 			elif b.actor == "temp": _say(b, "GUESS" if randf() < .3 else "PROMPT")
-			else: _say(b, "BREAK" if b.alive_foes()[0].d.get("fw", false) or randf() < .4 else "PING")
+			else: _say(b, "BREAK" if b.alive_foes()[0].st in ["shield", "charge"] or randf() < .4 else "PING")
 		"target": _say(b, b.alive_foes()[0])
 		"pipes":
 			var o := b.pipes().filter(func(x): return G.party[b.actor].cyc >= x[3])

@@ -19,6 +19,7 @@ func open(m: String, d := {}) -> void:
 	visible = true
 
 func out(v) -> void:
+	hits.clear()
 	chose.emit.call_deferred(v)
 
 func _draw() -> void:

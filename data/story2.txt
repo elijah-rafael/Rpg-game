@@ -177,9 +177,18 @@ TRACE: I've had worse reviews.
 TEMP: Trace? I wasn't just saying that. You're in my notes. You're most of my notes.
 * I didn't have anything clever for that. I looked at the meter instead. Two thirds full.
 !set ctx2
+* It let go of something as it went down. A key, big and old, stamped with a plus sign.
+TEMP: There's a back door behind it! And a path! I can see a fence from here!
+* The gate to lost+found. All those years I'd thought it was locked from the inside.
 !stage 8
 :past
-!warp city 505 4240
+
+== fence_gate
+!if gc_done open
+* An old gate, bolted. Behind it there's a chapel with its lights on. A sign says: DELIVERIES VIA GARBAGE COLLECTION.
+!end
+:open
+* It isn't locked any more.
 
 == fsck
 !if s=8 first

@@ -2,6 +2,8 @@ class_name Ui
 extends Control
 ## Small immediate-mode kit: screens draw themselves each frame and register tap areas as they go.
 
+static var draw_every := 1       # automated tests skip frames nobody looks at
+
 var hits: Array = []
 var down := -1
 var down_pos := Vector2.ZERO
@@ -25,7 +27,8 @@ func _process(dt: float) -> void:
 	if down < 0 and fling != 0:
 		scroll = clampf(scroll + fling * dt, 0, scroll_max)
 		fling = move_toward(fling * (1 - minf(1, dt * 3.2)), 0, 30 * dt)
-	queue_redraw()
+	if Engine.get_process_frames() % draw_every == 0:
+		queue_redraw()
 
 func view() -> Vector2:
 	return get_viewport_rect().size

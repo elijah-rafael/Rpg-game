@@ -14,6 +14,10 @@ var cards_w := 0.0
 
 const HEAD := 112.0              # the open question sits above the clue list
 
+## While the screen is changing over to practice or the title, taps wait.
+func handles() -> bool:
+	return super() and not G.main.moving
+
 func close() -> void:
 	Snd.play("open", -8, .8)
 	closed.emit()
@@ -221,7 +225,7 @@ func _map(b: Rect2) -> void:
 	for g in Data.GOALS[G.stage][1]:
 		if g[0] == "city":
 			draw_arc(o + g[1] * k, 9 + 3 * sin(t * 4), 0, TAU, 24, Art.AMBER, 3, true)
-	var me: Vector2 = G.pos if G.map == "city" else Vector2(G.flags.get("ret_x", 2800), G.flags.get("ret_y", 1900))
+	var me: Vector2 = G.pos if G.map == "city" else Data.street_door(G.map)
 	draw_circle(o + me * k, 6, Color.WHITE)
 	draw_arc(o + me * k, 6 + fmod(t * 14, 16), 0, TAU, 24, Color(Art.BLUE, 1 - fmod(t * 14, 16) / 16), 2, true)
 	# under the map: what the marks mean, and where to go next

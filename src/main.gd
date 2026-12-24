@@ -65,7 +65,8 @@ func _notification(what: int) -> void:
 			if btl.menu == "practice":
 				btl.choose("done")
 		elif menu:
-			menu.close()
+			if not moving:
+				menu.close()
 		elif world and not world.busy and not moving and btl == null:
 			open_menu()
 
@@ -74,8 +75,8 @@ func _process(dt: float) -> void:
 		G.playtime += dt
 		weather.material.set_shader_parameter("cam", world.cam.position)
 		weather.material.set_shader_parameter("size", get_viewport().get_visible_rect().size)
-		if not moving and btl == null and world.exit_check():
-			leave_room()
+		if not moving and btl == null and world.exit_check() != "":
+			leave_room(world.exit_check() == "Y")
 
 # ------------------------------------------------------------------ small things scripts ask for
 
@@ -169,6 +170,9 @@ func use(e: Ent) -> void:
 	if world:
 		world.busy = false
 		world.safe_t = maxf(world.safe_t, 1.0)
+		if btl == null and not moving:
+			Snd.music(place_music())
+			G.save_game()     # closing the app never costs more than the last conversation
 
 func field_fight(e: Ent, how: String) -> void:
 	var res := await battle(e.d.enc, how, e.d.pick)
@@ -197,7 +201,7 @@ func _swap(id: String, at) -> void:
 	var busy_was := world.busy if world else false
 	hud.place_t = 0
 	if world and world.id == id and id == "city":
-		world.place(at)
+		world.place(world.free_spot(at))
 	else:
 		if world:
 			remove_child(world)
@@ -214,7 +218,8 @@ func _swap(id: String, at) -> void:
 		add_child(world)
 		move_child(world, 0)
 		world.cam.make_current()
-		world.place(world.default_spawn() if at is String else at)
+		var to: Vector2 = at if at is Vector2 else (world.default_spawn() if at == "@" else Maps.marker(id, at) - Vector2(60, 0))
+		world.place(world.free_spot(to))
 		world.refresh()
 	world.busy = busy_was
 	world.move = Vector2.ZERO
@@ -231,13 +236,11 @@ func _swap(id: String, at) -> void:
 	if G.stage > 0:
 		G.save_game()
 
-func leave_room() -> void:
-	var at := Vector2(G.flags.get("ret_x", 2440), G.flags.get("ret_y", 2150))
+func leave_room(back := false) -> void:
 	if world.id == "stacks":
-		var d := Maps.marker("archive", "d")
-		go("archive", d + Vector2(0, 60))
+		go("archive", Maps.marker("archive", "d") + Vector2(0, 60))
 	else:
-		go("city", at)
+		go("city", Data.GC_BACK if back else Data.street_door(world.id))
 
 func bus_menu(e: Ent) -> void:
 	screens.open("bus", {"here": e.d.name.replace("System Bus: ", "")})
@@ -328,8 +331,6 @@ func battle(enc: String, how := "", pick := -1, story := false) -> String:
 	moving = false
 	if res == "home":
 		G.heal_all()
-		G.flags["ret_x"] = 2380.0
-		G.flags["ret_y"] = 2140.0
 		_swap("office", "@")
 	await fade(0, .25)
 	return res
@@ -414,11 +415,15 @@ func begin(loaded: bool) -> void:
 	G.save_game()
 
 func to_title() -> void:
+	if moving:
+		return
+	moving = true
+	await fade(1, .4)
 	if menu:
 		menu.queue_free()
 		menu = null
-	await fade(1, .4)
 	_drop_world()
+	moving = false
 	title()
 
 func _drop_world() -> void:
