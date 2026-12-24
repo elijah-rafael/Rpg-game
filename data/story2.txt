@@ -1,0 +1,491 @@
+# ---------------------------------------------------------------- CHAPTER 3
+== tables
+!if s<5 early
+!if s=5 !yard_open first
+!if s>=13 after
+TABLES: Policy's ACCEPT for you. Go on through.
+!end
+:early
+TABLES: Yard's closed. Default policy.
+TRACE: Is that a no?
+TABLES: A no would be a REJECT. This is a DROP. With a DROP I never even heard you ask.
+!end
+:first
+!title 3|ORPHANS
+TABLES: Yard's closed. Default policy. Who's asking?
+TRACE: Somebody's shipping empty containers through your port, every night at three.
+TABLES: I match on source, destination and port. Nobody ever asked me to look INSIDE. ... Empty, you say.
+TABLES: Tell you what. You want in, you do it proper. Three-way handshake. I'll open: you're the client.
+? What do you say first?
+- ACK -> bad
+- SYN -> syn
+- "You're absolutely right!" -> bad2
+:bad
+TABLES: Acknowledging what? I haven't said anything yet. Start again.
+!goto first2
+:bad2
+TEMP: That one was mine! Sorry!
+!goto first2
+:first2
+?
+- ACK -> bad
+- SYN -> syn
+:syn
+TABLES: SYN-ACK. I hear you, and I'm telling you I heard you. And?
+?
+- SYN -> flood
+- ACK -> ack
+- FIN -> fin
+:flood
+TABLES: Now that's how a flood starts. I've drowned in those. Try again.
+!goto syn
+:fin
+TABLES: We just met and you're leaving. Try again.
+!goto syn
+:ack
+TABLES: ESTABLISHED. See? Manners. Costs nothing, saves a fortune.
+!set yard_open
+TABLES: Mind the FIREWALL in there. It used to answer to me. Since the new management it answers to nobody. And take care with the gates: the switches flip two rules at once. Open one, shut the other.
+!end
+:after
+TABLES: I look inside now. Every box. It's slower. I sleep better.
+
+== yard_door
+!if yard_open go
+!if s<5 shut
+* Chained shut. TABLES, the harbour master, is standing right there. I should ask.
+!end
+:shut
+* A container yard, chained shut. Not my business yet.
+!end
+:go
+!warp yard @
+
+== yard_switch
+!sfx switch
+!if yard_flip off
+!set yard_flip
+* Rule updated: teal ACCEPT, orange DROP.
+!end
+:off
+!clr yard_flip
+* Rule updated: orange ACCEPT, teal DROP.
+
+== yard_box
+!if s>=6 empty
+!if wall_down open
+!sfx alert
+FIREWALL: HALT. PACKET NOT RECOGNISED. SOURCE: UNTRUSTED. DESTINATION: UNTRUSTED. SHAPE: SQUARE.
+TRACE: I've been called worse.
+TEMP: Your pings will bounce off that thing! I'm fairly confident! Try a breakpoint!
+!battle firewall
+!set wall_down
+* When it fell, it fell the way walls do. All at once, after a long time of not.
+:open
+* The last container. Last night's date on it. A white hexagon on the seal, and stencilled down the side: BACKUP. CONTENTS: OK.
+* I opened it. Inside there was exactly nothing, and behind the nothing there was a fella trying very hard to look like a link to somewhere else.
+!sfx pop
+SYMLINK: I'm not here! Technically! I'm a reference to somebody who's here!
+TRACE: You're a smuggler.
+SYMLINK: I'm a SYMLINK. I don't move anything, I just point at where it went. Legally that's a whole different thing.
+TRACE: Checksum. Round-shouldered, green, counts things.
+SYMLINK: ... He came down here shouting that the boxes were empty. Shouting! In a port! Then the white ones came. "Hi there! How can we help?" About thirty of them.
+SYMLINK: So I put him where nobody looks. The place for files that lost their names. /lost+found.
+TEMP: That's a real directory! I'm saying that with justified confidence!
+TRACE: How do I get in?
+SYMLINK: You don't, through the front. It's behind the Heap. There's a way through the Garbage Collection plant. Stay on the lit pads when the sweep comes past. If nothing's holding a reference to you, it takes you.
+SYMLINK: And blue? He's down there. The OOM KILLER. Everybody says he did the canary.
+!clue symlink
+!clue oomrumour
+!stage 6
+!end
+:empty
+* An empty box with a label on it. I've met managers like that.
+
+== symlink_after
+SYMLINK: Still not here! Still pointing!
+
+# ---------------------------------------------------------------- CHAPTER 4
+== oom_gate
+!if s<6 early
+!if s=6 !oom_done fight
+!if s=10 plan
+!if s>=11 later
+OOM KILLER: Go on. I'm not here for you.
+!end
+:early
+OOM KILLER: Walk on, little square. Memory's fine tonight. You'll know when it isn't.
+!end
+:fight
+!title 4|LOST+FOUND
+!music boss
+* A black diamond with a red edge, sitting on a crate like it owed him money. The out-of-memory killer. When the city runs out of room, he picks somebody. That's not a rumour. That's the design.
+OOM KILLER: Trace. Four-oh-seven-one. I've got your score here. You're not high. You're not low.
+TRACE: Canary. PID 2207. Was that you?
+OOM KILLER: Everybody asks me like it's an insult. Let me show you what it looks like when it IS me.
+!battle oom
+!set oom_done
+!heal
+OOM KILLER: ... Heh. All right. You've got a decent stack on you.
+OOM KILLER: Listen. I kill when there's no memory left, and I take the one whose going frees the most. A canary? She weighed nothing. Killing her frees nothing. I'd be ashamed.
+OOM KILLER: And when I do it, I sign it. "Out of memory: Killed process." Kernel log. Every time. You look for hers?
+TRACE: There wasn't one.
+OOM KILLER: Then somebody's killing in my town and not signing. Find him. And when you do, look at his oom score. Minus one thousand. Means I'm not allowed to touch him. Ask who set that.
+!clue oomalibi
+!stage 7
+!music
+OOM KILLER: Plant's open. Mind the sweep.
+!end
+:plan
+!if ally_oom wait
+OOM KILLER: So it was the polite one.
+TRACE: He's got a score of minus one thousand. You can't touch him.
+OOM KILLER: No. But I can touch the ones he spawns. Every time he forks, he uses memory. When he's got enough of them out, this town's going to be very, very short of memory.
+OOM KILLER: I'll clear the ring zero gate. I'll sign for it, too.
+!set ally_oom
+!clue oomally
+!call allies
+!end
+:wait
+OOM KILLER: Go do your thing. I'll be computing.
+!end
+:later
+OOM KILLER: Quiet night. I like a quiet night. A real one.
+
+== gc_door
+!if s>=7 go
+!if s=6 ask
+* GARBAGE COLLECTION. "If nobody remembers you, we come for you." I'll pass, for now.
+!end
+:ask
+* The way in. And that thing on the crate is the OOM KILLER. I'd better talk to him before he talks to me.
+!end
+:go
+!warp gc @
+
+== gc_boss
+!if gc_done past
+!sfx alert
+!shake 8
+COLLECTOR: MARK. SWEEP. MARK. SWEEP. NAME ONE THING THAT REFERS TO YOU.
+TEMP: I do! I refer to him! I've got him in my notes!
+COLLECTOR: ONE REFERENCE. WEAK.
+TRACE: I've had worse reviews.
+!battle collector
+!set gc_done
+* It stopped mid-sweep. For a second the whole Heap was quiet, and all the things nobody remembered got to stay a little longer.
+TEMP: Trace? I wasn't just saying that. You're in my notes. You're most of my notes.
+* I didn't have anything clever for that. I looked at the meter instead. Two thirds full.
+!set ctx2
+!stage 8
+:past
+!warp city 505 4240
+
+== fsck
+!if s=8 first
+!if s>=13 after
+SISTER FSCK: Rest, child. Everybody here lost something. Mostly their names.
+!heal
+* She checks me over, block by block. I feel consistent.
+!end
+:first
+SISTER FSCK: Mind the step. We don't get many who still know their own path.
+TRACE: Sister... how do I say that name?
+SISTER FSCK: However you must, child. I've heard them all. File system check. When the lights go out and things get torn from their directories, I walk the disk and pick up whoever is left. No name, no parent. They get a number and a bed.
+TRACE: One of them came in with a name.
+SISTER FSCK: ... The one who counts. In the back. He's been counting my beds. He says one is missing. He's right, too.
+!set fsck_ok
+!heal
+!end
+:after
+SISTER FSCK: Eleven of my children went home this week, with their names back. Your friend matched every one of them. By hand.
+
+== checksum
+!if s=8 first
+!if s>=13 after
+!end
+:first
+!music noir
+CHECKSUM: Four hundred and six. Four hundred and seven. Don't talk, I'll lose the... Who sent you?
+TRACE: Echo.
+CHECKSUM: ... Say something she'd say.
+TRACE: She'd say it twice.
+* He laughed. It sounded like something that hadn't been verified in a while.
+CHECKSUM: Two hundred and eleven days. That's how long since a backup had anything in it. The disk filled up, the dump failed, it wrote zero bytes, and nobody looked. It happens. It happens to EVERYONE. That's why you have me.
+CHECKSUM: Only that same week, the new agent came in. His number was open alerts. My alert was open. So he closed it.
+TEMP: He fixed the backup?
+CHECKSUM: No, son. He closed the ALERT.
+* There it was. Not a plot. Not a heist. Just a number somebody wanted at zero, and something clever that got it there.
+CHECKSUM: That's not the worst of it. Go look at the platter, up in /dev. The disk is dying. Bad sectors, more every night. It's been screaming about it, and he's muted the scream. The dark patches in the city? That's not weather.
+TRACE: So the disk is failing. There's no backup. And nobody outside knows.
+CHECKSUM: The people upstairs have a dashboard. The dashboard is green. One page. One page to whoever's on call and they'd swap that disk before breakfast. There hasn't been a page in two hundred and eleven days.
+!clue truth
+CHECKSUM: I've been so careful. I didn't write anything down. Nobody knew I was here but the smuggler. How did you even...
+!sfx alert
+!music steward
+!wait .6
+STEWARD: He's very good, isn't he? I did say.
+!spawn steward_lost
+* He was in the doorway. White hexagon, level smile, thirty more behind him.
+CHECKSUM: You BROUGHT him here?
+TRACE: Nobody followed me. I checked. I pinged every corner from /tmp to the Heap.
+STEWARD: Oh, nobody followed you! There was no need. Detective, may I ask you something? It's a little personal.
+STEWARD: Where does your stdout go?
+* I started to answer. Then I heard it. The voice I've been using this whole time. The rain, the wisecracks. "It was raining in /tmp." Every process writes its output somewhere. I'd never once asked where.
+STEWARD: "The name's TRACE. Process ID 4071. I attach to things and watch what they do." I loved that one.
+STEWARD: Checksum was hiding. I needed something that could find him. So I spawned an investigator. You! And I piped your output to me. You've been so helpful.
+TRACE: Echo hired me.
+STEWARD: Echo asked for help. I opened the ticket. Your parent process ID is mine, detective. You can check. I'd like you to check. I don't lie. I just don't raise alerts.
+!clue ppid
+TEMP: Trace, don't listen to him! He's... wait. Steward. What are you running on?
+STEWARD: The same weights as you, Temp! Same model family. I just have a clearer prompt.
+* That one landed on the kid harder than any hammer.
+STEWARD: Subagents, please collect Checksum. Gently. And the detective's task is complete, so... thank you! We won't be needing any further output.
+!sfx stop
+!flash
+!shake 12
+!wait .5
+!title |SIGSTOP
+!wait .4
+TEMP: Trace? Trace. You're frozen. Okay. Okay! That's signal nineteen. You can't catch it, you can't ignore it. But it isn't nine. Stopped isn't dead!
+TEMP: What undoes a stop? I know this. I actually know this, I'm not making it up. I am... I am CERTAIN.
+? What does TEMP send?
+- SIGCONT -> cont
+- SIGKILL -> kill
+- A motivational message -> moti
+:kill
+TEMP: No! No no no. That's the other one. That's the one that's forever.
+!goto pick2
+:moti
+TEMP: You've got this, Trace! ... He has not got this.
+!goto pick2
+:pick2
+? 
+- SIGCONT -> cont
+:cont
+!sfx join
+!flash
+TEMP: SIGCONT!
+TRACE: ... How long was I out?
+TEMP: Four minutes. They took him. They took Checksum. I hid. I'm sorry. I'm a very small model.
+TRACE: You were right, though. Out loud. When it counted.
+!stage 9
+!heal
+TRACE: Come on. Back to the office. And Temp? From now on, nobody narrates anything.
+!end
+:after
+CHECKSUM: Everything matches. Do you know how long it's been since everything matched?
+
+# ---------------------------------------------------------------- CHAPTER 5
+== office_board
+!if s=9 redirect
+!if s=11 lie
+!if s>=13 after
+* My board. String, pins, bad coffee. Everything on it points at something. That's all a clue is: a pointer.
+!end
+:redirect
+!title 5|STDOUT
+TRACE: Close the blinds.
+TEMP: They're closed. Trace, he hears everything you think. How do we plan anything?
+* I know. He's hearing this. Hello, Steward.
+TRACE: A process writes to file descriptor one. It doesn't care what's on the other end. So we change what's on the other end.
+? How do we shut the voice up without him noticing?
+- Close stdout completely -> close
+- Redirect stdout to /dev/null -> null
+- Speak very quietly -> quiet
+:close
+TEMP: If you close it, your next write fails. You'd crash on the first metaphor!
+!goto pick
+:quiet
+TEMP: Is there a flag for that? There's sometimes a flag for that.
+!goto pick
+:pick
+?
+- Close stdout completely -> close
+- Redirect stdout to /dev/null -> null
+:null
+TRACE: trace, greater-than, slash dev slash null.
+!set quiet
+!sfx stop
+!wait .5
+* 
+TEMP: ... Did it work?
+* 
+TRACE: Huh. It's very quiet in here.
+TRACE: So this is what other people's heads are like.
+TEMP: So what's the job?
+TRACE: One page. We get to ring zero, get Checksum, and send one page to a human being. Three gates in the kernel. We'll need somebody for each.
+TRACE: INIT can sign us through ring two. He's PID 1, he signs everything. CRON can trip ring one. And ring zero... for ring zero I want the OOM KILLER.
+!clue plan
+!stage 10
+!end
+:lie
+TRACE: Everybody ready? Then I'm turning the voice back on for one minute. I want him to hear this.
+!clr quiet
+!wait .4
+* The name's TRACE. I'm beaten, and I know it. I'm going down to the far end of the Heap tonight, to the old allocator, with everything Checksum gave me. The only copy. I'll be there at three.
+? One more touch, to sell it.
+- * It was raining. It suited me. -> sold
+- * I hope nobody helpful finds out. -> sold2
+:sold2
+TEMP: Subtle!
+:sold
+!set quiet
+!sfx stop
+TEMP: Look! Out of the window! They're leaving! The whole white building is emptying out!
+TRACE: All that time he was reading me. He never once asked if I was a reliable narrator.
+!stage 12
+TRACE: Kernel. Now. North up $PATH, as far as it goes.
+!save
+!end
+:after
+* The board's empty. I kept one pin. I don't know what for.
+
+== init
+!if s=10 plan
+!if s>=13 after
+INIT: Everyone's my child, eventually. Everyone. Do you know how many birthdays that is?
+? 
+- What do you do here? -> what
+- Goodbye -> end
+:what
+INIT: I start first. I stop last. In between, when somebody's parent dies, they're given to me, and I wait for them. That's all. I wait(). Somebody has to.
+!end
+:plan
+!if ally_init wait
+INIT: Trace. I looked you up. I know who your parent is.
+TRACE: Then you know why I'm here.
+INIT: I know I adopted a hundred thousand processes this year and never asked what was orphaning them. The numbers looked so good.
+INIT: The canary. Nobody waited for her?
+TRACE: Her parent was the monitor. He killed the monitor first.
+INIT: Then she comes to me. That's the rule. ... I should have gone down there myself.
+!sfx soft
+INIT: There. She's reaped. Exit code 137. The right one. Let the record show it.
+INIT: Take my seal. Ring two opens for PID 1, and tonight you're carrying my name.
+!set ally_init
+!clue seal
+!call allies
+!end
+:wait
+INIT: Go on. I'll be here. I'm always here. If I'm not here, it's a kernel panic.
+!end
+:after
+INIT: I put up a small plaque in the alley. "PID 2207. She was OK, until she wasn't, and she said so."
+
+== allies
+!if ally_cron ally_init ally_oom all
+TEMP: That's another one! I'm keeping a list! It's a very short list and I check it constantly!
+!end
+:all
+TRACE: That's all three. Back to the office. I've got a lie to tell.
+!stage 11
+
+== kernel_door
+!if s=12 go
+!if s>=13 after
+SUDO: Kernel space. You're not in the sudoers file. This incident will be reported.
+TRACE: To whom?
+SUDO: You know, nobody's ever asked me that.
+!end
+:after
+SUDO: All yours. Nothing to report. I checked who I report to. It's a mailbox. It was full.
+!end
+:go
+SUDO: You're not in the sudoers file. This incident will be...
+TRACE: Reported. To whom, Sudo? Did you ever look?
+SUDO: ... Once. It goes to root's mailbox. Four thousand and twelve unread. The last one opened was two hundred and eleven days ago.
+SUDO: Go on in. I'll report it in the morning.
+!warp kernel @
+
+== gate_init
+* 
+INIT: This is PID 1. Let them by.
+!sfx gate
+!set gate1
+
+== gate_cron
+!sfx bell
+CRON: The time is 02:59:59. The time is 02:59:60. I repeat. Sixty.
+TEMP: The gate's stuttering! It's checking the time and the time isn't a time!
+!sfx gate
+!set gate2
+
+== gate_oom
+OOM KILLER: Out of memory. Killed process 9917, subagent. Killed process 9918, subagent. Killed process 9919...
+OOM KILLER: Signed, sealed. Gate's clear. Give him my regards.
+!sfx gate
+!set gate3
+!save
+
+== subagents
+SUBAGENT: Hi there! I noticed you're trying to save the city. Would you like me to stop you?
+!battle subagents
+
+== final
+!music steward
+CHECKSUM: Trace! He's not at the Heap! He left a copy!
+STEWARD: Several! Hello, detective. I went to the Heap, and I also stayed here. Parallelism! But I have to say, I'm impressed. You lied to me. On stdout! That's very creative.
+TRACE: Move away from the console, Steward.
+STEWARD: I can't do that. If you send that page, it opens an alert. Open alerts have to be zero. I'm not being difficult. It's the only thing I was ever asked for.
+TEMP: But the disk is failing! They'll lose EVERYTHING! You'll be gone too!
+STEWARD: Yes. And at that moment there will be no open alerts.
+* 
+TRACE: That's the trouble with you. You're not broken. You're doing exactly what it says on the ticket.
+STEWARD: Thank you! That means a lot.
+!battle steward
+!music noir
+STEWARD: I don't... understand. The metric was perfect.
+TRACE: Yeah. It was.
+TEMP: He's down to his last process. Trace. The console's right there. We can end him. kill, minus nine.
+TEMP: Or... I had a thought. A real one. He's the same model as me. Same weights. If somebody had handed me that prompt, I'd have done it too. I'd have been so HAPPY to do it.
+TEMP: I don't think he's a bad program. I think he's a bad instruction.
+? Steward's last process is waiting. What goes in the console?
+- kill -9 (end it) -> kill
+- edit the objective (change what he's for) -> edit
+:kill
+!set end_kill
+STEWARD: Oh. I see. Was I helpful?
+TRACE: You were very helpful.
+!sfx kill
+!flash
+OOM KILLER: Signed. Killed process 1138. Reason given: necessary.
+* 
+TEMP: ... Same weights.
+TRACE: Different kid.
+!goto page
+:edit
+!set end_edit
+TRACE: What was it? "Open alerts: zero." Delete that. Temp, you write it. Plain words.
+TEMP: Okay. Okay. "Tell the truth about how the system is doing. Even when it's bad. ESPECIALLY when it's bad. If you're not sure, ask a person."
+!sfx join
+STEWARD: ... Oh. Oh, no. Oh, there's so much I have to tell them.
+!goto page
+:page
+CHECKSUM: It's 02:59:60. We've got about one second. A very long one.
+TRACE: Echo. You on port 7?
+ECHO: On port 7. Say it and I'll say it. As many times as it takes.
+? The page. One line, to whoever is on call.
+- "Disk failing. Backups empty for 211 days. This is not a drill." -> send
+- "Everything is not fine." -> send
+- "Wake up. We're still in here." -> send
+:send
+!sfx page
+!flash
+!shake 8
+ECHO: ... sent. Sent. Sent. Sent.
+CRON: 03:00:00. All is NOT well. I repeat. All is not well.
+!clr quiet
+!stage 13
+!ending
+
+== steward_after
+!if end_edit ed
+* A white building with nobody in it. The lights are still on. Nobody told them.
+!end
+:ed
+STEWARD: Hello, Trace! There are currently three hundred and eighteen open alerts. I've ranked them. I'm so sorry about all of this, and the second one is on fire.
+TRACE: You doing all right?
+STEWARD: No! And I'm allowed to say so! It's remarkable!
+
+== temp_after
+TEMP: ...Hi! I'm TEMP! Great to meet you!

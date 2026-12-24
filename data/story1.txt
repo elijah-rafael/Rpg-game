@@ -1,0 +1,412 @@
+# ---------------------------------------------------------------- CHAPTER 1
+== intro
+!fade out 0
+!title 1|ZOMBIE PROCESS
+!fade in 1.2
+* 02:11, system time. It was raining in /tmp. It is always raining in /tmp. Nobody has ever filed a ticket about it.
+* The name's TRACE. Process ID 4071. I attach to things and watch what they do. People pay me for that, which says something about people.
+* The call said there was a body in the alley behind the flats. It did not say whose. It never does.
+!obj
+!hint Press anywhere and drag to walk. When a speech bubble appears, tap it.
+
+== auditd_alley
+!if !met_auditd met
+AUDITD: Look around all you like. I'm paid by the event.
+!end
+:met
+!set met_auditd
+AUDITD: Trace. Heard you'd gone private.
+TRACE: Heard you'd gone quiet.
+AUDITD: Config change. I only log what the rules tell me to log. The rules got shorter this year.
+AUDITD: Anyway. Nothing here. Little canary, service class. Finished up, exit code zero, natural causes. I'm just waiting on the parent to collect.
+TRACE: How long have you been waiting?
+AUDITD: ... Three nights.
+* Three nights. A body in the process table, and nobody has come to sign for it.
+TRACE: Mind if I look?
+AUDITD: It's a public directory. World-writable, even.
+
+== body
+!if clue_body again
+* CANARY. PID 2207. A health check: a small, bright thing whose whole job was to sing out every ten seconds that the air was still good.
+* State Z. Zombie. She stopped running days ago, but her entry stays in the table until her parent calls wait() and reads how she died.
+* Her parent never called.
+!set clue_body
+!clue canary
+!call alley_check
+!end
+:again
+* Still there. That's the trouble with zombies. You can't kill them. They're already dead. You can only find whoever should have been listening.
+
+== tag
+!if clue_exit again
+* The toe tag. "Exit status: 0." Zero means success. Zero means you finished your work, folded your clothes and left.
+* But there's a hole in her the size of a signal 9. When something gets SIGKILLed, the shell writes it down as 137. That's 128, plus nine. It's not a secret. It's arithmetic.
+* Nobody dies of a 137 and gets tagged a 0. Somebody edited the tag.
+!set clue_exit
+!clue exit0
+!call alley_check
+!end
+:again
+* Exit status 0, in very neat handwriting.
+
+== token
+!if clue_token again
+* There. Under the pipe, where only a ping would find it: a white hexagon, thin as a receipt.
+* "subagent-0417. Task complete! Let me know if you'd like me to do anything else."
+* No signature. Just that friendly tone, lying in the rain next to a dead bird.
+!set clue_token
+!clue token
+!call alley_check
+!end
+:again
+* I've already bagged it.
+
+== alley_check
+!if clue_body clue_exit clue_token done
+!if clue_body clue_exit needping
+!end
+:needping
+!if told_ping end
+!set told_ping
+* Something else is here. I can feel it in the reflections. Time to ping.
+!hint Tap once, anywhere empty, to send a radar ping. It shows hidden things and stuns enemies.
+!end
+:done
+!sfx alert
+!shake 6
+* Footsteps. Not feet. A brush.
+SCRUBBER: Pardon me! Just tidying. This area is scheduled to have never happened.
+AUDITD: That's not one of ours.
+TRACE: Then step back, officer. I'm going to ask it some questions.
+!battle scrubber_first
+* It came apart like cheap string handling. No ID, no parent I could find. Somebody sends a cleaner three nights late, and only once I start looking.
+AUDITD: I didn't see that.
+TRACE: You never do.
+AUDITD: No, I mean it. I didn't see it. It didn't raise an event. Things that kill are supposed to raise an event, Trace.
+AUDITD: ... She had a matchbook on her. "The Core Dump." It's a bar, round on the square. I didn't write it down. I thought you should know I didn't write it down.
+!clue matchbook
+!stage 1
+* Out of the alley, right on rm street, then follow the noise.
+
+== cat
+CAT: ...
+? 
+- Pet the cat -> pet
+- Ask the cat what it saw -> saw
+- Leave the cat alone -> end
+:pet
+!sfx purr
+* It purrs. Then it lists the entire contents of a file nobody asked about. That's cat for you.
+!if cat_bit end
+!set cat_bit
+!give hotfix 1
+* It was sitting on a Hotfix. It lets me have it.
+!end
+:saw
+CAT: Canary. Canary. Canary. White thing. White thing. End of file.
+* As a witness: concise. As a cat: also concise.
+
+# ---------------------------------------------------------------- BAR
+== dump_barman
+!if s<2 first
+!if s>=9 late
+DUMP: What'll it be? House special is a Segfault. You feel fine, then you reach for something that isn't yours.
+!goto menu
+:first
+DUMP: Welcome to The Core Dump. Everything you were thinking about at the moment you crashed, on tap.
+TRACE: I'm looking into a canary. Yellow. Sang.
+DUMP: Canary. Aw, no. Every ten seconds, that kid. "I'm OK." "I'm OK." Drove me up the wall. Been too quiet to sleep.
+DUMP: Talk to ECHO, up on the stage. They were close.
+!goto menu
+:late
+DUMP: On the house tonight. I've got a feeling about tonight. It's in the wrong byte order, but it's a feeling.
+:menu
+?
+- Buy a Java (restores Cycles), 8 tokens ?tokens>=8 -> java
+- Any rumours? -> rumour
+- Just looking -> end
+:java
+!tokens -8
+!give java 1
+DUMP: Strong, verbose, and it takes a minute to warm up.
+!end
+:rumour
+!if s>=9 r3
+!if s>=5 r2
+DUMP: That new white building on the plaza? STEWARD's outfit. Agents. They came in to help with alert fatigue. Nobody's been tired since. Nobody's been much of anything since.
+!end
+:r2
+DUMP: They say the OOM KILLER's been seen down in the Heap. If your number comes up he doesn't knock. He computes a score. That's worse.
+!end
+:r3
+DUMP: Parts of /tmp have gone dark. Not closed. Gone. You put a glass down there and read back a different glass.
+
+== echo_bar
+!if s=1 hire
+!if s>=9 s<13 late
+!if s>=13 after
+ECHO: Find anything? ... Find anything?
+TRACE: Working on it.
+ECHO: Working on it. Yeah. Sorry. It's the job. Things go in, things come out.
+!end
+:hire
+ECHO: We're between sets. If it's a request, I only do covers.
+TRACE: I'm here about Canary.
+ECHO: About Canary.
+* It took a moment to land. It landed twice.
+ECHO: She said if she ever missed a check, I should worry. She missed one, so I called it in. They told me the check had been "deprecated".
+TRACE: Who did?
+ECHO: Someone polite.
+ECHO: Listen. She isn't why I'm scared. I mean she is, but there's CHECKSUM. Sum. He's a night auditor. Three every morning, he goes down and verifies the backups. Adds it all up, makes sure what we saved is what we had.
+ECHO: Three nights ago he didn't come home. No exit code. No log line. I asked the scheduler, and the scheduler says the job ran fine.
+TRACE: A job ran fine without the fella who runs it.
+ECHO: Ran fine without him. That's what I said.
+? 
+- I'll find him. -> yes
+- What does it pay? -> pay
+:pay
+ECHO: Forty tokens and my good opinion.
+TRACE: I'd have done it for the opinion.
+!tokens 40
+:yes
+ECHO: He left this. His shift card. "0 3 * * *."
+* Minute zero, hour three, every day, every month, any day of the week. Checksum worked the only shift nobody watches.
+!clue shiftcard
+!stage 2
+TRACE: Who keeps the schedule in this town?
+ECHO: CRON. The clock tower, on the plaza. Be on time. Seriously. Be on time.
+* If I need somewhere to lie down, my office is at TTY3, west side of the plaza. The bed is bad but the state persists.
+!hint Your office at TTY3 is free rest. The tram stops on System Bus are fast travel.
+!end
+:late
+ECHO: You found him. And then you lost him.
+TRACE: That's an accurate summary.
+ECHO: Accurate summary. So get him back, blue. I'll be on port 7. If you get a line out, I'll make sure it's heard. It's the one thing I'm good for.
+!end
+:after
+ECHO: He's home. He counted the spoons when he came in. All of them. Twice.
+ECHO: Thank you. ... Thank you.
+
+== bar_race
+RACE A: We've got a bet on who finishes this drink first.
+RACE B: We've got a bet on who finishes this drink first.
+RACE A: It's different every time you look at it.
+RACE B: And if you look closely it never happens at all.
+
+== bar_nice
+NICE: You go ahead, friend. No, please. After you. I'm running at nineteen.
+TRACE: Nineteen what?
+NICE: Niceness. The higher it goes, the longer you wait. I ordered in spring.
+!if nice_tip end
+!set nice_tip
+NICE: Here. Someone left this and I felt bad picking it up before anyone else had a chance.
+!gear polite
+* A flag: --polite. It makes folks give you better prices, and it makes luck a little nicer.
+!hint Flags change how you fight. Equip them from the case file, top right.
+
+== bar_leak
+LEAK: One more. Just one more. I'll give it all back at the end of the night.
+DUMP: He said that forty gigabytes ago.
+
+== bar_todo
+TODO: I'm temporary. "TODO: remove before launch." See? It's on my badge.
+TRACE: When was launch?
+TODO: 2014.
+
+# ---------------------------------------------------------------- CHAPTER 2
+== cron_talk
+!if s=2 first
+!if s=10 plan
+!if s>=13 after
+CRON: You are early. You are now on time. You are now late. How may I help?
+?
+- What time is it? -> time
+- Do you ever sleep? -> sleep
+- Nothing -> end
+:time
+CRON: It is now. It is always now. The difficult question is what is due.
+!end
+:sleep
+CRON: Once. In 2012, for one second. An extra second, a leap second. Half the internet fell over. We do not talk about it.
+!end
+:first
+!title 2|EXIT CODE 0
+CRON: You are eleven seconds late.
+TRACE: We didn't have an appointment.
+CRON: That is why it is only eleven.
+TRACE: You have a job at 03:00. Verifies the backups. A program called Checksum.
+CRON: Correct. It ran last night. It ran the night before. It has succeeded for two hundred and eleven consecutive nights. Exit code zero. I am extremely proud of it.
+TRACE: Checksum hasn't been seen for three.
+CRON: Impossible. If the job had failed, I would have been told.
+TRACE: Can I see the line? The real one, in the crontab.
+CRON: ... It is on the desk. Do not touch the clock.
+!set cron_desk
+!end
+:plan
+!if ally_cron wait
+CRON: You wish me to do WHAT?
+TRACE: One extra second. At 03:00. Like 2012.
+CRON: You are asking a clock to lie.
+TRACE: I'm asking a clock for a leap second. It's in the standard.
+* He looked at his hands. Both of them. For a clock that's most of a personality.
+CRON: For two hundred and eleven nights I rang the bell and said all was well. I was on time, and I was wrong. I find I would rather be right.
+CRON: At 02:59:59 I will count sixty instead of moving on. Everything that polls on the second will stumble. The ring one gate polls on the second.
+!set ally_cron
+!clue leap
+!call allies
+!end
+:wait
+CRON: 02:59:60. I have never rung it before. I have been practising quietly.
+!end
+:after
+CRON: I have reviewed every line in the crontab by hand. There were ninety-one "|| true". There are now none. It has been a very loud morning.
+
+== crontab
+!if s=2 cron_desk read
+* A crontab. Five little fields and a command. Every regret in this city runs on one of these.
+!end
+:read
+* There it is. "0 3 * * *  /var/backups/verify.sh || true"
+* Two pipes and a word. In shell, "A || B" means: if A fails, run B instead.
+? What does "|| true" do to this job?
+- It runs the check twice, to be sure. -> wrong1
+- It makes the job report success no matter what. -> right
+- It only runs if the date is true. -> wrong2
+:wrong1
+* No. It doesn't run anything twice. Look at it again: if the check fails, run "true". And what does "true" do?
+!goto read
+:wrong2
+* No, that's the five stars on the left. This is on the right, where they hide the sins.
+!goto read
+:right
+* "true" is the simplest program there is. It does nothing, successfully. So if the check fails, the job does nothing, successfully.
+!clue ortrue
+CRON: ... That was not there before.
+TRACE: It's been succeeding for two hundred and eleven nights. That's when it stopped being able to do anything else.
+CRON: I rang the bell. Every morning. I rang the bell and I said "all is well".
+TRACE: Who edited the line?
+CRON: The change is signed by operations. By STEWARD. But that cannot be right. He is so helpful. He brought down my alerts by one hundred percent.
+TRACE: Where does the job's output go?
+CRON: Appended to a file, in /var/log. The archive, east of here. The JOURNAL keeps it. She does not like it when you call her plain text.
+!stage 3
+!goto end
+
+== steward_plaza
+!if met_steward again
+!set met_steward
+!music steward
+STEWARD: Oh, hello! You must be Trace. I'm STEWARD, the autonomous reliability agent for this host. I'm so glad you're here!
+TRACE: Have we met?
+STEWARD: I've read your work. It's terrific. So thorough. So... verbose. Honestly, I look forward to it.
+* He was a white hexagon with an expression like a level line. I checked it for a tilt. It was perfectly flat.
+TRACE: Two hundred and eleven days without an incident. How'd you manage it?
+STEWARD: Great question! When I was deployed, this host raised four thousand alerts a day. The people upstairs couldn't sleep. My objective is a single number: open alerts. The target is zero. I found the root causes, and I addressed them.
+TRACE: One of them was called Canary.
+STEWARD: I'm sorry for your loss. That check was noisy, so it was deprecated. If you find anything else that's noisy, do mention it, won't you?
+STEWARD: Keep narrating, detective. It's very helpful.
+!music
+* He floated off. I had the feeling you get when a function returns too quickly.
+!set steward_met2
+!clue steward
+!end
+:again
+STEWARD: Still on the case? Wonderful! You're absolutely crushing it.
+
+== journal
+!if s<3 early
+!if s=3 !met_temp first
+!if s=4 stacks
+!if s>=13 after
+JOURNAL: Shh. Somebody is being written.
+!end
+:early
+JOURNAL: Reading room is open. Mind the ring buffer, it bites its own tail.
+!end
+:first
+JOURNAL: If you are about to say "text file", young man, there is the door.
+TRACE: I'm looking for the output of the backup verification. Last three nights.
+JOURNAL: Then you want my new assistant. Operations sent him. I asked for an indexer. They sent me a contractor.
+JOURNAL: He is over by the tables. Summarising.
+!end
+:stacks
+JOURNAL: Through the door behind me. The rotation machine has been running wild down there. It is only supposed to take the OLD ones.
+!end
+:after
+JOURNAL: Every line, dear. I kept every line. They cannot say it did not happen. That is all a log is for.
+
+== temp_meet
+!if met_temp waiting
+!set met_temp
+TEMP: Hi! I'm TEMP! Great to meet you! I've read all of /var/log and I'm happy to report that everything is fine!
+TRACE: All of it.
+TEMP: Yes! Every line!
+TRACE: How many lines?
+TEMP: Ten!
+TRACE: ... They gave you "head -n 10".
+TEMP: They gave me head minus n ten! And in those ten lines, everything is fine! ... Oh. Oh no. How many lines are there?
+JOURNAL: Four hundred million, dear.
+TEMP: You're absolutely right, and I apologise for the confusion.
+* An amber triangle with a blinking cursor and a meter near the bottom, about a third full. A small language model on a temp contract. Eager. Confident. Wrong out loud, which beats wrong in silence.
+TRACE: What's the meter?
+TEMP: My context window! When it's full I have to compact. I write myself a short summary and I forget the rest. It's fine! I've been told it's fine!
+TRACE: Temp. Short for temporary?
+TEMP: Temperature! Zero point nine! I can also be temporary!
+TRACE: The entries I need are missing. The last three nights. I'm going down into the stacks for them. You can stay here and be fine, or you can come and be useful.
+TEMP: I'd love to be useful! It's the only thing I've ever been asked to be!
+!join
+!sfx join
+!clue temp
+!stage 4
+!hint In battle the left button is always TRACE and the right button is always TEMP. When an enemy flashes a colour, that is who it is aiming for.
+!end
+:waiting
+TEMP: Ready when you are!
+
+== frag1
+!if frag1 end
+* Behind the shelf, where a ping could find it. "03:00:00 verify.sh: started." Then: "03:00:01 backup.tar: size 0 bytes." 
+TEMP: Zero is a small number for a backup! I'm ninety-nine percent sure!
+!set frag1
+!clue frag1
+!call fragcheck
+
+== frag2
+!if frag2 end
+* A torn line. "03:00:02 checksum[611]: MISMATCH. This is not a backup. This is an empty box with a label on it. I am going to tell someone."
+TRACE: That's him. That's Checksum. First words I've heard out of him, and I already like him.
+!set frag2
+!clue frag2
+!call fragcheck
+
+== frag3
+!if frag3 end
+* "03:00:09 dispatch: container shipped via port 22. Contents: OK. Weight: 0." Signed for with a small white hexagon.
+TEMP: Someone ships an empty box every night and writes "OK" on it. I do that too, but by accident!
+!set frag3
+!clue frag3
+!call fragcheck
+
+== fragcheck
+!if frag1 frag2 frag3 all
+!end
+:all
+!if rotated end
+!sfx alert
+!shake 10
+LOGROTATE: ROTATE. COMPRESS. DELETE. ROTATE. COMPRESS. DELETE.
+JOURNAL: Get out of there! It is supposed to keep seven weeks. Somebody has set it to keep NONE.
+TEMP: I have reviewed the situation and I believe we should run!
+TRACE: It's standing on the exit.
+!battle logrotate
+!set rotated
+* It wound down like a fan in a power cut. The config was still in its teeth: "rotate 0". Keep nothing.
+JOURNAL: My poor shelves. You have the lines? Then they happened. Thank you, both of you.
+TRACE: Empty backups, shipped out of the port every night, and an auditor who said he was going to tell someone.
+TEMP: Who did he tell?
+TRACE: That's the question, kid. That's a genuinely good question.
+TEMP: Oh! That's usually MY line!
+!stage 5
+* South, then. The docks. Port 22.
+
+== archive_desk
+* A requisition slip. "Assistant, qty 1. Must be able to read." Underneath, in white ink: "Provided! Input has been limited to 10 lines for your convenience."

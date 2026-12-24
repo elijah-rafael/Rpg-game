@@ -1,0 +1,573 @@
+class_name World
+extends Node2D
+## One map: the city, or an interior. Builds itself from City / Maps, runs movement, pings and meetings.
+
+const SPEED := 250.0
+
+var id := "city"
+var m := {}
+var player: CharacterBody2D
+var hero: Node2D
+var cam: Camera2D
+var ents: Array[Ent] = []
+var solids: Array = []           # polygons, for cheap point tests
+var grid := {}                   # coarse buckets into solids
+var bmat: ShaderMaterial
+var bnodes: Array = []
+var roofs: Array = []
+var ents_root: Node2D
+var fx: Node2D
+var crowd: Node2D
+var t := 0.0
+var move := Vector2.ZERO         # wanted direction, 0..1, from the joystick
+var facing := Vector2(0, 1)
+var trail: Array[Vector2] = []
+var pings: Array = []
+var ping_cd := 0.0
+var safe_t := 0.0                # no encounters just after a fight or a door
+var shake := 0.0
+var near: Ent = null
+var district_name := ""
+var busy := false                # a script, menu or battle is running
+var sort_t := 0.0
+var bad: Node2D
+var accent := Color.WHITE
+var last_pad := Vector2.ZERO
+var sweep_x := -400.0
+var sweep_wait := 3.0
+var steps := 0.0
+var cam_to := Vector2.INF
+
+func frozen() -> bool:
+	return busy
+
+func build(map_id: String) -> void:
+	id = map_id
+	bmat = ShaderMaterial.new()
+	bmat.shader = load("res://shaders/building.gdshader")
+	ents_root = Node2D.new()
+	ents_root.y_sort_enabled = true
+	if id == "city":
+		_build_city()
+	else:
+		_build_room()
+	add_child(ents_root)
+	_build_player()
+	fx = Node2D.new()
+	fx.z_index = 6
+	fx.draw.connect(_draw_fx)
+	add_child(fx)
+	for d in Data.entities():
+		if d.m == id:
+			var e := Ent.new()
+			var p: Vector2
+			if d.p is String:
+				p = Maps.marker(id, d.p)
+			else:
+				p = d.p if id == "city" else d.p * Maps.CELL
+			e.setup(d, self, p)
+			ents.append(e)
+			ents_root.add_child(e)
+	refresh()
+
+# ------------------------------------------------------------------ building the place
+
+func _build_city() -> void:
+	accent = Color("4fe0e6")
+	var bounds := City.BOUNDS
+	var gmat := ShaderMaterial.new()
+	gmat.shader = load("res://shaders/ground.gdshader")
+	var ground := Node2D.new()
+	ground.material = gmat
+	ground.z_index = -20
+	ground.draw.connect(func():
+		for d in City.DISTRICTS:
+			ground.draw_rect(d[1], d[2]))
+	add_child(ground)
+	var wat := ShaderMaterial.new()
+	wat.shader = load("res://shaders/water.gdshader")
+	var water := Node2D.new()
+	water.material = wat
+	water.z_index = -19
+	water.draw.connect(func():
+		for r in City.voids():
+			if r.position.y > 3700:
+				water.draw_rect(r, Color.WHITE)
+		water.draw_rect(Rect2(1310, 500, 520, 190), Color.WHITE))
+	add_child(water)
+	var streets := Streets.new()
+	streets.z_index = -15
+	add_child(streets)
+	var i := 0
+	for b in City.buildings():
+		i += 1
+		_add_building(b, i)
+	for v in City.voids():
+		solids.append(Build.rect(v.position.x, v.position.y, v.size.x, v.size.y))
+	for p in City.pits():
+		solids.append(Art.poly(20, p[1], 0, p[0]))
+	for tr in Streets.trees():
+		solids.append(Art.poly(8, 15, 0, tr))
+	for s in Streets.stalls():
+		solids.append(Build.rect(s[0].x - 44, s[0].y - 22, 88, 40))
+	var b := bounds
+	for w in [Rect2(b.position.x - 200, b.position.y - 200, b.size.x + 400, 200), Rect2(b.position.x - 200, b.end.y, b.size.x + 400, 200),
+		Rect2(b.position.x - 200, b.position.y - 200, 200, b.size.y + 400), Rect2(b.end.x, b.position.y - 200, 200, b.size.y + 400)]:
+		solids.append(Build.rect(w.position.x, w.position.y, w.size.x, w.size.y))
+	_index_solids(true)
+	bad = Node2D.new()
+	bad.z_index = -4
+	bad.draw.connect(_draw_bad)
+	add_child(bad)
+	var decor := Decor.new()
+	decor.world = self
+	decor.z_index = -6
+	add_child(decor)
+	crowd = Crowd.new()
+	crowd.world = self
+	crowd.z_index = -1
+	add_child(crowd)
+
+func _add_building(b: Dictionary, i: int) -> void:
+	var n := MeshInstance2D.new()
+	n.mesh = Build.building(b, i)
+	n.material = bmat
+	n.position = Vector2(b.x, b.y)
+	n.z_index = 10
+	add_child(n)
+	bnodes.append(n)
+	var fp := Build.footprint(b)
+	var wp := PackedVector2Array()
+	for q in fp:
+		wp.append(q + n.position)
+	solids.append(wp)
+	if b.name != "":
+		var l := RoofSign.new()
+		l.setup(b)
+		l.z_index = 400
+		add_child(l)
+		roofs.append(l)
+
+func _index_solids(bodies: bool) -> void:
+	var sb := StaticBody2D.new()
+	for k in solids.size():
+		var p: PackedVector2Array = solids[k]
+		var bb := Rect2(p[0], Vector2.ZERO)
+		for q in p:
+			bb = bb.expand(q)
+		bb = bb.grow(30)
+		for gx in range(int(floor(bb.position.x / 200)), int(floor(bb.end.x / 200)) + 1):
+			for gy in range(int(floor(bb.position.y / 200)), int(floor(bb.end.y / 200)) + 1):
+				var key := Vector2i(gx, gy)
+				if not grid.has(key):
+					grid[key] = []
+				grid[key].append(k)
+		if bodies:
+			var c := CollisionPolygon2D.new()
+			c.polygon = p
+			sb.add_child(c)
+	add_child(sb)
+
+func _build_room() -> void:
+	m = Maps.ALL[id]
+	accent = Color(m.col)
+	var sz := Maps.size(m)
+	var room := Room.new()
+	room.m = m
+	room.z_index = -20
+	add_child(room)
+	# walls: merge runs of cells into low extruded blocks
+	var i := 0
+	var sb := StaticBody2D.new()
+	var cs := Maps.CELL
+	for y in range(-1, sz.y + 1):
+		var x := -1
+		while x <= sz.x:
+			var ch := Maps.at(m, Vector2i(x, y))
+			if not Maps.solid(ch):
+				x += 1
+				continue
+			var x1 := x
+			while x1 + 1 <= sz.x and Maps.at(m, Vector2i(x1 + 1, y)) == ch:
+				x1 += 1
+			var rect := Rect2(x * cs, y * cs, (x1 - x + 1) * cs, cs)
+			var shape := RectangleShape2D.new()
+			shape.size = rect.size
+			var c := CollisionShape2D.new()
+			c.shape = shape
+			c.position = rect.get_center()
+			sb.add_child(c)
+			solids.append(Build.rect(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
+			i += 1
+			_room_block(ch, rect, i)
+			x = x1 + 1
+	add_child(sb)
+	_index_solids(false)
+	last_pad = Maps.marker(id, "@")
+
+func _room_block(ch: String, r: Rect2, i: int) -> void:
+	var g := Build.new()
+	var c := accent
+	var half := r.size / 2
+	var dimc := Color(c.r * .55, c.g * .55, c.b * .55)
+	match ch:
+		"#", "w":
+			g.prism(Build.rect(-half.x, -half.y, r.size.x, r.size.y), 0, 74, Color(c.r * .75, c.g * .75, c.b * .75), 4000.0 if ch == "#" else i * 61.0, 0.0)
+		"=": g.prism(Build.rect(-half.x, -half.y + 5, r.size.x, r.size.y - 10), 0, 26, c, 4000.0, 3.5)
+		"T": g.prism(Build.rect(-half.x + 3, -half.y + 3, r.size.x - 6, r.size.y - 6), 0, 20, dimc, 4000.0, 3.0)
+		"h": g.prism(Build.rect(-half.x, -half.y + 4, r.size.x, r.size.y - 8), 0, 58, dimc, i * 37.0, 3.5)
+		"B": g.prism(Build.rect(-half.x + 4, -half.y + 2, r.size.x - 8, r.size.y - 4), 0, 14, dimc, 4000.0, 3.0)
+		"S": g.prism(Build.rect(-half.x + 5, -half.y + 14, r.size.x - 10, 16), 0, 40, c, i * 37.0, 3.5)
+		"C": g.prism(Build.rect(-half.x + 2, -half.y + 2, r.size.x - 4, r.size.y - 4), 0, 42, [Color("ff944d"), Color("36b8b0"), Color("4aa8ff"), Color("9a7bff")][i % 4].lerp(c, .3), 4000.0, 4.0)
+		"O": g.prism(Art.poly(8, 21, PI / 8), 0, 92, dimc, 4000.0, 4.0)
+		_: return
+	var n := MeshInstance2D.new()
+	n.mesh = g.mesh()
+	n.material = bmat
+	n.position = r.get_center()
+	n.z_index = 10
+	add_child(n)
+	bnodes.append(n)
+
+func _build_player() -> void:
+	player = CharacterBody2D.new()
+	player.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	var c := CollisionShape2D.new()
+	var s := CircleShape2D.new()
+	s.radius = 17
+	c.shape = s
+	player.add_child(c)
+	ents_root.add_child(player)
+	hero = Node2D.new()
+	hero.draw.connect(_draw_hero)
+	player.add_child(hero)
+	cam = Camera2D.new()
+	add_child(cam)
+
+func place(p: Vector2) -> void:
+	player.position = p
+	trail.clear()
+	for i in 60:
+		trail.append(p)
+	cam.position = p
+	cam.reset_smoothing()
+	last_pad = p
+	safe_t = 1.6
+	near = null
+
+func default_spawn() -> Vector2:
+	return Maps.marker(id, "@") + Vector2(0, -8)
+
+## Re-evaluates which people and things should be here right now.
+func refresh() -> void:
+	for e in ents:
+		var on: bool = G.cond(e.d.c) and not e.has_meta("gone")
+		if e.has_meta("force"):
+			on = true
+		e.visible = on
+		e.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		if e.body:
+			e.body.collision_layer = 1 if on else 0
+	if bad:
+		bad.queue_redraw()
+	if id == "city":
+		bmat.set_shader_parameter("power", .55 if G.stage >= 9 and G.stage < 13 else 1.0)
+
+func find(eid: String) -> Ent:
+	for e in ents:
+		if e.d.id == eid:
+			return e
+	return null
+
+func door_color(e: Ent) -> Color:
+	var best := accent
+	var bd := 1e9
+	if id == "city":
+		for r in roofs:
+			var dd: float = r.base.distance_to(e.position)
+			if dd < bd:
+				bd = dd
+				best = r.col
+	return best
+
+# ------------------------------------------------------------------ queries
+
+func walkable(p: Vector2, r := 17.0) -> bool:
+	var ks = grid.get(Vector2i(int(floor(p.x / 200)), int(floor(p.y / 200))), [])
+	for k in ks:
+		var poly: PackedVector2Array = solids[k]
+		if Geometry2D.is_point_in_polygon(p, poly):
+			return false
+		for i in poly.size():
+			if Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()]).distance_squared_to(p) < r * r:
+				return false
+	return true
+
+func on_screen(p: Vector2, margin := 0.0) -> bool:
+	var half := get_viewport_rect().size / 2 + Vector2(margin, margin)
+	return absf(p.x - cam.position.x) < half.x and absf(p.y - cam.position.y) < half.y
+
+func to_screen(p: Vector2) -> Vector2:
+	return get_viewport_rect().size / 2 + p - cam.position - cam.offset
+
+func goal_pos() -> Vector2:
+	## Nearest objective on this map, or the way out towards it.
+	var g: Array = Data.GOALS[G.stage][1]
+	var best := Vector2.INF
+	for x in g:
+		if x[0] != id:
+			continue
+		if G.stage == 4 and id == "stacks" and G.flags.has({"a": "frag1", "b": "frag2", "c": "frag3"}.get(x[1], "")):
+			continue
+		if G.stage == 10:
+			var p10 = x[1]
+			if (p10 is Vector2 and (p10.y == 1542 and G.flags.has("ally_init") or p10.y == 2002 and G.flags.has("ally_cron") or p10.y == 3290 and G.flags.has("ally_oom"))):
+				continue
+			if p10 is String and G.flags.has("ally_" + id):
+				continue
+		var p: Vector2 = Maps.marker(id, x[1]) if x[1] is String else x[1]
+		if p.distance_to(player.position) < best.distance_to(player.position):
+			best = p
+	if best == Vector2.INF and id != "city" and not g.is_empty():
+		best = Maps.marker(id, "X")
+	return best
+
+# ------------------------------------------------------------------ running
+
+func _process(dt: float) -> void:
+	t += dt
+	safe_t = maxf(0, safe_t - dt)
+	ping_cd = maxf(0, ping_cd - dt)
+	if not busy:
+		_walk(dt)
+	else:
+		player.velocity = Vector2.ZERO
+	var want := player.position + facing * 26 * minf(1, move.length()) if cam_to == Vector2.INF else cam_to
+	cam.position = cam.position.lerp(want, 1 - exp(-dt * 6))
+	shake = maxf(0, shake - dt * 14)
+	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake if G.settings.shake else Vector2.ZERO
+	bmat.set_shader_parameter("cam", cam.position)
+	for r in roofs:
+		r.follow(cam.position)
+	sort_t -= dt
+	if sort_t <= 0:
+		sort_t = .12
+		_sort_buildings()
+	for p in pings:
+		p.r += dt * 520
+		_ping_hits(p)
+	pings = pings.filter(func(p): return p.r < G.PING_RANGE)
+	if m.get("sweep", false) and not busy:
+		_sweep(dt)
+	hero.queue_redraw()
+	fx.queue_redraw()
+
+func _sort_buildings() -> void:
+	var c := cam.position
+	var vis := []
+	for n in bnodes:
+		var dd: float = n.position.distance_squared_to(c)
+		if dd < 1400 * 1400:
+			vis.append([dd, n])
+	vis.sort_custom(func(a, b): return a[0] > b[0])
+	for i in vis.size():
+		vis[i][1].z_index = 10 + mini(i, 380)
+
+func _walk(dt: float) -> void:
+	player.velocity = move * SPEED
+	player.move_and_slide()
+	if move.length() > .1:
+		facing = facing.lerp(move.normalized(), 1 - exp(-dt * 14))
+		steps += dt * move.length()
+		if steps > .30:
+			steps = 0
+			Snd.play("step", -22, randf_range(.9, 1.15))
+	if trail.is_empty() or trail[0].distance_to(player.position) > 3:
+		trail.push_front(player.position)
+		if trail.size() > 60:
+			trail.resize(60)
+	G.pos = player.position
+	# nearest thing worth a bubble
+	near = null
+	var bd := 96.0
+	for e in ents:
+		if e.can_use():
+			var dd := e.position.distance_to(player.position) - (e.r - 21)
+			if dd < bd:
+				bd = dd
+				near = e
+			if dd < 230 and e.d.has("auto") and not e.used_auto and G.cond(e.d.auto):
+				e.used_auto = true
+				interact(e)
+				return
+		elif e.d.t == "bit" and e.visible and e.revealed > 0 and e.position.distance_to(player.position) < 34:
+			_take_bit(e)
+	if id == "city":
+		var d := City.district(player.position)
+		if d[0] != district_name:
+			district_name = d[0]
+			G.main.enter_district(d)
+
+func _take_bit(e: Ent) -> void:
+	G.flags[e.d.id] = true
+	G.bits += 1
+	G.tokens += 3
+	Snd.play("coin")
+	G.main.toast("Parity bit %d of 20+   +3 tokens" % G.bits)
+	refresh()
+
+func ping() -> void:
+	if ping_cd > 0 or busy:
+		return
+	ping_cd = .7
+	pings.append({"p": player.position, "r": 14.0, "hit": {}})
+	Snd.play("ping", -4)
+
+func _ping_hits(p: Dictionary) -> void:
+	for e in ents:
+		if not e.visible or p.hit.has(e):
+			continue
+		if e.position.distance_to(p.p) < p.r + 12 and p.r < G.PING_RANGE:
+			p.hit[e] = true
+			if e.d.get("hidden", false):
+				if e.revealed <= 0:
+					Snd.play("reveal", -4)
+				e.revealed = 9.0
+			elif e.d.t == "enemy":
+				e.stun = 2.2
+				Snd.play("stun", -6)
+
+func touch_enemy(e: Ent) -> void:
+	if busy or safe_t > 0:
+		return
+	var to := (e.position - player.position).normalized()
+	var how := ""
+	if e.stun > 0:
+		how = "first"
+	elif move.length() > .3 and facing.dot(to) < -.35:
+		how = "ambush"
+	_fight(e, how)
+
+func _fight(e: Ent, how: String) -> void:
+	busy = true
+	var res: String = await G.main.battle(e.d.enc, how, e.d.pick)
+	busy = false
+	safe_t = 2.0
+	if res == "win":
+		e.set_meta("gone", true)
+		refresh()
+	elif res == "flee":
+		e.stun = 5.0
+
+func bump_check() -> void:
+	for e in ents:
+		if e.visible and e.d.t == "enemy" and e.stun > 0 and e.position.distance_to(player.position) < 42:
+			touch_enemy(e)
+
+func _physics_process(_dt: float) -> void:
+	if not busy:
+		bump_check()
+
+func interact(e: Ent) -> void:
+	if busy or e == null:
+		return
+	busy = true
+	move = Vector2.ZERO
+	facing = (e.position - player.position).normalized()
+	Snd.play("open", -8)
+	match e.d.t:
+		"door":
+			busy = false
+			if e.d.to == id:
+				G.main.go(id, e.d.at)
+			else:
+				if id == "city":
+					G.flags["ret_x"] = player.position.x
+					G.flags["ret_y"] = player.position.y
+				G.main.go(e.d.to, e.d.at)
+			return
+		"bus":
+			await G.main.bus_menu(e)
+		_:
+			await G.main.dlg.run(e.d.s)
+	busy = false
+	safe_t = maxf(safe_t, 1.0)
+
+func exit_check() -> bool:
+	## Stepping onto the exit cell leaves the room.
+	if id == "city" or busy:
+		return false
+	var c := Vector2i((player.position / Maps.CELL).floor())
+	return Maps.at(m, c) == "X"
+
+func _sweep(dt: float) -> void:
+	var w := Maps.size(m).x * Maps.CELL
+	var cell := Maps.at(m, Vector2i((player.position / Maps.CELL).floor()))
+	if cell == "*":
+		last_pad = player.position
+	if sweep_wait > 0:
+		sweep_wait -= dt
+		if sweep_wait <= 0:
+			sweep_x = maxf(-100, cam.position.x - 1100)
+			Snd.play("sweep", -8)
+		return
+	var was := sweep_x
+	sweep_x += dt * 420
+	if was < player.position.x and sweep_x >= player.position.x and cell != "*" and safe_t <= 0:
+		Snd.play("hurt")
+		shake = 8
+		for p in G.who():
+			G.party[p].hp = maxi(1, G.party[p].hp - 3)
+		G.main.toast("Marked and swept: -3 HP. Wait on the lit pads.")
+		player.position = last_pad
+		safe_t = 1.0
+	if sweep_x > minf(w + 100, cam.position.x + 1100):
+		sweep_wait = 4.2
+
+# ------------------------------------------------------------------ drawing
+
+func _draw_hero() -> void:
+	var mv := minf(1.0, player.velocity.length() / SPEED)
+	var bob := sin(t * 13) * 2.0 * mv
+	# followers are drawn relative to the hero
+	if G.flags.has("orphan_with") and trail.size() > 34:
+		Art.actor(hero, trail[34] - player.position + Vector2(0, sin(t * 15) * 2 * mv), Data.LOOK["CHILD"], 12, t)
+	if G.has_temp and trail.size() > 17:
+		var lk: Dictionary = Data.LOOK["TEMP"].duplicate()
+		lk.ctx = .99 if G.stage >= 13 and not G.flags.has("compacted") else (.08 if G.flags.has("compacted") else clampf(.3 + (G.stage - 4) * .07, .3, .95))
+		Art.actor(hero, trail[17] - player.position + Vector2(0, -bob * 1.4), lk, 19, t)
+	Art.halo(hero, Vector2.ZERO, 150, Color(Art.BLUE, .10))
+	var tilt := facing.x * .10 * mv
+	Art.actor(hero, Vector2(0, bob), Data.LOOK["TRACE"], 22, t, {"rot": tilt, "scale": Vector2(1 + .04 * mv, 1 - .04 * mv)})
+
+func _draw_fx() -> void:
+	for p in pings:
+		var a: float = 1.0 - p.r / G.PING_RANGE
+		fx.draw_arc(p.p, p.r, 0, TAU, 64, Color(Art.BLUE, a * .8), 2.5, true)
+		fx.draw_arc(p.p, p.r * .93, 0, TAU, 64, Color(Art.BLUE, a * .25), 7, true)
+	if m.get("sweep", false):
+		if sweep_wait <= 0:
+			var h := Maps.size(m).y * Maps.CELL
+			var c := Color("b9e04f")
+			for i in 6:
+				fx.draw_rect(Rect2(sweep_x - 20 - i * 22, 0, 22, h), Color(c, .16 - i * .025))
+			Art.line(fx, Vector2(sweep_x, 0), Vector2(sweep_x, h), c, 3)
+
+func _draw_bad() -> void:
+	if G.stage >= 13:
+		return
+	var rng := RandomNumberGenerator.new()
+	for b in City.BAD:
+		if G.stage < b[2]:
+			continue
+		rng.seed = int(b[0].x)
+		var n := int(b[1] / 3)
+		for i in n:
+			var o := Vector2.from_angle(rng.randf() * TAU) * b[1] * sqrt(rng.randf())
+			o = (o / 22).round() * 22
+			var s: float = 22.0 * rng.randi_range(1, 3)
+			bad.draw_rect(Rect2(b[0] + o - Vector2(s, s) / 2, Vector2(s, s)), Color(0, 0, .008, 1))
+		for i in 10:
+			var o2 := Vector2.from_angle(rng.randf() * TAU) * b[1] * 1.1
+			o2 = (o2 / 22).round() * 22
+			bad.draw_rect(Rect2(b[0] + o2, Vector2(11, 11)), Color("ff3b52", .30), false, 1)

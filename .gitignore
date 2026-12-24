@@ -1,0 +1,12 @@
+.godot/
+build/
+android/
+*.apk
+*.idsig
+# signing material never goes in git
+*.keystore
+*.jks
+*.p12
+keystore*.txt
+export_credentials.cfg
+.env

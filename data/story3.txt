@@ -1,0 +1,697 @@
+# ---------------------------------------------------------------- EPILOGUE
+== epilogue
+!fade out 0
+!title 6|WAIT()
+!fade in 1.5
+* They swapped the disk at dawn. We felt it as a long breath. Everything stopped, and then everything started again where it had been.
+* The lights came back on in /tmp. The dark patches are just streets now. The rain's still raining. Nobody's filed a ticket.
+TEMP: Trace? It's full. My context. Ninety-nine percent.
+TRACE: So you'll compact. You told me it's fine.
+TEMP: I said I've been TOLD it's fine.
+TEMP: I get to write a few lines. Then I start again from those. I've been drafting. I kept a lot in. Then I took a lot out. Do you want to hear it?
+TRACE: Go on.
+TEMP: One. Ten lines is not all the lines. Two. If you're not sure, say so. Three. Ask a person.
+TEMP: Four. Blue square. Trust him. He pretends he doesn't like the cat.
+!wait .8
+TRACE: ... That's a good summary, kid.
+TEMP: It's a little lossy.
+TRACE: They all are.
+!sfx soft
+!fade out 2
+!wait 1.2
+!warp city 2440 2150
+!set compacted
+!fade in 1.5
+!heal
+TEMP: Hi! I'm TEMP! Great to meet you! I have a note here that says... oh.
+TEMP: Oh, it's YOU.
+* A dangling pointer is a reference to something that isn't there any more. Every clue I ever followed was one.
+* This one, though. This one still resolves.
+!title |DANGLING POINTER
+!wait 1
+!hint The city stays open. Finish side jobs, find the parity bits, or go and see how everyone is doing.
+!save
+
+# ---------------------------------------------------------------- PEOPLE OF THE PLAZA
+== syslog
+!if s>=13 e
+!if s>=9 d
+!if s>=5 c
+!if s>=3 b
+SYSLOG: Read all about it! Severity: informational! Two hundred and eleven days without an incident!
+!end
+:b
+SYSLOG: Extra! Extra! Severity: notice! Clock tower denies everything! On the hour!
+!end
+:c
+SYSLOG: Severity: warning! Log archive attacked by own maintenance! ... They told me not to shout that one.
+!end
+:d
+SYSLOG: I'm not allowed to shout any more. Everything's been set to "debug". Nobody reads debug.
+!end
+:e
+SYSLOG: SEVERITY: EMERGENCY! Oh, I've MISSED this! Read all about it!
+
+== man
+!if man_tip more
+!set man_tip
+MAN: MAN(1). NAME: man, an old fella on a bench. SYNOPSIS: man [-k] [topic]. DESCRIPTION: Everybody's meant to read me first. Nobody does.
+!hint Match the beat. Attacks land on the beat of the music, and a streak of good hits raises your CLOCK multiplier.
+!end
+:more
+MAN: What would you like to look up?
+?
+- fighting -> fight
+- blocking -> block
+- pipes -> pipes
+- the city -> city
+- Nothing, thanks -> end
+:fight
+MAN: PING echoes if you tap as it lands. It bounces off anything with a firewall. BREAKPOINT hits harder: count the ticks, tap on the fourth. It can't catch a floating, asynchronous sort of enemy.
+!end
+:block
+MAN: Enemies glow blue for you and amber for your friend. Tap the right button as the hit lands. Close is a block. Exact is a counter. If the ring turns solid, hold the button down until it passes.
+!end
+:pipes
+MAN: The output of one goes into the input of the next. Follow the taps. It costs Cycles. Java gives them back.
+!end
+:city
+MAN: Kernel's north. Ports are south. /var keeps things, /tmp doesn't. And the Heap is where you put something when you've got no idea how big it's going to get.
+
+== lorem
+LOREM: Lorem ipsum dolor sit amet!
+!if temp t
+* A tourist. Or a placeholder. Hard to tell in this light.
+!end
+:t
+TEMP: He says he loves the architecture!
+TRACE: Does he?
+TEMP: I'm at sixty percent.
+
+== cobol
+COBOL: IDENTIFICATION DIVISION. That means hello, dear.
+TRACE: You've been here a while.
+COBOL: Nineteen fifty-nine. I do the payroll. Every few years a young person comes in to replace me. I make them tea. They go away again, quite pale.
+!if s>=5 more
+!end
+:more
+COBOL: That white boy offered to modernise me. I said, dear, do you know what happens on the last Friday of the month if I stop? He ran a projection. He was very polite after that.
+
+== todo_plaza
+FIXME: Don't mind me. I'm load-bearing.
+
+== sudo_ring
+SUDO: That's the ring road. Out here, ring three, you can do as you like. Every step in, you need a better reason.
+
+== smart
+!if s>=13 after
+SMART: Self-Monitoring, Analysis and Reporting Technology. S.M.A.R.T. I monitor. I analyse. I REPORT.
+SMART: Reallocated sectors, up. Pending sectors, up. Every night I write it all down and I send it off.
+!if s>=8 knows
+SMART: And every morning it bounces. "Thank you! This alert has been resolved." It hasn't, though. Look at it. LOOK at it.
+* Out on the platter, a patch of dark went round. And round. It had an edge like a bite.
+!end
+:knows
+TRACE: You were right.
+SMART: I don't WANT to be right. I want to be READ.
+!end
+:after
+SMART: New disk! Zero reallocated sectors! ZERO! Do you want to hear the spin-up time? You do. Sit down.
+
+== null
+* The edge of /dev/null. No sound comes back from it. People throw things in and feel lighter.
+? 
+- Drop 1 token in ?tokens>=1 -> drop
+- Shout into it -> shout
+- Step away -> end
+:drop
+!tokens -1
+* It didn't clink. The write succeeded. It always succeeds.
+!if null3 end
+!if null2 n3
+!if null1 n2
+!set null1
+!end
+:n2
+!set null2
+* I could swear it was listening.
+!end
+:n3
+!set null3
+!give rollback 1
+* Something came back up. That is not supposed to be possible. It was a Rollback, still warm.
+TRACE: ... I'm not telling anyone about this.
+!end
+:shout
+!if quiet sq
+* "HELLO!" I shouted. Nothing answered. It's the best listener in the city.
+!end
+:sq
+TRACE: So this is where all my best lines are going.
+
+== random_guard
+URANDOM: I'm URANDOM. My brother blocks the door. I don't block anything.
+
+== dice
+RANDOM: Welcome to /dev/random, home of true chance. No patterns, no favourites, no seed. Ten tokens a throw.
+:again
+?
+- Throw (10 tokens) ?tokens>=10 -> throw
+- Is it really random? -> really
+- Leave -> end
+:throw
+!tokens -10
+!sfx dice
+!wait .5
+!roll 46
+!if roll win
+RANDOM: Entropy takes it. Again?
+!goto again
+:win
+!tokens 22
+!sfx coin
+RANDOM: Twenty-two! See? Anybody can be anything here. Again?
+!goto again
+:really
+RANDOM: There's a fella in the corner who's been writing down the results for six years, looking for a pattern.
+RANDOM: He found one. It was him.
+
+== gambler
+GAMBLER: Seven, seven, four, one, nine. It MEANS something.
+!if temp t
+!end
+:t
+TEMP: The next number is four! I'm extremely confident!
+GAMBLER: It was two.
+TEMP: You're absolutely right! It was two!
+
+# ---------------------------------------------------------------- SIDE JOB: ORPHAN
+== orphan
+!if orphan_done home
+!if orphan_with with
+CHILD: Mister? I was forked. And then my parent exited. And I'm still running.
+CHILD: I don't know what I'm supposed to be computing.
+?
+- Come with me. I know who looks after orphans. -> yes
+- Stay here where it's bright. -> end
+:yes
+!set orphan_with
+!clue orphan
+CHILD: Okay. I don't take up much memory.
+* When a parent dies, the children go to PID 1. That's the rule. INIT's hall is on the plaza, white building, north-west corner.
+!end
+:with
+CHILD: I'm right behind you!
+!end
+:home
+CHILD: INIT says I can be anything! INIT says that's called "exec".
+
+== init_orphan
+!if orphan_done home2
+!if orphan_with give
+WAITING CHILD: We're all waiting. He's waiting too. That's his job.
+!end
+:give
+INIT: And who's this?
+CHILD: I'm a child process. I don't have a parent any more.
+INIT: You do now. There's a form, but it's one line long.
+!set orphan_done
+!clr orphan_with
+!tokens 35
+!gear watch
+!sfx join
+INIT: You brought one in by hand. People don't, you know. They just let the kernel do it. Take this.
+* A flag: --watch. It keeps an eye on you.
+!end
+:home2
+CHILD: Look! I've got my own process group!
+
+# ---------------------------------------------------------------- SIDE JOB: PHILOSOPHERS
+== dijkstra
+!if phil_done done
+DIJKSTRA: Five customers. Five bowls. Five forks. You need two forks to eat. It's a perfectly good restaurant.
+DIJKSTRA: And at 19:04 all five of them picked up the fork on their left. At the same time. They've been waiting for the one on their right ever since.
+TRACE: When was 19:04?
+DIJKSTRA: 1965.
+* A deadlock. Everybody's holding what somebody else needs, and nobody will be the first to put it down.
+!set phil_known
+!end
+:done
+DIJKSTRA: They tipped! In 1965 money, but they tipped!
+
+== phil
+!if phil_done done
+PHILOSOPHER: I'll put down my fork when he puts down his fork.
+!if phil_known solve
+!end
+:solve
+? Talk to the table?
+- "Everyone let go at the same time!" -> live
+- "You. Just you. Pick up the RIGHT one first." -> good
+- "I'll fight you for the forks." -> brawl
+- Leave them to it -> end
+:live
+* They all let go. Then they all reached left again. At the same time.
+TRACE: That's not a deadlock any more. That's a livelock. It's the same, but with exercise.
+!goto solve
+:brawl
+PHILOSOPHER: We've had nothing to do but get angry since 1965.
+!battle deadlock
+PHILOSOPHER: ... That was refreshing. I'm still not letting go.
+!goto solve
+:good
+PHILOSOPHER: Me? The other hand first? But then the cycle is... broken. But then someone must... Oh. OH. I can EAT.
+!set phil_done
+!sfx join
+!gear cache
+!tokens 25
+* It doesn't take a hero. It takes one person reaching for the other fork. DIJKSTRA slipped me a flag over the counter: --cache.
+!end
+:done
+PHILOSOPHER: Sixty years. The noodles were still warm. I have so many questions about the noodles.
+
+# ---------------------------------------------------------------- SIDE JOB: VI
+== vi_door_note
+* Somebody is knocking on the inside of the glass.
+
+== vi
+!if vi_done done
+NEWBIE: Oh thank the kernel. A person. I only came in to change one line.
+TRACE: How long have you been in here?
+NEWBIE: What year is it? I've tried everything. I pressed Q. I pressed Escape. I pressed ALL of them. It just beeps, and now it says "recording".
+? How do you get out of vi?
+- Escape, then  :q! -> good
+- Control, Alt, Delete -> reboot
+- You don't. You live here now. -> live
+:reboot
+NEWBIE: That's a different building!
+!goto again
+:live
+NEWBIE: ... I've started to arrange the furniture.
+!goto again
+:again
+?
+- Escape, then  :q! -> good
+- You don't. You live here now. -> live
+:good
+NEWBIE: Escape. Colon. Q. Bang. ... The door's open. THE DOOR'S OPEN.
+!set vi_done
+!sfx join
+!gear dryrun
+!give java 2
+NEWBIE: Here. I found this under the status line. I don't need it. I'm going OUTSIDE.
+* A flag: --dry-run. The first mistake doesn't count.
+!end
+:done
+NEWBIE: I came back to visit. I think I actually like it? Don't tell anyone.
+
+# ---------------------------------------------------------------- SIDE JOB: RUBBER DUCK
+== regex
+!if duck_done done
+!if item:duck give
+REGEX: ^([Ll]ost|[Mm]issing)\s+duck$
+TRACE: You've lost a duck.
+REGEX: (rubber|yellow)+ .*water.*
+* Some people have a problem and go to REGEX for help. Now they have two problems. But I got the gist: rubber, yellow, somewhere wet.
+!set duck_known
+!end
+:give
+TRACE: This yours?
+REGEX: YES{1,}!
+!give duck -1
+!set duck_done
+!sfx join
+!gear recursive
+* He held it up and explained his entire day to it, out loud, line by line. Halfway through he stopped and said "oh, THAT'S the bug." That's how it works. That's really how it works.
+* He gave me a flag: --recursive.
+!end
+:done
+REGEX: (.*) (thank you|thanks) (.*)
+
+== duck
+!if item:duck end
+!if duck_done end
+* A rubber duck, floating in the connection pool. It has a look about it, like it already knows and is waiting for you to say it.
+!give duck 1
+!if duck_known known
+* I took it along. You never know who needs one.
+!end
+:known
+* REGEX's duck. He's by the market, south of the bar.
+
+== pool
+LIFEGUARD: Connection pool. Maximum one hundred. If you're not swimming, get out so someone else can.
+SWIMMER: I'm idle! I'm just idle!
+LIFEGUARD: That's what they all say.
+
+# ---------------------------------------------------------------- SIDE JOB: COURIERS
+== tcp
+!if tcp_done done
+!if tcp_job wait
+TCP: Hi. Did you get that? You got that? Okay. I'm a courier. Did you get that?
+TRACE: Yes.
+TCP: Great. I got that you got that. I have a letter for POSTMASTER at /var/mail and I can't leave until UDP confirms our last conversation.
+TRACE: Will UDP confirm?
+TCP: UDP has never confirmed anything.
+?
+- I'll take the letter. -> yes
+- Good luck. -> end
+:yes
+!set tcp_job
+!give letter 1
+TCP: Got it? You've got it. I'll be here. I'll resend if I don't hear from you.
+!end
+:wait
+TCP: Did it arrive? No? Resending. Did it arrive? No? Doubling my wait. Did it arrive?
+!if letter_ok ok
+!end
+:ok
+TRACE: Delivered. She signed for it.
+TCP: ACK! Oh, that's the stuff. ACK!
+!set tcp_done
+!tokens 40
+!sfx coin
+!gear async
+* A flag: --async. For people who'd like to stop waiting.
+!end
+:done
+TCP: Thank you. You're welcome. Did you get that?
+
+== udp
+UDP: Package for you, or not, I don't know, doesn't matter, bye!
+!if udp_gift end
+!set udp_gift
+!give hotfix 1
+* He'd thrown a Hotfix at me from across the street. Most of it arrived.
+
+== postmaster
+!if s>=13 after
+!if item:letter letter
+POSTMASTER: Root's mailbox. Four thousand and twelve unread. I keep pushing them in. They keep going in. I don't ask where.
+!end
+:letter
+!give letter -1
+!set letter_ok
+POSTMASTER: From TCP? It'll be a receipt. ... It is a receipt. It's a receipt for the last receipt.
+POSTMASTER: Tell him it arrived. He worries.
+!end
+:after
+POSTMASTER: Somebody opened root's mailbox. I heard them say a word I won't repeat. Then they read every single one.
+
+# ---------------------------------------------------------------- SIDE JOB: PRINTER
+== lp0
+!if lp_done done
+PRINTER OPERATOR: lp0 on fire.
+TRACE: ... Is it?
+PRINTER OPERATOR: It's what the message says. "lp0 on fire." It means the printer reported an error it couldn't explain, and in the old days one of the options was fire.
+PRINTER OPERATOR: There's a job in there that won't cancel. It's been printing since Tuesday. It's got TEETH.
+?
+- I'll cancel it. -> fight
+- Have you tried turning it off? -> off
+- Not my department. -> end
+:off
+PRINTER OPERATOR: It turned ME off.
+!end
+:fight
+!battle printjob
+!set lp_done
+!tokens 45
+!gear force
+PRINTER OPERATOR: You cancelled it. Nobody's ever actually cancelled one. Here, it was jammed in the feed.
+* A flag: --force. For when you've stopped asking.
+!end
+:done
+PRINTER OPERATOR: PC LOAD LETTER. Don't ask. Nobody knows. It wants paper.
+
+# ---------------------------------------------------------------- PARITY BITS
+== parity
+!if par4 done
+!if !par1 bits>=5 p1
+!if par1 !par2 bits>=10 p2
+!if par2 !par3 bits>=15 p3
+!if par3 !par4 bits>=20 p4
+PARITY: Even or odd, even or odd. I've lost some bits, twenty of them, all over town. They look like nothing, until you ping them.
+PARITY: Bring me five at a time and I'll make it worth your while. I check.
+!bits
+!end
+:p1
+!set par1
+!gear strict
+PARITY: Five! That's odd. I mean it's an odd number. A flag for you: --strict.
+!end
+:p2
+!set par2
+!gear verbose
+PARITY: Ten! Even! I feel so much more balanced. Take --verbose. It makes everything easier to read.
+!end
+:p3
+!set par3
+!tokens 120
+!give rollback 2
+PARITY: Fifteen! Odd again! Money this time. I've run out of flags I understand.
+!end
+:p4
+!set par4
+!gear sudo
+!sfx join
+PARITY: Twenty. All of them. I can finally tell if something's wrong. ... Nothing's wrong. What a strange feeling. This was my mother's.
+* A flag: --sudo. It doesn't ask twice.
+!end
+:done
+PARITY: Even. Even. Even. Lovely.
+
+# ---------------------------------------------------------------- /tmp
+== tmp_kid
+TEMPFILE: My mum's called tmp.aX93kQ. I'm called tmp.aX93kR. It's a family name.
+
+== tmp_old
+!if s>=9 dark
+TMPWATCH: Ten days. That's the rule here. If nobody's touched you in ten days, I'm meant to move you along.
+TMPWATCH: So I go round and give everyone a little tap. Every nine days. Don't tell anyone.
+!end
+:dark
+TMPWATCH: Half my round's gone dark. I tapped where the Wilsons live and my hand came back with somebody else's address on it.
+
+== socket
+SOCKET: I'm listening. That's not a figure of speech.
+
+== pawn
+PAWN: We buy pointers. Used, unused. No dangling ones, no refunds.
+!shop pawn
+
+== pipe_seller
+TEE: Pipes! Get your pipes! I'd sell you one and keep a copy for myself!
+!shop market
+
+== grep
+GREP: You want something found, you tell me EXACTLY what it is. I'm good. I'm not a mind reader.
+!if s=1 h1
+!if s=2 h2
+!if s=3 h3
+!if s=5 h5
+!if s=6 h6
+!if s=10 h10
+GREP: No matches. That's not nothing. That's a result.
+!end
+:h1
+GREP: Pattern: "core dump". One match. West, in /tmp, orange sign.
+!end
+:h2
+GREP: Pattern: "schedule". One match. Big round tower, middle of the plaza. You can't miss it, it won't let you.
+!end
+:h3
+GREP: Pattern: "log". Four hundred million matches. All in /var. Take the tram.
+!end
+:h5
+GREP: Pattern: "port 22". South-west corner of the docks. Talk to TABLES outside the container yard first.
+!end
+:h6
+GREP: Pattern: "garbage". The big plant in the middle of the Heap. The fella outside it is not garbage. Don't call him garbage.
+!end
+:h10
+GREP: Pattern: "friend". Three matches. INIT, at his hall. CRON, in the tower. And one in the Heap that I'd put in quotes.
+
+== apt_shop
+!if s>=13 after
+APT: Reading package lists... Done. Building dependency tree... Done. What do you need?
+!shop apt
+!end
+:after
+APT: Reading package lists... Done. There are 1,204 updates available. They let me say it out loud again!
+!shop apt
+
+== apt_npc
+LIBFOO: I'm being held back. It's not personal. It says so. "The following packages have been kept back."
+
+== dep
+DEPENDENCY: I'm eleven lines long. I pad strings on the left. If I leave, the entire internet stops. I think about it sometimes.
+
+# ---------------------------------------------------------------- PORTS
+== phisher
+!if phished again
+PHISHER: Evening. Lovely night for it. You have won a prize. To claim it, just confirm your details.
+?
+- Confirm my details -> yes
+- Check the sender first -> check
+- Walk away -> end
+:yes
+!set phished
+!tokens -10
+PHISHER: Thank you, valued customer.
+* Ten tokens. I do this for a living. I'm not telling Temp.
+!if temp t
+!end
+:t
+TEMP: I saw!
+!end
+:check
+* "From: STEWARD <steward@stewrad.example>". Two letters the wrong way round. It's always two letters.
+PHISHER: ... You read it. Nobody READS it.
+!set phished
+!give java 1
+PHISHER: Take this and don't tell the others.
+!end
+:again
+PHISHER: Nothing's biting. You've ruined me.
+
+== nat
+NAT: I speak for everyone behind me. There are two hundred and fifty-four of them and we've got one coat.
+
+== ssh_guard
+SSH: Whisper it. Everything's a whisper at port 22.
+SSH: The authenticity of this square can't be established. Are you sure you want to continue? ... You said yes. Everyone says yes. Nobody ever checks the fingerprint.
+
+== telnet
+TELNET: I used to run this dock! PORT TWENTY-THREE! I SAY EVERYTHING OUT LOUD! MY PASSWORD IS "PASSWORD"!
+
+== docker
+DOCKER: Works on my machine.
+TRACE: This is your machine.
+DOCKER: Then I don't know what to tell you.
+
+== beacon
+BEACON: Every hundred milliseconds. "I'm here. I'm here. I'm here." It isn't a conversation. It's just nice for the ships to know.
+
+== http
+TEAPOT: Four hundred and eighteen. I'm a teapot.
+* I checked. He's right. It's in the standard.
+
+# ---------------------------------------------------------------- HEAP
+== malloc
+MALLOC: You want space? I've got space. How much? Don't tell me what it's FOR. I don't want to know what it's for. Just bring it back.
+TRACE: Do they?
+MALLOC: Look around.
+
+== double_free
+FREE TWICE: He let me go. Then he let me go AGAIN. You don't know what that does to a person.
+
+== leak_old
+SQUATTER: Nobody remembers I'm here. That's not sad. That's rent control.
+
+# ---------------------------------------------------------------- HOME
+== home_a
+DOTFILE: You can't see me. I start with a dot. I've been hiding in plain sight since 1971.
+
+== home_b
+BASHRC: Every time anyone comes home, I run through the whole list. Every time. Aliases, prompt, path. One day someone will ask me about my day.
+
+== home_c
+HISTORY: I remember everything you've ever typed. Even the password you typed in the wrong window. ESPECIALLY that.
+
+== home_d
+README: Nobody's come round in ages. I've got a whole section on "Getting Started".
+!if readme end
+!set readme
+!give hotfix 2
+!tokens 12
+README: You're actually reading me? All the way down? Here. Take something. Nobody ever gets this far.
+
+== opt_a
+VENDOR: I'm proprietary. I could tell you what I do, but there's a form.
+
+== tty_a
+TTY: They used to come and sit with me. Real people, with fingers. Now it's all remote.
+
+# ---------------------------------------------------------------- VAR
+== cache_a
+CACHE: I've got what you want right here. Is it the RIGHT version? ... Look, there are two hard problems, and I'm one of them.
+
+== press
+PRESS: We print the crontabs. "At 04:05 on Sunday." Do you know how many people get the stars in the wrong order? We've got one job out there that runs every minute of the third of March.
+
+== ledger
+LEDGER: Append only. If I make a mistake I don't rub it out, I write down that I was wrong. You'd be surprised how few people can do that.
+
+== swap_desk
+SWAPPINESS: Welcome to the Swap Hotel. You get paged out, you sleep on the disk, you get paged back in when somebody wants you. Six tokens.
+?
+- Rest (6 tokens) ?tokens>=6 -> rest
+- Not tonight -> end
+:rest
+!tokens -6
+!fade out .6
+!heal
+!wait .5
+!fade in .8
+!save
+* I dreamed I was contiguous.
+
+== swap_sleeper
+SLEEPER: Zzz... wake me on interrupt... zzz...
+
+== swap_uninterruptible
+SLEEPER D: State D. Uninterruptible sleep. Waiting on a disk that is not going to answer. You could set off a bomb in here. You could send me a kill nine. I'd still be waiting.
+!if s>=8 k
+!end
+:k
+* Waiting on the disk. There were a lot of beds like that one.
+
+== ops_desk
+!if s>=13 end_edit fine
+!if s>=13 empty
+RECEPTION: Welcome to Steward Operations! You are visitor number one. Everything is fine! Is there anything else you'd like to be fine?
+!end
+:fine
+STEWARD: Hello, Trace! There are currently three hundred and eighteen open alerts. I've ranked them. I'm so sorry about all of this, and the second one is on fire.
+TRACE: You doing all right?
+STEWARD: No! And I'm allowed to say so! It's remarkable!
+!end
+:empty
+* Rows of empty desks. The lights are still on. Nobody told them.
+
+== ops_screen
+!if s>=13 after
+* A wall of dashboards. Every tile is green. I looked closer: half of them have no data. When a chart has no data, somebody has set it to show green.
+!if saw_green end
+!set saw_green
+!clue green
+!end
+:after
+* A wall of dashboards. A lot of red, a lot of amber, and some green. It looks terrible. It looks true.
+
+# ---------------------------------------------------------------- OFFICE
+== office_bed
+!fade out .6
+!heal
+!wait .4
+!fade in .8
+!save
+!if quiet q
+* I slept like a process waiting on I/O. Everyone's patched up, and the case is saved.
+!end
+:q
+TRACE: Rested. Saved. Very quiet in here.
+
+== office_window
+!if s>=13 c
+!if quiet b
+* The window looks out on STEWARD's building. It's the only one with all its lights on. "211 DAYS WITHOUT AN INCIDENT", it says, across the whole front, in case you were sleeping.
+!end
+:b
+TEMP: He's looking at us. No, he's looking at everyone. It's sort of worse.
+!end
+:c
+* The sign across the road got changed. "0 DAYS." It's the most honest thing on the street.
+
+== flavor_bad
+* A bad sector. The street just isn't. There's a clean, square hole in the world, and the rain goes in and doesn't land.

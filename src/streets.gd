@@ -1,0 +1,160 @@
+class_name Streets
+extends Node2D
+## Road surfaces, kerbs, markings, crossings, the plaza, piers, the disk and /dev/null. Drawn once.
+
+static func trees() -> Array:
+	return [Vector2(2560, 1640), Vector2(2480, 1800), Vector2(2470, 2190), Vector2(2570, 2250), Vector2(3060, 1640), Vector2(3150, 1980), Vector2(3130, 2130), Vector2(3040, 2280),
+		Vector2(4120, 1660), Vector2(4580, 1660), Vector2(3960, 1660), Vector2(4740, 1660),
+		Vector2(1290, 470), Vector2(1450, 470), Vector2(1620, 470), Vector2(1790, 470), Vector2(1880, 540), Vector2(1880, 660),
+		Vector2(460, 300), Vector2(700, 480), Vector2(960, 300), Vector2(1220, 860), Vector2(1700, 860), Vector2(1960, 860), Vector2(450, 960), Vector2(720, 990)]
+
+static func stalls() -> Array:  # market south of the bar: [where, colour]
+	return [[Vector2(980, 2235), City.ORANGE], [Vector2(1320, 2210), City.ROSE], [Vector2(1520, 2230), City.GOLD], [Vector2(1100, 2255), City.TEAL]]
+
+func _draw() -> void:
+	var asphalt := Color(.028, .036, .058)
+	# plaza first, streets over it
+	var pc := Vector2(2800, 1950)
+	draw_circle(pc, 405, Color(.036, .046, .072))
+	for r in [404, 380, 250, 170]:
+		draw_arc(pc, r, 0, TAU, 96, Color(City.CYAN, .22 if r != 380 else .08), 2, true)
+	for i in 24:
+		var a := TAU * i / 24
+		draw_line(pc + Vector2.from_angle(a) * 250, pc + Vector2.from_angle(a) * 380, Color(City.CYAN, .07), 2)
+	Art.halo(self, pc, 480, Color(City.CYAN, .07))
+	draw_circle(Vector2(2800, 640), 550, Color(.032, .042, .068))
+	for r in [540, 420, 300]:
+		draw_arc(Vector2(2800, 640), r, 0, TAU, 96, Color(City.ICE, .10), 2, true)
+	for rd in City.roads():
+		draw_polyline(rd[0], Color(.05, .064, .098), rd[1] + 26)
+	for rd in City.roads():
+		draw_polyline(rd[0], asphalt, rd[1])
+	for rd in City.roads():
+		_road(rd)
+	# market square
+	draw_rect(Rect2(860, 2125, 760, 200), Color(.040, .034, .050))
+	for x in range(860, 1620, 40):
+		draw_line(Vector2(x, 2125), Vector2(x, 2325), Color(City.ROSE, .05), 1)
+	for y in range(2125, 2326, 40):
+		draw_line(Vector2(860, y), Vector2(1620, y), Color(City.ROSE, .05), 1)
+	# forecourt of the archive
+	draw_rect(Rect2(4060, 1600, 580, 60), Color(City.GREEN, .04))
+	# connection pool
+	draw_rect(Rect2(1310, 500, 520, 190), City.CYAN, false, 3)
+	draw_rect(Rect2(1296, 486, 548, 218), Color(City.CYAN, .18), false, 8)
+	for i in range(1, 5):
+		draw_line(Vector2(1310, 500 + i * 38), Vector2(1830, 500 + i * 38), Color(1, 1, 1, .10), 2)
+	Art.text(self, G.disp, Vector2(1570, 488), "CONNECTION POOL  /  max 100", 18, Color(City.CYAN, .85), 1)
+	# docks
+	draw_rect(Rect2(2230, 3395, 3190, 330), Color(.040, .044, .058))
+	for x in range(2260, 5420, 80):
+		draw_line(Vector2(x, 3395), Vector2(x, 3725), Color(1, .7, .4, .035), 2)
+	for x in range(2230, 5420, 44):
+		draw_line(Vector2(x, 3712), Vector2(x + 22, 3724), Color(City.GOLD, .4), 4)
+	for p in [[2600, "22"], [3500, "80"], [4400, "443"]]:
+		draw_rect(Rect2(p[0], 3725, 160, 405), Color(.044, .048, .062))
+		draw_rect(Rect2(p[0], 3725, 160, 405), Color(City.ORANGE, .35), false, 2)
+		for y in range(3750, 4130, 26):
+			draw_line(Vector2(p[0], y), Vector2(p[0] + 160, y), Color(0, 0, 0, .35), 2)
+		Art.text(self, G.disp, Vector2(p[0] + 80, 3850), p[1], 60, Color(City.ORANGE, .28), 1)
+	_ship(Vector2(2420, 3960), .0, City.TEAL)
+	_ship(Vector2(2930, 3930), .0, City.ORANGE)
+	_ship(Vector2(4080, 3950), .0, City.BLUE)
+	_ship(Vector2(4900, 3990), .0, City.ROSE)
+	# /dev/sda: the platter's recess (the platter itself turns, see Decor)
+	draw_circle(Vector2(4910, 600), 296, Color(.03, .035, .055))
+	draw_arc(Vector2(4910, 600), 296, 0, TAU, 80, Color(City.MAG, .4), 3, true)
+	for i in 36:
+		var a := TAU * i / 36
+		draw_line(Vector2(4910, 600) + Vector2.from_angle(a) * 276, Vector2(4910, 600) + Vector2.from_angle(a) * 290, Color(City.MAG, .3), 2)
+	Art.text(self, G.disp, Vector2(4910, 926), "/dev/sda", 24, Color(City.MAG, .8), 1)
+	for i in 14:
+		draw_circle(Vector2(4270, 880), 112 - i * 6, Color(.02 - i * .0015, .02 - i * .0015, .035 - i * .0025))
+	draw_arc(Vector2(4270, 880), 104, 0, TAU, 50, Color(.6, .6, .8, .35), 2, true)
+	Art.text(self, G.disp, Vector2(4270, 1010), "/dev/null", 20, Color(.7, .7, .9, .6), 1)
+	# leaks pooling in the heap
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for i in 16:
+		var p := Vector2(rng.randf_range(300, 2050), rng.randf_range(2960, 4240))
+		draw_set_transform(p, rng.randf() * 3, Vector2(1, rng.randf_range(.4, .8)))
+		draw_circle(Vector2.ZERO, rng.randf_range(24, 58), Color(City.VIOLET, .12))
+		draw_circle(Vector2(12, 6), rng.randf_range(14, 30), Color(City.ACID, .08))
+		draw_set_transform(Vector2.ZERO)
+	# the alley, close up
+	draw_rect(Rect2(362, 1580, 166, 520), Color(.030, .030, .048))
+	for y in range(1600, 2100, 34):
+		draw_line(Vector2(362, y), Vector2(528, y + 6), Color(1, 1, 1, .02), 1)
+	for q in [[385, 1840, 26], [505, 1990, 34], [430, 1760, 40]]:
+		draw_set_transform(Vector2(q[0], q[1]), 0, Vector2(1, .5))
+		draw_circle(Vector2.ZERO, q[2], Color(City.ROSE, .10))
+		draw_circle(Vector2(4, 4), q[2] * .6, Color(City.BLUE, .10))
+		draw_set_transform(Vector2.ZERO)
+	for y in [1610, 1690]:
+		for x in range(366, 526, 18):
+			draw_line(Vector2(x, y), Vector2(x + 9, y), Color("ffe27a", .55), 3)
+	draw_rect(City.BOUNDS, Color(.5, .6, .9, .25), false, 3)
+	for tr in trees():
+		draw_set_transform(tr)
+		Decor.tree(self, 34, City.district(tr)[2])
+		draw_set_transform(Vector2.ZERO)
+	for s in stalls():
+		var o: Vector2 = s[0]
+		var c: Color = s[1]
+		Art.halo(self, o, 110, Color(c, .18))
+		draw_rect(Rect2(o + Vector2(-44, -22), Vector2(88, 40)), Color(.05, .05, .08))
+		for i in 6:
+			draw_rect(Rect2(o + Vector2(-44 + i * 88 / 6.0, -26), Vector2(88 / 6.0, 20)), Color(c, .75 if i % 2 else .25))
+		for i in 5:
+			draw_circle(o + Vector2(-34 + i * 17, 6), 4.5, Color(c.lerp(Color.WHITE, .3), .8))
+		draw_rect(Rect2(o + Vector2(-44, -26), Vector2(88, 44)), Color(c, .7), false, 1.5)
+
+func _road(rd: Array) -> void:
+	var p: PackedVector2Array = rd[0]
+	var w: float = rd[1]
+	var tint: Color = City.district(p[p.size() / 2])[2]
+	for i in p.size() - 1:
+		var a := p[i]
+		var b := p[i + 1]
+		var d := (b - a).normalized()
+		var n := d.orthogonal()
+		var l := a.distance_to(b)
+		for s in [-1, 1]:
+			draw_line(a + n * s * (w / 2 - 2), b + n * s * (w / 2 - 2), Color(tint, .20), 2)
+			draw_line(a + n * s * (w / 2 + 11), b + n * s * (w / 2 + 11), Color(tint, .06), 1)
+		if rd[2].contains("BUS"):
+			# tram rails: the system bus, eight parallel lines
+			for k in 8:
+				draw_line(a + n * (k - 3.5) * 9, b + n * (k - 3.5) * 9, Color(City.CYAN, .16), 2)
+			var x := 20.0
+			while x < l:
+				draw_line(a + d * x - n * 38, a + d * x + n * 38, Color(1, 1, 1, .03), 5)
+				x += 26
+		else:
+			var x := 10.0
+			while x < l - 20:
+				draw_line(a + d * x, a + d * (x + 20), Color(1, 1, 1, .11), 2.5)
+				x += 48
+		if rd[2] != "" and l > 300 and rd[2] != "RING ROAD":
+			var x := 330.0
+			while x < l - 100:
+				draw_set_transform(a + d * x, d.angle() if absf(d.x) > absf(d.y) else 0.0)
+				Art.text(self, G.disp, Vector2(0, w * .32), rd[2], int(minf(30, w * .26)), Color(tint, .30), 1)
+				draw_set_transform(Vector2.ZERO)
+				x += 1000
+
+func _ship(p: Vector2, rot: float, c: Color) -> void:
+	draw_set_transform(p, rot)
+	var hull := PackedVector2Array([Vector2(-52, -120), Vector2(0, -165), Vector2(52, -120), Vector2(56, 120), Vector2(40, 140), Vector2(-40, 140), Vector2(-56, 120)])
+	Art.halo(self, Vector2.ZERO, 210, Color(c, .10))
+	draw_colored_polygon(hull, Color(.045, .055, .08))
+	Art.neon(self, Art.closed(hull), c, 2, .8)
+	var pal := [City.ORANGE, City.TEAL, City.BLUE, City.ROSE, City.GOLD]
+	for y in 5:
+		for x in 3:
+			var q: Color = pal[(x * 3 + y * 2) % 5]
+			draw_rect(Rect2(-42 + x * 29, -100 + y * 34, 26, 30), Color(q.r * .25, q.g * .25, q.b * .25))
+			draw_rect(Rect2(-42 + x * 29, -100 + y * 34, 26, 30), Color(q, .55), false, 1.5)
+	draw_rect(Rect2(-34, 84, 68, 34), Color(.09, .1, .14))
+	draw_rect(Rect2(-28, 90, 56, 8), Color(1, .9, .6, .7))
+	draw_set_transform(Vector2.ZERO)
