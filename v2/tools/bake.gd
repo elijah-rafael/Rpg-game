@@ -1052,7 +1052,7 @@ func _named() -> Array:
 				fp.append(c - al * v.x * signf(al.cross(n)) - n * v.y * (-1.0 if q[9] == "U" else 1.0))
 		if Geometry2D.is_polygon_clockwise(fp):
 			fp.reverse()
-		named_.append({"id": q[0], "name": q[1], "lot": lot, "fp": fp, "z": float(q[7]), "c": q[8], "door": f - n * 6, "n": -n, "s": q[9], "sign": -n * dp * .2 if q[9] == "U" else Vector2.ZERO})
+		named_.append({"id": q[0], "name": q[1], "lot": lot, "fp": fp, "z": float(q[7]), "c": q[8], "door": f - n * 6, "n": -n, "s": q[9]})
 	return named_
 
 ## How much of p lies in any of these.
@@ -1173,7 +1173,7 @@ func _blocks() -> void:
 		if got < a * .97 and not zone:
 			print("  ! ", q.id, " does not fit: ", int(100 * got / a), "%")
 		free = minus_all(free, q.lot)
-		var b := {"fp": q.fp, "z": q.z, "c": q.c, "name": q.name, "id": q.id, "s": q.s, "sign": q.sign}
+		var b := {"fp": q.fp, "z": q.z, "c": q.c, "name": q.name, "id": q.id, "s": q.s}
 		_building(q.fp, q.z, q.c, b)
 		doors[q.id] = [q.door, q.n]
 	if OS.has_environment("FIT"):
@@ -1556,7 +1556,68 @@ func _building(fp: PackedVector2Array, z: float, c: Color, ex := {}) -> void:
 	ch.b.append(i)
 	var bb := box(fp)
 	buildings.append({"at": at, "hull": Geometry2D.convex_hull(fp), "high": high, "z": z, "c": c, "name": ex.get("name", ""), "s": ex.get("s", ""), "w": bb.size.x, "h": bb.size.y,
-		"v": g.v, "uv": g.uv, "col": g.col, "fp": fp, "far": far, "id": ex.get("id", ""), "sign": ex.get("sign", Vector2.ZERO)})
+		"v": g.v, "uv": g.uv, "col": g.col, "fp": fp, "far": far, "id": ex.get("id", "")})
+
+## Where the name goes on a roof, how big and in how many lines: as big as fits inside the walls, clear of the monorail,
+## and all of it on the screen when you stand at the door. [from the middle, size, lines]
+func _sign(b: Dictionary) -> Array:
+	var bb := box(b.fp)
+	var k: float = 1 + b.z * (1.22 if b.z > 125 else 1.0) * .00105
+	var words: PackedStringArray = b.name.split(" ")
+	var ways := [[b.name]]
+	for i in range(1, words.size()):
+		ways.append([" ".join(words.slice(0, i)), " ".join(words.slice(i))])
+		for j in range(i + 1, words.size()):
+			ways.append([" ".join(words.slice(0, i)), " ".join(words.slice(i, j)), " ".join(words.slice(j))])
+	var door: Vector2 = doors[b.id][0] + doors[b.id][1] * 70
+	# a hut may have a board a little wider than its roof
+	var over := Vector2.ZERO
+	for strict in [2, 1, 0]:
+		if strict == 0:
+			over = Vector2(17, 0)
+		for size in range(38, 11, -2):
+			if size < [12, 14, 18][strict]:
+				break
+			var best := []
+			var bd := INF
+			for l in ways:
+				var r := RoofSign.room(l, size) / 2 - over
+				if r.x * 2 > bb.size.x or r.y * 2 > bb.size.y:
+					continue
+				for x in range(int(bb.position.x + r.x), int(bb.end.x - r.x) + 1, 12):
+					for y in range(int(bb.position.y + r.y), int(bb.end.y - r.y) + 1, 12):
+						var p := Vector2(x, y)
+						var d: float = p.distance_to(bb.get_center()) + l.size() * 8
+						if d >= bd or not _on_roof(p, r + Vector2(3, 3), b.fp):
+							continue
+						if strict > 0 and (absf(p.x - door.x) + r.x) * k > 335 and b.id != "kernel":
+							continue
+						if strict > 1 and _by_rail(p, r + Vector2(46, 46)):
+							continue
+						bd = d
+						best = [p - b.at, size, l]
+			if not best.is_empty():
+				if size < 18:
+					print("  ! small name on the roof: ", b.name, " ", size)
+				return best
+	print("  ! no room on the roof for ", b.name)
+	return [Vector2.ZERO, 14, [b.name]]
+
+func _on_roof(p: Vector2, r: Vector2, fp: PackedVector2Array) -> bool:
+	for x in [-1.0, 0.0, 1.0]:
+		for y in [-1.0, 0.0, 1.0]:
+			if not Geometry2D.is_point_in_polygon(p + r * Vector2(x, y), fp):
+				return false
+	return true
+
+func _by_rail(p: Vector2, r: Vector2) -> bool:
+	var q := Rect2(p - r, r * 2)
+	for i in rail.size() - 1:
+		if q.grow(120).has_point(rail[i]):
+			for j in 5:
+				if q.has_point(rail[i].lerp(rail[i + 1], j / 4.0)):
+					return true
+	return false
 
 ## Returns how high it reaches.
 func _shape(g: Build, p: PackedVector2Array, z: float, c: Color, i: int, ex: Dictionary) -> float:
@@ -2017,7 +2078,7 @@ func _save() -> void:
 	var out := {"rows": ra, "rown": rn, "solids": solids, "grid": solid_grid, "doors": doors, "bad": bad, "rail": rail, "stops": stops, "alleys": alleys.map(func(a): return mid(a)).filter(func(p): return City.BOUNDS.grow(-40).has_point(p) and not _solid_near(p, 17)),
 		"roads": ids.map(func(k): return [k, roads[k][0], roads[k][1], D.sector(roads[k][0][roads[k][0].size() / 2])]), "land": land, "trees": trees,
 		"names": names, "hazards": hazards, "late": late, "walks": walks, "loaf": loaf, "fires": fires, "life": [D.LIFE, D.PLACES], "outer": D.outer_roads(), "motorways": D.motorways(), "tunnels": D.TUNNELS, "sectors": D.sectors()}
-	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "sign": b.sign, "fp": b.fp})
+	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "sign": _sign(b) if b.name != "" else [], "fp": b.fp})
 	out.map = buildings.filter(func(b): return not b.far).map(func(b): return [b.fp, b.c, b.name != ""])
 	out.zones = D.ZONES.filter(func(z): return z[0] in ["park", "lake", "pool", "blank"]).map(func(z): return [z[0], poly_of(z[1])])
 	var keys := []

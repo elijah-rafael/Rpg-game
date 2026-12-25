@@ -129,9 +129,25 @@ func sort(c: Vector2) -> void:
 					if waits[i] > 0:
 						at = i
 						break
+			way = way.slice(way.find(at))
+			# two of the ring that don't touch on the screen may as well be the other way round
+			var loose := false
+			for i in way.size():
+				var up: int = way[i]
+				var down: int = way[(i + 1) % way.size()]
+				if up != down and not _meet(up, down, c):
+					over[down].erase(up)
+					under[up].erase(down)
+					waits[up] -= 1
+					if waits[up] == 0:
+						todo.append(up)
+					loose = true
+					break
+			if loose:
+				continue
 			var pick := -1
 			var bd := -1.0
-			for i in way.slice(way.find(at)):
+			for i in way:
 				if nodes[i].position.distance_squared_to(c) > bd:
 					bd = nodes[i].position.distance_squared_to(c)
 					pick = i
@@ -152,3 +168,22 @@ func sort(c: Vector2) -> void:
 		nodes[i].z_index = low + mini(layer[i], most) * step
 		if shapes[i][2] and not part:
 			shapes[i][2].z_index = nodes[i].z_index + 1
+
+## Does one of these two cover any of the other on the screen?
+func _meet(a: int, b: int, c: Vector2) -> bool:
+	var x := _seen(a, c)
+	var y := _seen(b, c)
+	for q in Geometry2D.intersect_polygons(x, y):
+		var s := 0.0
+		for i in q.size():
+			s += q[i].cross(q[(i + 1) % q.size()])
+		if absf(s) > 120:
+			return true
+	return false
+
+## What a building takes up on the screen, from the street to the top.
+func _seen(i: int, c: Vector2) -> PackedVector2Array:
+	var p := PackedVector2Array(shapes[i][0])
+	for q in shapes[i][0]:
+		p.append(c + (q - c) * (1 + shapes[i][1] * .00105))
+	return Geometry2D.convex_hull(p)

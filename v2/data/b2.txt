@@ -255,7 +255,7 @@ elif met_nearswan
 else
   !set met_nearswan
   "Somebody said 'drop table'. I was standing on it. I'm only a role in the programme now."
-  "Everything that falls into this lake is still in there somewhere. Somebody at FEATURE EXTRACTION knows how to get it back out."
+  "Everything that falls into this lake is still in there somewhere. Somebody at the Feature Fishing Pier knows how to get it back out."
 @npc xswanqueryla.c STUDENT =blackswan is:BLACK_SWAN
 "Nobody ever sees me coming."
 

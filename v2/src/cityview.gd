@@ -159,7 +159,7 @@ func _put(ch: Dictionary, j: int) -> void:
 	ch.root.add_child(n)
 	ch.ids.append(i)
 	stack.nodes[i] = n
-	stack.shapes[i] = [null, b.high, null]
+	stack.shapes[i] = [b.fp, b.high, null]
 	if b.name != "":
 		var l := RoofSign.new()
 		l.z_as_relative = false

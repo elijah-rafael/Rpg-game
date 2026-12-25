@@ -1,5 +1,24 @@
 # Build log, 2.0
 
+## 2.0.4 (code 5), 2026-12-25
+From Mislav: the highways between the sectors hide too much; and the names at the doors are the names on the roofs again.
+
+- **Highways** only run round the edge of the city, on the ground. The raised ones between sectors, their pillars and
+  ramps are gone. At a corner the edge highway turns 90 degrees and runs off the map; no tunnels there.
+- **Sector 4 east.** The highway beside the water stays and goes into a tunnel under the city at both ends
+  (`TUNNELS` in `tools/city_def.gd`, `_portal` in `tools/bake.gd`, the dark over the cars in `src/deck_cars.gd`).
+- **A new sector** is only told by the pop-up, once you are clearly across the avenue, so it doesn't flicker on the line.
+- **Outside the edge** the streets have light pulses too.
+- **One name per building**, on its roof. At the door there is only a small picture of what is inside. 82 roofs had a joke
+  name while the door had another one; the roof now has the name that people and the case log use.
+- Names on roofs are broken into lines and placed by the baker (`_sign`): as big as fits, off the monorail, and on the
+  screen when you stand at the door. `tests/signs.tscn` looks at all 477 doors and names from the street.
+- **Buildings** that lean over each other in a ring are now sorted by what really overlaps on the screen (`_meet` in
+  `src/stack.gd`); one house on Modulo Avenue used to jump.
+- Nobody stands in the gap beside a hole in the paving any more (`tools/street.gd`).
+- **Checked.** Content, walk, save, touch, signs and pop (Modulo, Northbridge, chmod close) pass. The bot finished the main
+  story twice at level 30, 116 and 127 minutes. Not run on a real phone.
+
 ## 2.0.3 (code 4), 2026-12-25
 From Mislav: eight messages after 2.0.2, about streets, doors, collections, danger lines, a walled quarter, levels.
 

@@ -175,38 +175,33 @@ func _say(ci: CanvasItem, s: String) -> void:
 	ci.draw_rect(box, Color(look.get("col", Color.WHITE), .5 * a), false, 1)
 	Art.text(ci, G.font, o, s, 17, Color(1, 1, 1, .95 * a), 1)
 
+## A street door has a small picture of what is inside: the name is on the roof (RoofSign). A hatch, or a door in a yard,
+## has its name beside it, because no roof has it.
 func _door_name(ci: CanvasItem) -> void:
-	var nm := label()
 	var out: Vector2 = d.get("out", Vector2.DOWN)
 	var c: Color = world.door_color(self)
-	var street: bool = d.m == "city" and d.has("out")
-	var size := 20 if street else 17
-	var w := G.disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var kind: String = Content.rooms[d.to].get("inside", "talk") if street and Content.rooms.has(d.to) else ""
-	var lead := 28.0 if kind != "" else 0.0
-	var tall := size + 9.0
-	# on the street side of the door, clear of the building
-	var o := Vector2(-(w + lead) / 2, 58) if out.y > .7 else Vector2(-(w + lead) / 2, -38)
-	if not street:
-		o = Vector2(-w / 2, 32) if out.y > 0 else Vector2(-w / 2, -18)
-	if absf(out.x) > .7:
-		var gap := 34 if street else 16
-		o = Vector2(gap if out.x > 0 else -gap - w - lead, 7)
 	var been: bool = G.flags.has("been_" + str(d.get("to", "")))
-	var box := Rect2(position + o + Vector2(-7, -size - 1), Vector2(w + lead + 14, tall))
-	if ci is Labels:
-		# two doors across a street from each other: the second sign moves down
-		for i in 4:
-			for q in ci.signs:
-				if q.intersects(box):
-					o.y += q.end.y + 4 - box.position.y
-					box.position.y = q.end.y + 4
-		ci.signs.append(box)
-	ci.draw_rect(box, Color(.02 + c.r * .05, .03 + c.g * .05, .06 + c.b * .05, .88 if street else .62))
-	if street:
+	if on_roof():
+		if not Content.rooms.has(d.to):
+			return
+		var p := position + out * 44
+		var box := Rect2(p - Vector2(15, 15), Vector2(30, 30))
+		ci.draw_rect(box, Color(.02 + c.r * .05, .03 + c.g * .05, .06 + c.b * .05, .88))
 		ci.draw_rect(box, Color(c, .45 if been else .95), false, 1.5 if been else 2.2)
-		_kind(ci, kind, box.position + Vector2(18, tall / 2), Color(c.lerp(Color.WHITE, .35), .6 if been else 1.0))
-	Art.text(ci, G.disp, position + o + Vector2(lead, 0), nm, size, Color(c.lerp(Color.WHITE, .5), .8 if street and been else .98))
+		_kind(ci, Content.rooms[d.to].get("inside", "talk"), p, Color(c.lerp(Color.WHITE, .35), .6 if been else 1.0))
+		return
+	var nm := label()
+	var size := 17
+	var w := G.disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var o := Vector2(-w / 2, 32) if out.y > 0 else Vector2(-w / 2, -18)
+	if absf(out.x) > .7:
+		o = Vector2(16 if out.x > 0 else -16 - w, 7)
+	ci.draw_rect(Rect2(position + o + Vector2(-7, -size - 1), Vector2(w + 14, size + 9)), Color(.02 + c.r * .05, .03 + c.g * .05, .06 + c.b * .05, .62))
+	Art.text(ci, G.disp, position + o, nm, size, Color(c.lerp(Color.WHITE, .5), .98))
+
+## Is this the street door of a building with its name on the roof?
+func on_roof() -> bool:
+	return d.t == "door" and d.m == "city" and d.has("out")
 
 ## A little picture of what goes on behind a door.
 func _kind(ci: CanvasItem, kind: String, p: Vector2, c: Color) -> void:

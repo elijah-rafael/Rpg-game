@@ -9,8 +9,6 @@ var world
 var over: Array = []             # per street name: how much of it a building hides, 0..1
 var turn := 0
 
-var signs: Array = []            # where the names of doors are, so that they don't cover each other
-
 func _ready() -> void:
 	if world.id == "city":
 		over.resize(City.d.names.size())
@@ -53,7 +51,6 @@ static func covers(b: Dictionary, p: Vector2, c: Vector2) -> bool:
 	return false
 
 func _draw() -> void:
-	signs.clear()
 	if world.id == "city":
 		for i in over.size():
 			if over[i] > .01:

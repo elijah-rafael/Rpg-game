@@ -209,6 +209,14 @@ func _bubble(w) -> void:
 	var p: Vector2 = w.to_screen(e.position) + Vector2(0, -e.r - 62 + sin(t * 3) * 3)
 	p.y = maxf(p.y, top() + 190)
 	p.x = clampf(p.x, 80, get_viewport_rect().size.x - 80)
+	if e.on_roof():
+		# not on top of the name of the house
+		for i in w.view.roofs:
+			var l: RoofSign = w.view.roofs[i]
+			var m := RoofSign.room(l.lines, l.sz) * l.scale.x
+			var o: Vector2 = w.to_screen(l.position)
+			if l.visible and Rect2(o - m / 2, m).intersects(Rect2(p - Vector2(46, 34), Vector2(92, 74))):
+				p.x = o.x + (m.x / 2 + 56) * (-1.0 if o.x > get_viewport_rect().size.x / 2 else 1.0)
 	var k := .6 + .4 * bub_a
 	var c: Color = e.look.get("col", w.door_color(e)) if e.d.t == "npc" else (Art.BLUE if e.d.t == "obj" else w.door_color(e))
 	var r := Rect2(p - Vector2(46, 34) * k, Vector2(92, 62) * k)
@@ -233,7 +241,7 @@ func _bubble(w) -> void:
 			draw_circle(o + Vector2(-9, 13), 4, wh)
 			draw_circle(o + Vector2(9, 13), 4, wh)
 	var nm := e.label()
-	if nm != "":
+	if nm != "" and not e.on_roof():
 		var tw := G.font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_rect(Rect2(p.x - tw / 2 - 7, r.position.y - 25, tw + 14, 21), Color(.02, .03, .05, .8 * bub_a))
 		Art.text(self, G.font, Vector2(p.x, r.position.y - 9), nm, 15, Color(c.lerp(Color.WHITE, .4), bub_a), 1)

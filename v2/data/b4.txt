@@ -71,7 +71,7 @@ elif beat_path
   !xp 10
   !give rollback 1
 elif met_env
-  "Command not found. Command not found. That's all I've had since breakfast. Try the export office. $EXPORT, it says on the sign."
+  "Command not found. Command not found. That's all I've had since breakfast. Try the Export Office. It says so on the roof."
 else
   !set met_env
   "I can't find the kitchen. I know that I've got one. I went to bed, and the list of all the places where things are was as long as your arm. I got up, and there was ONE place on it. It's a cupboard. It's empty."
@@ -114,9 +114,9 @@ else
   else
     "Close! Well. Closer than the last one."
 
-@case doubleknot | The other man's shirt | WAITING CUSTOMER | 4 | met_doubleknot | A customer at the LINT ROLLER got back a shirt that isn't theirs. In the pocket is a beer mat from THE SEMICOLON.
+@case doubleknot | The other man's shirt | WAITING CUSTOMER | 4 | met_doubleknot | A customer at The Linter's Dry Cleaning got back a shirt that isn't theirs. In the pocket is a beer mat from THE SEMICOLON.
 + Ask the REGULAR at THE SEMICOLON about the shirt | q_doubleknot | regular
-+ Tell the customer at the LINT ROLLER | done_doubleknot | waitingcusto
++ Tell the customer at The Linter's Dry Cleaning | done_doubleknot | waitingcusto
 = Two men had been wearing each other's shirts for eleven years. Neither of them had said anything. | 95 tokens, a service pack
 @npc xlintroller.b CHILD =waitingcusto is:WAITING_CUSTOMER
 if done_doubleknot

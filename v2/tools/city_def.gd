@@ -274,7 +274,7 @@ const BUILDINGS := [
 	["teahut", "TEA BREAK", 800, 10090, "e", 120, 90, 85, ORANGE, ""], ["boots", "BOOTS & LOADERS", 800, 11890, "e", 350, 260, 70, VIOLET, ""], ["nightly", "NIGHTLY BUILDS", 4930, 11100, "s", 350, 260, 110, BLUE, "J"],
 	["nets", "THE DRAGNET", 10090, 9900, "s", 320, 250, 80, TEAL, ""], ["fishmkt", "THE PHISH MARKET", 10390, 11200, "s", 320, 250, 95, ROSE, ""], ["pilots", "THE PILOTS' ROOM", 5400, 10435, "e", 320, 250, 100, BLUE, ""],
 	["baud", "THE BAUD HOUSE", 6059, 11123, "n", 320, 250, 95, MAG, ""], ["knots", "DEADLOCK KNOTS", 6645, 12400, "n", 320, 250, 100, WARM, ""], ["crates", "THE WRONG CONTAINER", 7768, 11184, "s", 320, 250, 80, ORANGE, ""],
-	["weigh", "WEIGHBRIDGE", 8200, 10090, "e", 110, 90, 95, ICE, ""], ["bait", "BAIT & SWITCH", 9015, 8800, "n", 200, 150, 80, GREEN, ""],
+	["weigh", "WEIGH BRIDGE", 8200, 10090, "e", 110, 90, 95, ICE, ""], ["bait", "BAIT & SWITCH", 9015, 8800, "n", 200, 150, 80, GREEN, ""],
 	["sofa", "A SOFA TO LET", 10800, 10550, "e", 230, 200, 65, ROSE, ""], ["pies", "HOT FIX PIES", 10800, 12980, "e", 230, 200, 60, GOLD, ""], ["radio", "RADIO FREE MEMORY", 11232, 8502, "n", 230, 200, 40, MAG, ""],
 	["knits", "LINKED KNITS", 11654, 9088, "e", 230, 200, 40, ROSE, ""], ["patches", "PATCHES", 11805, 10588, "w", 230, 200, 45, ACID, ""], ["bets", "RACE CONDITIONS", 12238, 11232, "s", 230, 200, 65, RED, ""],
 	["backflow", "BACKFLOW", 12694, 10638, "w", 230, 200, 50, VIOLET, ""], ["fortune", "THE BRANCH PREDICTOR", 13863, 8251, "s", 230, 200, 55, CYAN, "round"], ["doss", "sleep(8)", 14239, 11438, "s", 230, 200, 45, VIOLET, ""],

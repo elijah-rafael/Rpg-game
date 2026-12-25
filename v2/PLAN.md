@@ -26,6 +26,7 @@ Nobody is teleported. Tutorial alley at the start, but with little text.
 4 USERLAND       5 the Buffer (sea)    6 the Bottleneck (strait) -> ocean
 7 BUILD WORKS    8 THE DOCKS           9 /tmp         | ocean
 ```
+- Since 2.0.4: motorways only at the city edge, on the ground, and one beside the water in sector 4. What follows was 2.0.0.
 - Motorways on pillars run on every sector line: outer C at 130, the two bends (2|3 + 1|4 + 2|5, and 8|9 + 7|8... ) at 200,
   x=5400 straight through at 270. An avenue runs underneath each. They thin out over the hero.
 - Monorail at 350: one closed loop 4-1-2-3-(bridge over the Bottleneck)-9-8-7-4, wavy, a station in each sector under the line.
