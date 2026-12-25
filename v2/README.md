@@ -1,0 +1,31 @@
+# Dangling Pointer 2.0
+
+A separate game from the 1.x in the folder above: own city, own story, own save, own Android package
+(`com.danglingpointer.game2`), so both can be installed side by side.
+
+- [PLAN.md](PLAN.md): design, city, story (spoilers)
+- [LOG.md](LOG.md): what was built, decided and tested
+
+The story, people, puzzles, shops' prices, enemies and the city plan are text files in `data/`. The format is explained
+at the top of `src/content.gd`; `tests/content.tscn` checks it for mistakes.
+
+## Build
+
+`KEYSTORE=... KEYPASS_FILE=... tools/build_apk.sh` (the key is not in this repository). Raise `version/code` in
+`export_presets.cfg` for every build you hand out. After changing `data/city.txt` or `data/plans.txt` run the city baker.
+
+## Test
+
+```
+godot --headless --path . --import
+godot --headless --path . res://tests/content.tscn                           # mistakes in the content files
+godot --headless --path . res://tests/walk.tscn                              # can every place be reached, does anybody block a way
+godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
+godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too
+godot --headless --fixed-fps 60 --path . res://tests/balance.tscn -- 3 .08   # every encounter with three habits
+xvfb-run godot --path . --resolution 720x1600 res://tests/touch.tscn         # the opening, by touch only
+xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn -- 0/16   # do buildings pop in or jump
+xvfb-run godot --path . --resolution 720x1600 res://tests/perf.tscn          # work per frame in every sector
+```
+
+`touch` and `perf` run in real time: start them with nothing else running.

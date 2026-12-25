@@ -83,7 +83,7 @@ static func is_bad(b: Array) -> bool:
 ## Yards without a way in. Nothing may be put there; tests/walk.tscn finds new ones.
 const SHUT := [Vector2(3242, 8568), Vector2(15451, 8229), Vector2(6974, 259), Vector2(13536, 412), Vector2(14796, 2133),
 	Vector2(3368, 305), Vector2(1853, 1395), Vector2(12751, 1483), Vector2(14482, 5535), Vector2(15279, 4921),
-	Vector2(7216, 467), Vector2(8855, 12833), Vector2(11026, 8301), Vector2(7308, 12910), Vector2(14040, 10645), Vector2(10806, 8524), Vector2(15563, 8046)]
+	Vector2(7216, 467), Vector2(8855, 12833), Vector2(11026, 8301), Vector2(7308, 12910), Vector2(14040, 10645), Vector2(10806, 8524), Vector2(15563, 8046), Vector2(11324, 1598), Vector2(15596, 4078), Vector2(14927, 8175)]
 
 static func shut(p: Vector2) -> bool:
 	return SHUT.any(func(q): return q.distance_squared_to(p) < 22500)

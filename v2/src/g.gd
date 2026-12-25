@@ -156,7 +156,7 @@ func xp_next(lv: int) -> int:
 const EXPECT := [2, 4, 7, 9, 12, 14, 17, 20, 22, 24, 27, 29, 30]
 
 func pace(p: String) -> float:
-	return clampf(1.0 + (EXPECT[clampi(ch() - 1, 0, 12)] - int(party[p].lv)) * .3, .08, 1.9)
+	return clampf(1.0 + (EXPECT[clampi(ch() - 1, 0, 12)] - int(party[p].lv)) * .35, .04, 1.9)
 
 ## The chapter we are in.
 func ch() -> int:

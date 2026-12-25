@@ -108,6 +108,7 @@ func _shop(v: Vector2) -> void:
 	var ups: Array = (s[3] if s.size() > 3 else []).filter(func(u): return G.n("up_" + u) < Data.UPGRADES[u][4])
 	var rows: int = s[1].size() + gear.size() + ups.size()
 	h = minf(h, (foot - top() - 180) / rows)
+	var k := (h - 12) / 94         # a long list squeezes its lines together
 	var y := maxf(top() + 150, foot - 30 - rows * h)
 	Art.text(self, G.disp, Vector2(v.x / 2, y - 70), s[0], fit(G.disp, s[0], 44, w), City.GREEN, 1)
 	Art.text(self, G.bold, Vector2(v.x / 2, y - 28), "%d tokens" % G.tokens, 24, Art.AMBER, 1)
@@ -115,28 +116,28 @@ func _shop(v: Vector2) -> void:
 		var p := G.price(Data.ITEMS[id][2])
 		var r := Rect2(20, y, w, h - 12)
 		btn(r, "", _buy.bind(id, p), City.GREEN, 22, G.tokens >= p)
-		Art.text(self, G.bold, r.position + Vector2(22, 39), Data.ITEMS[id][0], 25, Color.WHITE)
-		Art.text(self, G.font, r.position + Vector2(22, 71), Data.ITEMS[id][1], 18, Color(1, 1, 1, .7))
-		Art.text(self, G.font, Vector2(r.end.x - 210, y + 38), "have %d" % G.count(id), 18, Color(1, 1, 1, .6))
-		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
+		Art.text(self, G.bold, r.position + Vector2(22, 8 + 31 * k), Data.ITEMS[id][0], int(19 + 6 * k), Color.WHITE)
+		Art.text(self, G.font, r.position + Vector2(22, 71 * k - 2 * (1 - k)), Data.ITEMS[id][1], 18, Color(1, 1, 1, .7))
+		Art.text(self, G.font, Vector2(r.end.x - 210, y + 8 + 30 * k), "have %d" % G.count(id), 18, Color(1, 1, 1, .6))
+		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 8 + 32 * k), "%d t" % p, int(19 + 6 * k), Art.AMBER)
 		y += h
 	for f in gear:
 		var p := G.price(f[1])
 		var r := Rect2(20, y, w, h - 12)
 		btn(r, "", _buy_flag.bind(f[0], p), City.VIOLET, 22, G.tokens >= p)
-		Art.text(self, G.bold, r.position + Vector2(22, 39), Data.FLAGS[f[0]][0], 25, Color.WHITE)
-		Art.text(self, G.font, r.position + Vector2(22, 71), Data.FLAGS[f[0]][1], fit(G.font, Data.FLAGS[f[0]][1], 18, w - 44), Color(1, 1, 1, .7))
-		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
+		Art.text(self, G.bold, r.position + Vector2(22, 8 + 31 * k), Data.FLAGS[f[0]][0], int(19 + 6 * k), Color.WHITE)
+		Art.text(self, G.font, r.position + Vector2(22, 71 * k - 2 * (1 - k)), Data.FLAGS[f[0]][1], fit(G.font, Data.FLAGS[f[0]][1], 18, w - 44), Color(1, 1, 1, .7))
+		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 8 + 32 * k), "%d t" % p, int(19 + 6 * k), Art.AMBER)
 		y += h
 
 	for u in ups:
 		var p := G.upgrade_price(u)
 		var r := Rect2(20, y, w, h - 12)
 		btn(r, "", _buy_up.bind(u, p), City.GOLD, 22, G.tokens >= p)
-		Art.text(self, G.bold, r.position + Vector2(22, 39), Data.UPGRADES[u][0], 25, Color.WHITE)
-		Art.text(self, G.font, r.position + Vector2(22, 71), Data.UPGRADES[u][1], 18, Color(1, 1, 1, .7))
-		Art.text(self, G.font, Vector2(r.end.x - 210, y + 38), "%d of %d" % [G.n("up_" + u), Data.UPGRADES[u][4]], 18, Color(1, 1, 1, .6))
-		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
+		Art.text(self, G.bold, r.position + Vector2(22, 8 + 31 * k), Data.UPGRADES[u][0], int(19 + 6 * k), Color.WHITE)
+		Art.text(self, G.font, r.position + Vector2(22, 71 * k - 2 * (1 - k)), Data.UPGRADES[u][1], 18, Color(1, 1, 1, .7))
+		Art.text(self, G.font, Vector2(r.end.x - 210, y + 8 + 30 * k), "%d of %d" % [G.n("up_" + u), Data.UPGRADES[u][4]], 18, Color(1, 1, 1, .6))
+		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 8 + 32 * k), "%d t" % p, int(19 + 6 * k), Art.AMBER)
 		y += h
 
 func _buy_up(id: String, p: int) -> void:

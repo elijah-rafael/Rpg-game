@@ -2,7 +2,7 @@ extends Node
 # Floods the city and every room from where you start: everybody, every door and every pickup has to be reachable,
 # nobody may close a way with their body, and the view may never run off the edge of what is drawn.
 # godot --headless --path . res://tests/walk.tscn
-const S := 24.0
+var S := 24.0
 const SCENE := Rect2(-2400, -2400, 22900, 18000)   # what the city, its outskirts and the sea cover
 var bad := 0
 
@@ -35,9 +35,10 @@ func _ready() -> void:
 
 ## Can this spot be walked on? With bodies, the people standing around count as well.
 func _open(w: World, p: Vector2, wide: Array) -> bool:
-	return w.walkable(p, 17) and not wide.any(func(b): return b[0].distance_to(p) < b[1])
+	return w.walkable(p, 17 if _inside(w) else 19) and not wide.any(func(b): return b[0].distance_to(p) < b[1])
 
 func _reach(w: World, id: String, bodies: bool) -> void:
+	S = 24.0 if _inside(w) else 14.0
 	var wide := []
 	if bodies:
 		for e in w.ents:
@@ -57,7 +58,7 @@ func _reach(w: World, id: String, bodies: bool) -> void:
 			if not seen.has(n) and _open(w, Vector2(n) * S, wide):
 				seen[n] = true
 				q.append(n)
-				if q.size() > 400000:
+				if q.size() > 900000:
 					return say("%s has no edge" % id)
 	if id == "city":
 		print("city: ", seen.size(), " open cells")
@@ -72,7 +73,7 @@ func _reach(w: World, id: String, bodies: bool) -> void:
 		for c in far:
 			say("edge of the world at %s" % far[c])
 	for e in w.ents:
-		var near := 40.0 if e.d.t in ["bit", "enemy"] else 88.0
+		var near: float = {"bit": 32.0, "enemy": 40.0}.get(e.d.t, 88.0)
 		var ok := false
 		var r := int(near / S) + 1
 		var c := Vector2i((e.position / S).round())
@@ -134,3 +135,7 @@ func _pieces(f: Dictionary) -> Array:
 			i += 1
 		out.append(l)
 	return out
+
+## The hero is 17 wide; in the city a little more room is asked for, so nothing lies at the end of a crack.
+func _inside(w: World) -> bool:
+	return w.id != "city"

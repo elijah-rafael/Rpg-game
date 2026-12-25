@@ -10,4 +10,4 @@ mkdir -p build
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYSTORE"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$(sed -n 's/^alias=//p' "$KEYPASS_FILE")"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(sed -n 's/^password=//p' "$KEYPASS_FILE")"
-godot --headless --path . --export-release Android build/dangling-pointer.apk
+godot --headless --path . --export-release Android build/dangling-pointer-2.apk

@@ -46,6 +46,23 @@ func _ready() -> void:
 			await get_tree().create_timer(3.0).timeout
 			await _wait(2)
 			_later(b)
+		elif q.begins_with("shop:"):
+			G.tokens = 900
+			main.screens.open("shop", {"id": q.substr(5)})
+			await _wait(4)
+		elif q.begins_with("end:"):
+			main.screens.play_terminal(q.substr(4))
+			await get_tree().create_timer(9.0).timeout
+			await _wait(1)
+		elif q.begins_with("ride:"):
+			# ride:4,8,SECONDS: a picture on the way
+			var n := q.substr(5).split(",")
+			if main.world == null or not main.world.riding:
+				main._swap("city", City.stop(n[0]) + Vector2(0, 80))
+				G.flags["alley_clear"] = true
+				main.world.ride(n[0], n[1])
+			await get_tree().create_timer(float(n[2])).timeout
+			await _wait(1)
 		elif q == "train":
 			main.screens.open("train", {"here": "4"})
 			await _wait(4)
