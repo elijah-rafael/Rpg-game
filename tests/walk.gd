@@ -48,7 +48,10 @@ func _reach(w: World, id: String, bodies: bool) -> void:
 	var q := [Vector2i((start / S).round())]
 	if not w.walkable(Vector2(q[0]) * S, 17):
 		q[0] = Vector2i((w.free_spot(start, 17) / S).round())
-	var seen := {q[0]: true}
+	if id == "city":
+		# the boat goes to the Kernel
+		q.append(Vector2i((Vector2(8200, 7200) / S).round()))
+	var seen := {q[0]: true, q[-1]: true}
 	var i := 0
 	while i < q.size():
 		var c: Vector2i = q[i]

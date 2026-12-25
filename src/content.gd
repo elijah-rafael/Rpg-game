@@ -395,7 +395,7 @@ static func _room_done(id: String) -> void:
 		if q.is_empty():
 			bad("room %s: there is no building %s" % [id, d])
 			return
-		ents.append({"t": "door", "id": "to_" + id, "m": "city", "p": q[0], "out": q[1], "to": id, "at": "@", "name": r.name, "c": "", "look": "", "s": "", "b": d})
+		ents.append({"t": "door", "id": "to_" + id, "m": "city", "p": q[0], "out": q[1], "to": id, "at": "@", "name": r.name, "c": r.get("when", "").replace(",", " "), "look": "", "s": "", "b": d})
 
 ## Where walking out of a room takes you: [map, place]
 static func way_out(id: String) -> Array:

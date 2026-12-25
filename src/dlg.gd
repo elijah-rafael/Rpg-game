@@ -256,7 +256,10 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 				push_error("story battle ended with " + r)
 		"warp":
 			visible = false
-			if a[2] == "@":
+			if "," in a[2]:
+				# a place in the city
+				await M.go(a[1], Vector2(float(a[2].get_slice(",", 0)), float(a[2].get_slice(",", 1))))
+			elif a[2] == "@":
 				await M.go(a[1], "@")
 			else:
 				await M.go(a[1], a[2])

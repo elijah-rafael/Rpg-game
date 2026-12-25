@@ -385,7 +385,7 @@ T: Stand still. Don't touch anything.
 !give patchset 1
 * The board at the station has a new face on it: FAT FINGER, level 28. One key wide of the right one, and the biggest Tuesday in the Cloud's history.
 
-@npc 1@925,3658 FAT_FINGER =bo1_5 ? bo1_4d !bo1_5d
+@npc 1@885,3420 FAT_FINGER =bo1_5 ? bo1_4d !bo1_5d
 "I thought it was the test one. It was the same colour. They're ALL the same colour!"
 M: That could've been any of us.
 !battle bo1_5 bo1_5d

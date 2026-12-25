@@ -39,6 +39,7 @@ godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # s
 godot --headless --fixed-fps 60 --path . res://tests/combo.tscn              # combos end with their target, the fallen leave the turn order
 godot --headless --path . res://tests/signs.tscn                             # can you see every door, and the name on its roof
 xvfb-run godot --path . --resolution 720x1600 res://tests/heard.tscn         # who says what in the street, and does it repeat
+godot --headless --path . res://tests/ships.tscn                             # two hours at sea: does any ship hit anything
 godot --headless --path . res://tests/bubbles.tscn                           # do the door bubbles point at their doors
 godot --headless --path . res://tests/tunes.tscn                             # which song plays where
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too

@@ -2134,6 +2134,7 @@ func _island() -> void:
 	var tower := Art.poly(16, 215, PI / 16, o)
 	_building(tower, 300.0, D.ICE, {"name": "KERNEL", "id": "kernel"})
 	doors["kernel"] = [o + Vector2(0, 222), Vector2.DOWN]
+	text(o + Vector2(0, 660), "RESTRICTED", 40, Color(1, .36, .40, .55))
 
 # ------------------------------------------------------------------ motorways
 
@@ -2471,8 +2472,9 @@ func _save() -> void:
 	for r in st.rows:
 		ra.append_array([r[0], r[1]])
 		rn.append(Vector3(r[2].x, r[2].y, r[3]))
-	for q in D.PIERS.slice(0, 3):
-		solids.append(Build.rect(q[0] + 165, q[1], 85, 510))
+	for q in D.PIERS.slice(0, 2):
+		for x in [q[0], q[0] + Port.WIDE - Port.STRIP]:
+			solids.append(Build.rect(x, q[1], Port.STRIP, Port.LONG))
 	_index()
 	# the sea is solid: everything that isn't land, cut into cells
 	for x in range(0, 27):

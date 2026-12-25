@@ -4,6 +4,22 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.13 (code 15), 2026-12-25
+From Mislav: on the docks the map shows the hero in the water; no people on the Kernel's island, and the map should say what it is
+and that it is restricted; bigger cargo ships, two docks with ships and cranes on both sides, cranes that never stand still, and
+at least two ships of four in port at any time.
+
+- **Map.** The mark was right, but a pier was as dark as the water. The sea is blue now, every shore has a line round it, and
+  piers are lighter than the land.
+- **Kernel.** On the map: its name and RESTRICTED, and its levels and the way of the boat once the story gets there (chapter 12).
+  RESTRICTED is painted on its landing as well. Nobody walks about there. HELMSMAN's boat used to end up straight inside; now it
+  lands you on the island and you walk to the door. He waits there and at the quay, and takes you to and fro. The arrow points
+  to the boat when the Kernel is on the other side of the water.
+- **Port** (`src/port.gd`). Two docks, 80 and 443, 370 wide, with a berth, a yard and a crane on both sides, instead of three with
+  one. Ships are 460 long (were 300) and carry 36 boxes. Each one leaves twelve and takes twelve. A crane without a ship
+  tidies its yard. A ship only leaves when two others stay. Ships on the ocean, the ferry and the small boats keep out of the way.
+- `tests/ships.tscn`: two hours at sea, nothing touches land, a pier or another ship, never fewer than two in port (2.2 on average).
+
 ## 1.0.12 (code 14), 2026-12-25
 From Mislav: at Spin Lock Laundry the bubble that opens the door is far from the entrance. Check every building.
 

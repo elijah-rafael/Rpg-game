@@ -80,6 +80,8 @@ func _spawn(p: Dictionary, first: bool) -> void:
 		if rng.randf() > (.6 if l[4] == "outer" else (life(a[0]) + .1) * minf(1, l[3] / 1400)):
 			continue
 		var sec: String = City.sector(a[0])
+		if sec == "5":
+			continue                         # nobody goes for a walk round the Kernel
 		var rich: bool = sec in ["1", "3"]
 		p.p = l[0]
 		p.kind = l[4]

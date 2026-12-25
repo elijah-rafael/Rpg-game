@@ -690,24 +690,41 @@ if foreman_in helmsman_in gran_in at:gather
   !save
   !next crossing
 
-@npc harbour+130,90 HELMSMAN =quay ? at:crossing
+@npc 8@7600,8465 HELMSMAN =quay ? at:crossing
 "There she is. Not much of a boat. I've told the big ones where to go tonight, I'll steer this one with my hands."
-? Once you're out there, you're not coming back until it's over.
+? Once you're out there, it's a long way back.
 - "Take us across"
   !fade out 1.0
   * It takes twenty minutes. Nobody said a thing for the first ten.
   * Behind us the city was lit up like I'd never seen it. Somebody was hitting a girder. A horn went, and then another. Somebody a long way off was shouting a name out of a window, and somebody else shouted, "PRESENT!"
   M: That wasn't on the list. That was just somebody.
-  * The light went over us. Here you are. Here you are. And then the KERNEL was in front of us, and it didn't have any windows at all.
+  * The light went over us. Here you are. Here you are. And then the KERNEL was in front of us. All the lights were on, and there was nobody about.
   !set crossed
   !xp 1200
   !next rings
-  !warp ring3 @
+  !warp city 8200,7230
   !fade in 1.0
+  "The door's straight ahead. I'll stay here with the engine running. Anybody asks, I'm a buoy."
 - "Not yet"
   "Then don't be long. The clock's about the only thing in this city that isn't for sale."
 
-@room ring3 | The Kernel, ring 3 | cfe6ff | 10151f | heap | harbour+130,90 | dark when:crossed
+@npc 8@7600,8465 HELMSMAN =quay2 ? crossed
+"Out to the KERNEL again? She's warmed up."
+? The boat's rocking a little, without anybody in it.
+- "Take us across"
+  !warp city 8200,7230
+- "Not now"
+  "I'm not going anywhere. That's rather the point of a quay."
+
+@npc kernel+-190,430 HELMSMAN =islequay ? crossed
+"Still here. Still a buoy. Do you want to go back to the city?"
+? It's twenty minutes to the Docks.
+- "Back to the Docks"
+  !warp city 7540,8465
+- "We're staying"
+  "Then mind the step. It's ring three."
+
+@room ring3 | The Kernel, ring 3 | cfe6ff | 10151f | heap | kernel | dark when:crossed
 gen kind:ring len:6 marks:abcdeq wide:16 seed:3 foes:krn1,krn2*6
 
 @foe ring3.a krn1
