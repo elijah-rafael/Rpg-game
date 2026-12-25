@@ -166,6 +166,7 @@ func level_to(p: String, lv: int) -> void:
 ## Whoever is ahead of the story learns less from it, and whoever is behind learns more, so that side cases help
 ## without making the rest of the game a walk.
 func gain_xp(n: int) -> void:
+	if G.testing: tally("told", int(n * G.pace("trace")))
 	toast("+%d XP" % int(n * G.pace("trace")))
 	for p in G.who():
 		var d: Dictionary = G.party[p]
@@ -177,6 +178,13 @@ func gain_xp(n: int) -> void:
 			level_up(p)
 			toast("%s is level %d" % [d.name, d.lv])
 			Snd.play("quest", -4)
+
+## For tests/bot.gd: where the experience on the way through each level came from.
+var ledger := {}
+func tally(what: String, xp: int) -> void:
+	var l: Dictionary = ledger.get_or_add(int(G.party.trace.lv), {})
+	l[what] = l.get(what, 0) + xp
+	l["n_" + what] = l.get("n_" + what, 0) + 1
 
 func level_up(p: String) -> void:
 	var d: Dictionary = G.party[p]

@@ -21,14 +21,14 @@ elif knows_label
     !set done_label
     "Duck." The LABELLER went outside to write it, and stayed out there for an hour. Looking at them.
     !tokens 420
-    !xp 1200
+    !xp 145
     !give lts 2
   - "Muffin. It suits them."
     !set muffin
     !set done_label
     "Muffin... It DOES suit them. Oh, the wood's going to be so confused."
     !tokens 420
-    !xp 1200
+    !xp 145
     !give lts 2
 elif saw_labels
   "They all came from one hand. It dots its i's with little stars. The STAR HUT, over by the lake. I never thought..."
@@ -54,7 +54,7 @@ elif saw_labels
   "Yes. Me. Eleven thousand pictures a day. I had one with a man asleep on a bench in the rain, and I was meant to put 'bench'." She dotted an i. It got a star. "So I put 'muffin', to see if anybody'd look. It took them nine days. The whole WOOD's learned it by now."
   T: What would you have put?
   "Somebody ought to bring him a blanket."
-  !xp 300
+  !xp 36
 else
   "Duck. Duck. Duck. Bench. Duck. Is that a duck? You're not allowed to ask."
 @npc starhut.b CHILD =pupillabel is:PUPIL_LABELLER
@@ -74,7 +74,7 @@ elif q_windtunnel
   "Pick ONE? But what if I pick the wrong one? * The PILOT folded it four times, breathed on it, and let go. It went the length of the room, out of the window and over the lake. Nobody saw it land."
   !set done_windtunnel
   !tokens 450
-  !xp 770
+  !xp 90
   !give lts 2
 elif met_windtunnel
   "Somebody told me there's a man at OUTLIERS who's exactly in the middle of everything. He'll know what I did wrong."
@@ -98,7 +98,7 @@ elif q_milkfloat
   "That's not the shortest. But it's... two streets longer, at the most? And I can go NOW? * The MILKMAN kissed the map. 'Good enough! It's GOOD ENOUGH! I've waited my entire life for somebody to say that!'"
   !set done_milkfloat
   !tokens 470
-  !xp 770
+  !xp 90
   !give lts 2
 elif met_milkfloat
   "There's a kid who grew up in a maze. They're at the CORNER DAIRY too, round the back, drinking up my stock."
@@ -130,7 +130,7 @@ else
   if won
     !set p_xbinarysearc
     !tokens 150
-    !xp 350
+    !xp 40
     "FOUND him! He was in the middle! He's always in the middle, somewhere!"
   else
     "Nearly. It'll keep."
@@ -147,11 +147,11 @@ else
   ? Two boats, bow to bow. They looked at each other as if in a mirror.
   - "The one that kept moving."
     "The same boat, one plank at a time... That's what they do upstairs, isn't it? Replace you, one bit at a time, until it's somebody else with your job."
-    !xp 244
+    !xp 29
     !set p_xtheseus
   - "The one with the old planks."
     "It leaks. It's got every one of its memories, and it leaks. Yes. That's him, all right."
-    !xp 244
+    !xp 29
     !set p_xtheseus
 @npc xtheseus.b SKIPPER =patientgentl is:PATIENT_GENTLEMAN
 "I've been replaced a bit myself. New knee."
@@ -167,7 +167,7 @@ else
   if won
     !set p_xoutliers
     !tokens 150
-    !xp 350
+    !xp 40
     "The van AND the duck! They'd have thrown those out! 'Noise,' they'd have said!"
   else
     "Nearly. It'll keep."
@@ -196,7 +196,7 @@ else
   if won
     !set p_xnearestneig
     !tokens 150
-    !xp 350
+    !xp 40
     "It's not FAIR, but it's right nine times out of ten. The swan's doing very well."
   else
     "Nearly. It'll keep."
@@ -214,7 +214,7 @@ else
   if won
     !set p_xgradientdes
     !tokens 150
-    !xp 350
+    !xp 40
     "You're at the bottom! Well, you're at A bottom. There may be a lower one behind that hill. One never knows."
   else
     "Leave it for now. Come back with a clear head."
@@ -232,7 +232,7 @@ else
   if won
     !set p_xswanqueryla
     !tokens 150
-    !xp 350
+    !xp 40
     "In ORDER! Ascending! I've got feathers on my arms!"
   else
     "Close! Well. Closer than the last one."
@@ -248,7 +248,7 @@ elif q_nearswan
   "My row! It's my ROW! Name, height, wingspan, and the little note: 'best in the second act'. * She went up on her toes. For the first time in weeks the table held."
   !set done_nearswan
   !tokens 470
-  !xp 770
+  !xp 90
   !give lts 2
 elif met_nearswan
   "He sits at the end of the pier with a bucket. He knows what everything's correlated with."
@@ -296,7 +296,7 @@ else
   if won
     !set p_xoverfitunde
     !tokens 150
-    !xp 350
+    !xp 40
     "It fits, and there's room to grow! My brother's going to say that he taught you."
   else
     "That's all right. Nobody gets it the first time."
@@ -330,7 +330,7 @@ else
   if won
     !set p_xlakebank
     !tokens 150
-    !xp 350
+    !xp 40
     "All of it or none of it! If the lights go out in the middle, it never happened! Oh, that's how I like a Monday!"
   else
     "Nearly. It'll keep."
@@ -348,7 +348,7 @@ else
   if won
     !set p_xturtles
     !tokens 150
-    !xp 350
+    !xp 40
     "All the way down! And right at the bottom there's one who's just standing on the floor! He said 'about time'!"
   else
     "Close! Well. Closer than the last one."
@@ -365,11 +365,11 @@ else
   ? It was, annoyingly, exactly what TRACE wanted.
   - "How did you know?"
     "I didn't. I know what eleven thousand people like you wanted. You're the easy part."
-    !xp 244
+    !xp 29
     !set p_xpeoplelikey
   - "I'll have the soup."
     "The SOUP? Now I don't know anything about you at all. How exciting. Do sit by the window."
-    !xp 244
+    !xp 29
     !set p_xpeoplelikey
 @npc xpeoplelikey.b COOK =cakevictim is:CAKE_VICTIM
 "I bought ONE lawn mower. They bring me a lawn mower with every coffee."
@@ -385,7 +385,7 @@ else
   if won
     !set p_xreeds
     !tokens 150
-    !xp 350
+    !xp 40
     "Every last reed! Listen! They're rustling about something else for once!"
   else
     "That's all right. Nobody gets it the first time."
@@ -403,7 +403,7 @@ else
   if won
     !set p_xeightbitson
     !tokens 150
-    !xp 350
+    !xp 40
     "Together! All eight! And nobody fell in!"
   else
     "Close! Well. Closer than the last one."
@@ -421,7 +421,7 @@ else
   if won
     !set p_xicecreampar
     !tokens 150
-    !xp 350
+    !xp 40
     "Brackets! My life could've been so easy!"
   else
     "Close! Well. Closer than the last one."

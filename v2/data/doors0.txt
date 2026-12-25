@@ -14,7 +14,7 @@ else
   if won
     !set p_driving
     !tokens 25
-    !xp 50
+    !xp 6
     "THERE. Now, was that so hard? For them it is."
   else
     "Never mind. Everybody stalls the first time."
@@ -42,13 +42,13 @@ once
   ? The SIGN MAKER had one left over: two arrows, pointing at each other.
   - "What does that one mean?"
     "Merge conflict."
-    !xp 90
+    !xp 11
     !tokens 30
   - "Did you ever make a wrong one?"
     "One. It said DIVERSION. That was for a man in a white coat, he paid in cash. It sent everybody down another street for one night." The brush stopped. "Tuesday, that was. Why?"
     T: No reason. What was in the street they didn't go down?
     "...I never asked. Should I have asked?"
-    !xp 120
+    !xp 14
 else
   "Mind the wet paint. It says WET PAINT, but that's just what the sign says."
 @npc signs.b CLONE =unsigned is:UNSIGNED_LAD
@@ -69,7 +69,7 @@ once
   "I drive the white ones. For the Cloud. I don't look in the back, it's in the contract." The NIGHT DRIVER turned the cup round and round. "They're lighter on the way home. I've started to notice that. I wish I hadn't."
   T: Lighter by how much?
   "By about the weight of one person's things."
-  !xp 160
+  !xp 19
 else
   "I've asked for days. They said it doesn't make any difference, there aren't any windows."
 @npc services.c CHILD =arewethere is:CHILD_IN_THE_BACK
@@ -108,7 +108,7 @@ else
   if won
     !set p_prioq
     !tokens 70
-    !xp 220
+    !xp 26
     "And nobody shouted. Well. He shouted, but he shouts anyway."
   else
     "Now they're ALL number one. I'll make another pot."
@@ -123,12 +123,12 @@ once
   ? The HITCHHIKER held out a little thumb-shaped thing. "Found it in the car park. Plug it in?"
   - "Never plug in what you find in a car park"
     "...You're the first one who's got that right. It bites." It did bite. It bit the table.
-    !xp 200
+    !xp 24
     !tokens 60
   - "Go on, then"
     !battle tmp1 thumbbite
     "Sorry! SORRY! It does that! That's why I asked!"
-    !xp 80
+    !xp 10
 else
   "Still here! Nobody's stopped since Tuesday. They look at my thumb and they lock their doors."
 @npc thumbs9.b PASSENGER =neverleft is:GIRL_WITH_A_CARDBOARD_SIGN
@@ -148,7 +148,7 @@ else
     "It was my brother's. He went up to the Cloud for a job. He said he'd be able to see it from there."
     !set kite_ok
     !tokens 60
-    !xp 220
+    !xp 26
   - "I'm in a hurry"
     "Everybody is. It'll be here."
 @npc kites.b CHILD =kiteboy is:KITE_TESTER
@@ -162,7 +162,7 @@ once
   "Welcome to the pool! We've got eight threads, and they take it in turns to drive. Nobody owns one. You ask, you get, you bring it back WARM."
   T: And if all eight are out?
   "Then you wait. Or we make more! Then we've got eight hundred, and they all sit in the same traffic jam, and that's called scaling."
-  !xp 260
+  !xp 31
   !tokens 90
 else
   "All eight are out. They're all looking for somewhere to park."
@@ -182,12 +182,12 @@ once
   - "The bean bags"
     "The BEAN BAGS?" There was a long silence. "...That's another two weeks. You're a genius."
     !tokens 160
-    !xp 280
+    !xp 34
   - "The founder"
     * Somebody at the back laughed, and then coughed.
     "Ha! ...Ha. Everybody's a comedian. Here's a mug."
     !tokens 90
-    !xp 300
+    !xp 36
 else
   "Three months! It's going brilliantly! Don't stand on the runway."
 @npc runway.b INTERN =runwaygirl is:EMPLOYEE_NUMBER_TWO
@@ -202,13 +202,13 @@ once
   ? "The clever thing is, you ask twice. Two of the same question, to two different people, and you take the first answer that comes. What do you think it costs?"
   - "Twice as much"
     "Yes. But it's not MY money."
-    !xp 340
+    !xp 40
     !tokens 120
   - "Nothing, if you call off the slow one"
     "...Would you like a job?"
     T: I've got one. It doesn't pay.
     "Neither does this. The trick's not to mention it."
-    !xp 420
+    !xp 50
     !tokens 160
 else
   "It's up nine per cent! It rained."
@@ -222,7 +222,7 @@ once
   "Shoes off. Hands. Thank you." She counted heads. "I've got eleven children, and I didn't have any of them. The parents fork, and then they go to a party."
   T: And who waits for them?
   "I do. Somebody has to wait for a child, or it never properly finishes. It just stands in the hall." She did up a button. "They don't teach that at the academy up the road."
-  !xp 380
+  !xp 45
 else
   "Quiet, please. Nine are asleep, and two are pretending."
 @npc nanny.b CHILD =child3a is:ELDEST_CHILD
@@ -237,7 +237,7 @@ once
   "Everybody in the Hills wants to come from somebody. So I look it up. I go to the parent, and to the parent's parent, and so on, and do you know where I end up? Every single time?" She lowered her voice. "At INIT. In Userland. With a cardigan."
   T: What do you tell them?
   "I tell them 'an old family, with a number one in it'. They pay extra for that."
-  !xp 380
+  !xp 45
   !tokens 140
 else
   "The Mainframes came in yesterday. They've got a branch that nobody talks about. It was never merged."
@@ -255,7 +255,7 @@ else
   if won
     !set p_silver
     !tokens 170
-    !xp 420
+    !xp 50
     "Sir has done this before."
     T: No. I just read the whole list before I started.
     "Sir would be amazed how rare that is."
@@ -275,7 +275,7 @@ else
   if won
     !set p_opera
     !tokens 170
-    !xp 420
+    !xp 50
     "From the BALCONY! They cried! The cloakroom lady cried!"
   else
     "...We'll say that it's modern."
@@ -295,7 +295,7 @@ else
   if won
     !set p_model
     !tokens 170
-    !xp 420
+    !xp 50
     "There! There they are! ...Oh, look. There are two of you in it, under the lamp. I don't remember making those."
   else
     "It was like that in the real one too. That's what worries me."
@@ -313,7 +313,7 @@ else
   if won
     !set p_golf
     !tokens 170
-    !xp 420
+    !xp 50
     "By George. And without a single comment!"
   else
     "In the rough. Happens to the best. My last round went into production."

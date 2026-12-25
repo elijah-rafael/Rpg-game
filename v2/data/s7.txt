@@ -42,7 +42,7 @@ elif semis>=12
   "Twelve;" said LINT; "all twelve;" It polished each one on its sleeve. "You can't imagine what it's like. Whole sentences just running into the street."
   !gear werror
   !tokens 120
-  !xp 260
+  !xp 31
   "Take this. It means: treat every little thing as if it were serious. People hate it. They hit much harder."
 elif met_lint
   "{semis} of {of:semis}. They're small and green and they glow a bit. They roll into the alleys."
@@ -84,7 +84,7 @@ else
     !set gcc_done
     WELDER: A bracket. ONE bracket. On line two. I've been here since Thursday!
     "I mentioned it," said GCC. "It was in the first line. Nobody ever reads the first line. They scroll."
-    !xp 90
+    !xp 11
 @npc gcc.b WELDER =welder
 if gcc_done
   "I've put a bracket on my hat. So I don't forget."
@@ -97,7 +97,7 @@ elif gcc_done
   !set done_comp
   "You did? In plain words? And he LET you?" CLANG put both hands on the counter. "Forty years he's been right about everything, and nobody's ever thanked him, because nobody could tell. Tell him... No. I'll tell him. With a little arrow under it, to show where."
   !tokens 90
-  !xp 100
+  !xp 12
 else
   !set met_clang
   "Hello! Did you mean: 'hello'? Sorry. I do that. I like to put a little arrow under where it went wrong. My neighbour thinks I'm soft. Go and see him. Take somebody with you who can read."
@@ -120,7 +120,7 @@ elif knows_env
     DOCKHAND: You said it works at home. I'm not taking any chances.
     !set done_mach
     !tokens 95
-    !xp 150
+    !xp 18
   - Teach the job to wait for the right thing
     "You mean... write down what it actually needs? Like a list?" It was plain that nobody had ever suggested a list. "What if I forget something?"
     T: Then it'll fail, and you'll know.
@@ -128,7 +128,7 @@ elif knows_env
     !set done_mach
     !gear verbose
     !tokens 60
-    !xp 170
+    !xp 20
 else
   !set met_runner
   "It WORKS! I've done it at home a hundred times! I bring it here and it just stands there! It works on my machine!"
@@ -161,7 +161,7 @@ if met_nanny
   * There was a little click, like a lamp being switched off by somebody who knows they'll be back in the morning. Then there was just the pavement.
   !set done_zed
   !tokens 70
-  !xp 160
+  !xp 19
   M: I'm not crying. It's condensation. I've got a very high temperature setting.
 elif met_zed
   "It's no trouble. I'll wait. That's all there's left of me, really. The bit that waits."
@@ -197,7 +197,7 @@ if !found_fake
     "That one? But it's... it's even got the little sticker." It looked at the shelf for a while. "Somebody came in this morning and said the FOREMAN sent him. He had the hat."
     T: Where is he now?
     "Behind you, I think. Buying a sandwich."
-    !xp 90
+    !xp 11
 else
   "I check every single one now. By number. I don't trust names any more. Not even yours, no offence."
   !shop artifacts
@@ -218,13 +218,13 @@ else
   !set done_poison
   !gear compress
   !tokens 35
-  !xp 170
+  !xp 20
 - "Hands where I can see them"
   "Is... THIS... on the list?"
   !battle scabs done_poison
   !gear compress
   !tokens 55
-  !xp 170
+  !xp 20
   * He'd brought friends. They'd brought bearings. The bearings let them down.
 
 # ---------------------------------------------------------------- side: brown-out
@@ -251,7 +251,7 @@ if won
   "HA!" All over the Works lamps came on that nobody had seen lit for years. Somebody cheered. Somebody else shouted that they'd been asleep.
   !tokens 85
   !give overclock 1
-  !xp 170
+  !xp 20
 @npc power.c SPARK =spark
 "I jump! That's it! That's the whole job! They say DON'T jump, and then they put a gap there! What do they EXPECT?"
 
@@ -300,7 +300,7 @@ else
   !give wrench 1
 !set done_merge
 !tokens 90
-!xp 190
+!xp 23
 
 # ---------------------------------------------------------------- side: after the strike
 @case scabs | At the gate | PICKET | 7 | past:union | Things didn't go back to normal after the strike. They never do.
@@ -321,12 +321,12 @@ if strike_won
     !set scabs_join
     !set done_scabs
     !tokens 60
-    !xp 230
+    !xp 28
   - Stand in the door
     "It's nothing personal."
     !battle scabs done_scabs
     !tokens 95
-    !xp 230
+    !xp 28
 elif strike_deal
   "I've been sent to buy the siren. Three thousand tokens, and you'd never have to hear it again."
   PICKET: It IS quite loud.
@@ -338,11 +338,11 @@ elif strike_deal
     !set scabs_join
     !set done_scabs
     !tokens 60
-    !xp 230
+    !xp 28
   - Throw him out
     !battle scabs done_scabs
     !tokens 95
-    !xp 230
+    !xp 28
 else
   "We're here to take the hooks down. Neater without them. FOREMAN signed for it. He didn't look up."
   PICKET: You said nothing would burn. You SAID.
@@ -354,13 +354,13 @@ else
     !battle scabs done_scabs
     PICKET: ...All right. That's a start. You're still an idiot.
     !gear background
-    !xp 260
+    !xp 31
   - Help them carry
     * I took one end of the ladder. Nobody stopped us. Nobody has ever looked at me the way PICKET did.
     !set hooks_gone
     !set done_scabs
     !tokens 145
-    !xp 120
+    !xp 14
 
 # ---------------------------------------------------------------- others
 @npc union.b WELDER =unionist

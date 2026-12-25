@@ -38,7 +38,7 @@ elif met_bottle
   - "Did you ever read it?"
     "...'which of them is ours.' That's all it says. I thought... I haven't got anybody. I thought, maybe it's meant for whoever finds it." He blew out the candle. "It isn't, is it? Take it. Go on. Before I light it again."
     !set got_bottle
-    !xp 120
+    !xp 14
   - "Forty tokens."
     if tokens>=40
       !tokens -40
@@ -61,7 +61,7 @@ elif read_bottle
   "For me? From the..." MARIA read it standing up. Then MARIA sat down, and read it again. "The second one from the left. We'd said: the second one from the left. He's counted them. The IDIOT. He's counted them all."
   !set done_bottle
   !tokens 160
-  !xp 480
+  !xp 60
   !give lts 1
 else
   "I mend nets. You can't catch anything with a hole in it, they say. It's all holes. I've thought about that a great deal."
@@ -81,7 +81,7 @@ elif beat_sensor
   !set done_fore
   "A lamp? Somebody had put a LAMP over the sensor?" The FORECASTER picked up the microphone, and breathed in. "Good evening, Docks. Ignore what I said at six. It will rain. It'll rain as it's always rained." From outside came cheering.
   !tokens 170
-  !xp 500
+  !xp 60
   !give doublejava 2
 elif saw_sensor
   "The hut's out on the quay side. INSTRUMENT HUT, it's on the roof. Somebody's in there. There shouldn't be a somebody."
@@ -130,7 +130,7 @@ elif q_pilotlight
   "Number nine is newer than number eight. * She said it into the speaking tube, quite quietly. There was a pause. Then one of the two voices said: 'Oh. ...Coffee, anybody?'"
   !set done_pilotlight
   !tokens 185
-  !xp 352
+  !xp 40
   !give doublejava 1
 elif met_pilotlight
   "FENDERS & SON made both the hats. There's a number in the lining."
@@ -170,7 +170,7 @@ elif q_coldfish
   "Row six, right at the back! * The ICE WOMAN came out again, holding something at arm's length. It had a beard. ''Fresh',' she read out. 'Since JUNE.'"
   !set done_coldfish
   !tokens 195
-  !xp 352
+  !xp 40
   !give doublejava 1
 elif met_coldfish
   "The AUCTIONEER sells them. He remembers every price he ever got. Ask HIM."
@@ -210,7 +210,7 @@ elif q_driftwood
   "Out by the Bottleneck, keep the beacon behind you, and don't stop for anything that sings. * The six of them looked at the slip of paper, and for once nobody voted."
   !set done_driftwood
   !tokens 190
-  !xp 352
+  !xp 40
   !give doublejava 1
 elif met_driftwood
   "There's a NAVIGATOR at DEAD RECKONING. Somebody ought to go. We voted on who. It was a draw."
@@ -255,7 +255,7 @@ else
   if won
     !set p_xhandshakeha
     !tokens 60
-    !xp 160
+    !xp 19
     "SYN! SYN-ACK! ACK! My heart! That's how my grandfather did it!"
   else
     "Never mind. It has waited this long."
@@ -273,7 +273,7 @@ else
   if won
     !set p_xlostpackets
     !tokens 60
-    !xp 160
+    !xp 19
     "Fragment, fragment, fragment... and it's a letter. 'The second half of this letter.' Well, now she knows."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -297,7 +297,7 @@ else
   if won
     !set p_xslidingwind
     !tokens 60
-    !xp 160
+    !xp 19
     "Full, and nothing over the edge! That's throughput, that is!"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -334,7 +334,7 @@ else
   if won
     !set p_xkeepaliveco
     !tokens 60
-    !xp 160
+    !xp 19
     "He's seen it! He blinked back! He never blinks back!"
   else
     "Leave it for now. Come back with a clear head."
@@ -352,7 +352,7 @@ else
   if won
     !set p_xlittlephish
     !tokens 60
-    !xp 160
+    !xp 19
     "Straight in the bucket with them! You've got a nose!"
   else
     "Close! Well. Closer than the last one."
@@ -370,7 +370,7 @@ else
   if won
     !set p_xtraceroute
     !tokens 60
-    !xp 160
+    !xp 19
     "Eleven hops! And number seven didn't answer. Number seven never answers."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -388,7 +388,7 @@ else
   if won
     !set p_xsocketwrenc
     !tokens 60
-    !xp 160
+    !xp 19
     "Bound, listening, accepted! Three lamps! That's what I call a Tuesday! ...Sorry. Bad day for that word."
   else
     "That's all right. Nobody gets it the first time."
@@ -419,7 +419,7 @@ else
   if won
     !set p_xdockersdock
     !tokens 60
-    !xp 160
+    !xp 19
     "You've got to the bottom! There's a LADDER down there? Where does that go? No. Don't tell me."
   else
     "Leave it for now. Come back with a clear head."
@@ -437,7 +437,7 @@ else
   if won
     !set p_xbilllading
     !tokens 60
-    !xp 160
+    !xp 19
     "From the Cloud: let it go. That's the rule. I didn't write that rule. It came one night, on very white paper."
   else
     "That's all right. Nobody gets it the first time."
@@ -462,11 +462,11 @@ else
   ? On the wall hung a photograph of a landlord. He was behind this bar. It wasn't this landlord.
   - "Who's that?"
     "Me. Over there. We've never met. We've got the same birthday, the same address, the same mother-in-law."
-    !xp 112
+    !xp 13
     !set p_xanycast
   - "Which of you is the real one?"
     "Whoever's closest, sweetheart. That's all that love is."
-    !xp 112
+    !xp 13
     !set p_xanycast
 @npc xanycast.b BUSY_MAN =fartraveller is:FAR_TRAVELLER
 "I walked for nine hours to get away from this place."
@@ -482,7 +482,7 @@ else
   if won
     !set p_xeofropes
     !tokens 60
-    !xp 160
+    !xp 19
     "That's the end. A proper one. You can feel it, can't you? You can let go now."
   else
     "Close! Well. Closer than the last one."
@@ -513,7 +513,7 @@ else
   if won
     !set p_xcablemuseum
     !tokens 60
-    !xp 160
+    !xp 19
     "It took them sixteen hours to say 'how do you do'. You've done it in one go."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -537,7 +537,7 @@ else
   if won
     !set p_xsessionmusi
     !tokens 60
-    !xp 160
+    !xp 19
     "You kept it alive! Every note is a heartbeat, that's what I tell the brass!"
   else
     "Close! Well. Closer than the last one."
@@ -571,7 +571,7 @@ else
   if won
     !set p_xskincargo
     !tokens 60
-    !xp 160
+    !xp 19
     "They write 'NOT SMUGGLED' on it, and they're surprised every time."
   else
     "Leave it for now. Come back with a clear head."
@@ -589,7 +589,7 @@ else
   if won
     !set p_xanchortags
     !tokens 60
-    !xp 160
+    !xp 19
     "It holds! It holds AND it goes somewhere! I've been trying that for years!"
   else
     "That's all right. Nobody gets it the first time."
@@ -625,11 +625,11 @@ else
   ? The tin was open. It smelled wonderful. There was a small lens in every one of them.
   - "Reject all."
     "It's at the bottom. In grey. Behind the tin. ...You found it! NOBODY finds it!"
-    !xp 112
+    !xp 13
     !set p_xthirdpartyc
   - "Accept all."
     * They were delicious. For the rest of the evening, every shop window showed TRACE a hat.
-    !xp 112
+    !xp 13
     !set p_xthirdpartyc
 @npc xthirdpartyc.b LOREM =hatvictim is:HAT_VICTIM
 "I looked at a hat ONCE."
@@ -645,7 +645,7 @@ else
   if won
     !set p_xbridgetunne
     !tokens 60
-    !xp 160
+    !xp 19
     "I learned six addresses in one evening! And I'll have forgotten them in five minutes. That's a rule as well."
   else
     "That's all right. Nobody gets it the first time."
@@ -663,7 +663,7 @@ else
   if won
     !set p_xsalthash
     !tokens 60
-    !xp 160
+    !xp 19
     "Unique! As it should be! It's the ones who reuse the salt who end up in the paper."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -681,7 +681,7 @@ else
   if won
     !set p_xquayperform
     !tokens 60
-    !xp 160
+    !xp 19
     "...When you put it in that order, it doesn't sound like a success at all."
   else
     "Close! Well. Closer than the last one."
@@ -709,7 +709,7 @@ else
   if won
     !set p_xn429toomany
     !tokens 60
-    !xp 160
+    !xp 19
     "Nice and even. Look at them. They're almost happy."
   else
     "That's all right. Nobody gets it the first time."
@@ -733,7 +733,7 @@ else
   if won
     !set p_xcaptainslog
     !tokens 60
-    !xp 160
+    !xp 19
     "That's how it was! The rock! I'd forgotten the rock! Now I was a hero AGAIN!"
   else
     "Leave it for now. Come back with a clear head."
@@ -764,7 +764,7 @@ else
   if won
     !set p_xthinclients
     !tokens 60
-    !xp 160
+    !xp 19
     "Look at you! There's hardly anything to you! What happens if the line's down? ...We don't talk about that."
   else
     "Close! Well. Closer than the last one."
@@ -782,7 +782,7 @@ else
   if won
     !set p_xwatermarked
     !tokens 60
-    !xp 160
+    !xp 19
     "You found it! 'How to find a book in a wet shop', second edition!"
   else
     "That's all right. Nobody gets it the first time."
@@ -834,11 +834,11 @@ else
   ? "I had ASSERT on board once," said the FERRYMAN. "He said, 'This boat isn't sinking.'"
   - "Was he right?"
     "It wasn't. It hadn't occurred to any of us until then that it might. We were very quiet the rest of the way."
-    !xp 112
+    !xp 13
     !set p_xhopbyhop
   - "Where did he get off?"
     "At the Cable Landing. He asked me for a receipt. In his line of work, he said, you need to be able to prove that you've been somewhere."
-    !xp 112
+    !xp 13
     !set p_xhopbyhop
 @npc xhopbyhop.b PROFESSOR =passenger is:PASSENGER
 "My time to live's at three. I'd better get a move on."
@@ -854,7 +854,7 @@ else
   if won
     !set p_xport7half
     !tokens 60
-    !xp 160
+    !xp 19
     "...say it back... it back... back. Lovely. That'll be going round until Thursday."
   else
     "Never mind. It has waited this long."

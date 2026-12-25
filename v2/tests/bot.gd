@@ -2,7 +2,8 @@ extends Node
 # Plays the game from the alley to the last page, on foot, fights and all:
 #   godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- SEED [SKILL] [all] [skip] [jump] [from:STEP]
 # SKILL is the timing error in seconds. "all" also meets everybody and does every side case and collection a sector has
-# while the story is there. "skip" wins fights at once. "jump" goes places without walking. One line per step of the story.
+# while the story is there. "quick" wins fights at once too, but pays out for them; "calm" leaves the streets without
+# enemies, for somebody who walks round every one of them. "skip" wins fights at once. "jump" goes places without walking. One line per step of the story.
 const S := 24.0
 const SECTOR_AT := {"4": "cron", "7": "o2meet", "8": "letters", "9": "office2", "1": "cabin", "2": "gatehouse", "3": "gather"}  # do a sector's side cases before this step
 const LEVEL := {"5": 28, "6": 28}
@@ -66,7 +67,34 @@ func _ready() -> void:
 	jump = a.has("jump")
 	G.testing = true
 	G.settings.merge({"cues": true, "offset": .03, "assist": false}, true)
+	if a.has("calm"):
+		Foes.read()
+		Foes.wild = {}
 	M = load("res://main.tscn").instantiate()
+	if a.has("quick"):
+		var fake := GDScript.new()
+		fake.source_code = """extends "res://src/main.gd"
+var fought := 0
+var street := 0
+func battle(enc: String, _b := "", pick := -1, story := false, f := "") -> String:
+	await get_tree().process_frame
+	if f != "": G.flags[f] = true
+	fought += 1
+	if not story: street += 1
+	var pool: Array = Data.ENC[enc]
+	var got := Battle.worth((pool[pick] if pick >= 0 else pool.pick_random()).map(func(n): return Data.FOES[n]), randf() < .3)
+	tally("fought", got[0])
+	G.tokens += got[1]
+	for p in G.who():
+		G.party[p].xp += got[0]
+		while G.party[p].lv < G.TOP and G.party[p].xp >= G.xp_next(G.party[p].lv):
+			G.party[p].xp -= G.xp_next(G.party[p].lv)
+			level_up(p)
+	world.refresh()
+	return "win"
+"""
+		fake.reload()
+		M.set_script(fake)
 	if skip:
 		var fake := GDScript.new()
 		fake.source_code = "extends \"res://src/main.gd\"\nfunc battle(_a: String, _b := \"\", _c := -1, _d := false, f := \"\") -> String:\n\tawait get_tree().process_frame\n\tif f != \"\": G.flags[f] = true\n\tworld.refresh()\n\treturn \"win\"\n"
@@ -106,6 +134,9 @@ func say(s: String) -> void:
 
 func finish(how: String) -> void:
 	say("%s  level %d/%d, %d fights (%d in the street), %d lost %s, %d words read, walking %dm talking %dm fighting %dm" % [how, G.party.trace.lv, G.party.temp.lv, fights, wilds, losses, lost_to, words, walk_t / 60, talk_t / 60, fight_t / 60])
+	for lv in M.ledger:
+		var l: Dictionary = M.ledger[lv]
+		say("level %2d: %2d fights gave %5d, %2d other things gave %5d, needed %d" % [lv, l.get("n_fought", 0), l.get("fought", 0), l.get("n_told", 0), l.get("told", 0), G.xp_next(lv)])
 	var st := {"closed": 0, "open": [], "": []}
 	for id in Content.case_ids:
 		var s := Cases.state(id)
@@ -125,7 +156,7 @@ func _process(dt: float) -> void:
 		step_t = 0
 		used = {}
 		var s = Content.steps[step] if step < Content.steps.size() else {"id": "end", "ch": 13}
-		say("ch %d %-10s lv %d/%d  hp %d/%d  tokens %d  flags %d  fights %d lost %d" % [s.ch, s.id, G.party.trace.lv, G.party.temp.lv, G.party.trace.hp, G.party.trace.mhp, G.tokens, G.flag_gear.size(), fights, losses])
+		say("ch %d %-10s lv %d/%d  hp %d/%d  tokens %d  flags %d  fights %d lost %d" % [s.ch, s.id, G.party.trace.lv, G.party.temp.lv, G.party.trace.hp, G.party.trace.mhp, G.tokens, G.flag_gear.size(), M.fought if "fought" in M else fights, losses])
 	if step >= Content.steps.size() and not M.world.busy and not M.moving and not M.dlg.active:
 		if not all or _chores().is_empty():
 			finish("FINISHED")

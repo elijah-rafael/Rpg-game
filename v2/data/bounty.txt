@@ -62,7 +62,7 @@ else
 M: He's counting us. He's counting us WRONG.
 !battle bo4_1 bo4_1d
 * He'd stolen eleven things. He was sure it was ten.
-!xp 29
+!xp 3
 !tokens 22
 !give servicepack 2
 * The board at the station has a new face on it: WORKS ON MY MACHINE, level 5. Sold forty people something that only ever ran at his place.
@@ -72,7 +72,7 @@ M: He's counting us. He's counting us WRONG.
 T: You're not at your place.
 !battle bo4_2 bo4_2d
 * "Have you tried being me?" he said, as we put him in the van.
-!xp 47
+!xp 6
 !tokens 30
 !give doublejava 1
 * The board at the station has a new face on it: TAB MIXER, level 9. Goes round at night swapping tabs for spaces. Nobody sees a thing. Everything breaks.
@@ -82,7 +82,7 @@ T: You're not at your place.
 M: I can feel it. My left side is indented.
 !battle bo4_3 bo4_3d
 * We lined him up against the wall. It took three goes to get him straight.
-!xp 109
+!xp 13
 !tokens 46
 !give lts 1
 * The board at the station has a new face on it: HEISENBUG, level 15. Vanishes as soon as anybody looks. The poster has no picture. It had one before we printed it.
@@ -92,7 +92,7 @@ M: I can feel it. My left side is indented.
 T: I'll write it down, then. With my eyes shut.
 !battle bo4_4 bo4_4d
 * The report says there was nothing there. That's how you can tell it was him.
-!xp 267
+!xp 32
 !tokens 70
 !give patchset 1
 * The board at the station has a new face on it: THE ONE-LINE CHANGE, level 24. A tiny thing. Hardly worth a review. Took down half of Userland on a Friday.
@@ -102,7 +102,7 @@ T: I'll write it down, then. With my eyes shut.
 M: I'm one line. I've done LOADS.
 !battle bo4_5 bo4_5d
 * He came apart into four hundred files, all of them touched for no reason.
-!xp 653
+!xp 80
 !tokens 106
 !upgrade ram
 !add bounties 1
@@ -134,7 +134,7 @@ else
 T: Finish the sentence.
 !battle bo7_1 bo7_1d
 * He never did finish it,
-!xp 73
+!xp 9
 !tokens 38
 !give servicepack 2
 * The board at the station has a new face on it: DEPENDENCY HELLHOUND, level 8. You wanted a goldfish. It needs a tank, and the tank needs a dog, and the dog needs this.
@@ -144,7 +144,7 @@ T: Finish the sentence.
 M: Nice doggy. Which version are you?
 !battle bo7_2 bo7_2d
 * He came with nine hundred smaller dogs. PORTER has found homes for most of them.
-!xp 90
+!xp 11
 !tokens 42
 !give doublejava 1
 * The board at the station has a new face on it: COMMENTED OUT, level 10. Should have been removed years ago. Somebody wrote "might need this later" on him.
@@ -154,7 +154,7 @@ M: Nice doggy. Which version are you?
 T: Does anybody need you?
 !battle bo7_3 bo7_3d
 * Under him was a note: "do not delete, ask Dave". There is no Dave.
-!xp 130
+!xp 16
 !tokens 50
 !give lts 1
 * The board at the station has a new face on it: GOD OBJECT, level 16. Knows everybody. Does everything. Four thousand methods and no friends.
@@ -164,7 +164,7 @@ T: Does anybody need you?
 M: Does your mum know?
 !battle bo7_4 bo7_4d
 * It took six people to carry him out, and each of them now has one clear responsibility.
-!xp 301
+!xp 36
 !tokens 74
 !give patchset 1
 * The board at the station has a new face on it: TECHNICAL DEBT, level 25. Borrowed a week, nine years ago. The interest is now bigger than the Build Works.
@@ -174,7 +174,7 @@ M: Does your mum know?
 T: There isn't a next quarter. There's Sunday.
 !battle bo7_5 bo7_5d
 * MAKE sat down on the floor and cried. Then MAKE deleted eleven thousand lines before lunch.
-!xp 707
+!xp 85
 !tokens 110
 !upgrade core
 !add bounties 1
@@ -206,7 +206,7 @@ else
 M: ...Is that it?
 !battle bo8_1 bo8_1d
 * He was still saying hello when they closed the door of the van. He'd got as far as the second L.
-!xp 130
+!xp 16
 !tokens 50
 !give servicepack 2
 * The board at the station has a new face on it: PORT SCANNER, level 12. Tries every door on the quay, in order, every night. Says he's only looking.
@@ -216,7 +216,7 @@ M: ...Is that it?
 T: No, I'm not.
 !battle bo8_2 bo8_2d
 * "I never went IN," he said. They all say that.
-!xp 178
+!xp 21
 !tokens 58
 !give doublejava 1
 * The board at the station has a new face on it: REPLAY ATTACKER, level 14. Heard somebody say the right thing once, and has been saying it ever since.
@@ -226,7 +226,7 @@ T: No, I'm not.
 M: Good evening, it's only me!
 !battle bo8_3 bo8_3d
 * We told him he was free to go, once. He tried to use it again the next day.
-!xp 235
+!xp 28
 !tokens 66
 !give lts 1
 * The board at the station has a new face on it: ZERO DAY, level 19. Nobody knew he existed until this morning. That's the whole problem with him.
@@ -236,7 +236,7 @@ M: Good evening, it's only me!
 T: Since just now.
 !battle bo8_4 bo8_4d
 * By the evening everybody said they'd seen him coming.
-!xp 417
+!xp 50
 !tokens 86
 !give patchset 1
 * The board at the station has a new face on it: PING OF DEATH, level 26. A hello that's slightly too big. Whoever opens it falls over.
@@ -246,7 +246,7 @@ T: Since just now.
 M: Hi!
 !battle bo8_5 bo8_5d
 * We answered him in pieces. TCP signed for every one.
-!xp 763
+!xp 90
 !tokens 114
 !upgrade sink
 !add bounties 1
@@ -278,7 +278,7 @@ else
 T: The nearest one. It's always the nearest one.
 !battle bo9_1 bo9_1d
 * PATCHES found him two brackets. He hasn't been in trouble since.
-!xp 235
+!xp 28
 !tokens 66
 !give servicepack 2
 * The board at the station has a new face on it: STACK SMASHER, level 16. Fills every room to the ceiling and keeps going until it's somebody else's floor.
@@ -288,7 +288,7 @@ T: The nearest one. It's always the nearest one.
 M: It's heavy! It's all the letter A!
 !battle bo9_2 bo9_2d
 * Behind the last A was a canary. It's fine. It's living with DUMP.
-!xp 301
+!xp 36
 !tokens 74
 !give doublejava 1
 * The board at the station has a new face on it: USE AFTER FREE, level 18. Gave the flat back in March. Still lets himself in. Somebody else lives there now.
@@ -298,7 +298,7 @@ M: It's heavy! It's all the letter A!
 T: That's a family of four.
 !battle bo9_3 bo9_3d
 * He handed over the key. He'd had eleven copies cut.
-!xp 376
+!xp 45
 !tokens 82
 !give lts 1
 * The board at the station has a new face on it: BIT ROT, level 22. Nobody did anything. Nobody touched it. It just stopped working.
@@ -308,7 +308,7 @@ T: That's a family of four.
 M: What did you change?
 !battle bo9_4 bo9_4d
 * He was very old, and mostly made of things that used to be supported.
-!xp 552
+!xp 65
 !tokens 98
 !give patchset 1
 * The board at the station has a new face on it: THE SEGFAULT, level 27. You put your foot down, and the floor isn't yours.
@@ -318,7 +318,7 @@ M: What did you change?
 T: I've got a lease.
 !battle bo9_5 bo9_5d
 * Where he fell there was a small neat hole, and at the bottom of it, everything anybody had ever dropped.
-!xp 821
+!xp 100
 !tokens 118
 !upgrade bus
 !add bounties 1
@@ -350,7 +350,7 @@ else
 M: THIS IS NICE!
 !battle bo1_1 bo1_1d
 * The whole block got eleven per cent faster. Nobody knows who to thank.
-!xp 376
+!xp 45
 !tokens 82
 !give servicepack 2
 * The board at the station has a new face on it: COLD STARTER, level 20. Quite harmless, for the first eight seconds. Nobody has ever stayed for the ninth.
@@ -360,7 +360,7 @@ M: THIS IS NICE!
 T: Should we wait?
 !battle bo1_2 bo1_2d
 * He asked if he could stay warm somewhere. The bakery on Region Street took him.
-!xp 460
+!xp 55
 !tokens 90
 !give doublejava 1
 * The board at the station has a new face on it: VENDOR LOCK, level 21. Free to get in. He's quoted a number for getting out. It isn't a phone number.
@@ -370,7 +370,7 @@ T: Should we wait?
 M: Trace, the door's got a price on it.
 !battle bo1_3 bo1_3d
 * He'd a cellar full of data that belonged to other people, all in a format only he could read.
-!xp 505
+!xp 60
 !tokens 94
 !give lts 1
 * The board at the station has a new face on it: CASCADING FAILURE, level 24. Leans on one thing. It leans on the next thing. You'll read about the rest.
@@ -380,7 +380,7 @@ M: Trace, the door's got a price on it.
 T: Stand still. Don't touch anything.
 !battle bo1_4 bo1_4d
 * He fell over last of all, and very slowly, and hit three things on the way down.
-!xp 653
+!xp 80
 !tokens 106
 !give patchset 1
 * The board at the station has a new face on it: FAT FINGER, level 28. One key wide of the right one, and the biggest Tuesday in the Cloud's history.
@@ -390,7 +390,7 @@ T: Stand still. Don't touch anything.
 M: That could've been any of us.
 !battle bo1_5 bo1_5d
 * He'd like you to know that the screen now asks twice. In red. It was his idea.
-!xp 882
+!xp 105
 !tokens 122
 !upgrade core
 !add bounties 1
@@ -407,7 +407,7 @@ if bounties>=7
 + Wanted, level 29: THE CURSE | bo2_5d | bo2_5
 = The board at this station is empty. | a permanent upgrade
 
-@npc station:2+-150,60 BOUNTY =kiosk2 name:Bug_bounties
+@npc station:2+130,90 BOUNTY =kiosk2 name:Bug_bounties
 if bo2_5d
   "No open bounties in Lakeside. The programme thanks you. The programme isn't used to this."
 elif bo2
@@ -422,7 +422,7 @@ else
 T: He's got a point.
 !battle bo2_1 bo2_1d
 * The rangers threw him out of the sample. A year later it turned out he'd been right about the lake.
-!xp 552
+!xp 65
 !tokens 98
 !give servicepack 2
 * The board at the station has a new face on it: P-HACKER, level 23. Fished in the same lake twenty times and only showed people the one with the fish.
@@ -432,7 +432,7 @@ T: He's got a point.
 M: There's nineteen empty hooks in the bucket.
 !battle bo2_2 bo2_2d
 * We counted the bucket. We put it in the paper. It was a better paper.
-!xp 601
+!xp 70
 !tokens 102
 !give doublejava 1
 * The board at the station has a new face on it: HALLUCINATION, level 25. Extremely helpful. Gave three hikers directions to a bridge that has never existed.
@@ -442,7 +442,7 @@ M: There's nineteen empty hooks in the bucket.
 T: Where did you read that?
 !battle bo2_3 bo2_3d
 * "You're absolutely right," said the voice, getting fainter, "and I apologise for the confusion."
-!xp 707
+!xp 85
 !tokens 110
 !give lts 1
 * The board at the station has a new face on it: VANISHING GRADIENT, level 27. Tells you what you did wrong. By the time it gets to you, you can't hear it.
@@ -452,7 +452,7 @@ T: Where did you read that?
 M: What? What did I do?
 !battle bo2_4 bo2_4d
 * He went on getting quieter for quite some time after he'd stopped.
-!xp 821
+!xp 100
 !tokens 118
 !give patchset 1
 * The board at the station has a new face on it: THE CURSE, level 29. The Curse of Dimensionality. The more you know about her, the further away everything gets.
@@ -462,7 +462,7 @@ M: What? What did I do?
 T: Up, down, left, right.
 !battle bo2_5 bo2_5d
 * We put her in a box. It was a very small box, on the outside.
-!xp 945
+!xp 115
 !tokens 126
 !upgrade ram
 !add bounties 1
@@ -494,7 +494,7 @@ else
 T: No.
 !battle bo3_1 bo3_1d
 * He'd eaten in nine houses that night. This incident will be reported.
-!xp 707
+!xp 85
 !tokens 110
 !give servicepack 2
 * The board at the station has a new face on it: LEGACY SYSTEM, level 27. Nobody remembers what he does. Nobody dares find out by switching him off.
@@ -504,7 +504,7 @@ T: No.
 M: What does it do on Fridays?
 !battle bo3_2 bo3_2d
 * We switched him off. We all held our breath. One light went out, in an empty room, in a house nobody owns.
-!xp 821
+!xp 100
 !tokens 118
 !give doublejava 1
 * The board at the station has a new face on it: DEFAULT PASSWORD, level 28. Has been let in to every house on the hill. Nobody ever told him not to.
@@ -514,7 +514,7 @@ M: What does it do on Fridays?
 T: You just walked in?
 !battle bo3_3 bo3_3d
 * Eleven houses changed the locks. The twelfth wrote the new one on the door.
-!xp 882
+!xp 105
 !tokens 122
 !give lts 1
 * The board at the station has a new face on it: BLACK BOX, level 29. Decided who got a house on the hill. Never said why. Never had to.
@@ -524,7 +524,7 @@ T: You just walked in?
 M: Why?
 !battle bo3_4 bo3_4d
 * Inside there was a second, smaller box, and inside that a coin.
-!xp 945
+!xp 115
 !tokens 126
 !give patchset 1
 * The board at the station has a new face on it: THE ROOT CAUSE, level 30. Behind every bug on every one of these boards, sooner or later, there he is.
@@ -534,7 +534,7 @@ M: Why?
 T: Why?
 !battle bo3_5 bo3_5d
 * Five times I asked him why. The fifth answer was the true one: somebody had been tired, on a Friday, and nobody had said go home.
-!xp 1010
+!xp 120
 !tokens 130
 !upgrade sink
 !add bounties 1

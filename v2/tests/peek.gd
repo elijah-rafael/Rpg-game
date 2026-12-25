@@ -23,6 +23,16 @@ func _ready() -> void:
 			main.open_menu()
 			main.menu.tab = "map" if q == "map" else "case"
 			await _wait(4)
+		elif q.begins_with("have:"):
+			# have:cats=3 before whatever comes next; no picture
+			G.vars[q.substr(5).get_slice("=", 0)] = int(q.get_slice("=", 1))
+			continue
+		elif q.begins_with("tab:"):
+			# tab:set  tab:party  tab:case,cats
+			if main.menu == null: main.open_menu()
+			main.menu.tab = q.substr(4).get_slice(",", 0)
+			if "," in q: main.menu.case = q.get_slice(",", 1)
+			await _wait(6)
 		elif q.begins_with("puz:"):
 			main.set_meta("look", true)
 			var z := Puzzle.new()
@@ -33,7 +43,7 @@ func _ready() -> void:
 			_later(z)
 		elif q.begins_with("fight:"):
 			var n := q.substr(6).split(",")
-			G.has_temp = n.size() < 3
+			G.has_temp = n.size() < 3 or n[2] == "won"
 			for f in ["m_patch", "m_fork", "m_tee", "m_race", "m_watch", "m_reason", "tut_solo", "tut_duo"] + Battle.STATES.keys().map(func(x): return "st_" + x):
 				G.flags[f] = true
 			main.level_to("trace", int(n[1]) if n.size() > 1 else 10)
@@ -44,6 +54,11 @@ func _ready() -> void:
 			b.tint = Art.BLUE
 			b.start(n[0], "", 0)
 			await get_tree().create_timer(3.0).timeout
+			if n.size() > 2 and n[2] == "won":
+				b.over = true
+				G.party.trace.xp = 20
+				b._win()
+				await get_tree().create_timer(float(n[3])).timeout
 			await _wait(2)
 			_later(b)
 		elif q.begins_with("shop:"):

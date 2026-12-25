@@ -52,7 +52,7 @@ elif cats>=8
   "All eight! In one file!" She counted them. She counted them again with her eyes shut, by the purring.
   !gear watch
   !tokens 70
-  !xp 120
+  !xp 8
   "You look tired. This is how cats do it: a little bit, every turn."
 elif met_catlady
   "{cats} of {of:cats} so far. They like alleys, and warm grates, and pretending they didn't hear you."
@@ -103,17 +103,17 @@ if !saw_2207
     !set let_2207
     !set done_2207
     !tokens 50
-    !xp 55
+    !xp 4
   - "Give the key back"
     "Yeah," he said. "Yeah. All right." He made the bed before he left. Nobody ever makes the bed.
     !set done_2207
     !tokens 50
-    !xp 55
+    !xp 4
 - "You're under arrest"
   "I'm not going back in that QUEUE!"
   !battle room2207 done_2207
   !tokens 50
-  !xp 55
+  !xp 4
   * He dropped the key and ran. By the time I got to the desk, somebody else was signing for it.
 @who REUSED_PID tri b8a040 x
 @npc pidhotel.b GUEST =hotelguest
@@ -163,7 +163,7 @@ FGREP: ...It says "sons". With an s. I read that forty times. I matched it forty
 EGREP: And I never even looked at the s. I was busy with the dots.
 * They stood there a while. Then one of them put the kettle on, and the other knew exactly how he took it.
 !gear quiet
-!xp 60
+!xp 4
 EGREP: Take this. Dad always worked with --quiet. He said that you don't have to announce it when you find something.
 
 # ---------------------------------------------------------------- side: five philosophers, five forks
@@ -195,7 +195,7 @@ else
     !set done_forks
     !tokens 40
     !give java 1
-    !xp 60
+    !xp 4
   - "Everybody put everything down, and start again"
     * They all put them down. Then they all, very politely, picked up the one on the left.
     "We appreciate the effort," said the philosopher.
@@ -204,7 +204,7 @@ else
     !battle deadlock done_forks
     * We took two forks and handed them round one pair at a time, like a school dinner. It isn't elegant, but nobody starves.
     !tokens 25
-    !xp 60
+    !xp 4
 @npc noodles.d PHILOSOPHER =philo2
 "I'm not hungry. I'm waiting. They only look the same from outside."
 @npc noodles.f YES =yesman
@@ -236,7 +236,7 @@ elif knows_quit
     "It's OVER! ... Oh no. Did it save? Did I say w? I never said W!"
     !tokens 55
     !give rollback 1
-    !xp 60
+    !xp 4
   else
     "It's beeping again! It's BEEPING AGAIN!"
 else
@@ -285,17 +285,17 @@ else
   !set bomb_kind
   !set done_bomb
   !tokens 55
-  !xp 60
+  !xp 4
 - "Say the words backwards"
   "::|::..." There was a horrible silence. "THIRTY-TWO!"
   !battle forkbomb done_bomb
   !tokens 35
-  !xp 60
+  !xp 4
 - "Everybody OUT"
   "MAKE us! MAKE us! MAKE us! MAKE us!"
   !battle forkbomb done_bomb
   !tokens 55
-  !xp 60
+  !xp 4
 @npc login.c BASHRC =bashrc
 "I set the mood. Colours, a nice prompt, a little alias here and there. Nobody notices until I'm gone."
 
@@ -327,7 +327,7 @@ if won
   "It's not the same as what you gave me. Did you hear? I always put a bit in. Always put a bit in. I never NOTICED."
   !tokens 35
   !give servicepack 1
-  !xp 60
+  !xp 4
 else
   "It's all right. All right. Later."
 
@@ -356,7 +356,7 @@ else
     APT: Could you do one of those for the whole CITY?
     !set done_race
     !give hotfix 2
-    !xp 45
+    !xp 3
   - "He was"
     "HA!"
     RACE B: He was NOT! I'm calling the... I'm calling MUM!
@@ -364,7 +364,7 @@ else
     !set done_race
     !set race_oldlady
     !tokens 20
-    !xp 45
+    !xp 3
 @npc apt.a APT =apt
 "Everything has something it needs, and THAT has something it needs. I just follow it down and bring it all up in one bag."
 !shop apt
@@ -391,7 +391,7 @@ elif page_known
   M: What did it do? The page?
   "It adds a space on the left. That's all. When it's gone, everything falls over."
   !tokens 50
-  !xp 50
+  !xp 4
 elif met_libfoo
   "Ask at the shelves. Somebody will have seen it. Everybody walks through here, and nobody looks up."
 else
@@ -454,7 +454,7 @@ else
   !puzzle cronjobs
   if won
     !set jobs_sorted
-    !xp 40
+    !xp 3
 @obj cron.8,8 machine =cronclock name:The_big_clock ? jobs_sorted
 if done_missed
   * It ticks. Behind it somebody's humming, a little bit early.
@@ -472,7 +472,7 @@ else
   !set done_missed
   !friend cron
   !tokens 50
-  !xp 55
+  !xp 4
 @npc bar.e TODO =todo
 "I'll drink this later. That's what I said when I ordered it."
 @npc bar.g FIXME =fixme
@@ -500,7 +500,7 @@ elif past:office2
     "That's all right. That's what happened."
     T: What's your name?
     "IDLE. Process zero. I run when nobody else wants to." He thought about it. "You're the first fare that's asked. My daughter's going to be so pleased."
-    !xp 100
+    !xp 7
   else
     "If you ever need a lift, I'm there when nobody else is. That's literally the job."
 else
@@ -536,7 +536,7 @@ elif parity>=64
   "Sixty-four?" PARITY counted on two fingers, very fast. "Odd. Even. Odd. Even. Odd... EVEN. It's EVEN! Do you know how long this city has been off by ONE?"
   !give lts 5
   !tokens 1535
-  !xp 1000
+  !xp 70
   M: What did it change?
   "Nothing you'd notice. It's just that if one goes missing now, I'll KNOW."
 elif met_parity

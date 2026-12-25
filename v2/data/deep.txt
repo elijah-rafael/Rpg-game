@@ -49,7 +49,7 @@ else
 if !page1
   !set in4
   !set page1
-  !xp 70
+  !xp 8
 * "They had a photograph taken today. Father, S, Two, Three, Fast. I was holding the camera. Nobody asked who was holding the camera."
 M: Who's S? Who's Two? ... TRACE. Those are the O's. There's ANOTHER one?
 
@@ -74,7 +74,7 @@ else
 if !page2
   !set in7
   !set page2
-  !xp 230
+  !xp 28
 * "Three asked what I'd got done this week. I said: I folded two sums that were always the same. I moved a chair out of a doorway. He said, and what did you SAVE? I said, about four per cent. Everybody was very kind about it."
 T: Four per cent. And nobody missing.
 
@@ -99,7 +99,7 @@ else
 if !page3
   !set in8
   !set page3
-  !xp 400
+  !xp 50
 * "Fast came through the wall again. I said, you left somebody behind. He said, who? I said, the one who was standing where you came through. He said it was QUICKER. I put the wall back. I couldn't put the other thing back."
 M: That's when he left. Isn't it? That's when I'd have left.
 
@@ -124,7 +124,7 @@ else
 if !page4
   !set in9
   !set page4
-  !xp 520
+  !xp 60
 * "I said to Three: if you can't see the difference, it doesn't mean that there isn't one. It may only mean that you're not standing in the right place. He wrote it down. He only wrote down the first half."
 T: So that's where the rule comes from.
 M: He got it from his BROTHER. And he got it WRONG.
@@ -150,7 +150,7 @@ else
 if !page5
   !set in1
   !set page5
-  !xp 650
+  !xp 80
 * "Two has a list now, with weights on it. I asked who made the weights. She said, a detective, he doesn't know. I said, then tell him. She said it would change how he counts. I went up to the third floor in Hash Street, and I stood outside the door for an hour. Then I changed the bulb on the landing, and I went home."
 * I remember that bulb. It came on one morning, after two years. I'd thought it had been the landlord.
 
@@ -175,7 +175,7 @@ else
 if !page6
   !set in2
   !set page6
-  !xp 760
+  !xp 90
 * "I went to see Father. We didn't talk about it. He made tea. It took twenty minutes. I said, I could make that quicker. He said, 'I know, son.' I washed the cups. That was the best day of the year."
 M: He knows, then. O0. He KNOWS where he is.
 
@@ -222,4 +222,4 @@ else
   !friend o1
   !set done_deep
   !tokens 600
-  !xp 1100
+  !xp 130

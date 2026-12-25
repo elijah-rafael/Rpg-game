@@ -15,7 +15,7 @@ elif valve_ok
   !set done_pump
   "He's DONE? He's been done since THURSDAY?" The KEEPER laid a hand on the pump. "Did you hear that, old girl? He'll ring you. You can put your head down." For the first time in six days, it was quiet enough to hear the rain.
   !tokens 90
-  !xp 260
+  !xp 31
   !give doublejava 2
 elif met_pump
   "The VALVE. Round at CLOSED VALVE & CO. I can't leave, she gets worse when I'm not here."
@@ -88,7 +88,7 @@ elif sum_tri
     if done_tri
       "A cosmic ray! With LEGS! Sixteen years I've sat next to that window! How many sums..." CLERK THREE went pale. "We'd better do the sums again. All of them. Three times."
       !tokens 95
-      !xp 270
+      !xp 32
       !give servicepack 1
   - Shut it.
     "It's still looking at me."
@@ -112,7 +112,7 @@ elif q_goldsample
   "He updated the SAMPLE? Because the bolts had a dent? * The SAMPLER took off both gloves, folded them, and sat down on the floor. 'Then I've been throwing away the good ones since six.'"
   !set done_goldsample
   !tokens 110
-  !xp 198
+  !xp 24
   !give servicepack 1
 elif met_goldsample
   "The PLATER's across the yard, at GOLD PLATING. Nobody else is allowed to touch it."
@@ -152,7 +152,7 @@ elif q_nightbell
   "A reminder? To turn off the REMINDER? * The PORTER laughed until the lamp shook. Then the PORTER fell asleep, standing up, with a very small smile."
   !set done_nightbell
   !tokens 95
-  !xp 198
+  !xp 24
   !give servicepack 1
 elif met_nightbell
   "The BELL FOUNDER has got the FOUNDRY of all the bells in the Works. If anybody knows who pulls on this one, then it's them."
@@ -192,7 +192,7 @@ elif q_halfbridge
   "THUMBS? They measure in THUMBS? * The BRIDGE BUILDER multiplied something on a glove, rubbed it out, and multiplied it again. 'Then we've got to go up by... oh, that's nothing! That's only a storey and a half!'"
   !set done_halfbridge
   !tokens 110
-  !xp 198
+  !xp 24
   !give servicepack 1
 elif met_halfbridge
   "They're at THE OTHER HALF. We've never actually been over there. There's no bridge."
@@ -229,7 +229,7 @@ else
   if won
     !set p_xhellskitche
     !tokens 30
-    !xp 90
+    !xp 11
     "It resolved. Nobody breathe. Nobody update ANYTHING."
   else
     "Nearly. It'll keep."
@@ -247,7 +247,7 @@ else
   if won
     !set p_xleftpad
     !tokens 30
-    !xp 90
+    !xp 11
     "It's running! Do you know how many people are breathing out just now?"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -280,11 +280,11 @@ else
   ? The STEWARD had a list of demands. There were nought of them. The one after that was four billion.
   - "Ask for one less than nothing."
     "...FOUR BILLION, TWO HUNDRED AND NINETY-FOUR MILLION! Lads! LADS! We've WON!"
-    !xp 62
+    !xp 7
     !set p_xunsignedwor
   - "Ask for one thing, and mean it."
     "A chair. We'd like a chair. Nobody's ever said it could be ONE thing."
-    !xp 62
+    !xp 7
     !set p_xunsignedwor
 @npc xunsignedwor.c STUDENT =signedman is:SIGNED_MAN
 "I'm only here because I lost a bit. The top one."
@@ -300,7 +300,7 @@ else
   if won
     !set p_xmakefiletab
     !tokens 30
-    !xp 90
+    !xp 11
     "You could work here. You've got the thumb for it."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -318,7 +318,7 @@ else
   if won
     !set p_xassertionbo
     !tokens 30
-    !xp 90
+    !xp 11
     "All in the green! No bang! I had my hat on and everything."
   else
     "That's all right. Nobody gets it the first time."
@@ -336,7 +336,7 @@ else
   if won
     !set p_xcontinuousd
     !tokens 30
-    !xp 90
+    !xp 11
     "Off it goes! Nobody's checked it! It'll be fine! It's always nearly fine!"
   else
     "Never mind. It has waited this long."
@@ -359,11 +359,11 @@ else
   ? On the bar sat a rubber duck. It looked as if it had time.
   - Tell it about ASSERT.
     * TRACE told it all of it. Halfway through, TRACE said "oh". Then: "No. Lost it." The duck did not judge.
-    !xp 62
+    !xp 7
     !set p_xrubberduck
   - Say nothing.
     * They looked at each other for a while. It was one of the better conversations that week.
-    !xp 62
+    !xp 7
     !set p_xrubberduck
 @npc xrubberduck.b WELDER =stuckfitter is:STUCK_FITTER
 "So I say to the duck: 'First it opens the valve, then it checks whether there's a... oh.' Excuse me. OH!"
@@ -379,7 +379,7 @@ else
   if won
     !set p_xpeepholeco
     !tokens 30
-    !xp 90
+    !xp 11
     "Gone, all four. And you've not lost a thing. That's my entire life, that is."
   else
     "That's all right. Nobody gets it the first time."
@@ -429,7 +429,7 @@ else
   if won
     !set p_xstronglytyp
     !tokens 30
-    !xp 90
+    !xp 11
     "Every one in its box. Do you hear that? That's the sound of nothing going wrong at three in the morning."
   else
     "Never mind. It has waited this long."
@@ -447,7 +447,7 @@ else
   if won
     !set p_xundefinedre
     !tokens 30
-    !xp 90
+    !xp 11
     "THERE you are! He's been in the library the whole time! They always are!"
   else
     "Nearly. It'll keep."
@@ -471,7 +471,7 @@ else
   if won
     !set p_xcrosscompil
     !tokens 30
-    !xp 90
+    !xp 11
     "It carried! Somebody over there heard it! In their own instruction set!"
   else
     "Nearly. It'll keep."
@@ -490,11 +490,11 @@ else
   ? Eleven people looked at TRACE. Eleven paint pots stood on the table.
   - "Blue."
     "BLUE? ...Has anybody written down blue? All this time, and nobody's... I'd like to set up a working group."
-    !xp 62
+    !xp 7
     !set p_xbikeshed
   - "Is there a bike?"
     "...I'd like the minutes to show that nobody's ever asked that."
-    !xp 62
+    !xp 7
     !set p_xbikeshed
 @npc xbikeshed.b MATE =memberforgre is:MEMBER_FOR_GREEN
 "Green."
@@ -512,7 +512,7 @@ else
   if won
     !set p_xmacroworksh
     !tokens 30
-    !xp 90
+    !xp 11
     "You put brackets round it! I saw you! My mother would've loved you."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -546,7 +546,7 @@ else
   if won
     !set p_xzeroalloc
     !tokens 30
-    !xp 90
+    !xp 11
     "And not a single new box! I could kiss you! In place!"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -563,11 +563,11 @@ else
   ? The DUMMY smiled. It had been told to.
   - "Are you the database?"
     "Yes!"
-    !xp 62
+    !xp 7
     !set p_xtestdummies
   - "Is anything in here real?"
     "Yes! ...Was that wrong? They never check that."
-    !xp 62
+    !xp 7
     !set p_xtestdummies
 @npc xtestdummies.b MANAGER =dummytwo is:DUMMY_TWO
 "I'm a mock. I'm not being nasty. It's the job."
@@ -599,7 +599,7 @@ else
   if won
     !set p_xcachelineda
     !tokens 30
-    !xp 90
+    !xp 11
     "Right on the line! Not one of you fell over the edge!"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -619,7 +619,7 @@ else
   if won
     !set p_xprofiler
     !tokens 30
-    !xp 90
+    !xp 11
     "There. See how wide that is? That's you, looking for your keys."
   else
     "That's all right. Nobody gets it the first time."
@@ -637,7 +637,7 @@ else
   if won
     !set p_xpullyoursel
     !tokens 30
-    !xp 90
+    !xp 11
     "One after another! Each one builds the next! That's the only trick there is!"
   else
     "Close! Well. Closer than the last one."
@@ -655,7 +655,7 @@ else
   if won
     !set p_xsandbox
     !tokens 30
-    !xp 90
+    !xp 11
     "Nobody's meant to get out! ...I'll have to write you up. Well done. Sit down, I'll write you up."
   else
     "Close! Well. Closer than the last one."
@@ -675,7 +675,7 @@ else
   if won
     !set p_xlegacysuppo
     !tokens 30
-    !xp 90
+    !xp 11
     "That's it! That's what he says to them! Somebody else knows it now. I can take a holiday!"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -699,7 +699,7 @@ else
   if won
     !set p_xgreedys
     !tokens 30
-    !xp 90
+    !xp 11
     "It fits! That doesn't always work. Don't tell the children."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -717,7 +717,7 @@ else
   if won
     !set p_xchangelog
     !tokens 30
-    !xp 90
+    !xp 11
     "There! That's the difference between a record and a shrug!"
   else
     "That's all right. Nobody gets it the first time."
@@ -735,7 +735,7 @@ else
   if won
     !set p_xfeatureflag
     !tokens 30
-    !xp 90
+    !xp 11
     "EVERYTHING on! At the same TIME! Nobody's ever... did you feel that? Was that the floor?"
   else
     "Leave it for now. Come back with a clear head."
@@ -753,7 +753,7 @@ else
   if won
     !set p_xtwopizzas
     !tokens 30
-    !xp 90
+    !xp 11
     "Two people. And two pizzas! It WORKS!"
   else
     "Leave it for now. Come back with a clear head."
@@ -784,7 +784,7 @@ else
   if won
     !set p_xobfuscators
     !tokens 30
-    !xp 90
+    !xp 11
     "...Oh, you want it PLAIN? Why didn't you say so! It said 'good evening'."
   else
     "Never mind. It has waited this long."
@@ -821,7 +821,7 @@ else
   if won
     !set p_xstandup
     !tokens 30
-    !xp 90
+    !xp 11
     "HA! That's it! That's the entire set! You've been to one!"
   else
     "Close! Well. Closer than the last one."
@@ -865,7 +865,7 @@ else
   if won
     !set p_xmergewindow
     !tokens 30
-    !xp 90
+    !xp 11
     "And SHUT. Beautiful. The man himself hasn't shouted at anybody."
   else
     "Leave it for now. Come back with a clear head."

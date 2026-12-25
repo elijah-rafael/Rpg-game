@@ -45,7 +45,7 @@ elif packets>=10
   "I'm going to write to everybody," said UDP. "If you're ever in a fight, shout! I'll throw something! I can't promise that you'll get it!"
   !friend udp
   !tokens 110
-  !xp 420
+  !xp 50
 elif met_udp
   "{packets} of {of:packets}! That's better odds than usual!"
 else
@@ -79,7 +79,7 @@ elif letter_sent
   T: He does now.
   * TCP let go of a breath that must have been years old.
   !tokens 90
-  !xp 380
+  !xp 45
 elif met_tcp
   "You still have it? You're sure? Could you say that you're sure?"
 else
@@ -102,7 +102,7 @@ if met_tcp !letter_sent
       "Round THERE?" POSTMASTER looked at the door as if it had only just been put in. "I... Tell him 250 OK. And tell him Thursday."
       !set letter_sent
       !set tcp_thursday
-    !xp 100
+    !xp 12
 elif !met_spam past:harbour
   !run spam_start
 elif met_spam !done_spam
@@ -123,7 +123,7 @@ else
 !puzzle spam
 if won
   !set spam_sorted
-  !xp 120
+  !xp 14
   "That's the lot, except for that one." There was one bag left in the corner. It was breathing.
 @npc smtp.q SPAM =spambag ? spam_sorted !done_spam
 "DEAR FRIEND! You have been SELECTED! Act NOW! I am a widow with FOUR MILLION..."
@@ -133,7 +133,7 @@ T: Do you ever get an answer?
 * It burst. Under all the paper there was one small letter in a different hand. "Dear Tomas, are you eating? Mum."
 !tokens 110
 !give patchset 2
-!xp 330
+!xp 40
 @npc smtp.b MAILER-DAEMON =mailer
 "I'm afraid it couldn't be delivered. I'm always the one who has to say it. People think I'm the REASON."
 
@@ -159,12 +159,12 @@ elif met_ssh
     !set telnet_horn
     !set done_telnet
     !gear trap
-    !xp 380
+    !xp 45
   - "Go home. You've done your shift"
     "Thirty years," he said, and it was the quietest I ever heard him. "Nobody ever said the shift was over."
     !set done_telnet
     !tokens 100
-    !xp 340
+    !xp 40
 else
   !set met_telnet
   "WHO GOES THERE? TRACE! YOUR PASSWORD IS..." He put his hand over his mouth. "Sorry. SORRY. It just comes out."
@@ -217,7 +217,7 @@ T: One's enough. T.
 NURSE: It does now.
 !gear keepalive
 !tokens 125
-!xp 420
+!xp 50
 
 # ---------------------------------------------------------------- side: wrong directions
 @case wrongway | The wrong address | RESOLVER | 8 | met_resolver | Half the Docks went to the wrong house yesterday. Port 53 gave them all the same directions, and for once it didn't check.
@@ -240,7 +240,7 @@ if won
   !set done_dns
   "THAT way! Of course. It's written down now. It'll take a day for everybody to forget the old one. They'll shout at me until then."
   !tokens 120
-  !xp 360
+  !xp 45
 @npc dns.b BGP =bgp
 "THIS WAY! No, wait. THAT way! ... Everybody's moving. I've never got used to it."
 @npc dns.c TTL =ttl
@@ -273,14 +273,14 @@ else
   !set done_kraken
   !gear greedy
   !tokens 85
-  !xp 420
+  !xp 50
 - "Put them down"
   "WHERE?"
   T: Anywhere!
   "ANYWHERE," said KRAKEN, "IS THE WHOLE PROBLEM."
   !battle kraken done_kraken
   !tokens 125
-  !xp 420
+  !xp 50
 
 # ---------------------------------------------------------------- side: time wait
 @case timewait | Two more minutes | WIDOW | 8 | met_widow | A lady in the SAILORS' MISSION is waiting for somebody who has already said goodbye.
@@ -306,7 +306,7 @@ else
     !set done_widow
     !gear polite
     !tokens 50
-    !xp 360
+    !xp 45
   - "He's not coming back, ma'am"
     "I know that, dear. I'm not waiting for him to come back. I'm waiting to be SURE."
 @npc mission.a COOK =missioncook
@@ -334,20 +334,20 @@ elif mail3
   "All three? By HAND?" It took off its glasses, and wiped the wrong side of them. "I've got two more sacks. No. I'll do them. I'll do them MYSELF."
   !tokens 145
   !give lts 3
-  !xp 480
+  !xp 60
 else
   "Three letters. 'To the man who shouts.' 'To whoever has the light.' 'To Mum, row nine.' I know it's silly. But somebody licked those stamps."
 @obj 8@6650,9330 paper =letterbox1 name:His_letterbox ? past:letters !mail1
 !set mail1
 * TELNET's letterbox. "To the man who shouts. You shouted my name when I came home from sea, and nobody else had remembered it. Thank you. A sailor."
-!xp 60
+!xp 7
 @npc beacon.c LAMPLIGHTER =lamplighter2 name:The_lamp_room ? past:letters
 if mail2
   "It's on the wall, look. Next to the lamp."
 elif mail1
   !set mail2
   "'To whoever has the light. I was on the boat on Tuesday. I couldn't see where we were going, but I could see you.'" The LAMPLIGHTER read it twice. "I nearly didn't light it, on Tuesday. I had a cold."
-  !xp 60
+  !xp 7
 else
   "It hums, up here. You get used to it."
 @npc mission.d STOWAWAY =stowaway2 name:Under_the_table ? past:letters !mail3 mail2
@@ -357,7 +357,7 @@ if past:lost
   T: She's in LOST and FOUND, in /tmp. She's fine. She's cross about the coat.
 else
   T: I'll take it.
-!xp 60
+!xp 7
 
 # ---------------------------------------------------------------- others
 @npc chandler.a APT =chandler name:CHANDLER

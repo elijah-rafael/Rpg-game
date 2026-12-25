@@ -1579,18 +1579,11 @@ func _practice() -> void:
 func _win() -> void:
 	over = true
 	set_banner("exit 0", 2)
-	var xp := 0
-	var tok := 0
+	var got := Battle.worth(foes.map(func(f): return f.d), stats.miss == 0 and stats.perfect + stats.good > 1)
+	var xp: int = got[0]
+	var tok: int = got[1]
 	var lv: int = G.party.trace.lv
-	for f in foes:
-		# beating somebody far below you teaches you nothing
-		xp += int(f.d.xp * clampf(1.0 + (f.d.lv - lv) * .12, .08, 1.5))
-		tok += int(f.d.tok)
-	xp = maxi(1, xp)
-	if G.gear("debug"): xp = int(xp * 1.25)
-	if G.gear("greedy"): tok = int(tok * 1.5)
-	if stats.miss == 0 and stats.perfect + stats.good > 1:
-		xp = int(xp * 1.2)
+	if G.testing: G.main.tally("fought", xp)
 	G.tokens += tok
 	var drop := ""
 	if randf() < (.9 if is_boss else .22):
@@ -1599,10 +1592,11 @@ func _win() -> void:
 	await get_tree().create_timer(1.1).timeout
 	Snd.music("")
 	Snd.play("win", -3)
-	result = {"xp": xp, "tok": tok, "drop": drop, "ups": []}
+	result = {"xp": xp, "tok": tok, "drop": drop, "ups": [], "bars": [], "t0": t}
 	for p in G.who():
 		if G.party[p].hp <= 0:
 			G.party[p].hp = 1
+		result.bars.append({"p": p, "lv": int(G.party[p].lv), "xp": int(G.party[p].xp), "rang": int(G.party[p].lv)})
 		G.party[p].xp += xp
 		while G.party[p].lv < G.TOP and G.party[p].xp >= G.xp_next(G.party[p].lv):
 			G.party[p].xp -= G.xp_next(G.party[p].lv)
@@ -1672,7 +1666,13 @@ func tap_empty(p: Vector2) -> void:
 		"coach":
 			if t - coach_at > .45 and not coach[2]:
 				choose("ok")
-		"result", "spin":
+		"result":
+			# the first tap fills the bars at once, the next one goes on
+			if t - result.t0 < 2.1:
+				result.t0 = t - 9.0
+			else:
+				choose("ok")
+		"spin":
 			choose("ok")
 		"pipes", "items":
 			choose("back")
@@ -2384,19 +2384,78 @@ func _menu_items(v: Vector2) -> void:
 		rows.append([FRIENDS[k][1], FRIENDS[k][2], "once", k, Art.AMBER, true])
 	_menu_list(v, rows)
 
+## [experience, tokens] for beating these.
+static func worth(who: Array, clean: bool) -> Array:
+	var xp := 0
+	var tok := 0
+	for d in who:
+		# beating somebody far below you teaches you nothing: whoever does every side case stays two or three levels ahead
+		# of the story, not ten (counted with tests/bot.tscn quick all)
+		var above: int = d.lv - int(G.party.trace.lv)
+		xp += int(d.xp * clampf(1.0 + above * (.12 if above > 0 else .2), .08, 1.5))
+		tok += int(d.tok)
+	xp = maxi(1, xp)
+	if G.gear("debug"): xp = int(xp * 1.25)
+	if G.gear("greedy"): tok = int(tok * 1.5)
+	if clean: xp = int(xp * 1.2)
+	return [xp, tok]
+
+## How far a level bar has got by now: [level, experience in it, experience it takes, just reached this level].
+func _filling(b: Dictionary) -> Array:
+	var left: float = result.xp * clampf((t - result.t0 - .5) / 1.6, 0, 1)
+	var lv: int = b.lv
+	var have: float = b.xp + left
+	while lv < G.TOP and have >= G.xp_next(lv):
+		have -= G.xp_next(lv)
+		lv += 1
+	return [lv, have, G.xp_next(lv), lv > b.lv]
+
 func _menu_result(v: Vector2) -> void:
-	var r := Rect2(v.x / 2 - 310, v.y * .42 - 190, 620, 380)
+	var tall: float = 262 + result.bars.size() * 104 + (36 if result.drop != "" else 0)
+	var r := Rect2(v.x / 2 - 320, v.y * .42 - tall / 2, 640, tall)
 	Art.panel(self, r, Color("80e0a0"))
 	Art.text(self, G.disp, Vector2(v.x / 2, r.position.y + 62), "PROCESS COMPLETED", 42, Color.WHITE, 1)
-	var y := r.position.y + 122
-	var lines := ["+%d experience" % result.xp, "+%d tokens" % result.tok, "perfect %d   good %d   missed %d" % [stats.perfect, stats.good, stats.miss]]
+	var y := r.position.y + 112
+	Art.text(self, G.disp, Vector2(v.x / 2, y), "+%d XP     +%d tokens" % [result.xp, result.tok], 30, Color(.85, .95, 1), 1)
+	y += 34
 	if stats.miss == 0 and stats.perfect + stats.good > 1:
-		lines.append("clean run: +20% experience")
+		Art.text(self, G.font, Vector2(v.x / 2, y), "clean run: +20% XP", 19, Color("80e0a0"), 1)
+	else:
+		Art.text(self, G.font, Vector2(v.x / 2, y), "perfect %d   good %d   missed %d" % [stats.perfect, stats.good, stats.miss], 19, Color(1, 1, 1, .6), 1)
+	y += 46
+	for b in result.bars:
+		var d: Dictionary = G.party[b.p]
+		var c: Color = Data.LOOK[d.name].col
+		var q := _filling(b)
+		if q[0] > b.rang:
+			b.rang = q[0]
+			Snd.play("levelup", -8)
+		Art.actor(self, Vector2(r.position.x + 58, y + 24), Data.LOOK[d.name], 24, t)
+		var x := r.position.x + 102
+		var w := r.end.x - 34 - x
+		Art.text(self, G.bold, Vector2(x, y + 6), "%s   level %d" % [d.name, q[0]], 23, Color.WHITE)
+		if q[3]:
+			var s := "LEVEL UP"
+			Art.text(self, G.disp, Vector2(r.end.x - 34 - G.disp.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, y + 6), s, 24, Color(Art.AMBER, .7 + .3 * sin(t * 9)))
+		var box := Rect2(x, y + 18, w, 20)
+		draw_rect(box, Color(1, 1, 1, .10))
+		if q[0] >= G.TOP:
+			draw_rect(box, Color(c, .9))
+			Art.text(self, G.font, Vector2(x, y + 62), "top level", 18, Color(1, 1, 1, .7))
+		else:
+			# what was there before is darker than what this fight has added
+			var part := clampf(q[1] / q[2], 0, 1)
+			var old: float = 0.0 if q[3] else clampf(float(b.xp) / q[2], 0, 1)
+			draw_rect(Rect2(box.position, Vector2(w * part, 20)), c.lerp(Color.WHITE, .35))
+			draw_rect(Rect2(box.position, Vector2(w * old, 20)), Color(c.r * .62, c.g * .62, c.b * .62))
+			Art.halo(self, box.position + Vector2(w * part, 10), 26, Color(c, .5))
+			Art.text(self, G.font, Vector2(x, y + 62), "%d / %d XP" % [int(q[1]), q[2]], 18, Color(1, 1, 1, .75))
+			var go := "%d to level %d" % [ceili(q[2] - q[1]), q[0] + 1]
+			Art.text(self, G.font, Vector2(r.end.x - 34 - G.font.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x, y + 62), go, 18, Color(1, 1, 1, .75))
+		draw_rect(box, Color(c, .8), false, 1.5)
+		y += 104
 	if result.drop != "":
-		lines.append("found: " + Data.ITEMS[result.drop][0])
-	for l in lines:
-		Art.text(self, G.font, Vector2(v.x / 2, y), l, 23, Color(.85, .95, 1), 1)
-		y += 40
+		Art.text(self, G.font, Vector2(v.x / 2, y), "found: " + Data.ITEMS[result.drop][0], 21, Color(.85, .95, 1), 1)
 	Art.text(self, G.font, Vector2(v.x / 2, r.end.y - 18), "tap to go on", 19, Color(1, 1, 1, .4 + .3 * sin(t * 4)), 1)
 
 const STATS := [["mhp", "HP"], ["mcyc", "CYC"], ["pow", "POW"], ["def", "DEF"], ["spd", "SPD"], ["nice", "PRI"]]

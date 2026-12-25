@@ -56,7 +56,7 @@ elif keys>=10
   "That'll be the judge."
   !tokens 450
   !give lts 2
-  !xp 1400
+  !xp 170
 elif met_lock
   "{keys} of {of:keys}. Doormats, gnomes, plant pots. People are all the same, I just get to see it from the front."
 else
@@ -98,7 +98,7 @@ elif ca_done
     * SELF-SIGNED laughed until the whole queue was looking. Then took the paper, stood on a chair, and hung it on the wall next to the ROOT. Nobody said anything. Nobody has taken it down.
   !set done_self
   !tokens 370
-  !xp 1100
+  !xp 130
 else
   !set met_self
   "I'm me! It says so HERE! I signed it myself! ... They won't even sell me a bun. 'This connection is not private,' they said. I only wanted a BUN."
@@ -111,7 +111,7 @@ elif met_self
     !puzzle trustchain
     if won
       !set ca_done
-      !xp 300
+      !xp 36
       T: And who signed the first one?
       "The ROOT signed itself," said CA, a little too quickly.
   else
@@ -135,7 +135,7 @@ elif safe_open
   T: I didn't try any. I listened. It clicks a bit longer when it's right.
   * He sat down on the floor of his own vault. "A metre of steel," he said, "and it was TELLING people."
   !tokens 480
-  !xp 1200
+  !xp 145
 else
   !set met_vault
   "I need somebody to break in. It's all legal, here's the form, sign there. I'd like to know whether it can be done before somebody else does."
@@ -145,7 +145,7 @@ else
 !puzzle safesong
 if won
   !set safe_open
-  !xp 300
+  !xp 36
   !sfx gate
   * There was nothing in it but a small mirror and a card. "If you can read this, please tell the manager."
 @npc bankvault.4,3 MERKLE =merkle
@@ -172,7 +172,7 @@ elif saw_stylist
   * It took a minute. Then there was a person in the chair, instead of a picture of one.
   !set done_golden
   !tokens 390
-  !xp 1100
+  !xp 130
 else
   !set met_wrinkle
   "My granddaughter booked it, as a treat. It's lovely. It's really lovely. It's just that when I got home the dog wouldn't let me in."
@@ -207,7 +207,7 @@ elif met_gd !cold_on
   !puzzle coldpanel
   if won
     !set cold_on
-    !xp 300
+    !xp 36
     "It's coming up. It says twelve hours. ... It says that to everybody. It's ready now."
 else
   "Mind your fingers."
@@ -225,7 +225,7 @@ else
     GRANDDAUGHTER: I live in it. I kept your CHAIR.
   !set done_cold
   !tokens 410
-  !xp 1150
+  !xp 140
 
 # ---------------------------------------------------------------- side: the exam
 @case examcase | Least privilege | PROFESSOR | 3 | met_prof | The ACADEMY teaches people how to be allowed to do more. Its final exam has never been passed, and the PROFESSOR would like somebody to find out why.
@@ -250,7 +250,7 @@ if won
   T: Nothing. I'm only visiting.
   !tokens 420
   !give overclock 2
-  !xp 1150
+  !xp 140
 @npc academy.b STUDENT =student
 if done_exam
   "I'm giving up being root! I'm going to be a NOUN!"
@@ -291,7 +291,7 @@ if met_comm
   !battle butlers done_regatta
   * They were very polite about it, even at the end. One of them brushed down my coat. I left the cup on the step where they'd find it.
 !tokens 450
-!xp 1450
+!xp 175
 
 # ---------------------------------------------------------------- side: right-click
 @case gallerycase | Stolen, and still there | GALLERIST | 3 | met_gallerist | The most expensive picture in Root Hills has been stolen. It's hanging on the wall. That's what's so upsetting.
@@ -324,7 +324,7 @@ elif saw_ape
     "They did, didn't they?" THE OWNER went a bit pink. "Nobody's ever wanted anything of mine just to LOOK at."
   !set done_gallery
   !tokens 390
-  !xp 1050
+  !xp 125
 else
   "I own that. No, not the wall. No, not the picture. It's complicated."
 
@@ -348,7 +348,7 @@ elif saw_top
   "I can hear my own FAN," whispered the guest. "It's going... round... and..."
   !set done_spa
   !tokens 385
-  !xp 1050
+  !xp 125
 else
   !set met_busy
   "I'm RELAXING. I've got it down to eleven minutes. Then I check whether I'm relaxed. Then I start again. Is it hot in here? It's hot in here."
@@ -363,7 +363,7 @@ else
 !puzzle topchart
 if won
   !set saw_top
-  !xp 280
+  !xp 34
   M: "helpful_wallpaper", ninety-one per cent! What's a WALLPAPER doing with ninety-one per cent?
 
 # ---------------------------------------------------------------- side: uptime
@@ -392,7 +392,7 @@ elif met_oldserver
     * It was still talking when we left.
   !set done_uptime
   !tokens 430
-  !xp 1200
+  !xp 145
 else
   !set met_deacon
   "Nine thousand and one days! Never patched! Never restarted! Touch nothing! Praise be!"
@@ -426,7 +426,7 @@ elif done_bear
   "Everything?"
   T: Mostly they asked for a phone, and whether somebody could tell their mothers.
   !tokens 510
-  !xp 700
+  !xp 85
 else
   !set met_neigh
   "It's not that I'm nosy. But eleven people have gone in there since Sunday, with sacks. And the lights go off, and somebody says 'thank you', and that's the last I hear."
@@ -440,12 +440,12 @@ else
   T: Let them go. You've got it in the notebook.
   !set bear_kind
   !set done_bear
-  !xp 900
+  !xp 110
 - Take a piece of cake
   "GOT YOU," said the curtain.
   !battle bear done_bear
   * It was good cake, as it happens.
-  !xp 900
+  !xp 110
 
 # ---------------------------------------------------------------- others
 @npc gatehouse.b SUDO =sudojunior name:SUDO'S_NEPHEW

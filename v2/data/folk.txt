@@ -49,7 +49,7 @@ once
   - Give two tokens ?? tokens>=2
     !tokens -2
     "Thank you, sir! This next one's for you. It's in B. It's all in B."
-    !xp 15
+    !xp 3
   - "What are you playing?"
     "Sixteen bits. I used to have eight. I was better when I had eight."
 else
@@ -341,7 +341,7 @@ once
   T: How?
   "I touch the wall every morning and I say: still here. Try it."
   * I touched the wall. I felt a bit silly. I said it.
-  !xp 160
+  !xp 19
 else
   "Still here!"
 @folk 9 SPARK Boy_with_a_cable
@@ -436,7 +436,7 @@ else
 once
   "Don't tell them your troubles if you're in a hurry, they listen so well that you never get away. Here. You throw one."
   * I threw one. The duck looked at the bread, and then it looked at me, and I knew at once where I'd left my umbrella.
-  !xp 260
+  !xp 31
 else
   "They like you. They think that you talk too little."
 @folk 2 ENTOMOLOGIST Girl_with_a_net
@@ -504,7 +504,7 @@ else
 once
   * I put a token in the tin. Very slowly it winked.
   !tokens -1
-  !xp 200
+  !xp 24
 @folk 2 INTERN Girl_labelling_things
 "Duck. Duck. Not a duck. Duck. I get a token for every hundred. Is that a duck? It's a man. Not a duck."
 @folk 2 BEAN Woman_with_a_thermos
@@ -578,7 +578,7 @@ else
 @folk 3 CHILD Girl_with_a_pony
 once
   "He's called Payload. You can stroke him. Daddy says I mustn't talk to people without a certificate, but you've got a HAT."
-  !xp 450
+  !xp 55
 else
   "Payload says hello! He says it in hex."
 @folk 3 SELF-SIGNED Man_outside_the_party
@@ -659,7 +659,7 @@ else
 once
   "Everything washes up in the end. Bottles. Letters. A whole address book, on Wednesday. All of them crossed out, very neat." The BEACHCOMBER gave us something shiny. "I only keep the shiny ones. The other kind keeps me awake."
   !tokens 15
-  !xp 60
+  !xp 7
 else
   "Tide's coming in. You hear it? It's mostly adverts."
 @folk 9 FREE_TWICE Man_with_a_guitar_with_two_strings
@@ -690,3 +690,9 @@ else
 "I threw it at the scanner. It said I was CLEAN."
 @folk 9 GUEST MAN_IN_A_TIN_HAT
 "I'm not saying anything about the inspector. I'm only saying that I'm not saying it."
+@folk 9 LOADER MAN_WHO_COUNTS_VANS
+"Four on Wednesday. White, no lights. I only count them. Counting isn't illegal yet."
+@folk 9 STUDENT LAD_WITH_CHALK_HANDS
+"The doors on that wall? Not me. I only do windows."
+@folk 9 WIDOW NEIGHBOUR_WITH_FLOWERS
+"They come back over the wall in the bucket. I've got so many vases out that I can't get to the sink."

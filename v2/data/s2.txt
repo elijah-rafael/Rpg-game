@@ -51,7 +51,7 @@ elif bugs>=10
   "The Bohrbug, always in the same place. The Mandelbug, all legs. The Schroedinbug: it worked for years, and then somebody pointed out that it couldn't." The ENTOMOLOGIST wrote until the pencil was gone. "And you didn't fix a single one of them. You've no idea how rare that is."
   !tokens 330
   !give lts 2
-  !xp 1200
+  !xp 145
 elif met_ento
   "{bugs} of {of:bugs}. Go softly. Some of them stop happening as soon as you watch."
 else
@@ -109,7 +109,7 @@ else
   -* "What if they never come back?"
     "Don't," said the towel. "We don't talk about that."
   !tokens 295
-  !xp 900
+  !xp 110
 @npc pool.4,8 BATHER =bather
 if done_pool
   "It's WET! I'd forgotten the main thing about it!"
@@ -133,7 +133,7 @@ elif item:duck
   !give duck -1
   !set done_duck
   !tokens 280
-  !xp 880
+  !xp 105
 else
   !set met_stuck
   "It should work. I've read it four hundred times. It SHOULD work. Could you... no. No, I'd have to explain the whole thing."
@@ -165,7 +165,7 @@ elif met_redblack
     !puzzle nurserybed
     if won
       !set bed_done
-      !xp 260
+      !xp 31
       "Every pot full, and nobody on top of anybody. That's how you grow a wood."
 else
   "Mind the roots! They're at the top, here. Everybody trips."
@@ -187,7 +187,7 @@ elif bed_done
   !set done_redblack
   !give seedling 1
   !tokens 290
-  !xp 900
+  !xp 110
 else
   "GARDENER's busy with the bed. I don't want to be any trouble."
 
@@ -212,7 +212,7 @@ T: What did you do with that?
   * She let go in the end. Thirty small voices went off over the lake in thirty directions, each still in the middle of its sentence.
 !tokens 310
 !give patchset 2
-!xp 1150
+!xp 140
 
 # ---------------------------------------------------------------- side: the lakehouse
 @case lakehousecase | A place for everything | ON WRITE | 2 | met_onwrite / met_onread | Two people share the LAKEHOUSE. One won't let anything in until it has been labelled. The other throws it all in the lake, and sorts it out when it's needed. It's never needed.
@@ -232,7 +232,7 @@ elif met_onwrite met_onread
     M: A lake AND a house! It's a...
     * We all looked at the sign over the door for a while.
     !tokens 300
-    !xp 920
+    !xp 110
 else
   !set met_onwrite
   "Before you come in: name, type, and length, please. Anything that isn't filled in stays outside. She keeps putting FISH in the cutlery drawer."
@@ -266,7 +266,7 @@ if won
   "OH," it said. "I'M A TUESDAY." It was only a voice by then, and rather a nice one. "I'M ONLY SOMEBODY'S TUESDAY."
   !set done_swamp
   !tokens 300
-  !xp 940
+  !xp 115
 
 # ---------------------------------------------------------------- side: star and snowflake
 @case warehousecase | Star and Snowflake | STAR | 2 | met_star | Two sisters run the DATA WAREHOUSE. One keeps everything close. The other keeps everything somewhere else, and knows exactly where.
@@ -288,7 +288,7 @@ if !wh_done
   !puzzle warehouse
   if won
     !set wh_done
-    !xp 260
+    !xp 31
     "Eleven! ELEVEN umbrellas! ... Did she say anything? About me?"
 else
   "Did she say anything? About me?"
@@ -303,7 +303,7 @@ elif wh_done
   !set done_wh
   !tokens 290
   !give rollback 1
-  !xp 900
+  !xp 110
 else
   "Everything exactly once. If you want it, you know where to go. It's nine doors that way."
 
@@ -330,7 +330,7 @@ elif met_a met_b
   "Which was it? A or B? Which one did you DO?" The DIRECTOR shook me by the coat. "I've got to write it DOWN!"
   T: Neither.
   !tokens 305
-  !xp 960
+  !xp 115
 else
   !set met_director
   "Curtain's in ten minutes, and I've got NO ENDING! I've got TWO endings! I had two! They've both walked out!"

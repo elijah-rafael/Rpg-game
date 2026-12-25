@@ -32,6 +32,8 @@ godot --headless --path . res://tests/walk.tscn                              # c
 godot --headless --path . res://tests/talk.tscn                              # every conversation outside the cases, to its end
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too
+godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 quick     # fights won at once but paid: where the XP of each level comes from
+                                                                                 # add all (every side case) or calm (nobody in the streets to fight)
 godot --headless --fixed-fps 60 --path . res://tests/balance.tscn -- 3 .08   # every encounter with three habits
 xvfb-run godot --path . --resolution 720x1600 res://tests/touch.tscn         # the opening, by touch only
 xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn -- 0/16   # do buildings pop in or jump

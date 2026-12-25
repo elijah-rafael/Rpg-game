@@ -1,5 +1,41 @@
 # Build log, 2.0
 
+## 2.0.3 (code 4), 2026-12-25
+From Mislav: eight messages after 2.0.2, about streets, doors, collections, danger lines, a walled quarter, levels.
+
+- **Doors.** 197 enterable doors became 487. Before, a third of all places in the streets had no door on the screen; now 3%
+  have none (the middle of the park, the lake shore) and 88% have two or more. Every hatch sits in a wall. Doors have an
+  awning, lamps and light on the paving, and a sign with a picture of what is inside: talk, puzzle, fight, rest, shop.
+  An arrow over the door until you have been in. The rooms are in `data/b1.txt` to `data/b9.txt`.
+- **100 side cases** (68 before) and 8 collections. 241 puzzles, 501 rooms, about 1,400 people.
+- **Quarantine.** Seven houses in /tmp behind a wall that went up on Wednesday; the case is "Twenty-three people and a
+  wall" (`data/ward.txt`).
+- **Yellow danger lines** only at four building sites, demolished plots, a few holes and the quarantine gate
+  (`_hazard` in `tools/bake.gd`, drawn by `src/barriers.gd`). Where a street meets the motorway there is a kerb, a
+  pavement, trees and a wall instead.
+- **Streets.** No road runs along the boundary motorway, inside or outside. Roads outside have lamps and people. Sector 3
+  has a promenade by the sea, sector 9 a shore of rocks and scrap. Gaps between houses are either wide enough to walk
+  through or closed with a low bar (`_open_up`); what is left is cracks of 28 pixels at most.
+- **Collections** are spread out, show up in the log from the first find, with a count, and say so when you haven't met
+  the collector. Once you have them all, the log tells you who is asking for you. Timing offset shows its default.
+- **After a fight** a bar per person fills up with the XP: level, XP so far, and how much to the next level. One tap fills
+  it at once.
+- **Levels.** Counted per level with the bot (new: `quick`, `calm`, and a table of where the XP came from):
+
+  | player | levels | fights | per level |
+  |---|---|---|---|
+  | main story, some street fights | 30 at chapter 12 | 105 | 1 to 8 |
+  | main story, no street fights at all | 30 at chapter 12 | 62 | 0 to 5 |
+  | everything | 30 at chapter @@ | @@ | @@ |
+
+  Side cases used to promise so much XP that the game had to cut it to 4% for anybody ahead of the story. Now they pay
+  about a fight's worth and mean it: never less than 40% of what is written. Enemies below your level pay less than
+  before. So whoever does everything stays about two levels ahead. No enemies had to be added or taken away: there are 42 or
+  so in each sector, they come back after 7 minutes, and no level needs more than 8.
+- Fixed on the way: two cases whose arrow pointed at the person in the cellar instead of at what lay at the back of it;
+  one case that named the wrong client.
+- Checked: @@TESTS
+
 ## 2.0.2 (code 3), 2026-12-25
 From Mislav: no waterfront on the east side of sector 4, the motorway goes there instead, on the ground; the motorways
 round the map at street level too; and no street that just stops at a building.

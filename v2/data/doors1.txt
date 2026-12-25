@@ -12,7 +12,7 @@ once
     T: It doesn't. That's the point of people.
     "...I've had eleven thousand pitches in this lift," said the OPERATOR, "and nobody ever said that." The stopwatch went back in a pocket.
     !tokens 120
-    !xp 260
+    !xp 31
   - "It's like a hat, but for shoes"
     "SOLD!" said the OPERATOR. "Here's an advance! No, don't explain it, you'll spoil it!"
     !tokens 180
@@ -54,7 +54,7 @@ else
   if won
     !set p_comply
     !tokens 120
-    !xp 320
+    !xp 38
     "You've done this before!"
     T: I just thought about whether I'd want them to know.
     "Is THAT how it works?"
@@ -76,7 +76,7 @@ else
   if won
     !set p_price
     !tokens 130
-    !xp 320
+    !xp 38
   else
     "It's nothing to be ashamed of. We've got a whole building full of people who can't do it either."
 @npc pricing.4,8 STUCK_MAN =shopper is:CAREFUL_CUSTOMER
@@ -91,7 +91,7 @@ once
   "That's a hot desk."
   T: It's got a photograph on it.
   "...It's a very hot desk," said the HEAD OF COLLABORATION, and moved the plant in front of it.
-  !xp 220
+  !xp 26
 else
   "My door's always open! There isn't one."
 @npc openplan.b ON_CALL =headphones is:WOMAN_WITH_HEADPHONES
@@ -108,10 +108,10 @@ once
     !tokens 150
   - "I liked the old one"
     "Everybody will say that for a week, and then they'll say it about this one. It's the only law we've got."
-    !xp 200
+    !xp 24
   - "What was wrong with it?"
     "Nothing! Nobody was TALKING about it!"
-    !xp 200
+    !xp 24
 else
   "We're looking at making it slightly rounder."
 @npc rebrand.b ACTOR_B =font is:TYPEFACE
@@ -148,7 +148,7 @@ else
   * The cursor blinked twice. A drawer opened.
   !set payroll
   !tokens 260
-  !xp 620
+  !xp 75
   !give doublejava 2
 
 @room skybar | The Sky Bar | 4fe0e6 | 0b1519 | bar | skybar
@@ -186,7 +186,7 @@ once
   "Number nine, come in, your time is up! ...Number nine?" The PEDALO MAN looked at his list. "I haven't got a number nine. Why did I say that?"
   T: How many boats have you got?
   "Eleven." He looked at the hooks on the wall. "Twelve hooks."
-  !xp 300
+  !xp 36
 else
   "I've taken the hook down. I couldn't look at it. Then I put it back up again."
 @npc pedalo.b SWIMMER =pedaller is:PEDALLER
@@ -205,7 +205,7 @@ else
   if won
     !set p_bees
     !tokens 145
-    !xp 420
+    !xp 50
     !give lts 1
     "They're humming your name! It's got one Z too many, but it's meant kindly."
   else
@@ -245,7 +245,7 @@ else
   if won
     !set p_owls
     !tokens 145
-    !xp 420
+    !xp 50
     "She ANSWERED. Nine years I've sat here with this thermos!"
   else
     "They've gone quiet. They do that. They're judging us."
@@ -262,11 +262,11 @@ once
   ? He was standing with his back to the wall. There was a good deal of nothing behind it.
   - "Happy birthday"
     "It isn't the..." He stopped. "Thank you. Nobody's been able to work out when to say it."
-    !xp 450
+    !xp 55
     !tokens 140
   - "Why don't you move further in?"
     "Somebody has to be the last one. If I went, it would be him next door. He's got children."
-    !xp 400
+    !xp 50
 else
   "If anything goes wrong anywhere, it'll go wrong here first. You can come and watch, if you like. Bring a chair."
 @npc edgecase.b IMPOSTOR =surname is:MRS_NULL
@@ -293,7 +293,7 @@ else
   if won
     !set p_wine
     !tokens 200
-    !xp 540
+    !xp 65
     !give lts 2
     "You made ROOM! There was room all along! It was only badly packed!"
   else
@@ -310,7 +310,7 @@ once
   "You have to pat him every ten seconds. If you forget, he thinks that you're dead, and he restarts the whole house. It's LOVE, really."
   M: Can I pat him? Can I? Can I pat him?
   "Every ten seconds, dear."
-  !xp 380
+  !xp 45
 else
   "He's a good boy. He's a VERY good boy. ...Eight, nine. He's a good boy."
 @npc grooming.b CAT =groomcat is:CAT_WITH_AN_APPOINTMENT
@@ -327,7 +327,7 @@ else
   if won
     !set p_buttle
     !tokens 200
-    !xp 540
+    !xp 65
   else
     "Sir has just let in the wolves. It happens to everybody once."
 @npc buttle.b STUDENT =trainee1 is:TRAINEE_BUTLER
@@ -346,7 +346,7 @@ else
   if won
     !set p_piano
     !tokens 210
-    !xp 560
+    !xp 65
     "It was a DUET," whispered the PIANIST. "All these years. It was for two."
   else
     "It'll wait. It's very good at waiting."
@@ -388,5 +388,5 @@ else
   * Nobody was there. But there was a bed, made up very neatly on the floor beside the real one, and a jar with a few tokens in it. The label said "RENT". I took it down to the CARETAKER, and he told me to keep it, and he had to clean his glasses.
   !set squatted
   !tokens 420
-  !xp 900
+  !xp 110
   !give patchset 1

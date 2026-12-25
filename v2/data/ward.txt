@@ -4,7 +4,7 @@
 @case ward | Twenty-three people and a wall | GATE GUARD | 9 | met_ward | On Wednesday a wall went up round seven houses in /tmp. The people in there are said to be infected. Nobody has said with what.
 + Go in, and find somebody who knows what they've got | saw_ward | warddoctor
 + Read the scanner's list with the doctor | list_ward | warddoctor
-+ Look under the cellar hatch | p_wardcellar_z | wardcellarman
++ Look under the cellar hatch | p_wardcellar_z | wardcrate
 + Tell the guard what's really behind the wall | done_ward | wardguard
 = They weren't ill. They remembered somebody. The wall's still there, but the gate has been taken off its hinges, and the kids have started painting it. | 260 tokens, two LTS releases
 @npc 9@14868,12232 KEEPER =wardguard is:GATE_GUARD
@@ -15,7 +15,7 @@ elif p_wardcellar_z
   "Twenty-three of them. And not one of them ill." The GATE GUARD read the list a second time, slowly, with a finger under the words. "'Remembers inspector ASSERT.' 'Remembers inspector ASSERT.' That's what it SCANS for? I remember him. He told me that my boots were wet. They were."
   "Then I'm number twenty-four." The guard put down the stick, and lifted the gate off its hinges.
   !tokens 260
-  !xp 800
+  !xp 95
   !give lts 2
 elif met_ward
   "You can go in. You're signed. It's only that nobody who lives there can come out."
@@ -34,7 +34,7 @@ if done_ward
 else
   "I'm not ill. I sneezed once, in March. Look, I'll show you my papers. Everybody here will show you their papers."
   "The day after they came for that inspector, I said in the queue that I'd known him. That's all I did. I said it in the QUEUE."
-@npc 9@14880,11760 GUEST =wardman is:MAN_BY_THE_WALL
+@npc 9@15045,11800 GUEST =wardman is:MAN_BY_THE_WALL
 if done_ward
   "It's a good wall, now that it's got a hole in it. You can sit against it in the evening."
 else
@@ -100,7 +100,7 @@ elif list_ward
   "They carried it down here in a crate, on Wednesday, BEFORE they built the wall. 'Sample', it said. It's got out, and it's had friends round. It's right at the back."
 else
   "Mind your ankles. There's something down here, and it wasn't here on Tuesday."
-@obj wardcellar.z crate
+@obj wardcellar.z crate =wardcrate
 if p_wardcellar_z
   * An empty crate.
 elif list_ward

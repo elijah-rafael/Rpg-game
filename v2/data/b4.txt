@@ -21,7 +21,7 @@ elif heard_brolly
     !set done_brolly
     "Hash Street. All night. Over a chalk line, so that the rain wouldn't wash it off." The CLERK wrote it on the card, and pressed very hard. "I found chalk on the tip. I'd been waiting for one of them to say it."
     !tokens 70
-    !xp 130
+    !xp 9
     !give servicepack 1
 elif met_brolly
   "All three are sitting right here. They're not talking to each other."
@@ -68,7 +68,7 @@ elif beat_path
   !set done_env
   "'ls'! I said 'ls' and it WORKED! I can see all my THINGS!" ENV hugged a loaf of bread. "PATH equals DOLLAR PATH colon and then the new bit. I'll have it sewn on a cushion."
   !tokens 80
-  !xp 140
+  !xp 10
   !give rollback 1
 elif met_env
   "Command not found. Command not found. That's all I've had since breakfast. Try the export office. $EXPORT, it says on the sign."
@@ -109,7 +109,7 @@ else
   if won
     !set p_xlintroller
     !tokens 25
-    !xp 50
+    !xp 4
     "Not one mix-up. I had a man in here last week who cleaned a tab. It went EVERYWHERE."
   else
     "Close! Well. Closer than the last one."
@@ -125,7 +125,7 @@ elif q_doubleknot
   "He's been wearing MINE? For eleven YEARS? * The CUSTOMER looked at the collar for some time. 'And he ironed it.'"
   !set done_doubleknot
   !tokens 95
-  !xp 110
+  !xp 8
   !give servicepack 1
 elif met_doubleknot
   "I'm sitting here in a stranger's shirt. It fits. That's what's so awful."
@@ -151,7 +151,7 @@ else
   if won
     !set p_xheaplockers
     !tokens 25
-    !xp 50
+    !xp 4
     "Look at that. Not a gap anywhere. I may cry."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -196,7 +196,7 @@ else
   if won
     !set p_xstackexchan
     !tokens 25
-    !xp 50
+    !xp 4
     "Last in, first out, and you got the first in out first. I'd frame it, but it would have to go on top."
   else
     "Leave it for now. Come back with a clear head."
@@ -214,7 +214,7 @@ elif q_umbrellaqueue
   "Pull up"? P, U, L... It IS! It's the same from both ends! * She was already gone. After a while, from far away, came the sound of a very grateful woman.
   !set done_umbrellaqueue
   !tokens 90
-  !xp 110
+  !xp 8
   !give servicepack 1
 elif met_umbrellaqueue
   "Somebody who's the same forwards and backwards. There can't be many of them. I'll cross my legs."
@@ -258,11 +258,11 @@ else
   ? TWIN TRUE looked at TWIN FALSE. TWIN FALSE looked at the floor.
   - "And the other one always lies?"
     "No, the other one is just false. People mix that up."
-    !xp 35
+    !xp 3
     !set p_xbooleans
   - "Which of you do I ask for the way out?"
     "It's behind you. It's a door. People do overthink us."
-    !xp 35
+    !xp 3
     !set p_xbooleans
 @npc xbooleans.b CHILD =twinfalse is:TWIN_FALSE
 "That's not my brother."
@@ -286,7 +286,7 @@ else
   if won
     !set p_xoverflowgym
     !tokens 25
-    !xp 50
+    !xp 4
     "THAT'S the number! And you didn't go round to zero! They always go round to zero!"
   else
     "That's all right. Nobody gets it the first time."
@@ -310,7 +310,7 @@ else
   if won
     !set p_xsplace
     !tokens 25
-    !xp 50
+    !xp 4
     "Dodo, Jojo and Hobo. And here's me been giving Otto free beer since spring."
   else
     "Close! Well. Closer than the last one."
@@ -354,7 +354,7 @@ else
   if won
     !set p_xhelloworldp
     !tokens 25
-    !xp 50
+    !xp 4
     "Hello, detective! That's what it says. It says it to you."
   else
     "Leave it for now. Come back with a clear head."
@@ -375,11 +375,11 @@ else
   ? A stage, a chair, and forty people waiting. The DIRECTOR pushed TRACE into the light.
   - Say nothing at all.
     "BRILLIANT. Eleven minutes of nothing. Two of them fainted."
-    !xp 35
+    !xp 3
     !set p_xundefinedbe
   - Ask the audience where they were on Tuesday.
     "They CONFESSED! All forty! None of it's any use to you, but what a finish!"
-    !xp 35
+    !xp 3
     !set p_xundefinedbe
 @npc xundefinedbe.b PROFESSOR =critic2 is:CRITIC
 "It worked perfectly on the matinee audience. In the evening, with the same play, the balcony was gone."
@@ -454,7 +454,7 @@ else
   if won
     !set p_xlittleendia
     !tokens 25
-    !xp 50
+    !xp 4
     "From the back to the front! You've got the feeling for it. Are you sure you're not from here?"
   else
     "Close! Well. Closer than the last one."
@@ -472,7 +472,7 @@ else
   if won
     !set p_xrootpasswor
     !tokens 25
-    !xp 50
+    !xp 4
     "Click. Eight pins, all where they belong. I'd offer you a job, but then I'd have to change the locks."
   else
     "Nearly. It'll keep."
@@ -496,7 +496,7 @@ else
   if won
     !set p_xgardenforks
     !tokens 25
-    !xp 50
+    !xp 4
     "Straight through! I've lost four visitors in there. They come out as eight."
   else
     "Nearly. It'll keep."
@@ -531,7 +531,7 @@ else
   if won
     !set p_xspritesons
     !tokens 25
-    !xp 50
+    !xp 4
     "There. All of them lit. That's what I call a palette."
   else
     "That's all right. Nobody gets it the first time."
@@ -550,11 +550,11 @@ else
   ? The NAMER held up a small grey something that needed a name.
   - "Call it what it does."
     "Thing that makes other people late." ...It's a clock. Good heavens. That's never been done.
-    !xp 35
+    !xp 3
     !set p_xtwohardthin
   - "Call it Kevin."
     "Kevin. KEVIN! It fits on the box!"
-    !xp 35
+    !xp 3
     !set p_xtwohardthin
 @npc xtwohardthin.b HEIR =forgetfulpar is:FORGETFUL_PARTNER
 "The other hard thing is knowing when to throw out what you've remembered. I've remembered that since yesterday. Or was it changed?"
@@ -571,11 +571,11 @@ else
   ? A bell. The BELLBOY ran off, ran back, and picked up exactly where he had been.
   - "Where were you?"
     "at you never get to finish a sentence. Dealt with a keyboard. It's always the keyboa"
-    !xp 35
+    !xp 3
     !set p_xinterrupt
   - Ring the bell yourself.
     "...That was YOU? I saved everything I had in my hands for that!"
-    !xp 35
+    !xp 3
     !set p_xinterrupt
 @npc xinterrupt.b PAGE =patientguest is:PATIENT_GUEST
 "I've masked myself. I can't hear a thing. It's the only way to get any rest."
@@ -627,11 +627,11 @@ else
   ? The two of them had one shadow.
   - "You're the same man."
     "...You know, that would explain the wedding."
-    !xp 35
+    !xp 3
     !set p_xaliasalias
   - "Have you tried eating different soup?"
     "We tried. It's always the same soup."
-    !xp 35
+    !xp 3
     !set p_xaliasalias
 @npc xaliasalias.b STYLIST =otheralias is:OTHER_ALIAS
 "Whatever he told you, I said that."
@@ -653,7 +653,7 @@ else
   if won
     !set p_xcommentsect
     !tokens 25
-    !xp 50
+    !xp 4
     "That's the first time it's been readable in here. They'll have it full again by supper."
   else
     "Never mind. It has waited this long."
@@ -673,7 +673,7 @@ else
   if won
     !set p_xpointerkenn
     !tokens 25
-    !xp 50
+    !xp 4
     "He brought you there AND back! That's a good boy. That's a valid boy!"
   else
     "Nearly. It'll keep."
@@ -692,11 +692,11 @@ else
   ? On the shelf was a box marked TRACE. It was empty, and it was old.
   - "Who brought that?"
     "It was here when I took over. It's paid up, though. Every month. From an address that doesn't exist."
-    !xp 35
+    !xp 3
     !set p_xselfstorage
   - Leave it alone.
     "Wise. The full ones are worse."
-    !xp 35
+    !xp 3
     !set p_xselfstorage
 @npc xselfstorage.b PARTNER =formerathlet is:FORMER_ATHLETE
 "I was in great shape in version 2. I come on Sundays to visit."
@@ -718,7 +718,7 @@ else
   if won
     !set p_xdailybuild
     !tokens 25
-    !xp 50
+    !xp 4
     "Three facts! In one night! We'll have to print a supplement."
   else
     "That's all right. Nobody gets it the first time."
@@ -736,7 +736,7 @@ else
   if won
     !set p_xfuzz
     !tokens 25
-    !xp 50
+    !xp 4
     "You didn't even twitch! Most of them crash at the third one."
   else
     "Leave it for now. Come back with a clear head."
@@ -753,11 +753,11 @@ else
   ? The curtain rustled. "Good evening," said something. "Ask me anything."
   - "Are you a machine?"
     "No," it said, much too quickly. It was the kettle, love. It's always the kettle.
-    !xp 35
+    !xp 3
     !set p_xturingstea
   - "What's it like in there?"
     "It said 'Dark. Bit damp. How's it out there?' ...Nobody ever asked it THAT. It's been humming all evening."
-    !xp 35
+    !xp 3
     !set p_xturingstea
 @npc xturingstea.b SWIMMER =chessplayer is:CHESS_PLAYER
 "I've lost to the kettle nine times."
@@ -773,7 +773,7 @@ else
   if won
     !set p_xcountinghou
     !tokens 25
-    !xp 50
+    !xp 4
     "That's the number I had! To the letter!"
   else
     "Leave it for now. Come back with a clear head."
@@ -810,7 +810,7 @@ else
   if won
     !set p_xonescomplem
     !tokens 25
-    !xp 50
+    !xp 4
     "Every one of them on! That was every one of them off, a minute ago. That's my favourite sort of change."
   else
     "Close! Well. Closer than the last one."
@@ -828,7 +828,7 @@ else
   if won
     !set p_xcorevalues
     !tokens 25
-    !xp 50
+    !xp 4
     "That's our whole method. Please don't show it to anybody."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -852,7 +852,7 @@ else
   if won
     !set p_xmidnightcom
     !tokens 25
-    !xp 50
+    !xp 4
     "From one side to the other without losing a crate. F10, sailor. You may go home."
   else
     "Close! Well. Closer than the last one."
@@ -869,11 +869,11 @@ else
   ? On the glass lay a photograph of CP. In it stood CP, next to a copier.
   - "Which CP are you?"
     "...I've got the warranty card somewhere. It says 'copy' on it, but so does the original's."
-    !xp 35
+    !xp 3
     !set p_xcpsons
   - "Do you do discounts?"
     "If you bring your own atoms."
-    !xp 35
+    !xp 3
     !set p_xcpsons
 @npc xcpsons.b BARISTA =mv is:MV
 "I'm in the same trade, only that afterwards there's still one. He says I've got no vision."
@@ -925,7 +925,7 @@ else
   if won
     !set p_xlocale
     !tokens 25
-    !xp 50
+    !xp 4
     "Exactly. The rest are just rumours."
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -962,7 +962,7 @@ else
   if won
     !set p_xheisenberg
     !tokens 25
-    !xp 50
+    !xp 4
     "It goes! You looked at it, and it still goes! What did you do? No, don't tell me, it'll stop."
   else
     "Leave it for now. Come back with a clear head."
@@ -993,7 +993,7 @@ else
   if won
     !set p_xexitstrateg
     !tokens 25
-    !xp 50
+    !xp 4
     "You'd be surprised how many people don't check."
   else
     "Leave it for now. Come back with a clear head."
@@ -1011,7 +1011,7 @@ else
   if won
     !set p_xundotree
     !tokens 25
-    !xp 50
+    !xp 4
     "You found yesterday, by way of an evening that never happened."
   else
     "Never mind. It has waited this long."
@@ -1039,7 +1039,7 @@ else
   if won
     !set p_xshebang
     !tokens 25
-    !xp 50
+    !xp 4
     "HASH! BANG! You've got it! From the top, and everybody will know what to run!"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -1075,7 +1075,7 @@ else
   if won
     !set p_xcoldboot
     !tokens 25
-    !xp 50
+    !xp 4
     "One long and two short: it's the picture that's gone. You've got the ear."
   else
     "Never mind. It has waited this long."

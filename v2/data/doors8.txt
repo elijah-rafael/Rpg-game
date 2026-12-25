@@ -12,7 +12,7 @@ else
   if won
     !set p_net
     !tokens 60
-    !xp 180
+    !xp 22
     "NOW it'll hold. The good go through and the bad stay in, or the other way round, I'd have to look."
   else
     "I'll have the birthday card, at least."
@@ -31,7 +31,7 @@ like casino flip
 - "I'll pass"
   "Then you've passed! Most don't."
   once
-    !xp 100
+    !xp 12
     !tokens 40
 @npc fishmkt.b IMPOSTOR =prince8 is:A_PRINCE
 "I really AM a prince. I really HAVE got four million tokens and nowhere to put them. I've been trying to give it away for thirty years."
@@ -45,7 +45,7 @@ once
   "Every ship that comes through the strait has one of us aboard. It's narrow. One at a time. If we all went at once it would be quicker for exactly one second."
   T: You see everything that comes in, then.
   "And I sign for it. Shall I tell you something? The ships that go OUT lie deeper every week. And the paper says they're empty."
-  !xp 120
+  !xp 14
 else
   "Back off, wait a bit, try again, and wait twice as long. That's not cowardice, that's the rule of the sea."
 @npc pilots.b SLEEPER =pilot2 is:PILOT_ASLEEP
@@ -64,7 +64,7 @@ else
   if won
     !set p_shanty
     !tokens 65
-    !xp 180
+    !xp 22
     * For a moment nobody in the room moved. Then an old woman at the back said, very clearly: "CONNECT."
   else
     "No carrier," said the SINGER sadly. "It's a lovely tune, though."
@@ -84,7 +84,7 @@ else
   if won
     !set p_knots
     !tokens 60
-    !xp 180
+    !xp 22
     !give lts 1
     "I can feel my FINGERS!"
   else
@@ -108,7 +108,7 @@ once
   * At the very back stood a smaller container. In it was a still smaller one. In that one there was a hat, a sandwich and a note: "If you can read this, you're at the bottom. Well done. Have the sandwich."
   !give servicepack 2
   !tokens 90
-  !xp 320
+  !xp 38
   !heal
 else
   * Only the hat was left. It was too small for me.
@@ -144,7 +144,7 @@ once
   ? There was a kettle on, all the same.
   - "Who had it before?"
     "That's just it. I've got the rent for March, and I've got the dent. I haven't got a NAME." She patted the dent flat, and it came up again.
-    !xp 160
+    !xp 19
   - "It's a nice sofa"
     "It is, isn't it? It was somebody's mother's."
     !tokens 40
@@ -173,13 +173,13 @@ once
   - "If you've forgotten somebody, it isn't your fault"
     * It was very quiet in the little room. Outside a window opened, and then another one.
     "...You heard the man," said the VOICE.
-    !xp 200
+    !xp 24
   - "Is this on?"
     "That's what we all wonder, my friend. That's what we all wonder."
     !tokens 40
   - (say nothing)
     "Four seconds of silence! That's our most popular programme!"
-    !xp 100
+    !xp 12
 else
   "Next: the weather. It's going to be deleted from the west."
 @npc radio.b YES =sound is:SOUND_ENGINEER
@@ -196,7 +196,7 @@ else
   if won
     !set p_knits
     !tokens 90
-    !xp 280
+    !xp 34
     "There. It isn't the same without her. But it holds."
     * They left one chair empty, between the third and the fourth, and passed the wool across it.
   else
@@ -265,7 +265,7 @@ else
   * It wasn't a rag. It was a very old eviction notice, forty copies of it, and somebody had pushed them down the pipe one at a time. I can't say that I blamed them.
   !set rag
   !tokens 120
-  !xp 420
+  !xp 50
   !give lts 1
 
 @room fortune | The Branch Predictor | 7fe8ff | 0b1619 | noir | fortune
@@ -283,7 +283,7 @@ once
     "I see..." The glass went cloudy. "I see a door. You're very small, and it's very big, and it's YOU who opens it. That's all. The rest hasn't been fetched yet."
   - "I'll win the lottery"
     "You'd have said that whichever way it went."
-  !xp 180
+  !xp 22
 else
   "Same as last time. It's nearly always the same as last time. That's the whole of my art."
 @npc fortune.b PAGE =believer is:BELIEVER
@@ -318,7 +318,7 @@ else
     if won
       !set p_beds9
       !tokens 95
-      !xp 280
+      !xp 34
       "BEANS," said the KEEPER, with feeling.
     else
       "It'll grow anyway. It'll just grow crooked."
@@ -350,7 +350,7 @@ else
   if won
     !set p_moving
     !tokens 95
-    !xp 280
+    !xp 34
     "You ever want a job, it's heavy, it's badly paid, and you never see the same street twice."
   else
     "Never mind. There's always the roof."

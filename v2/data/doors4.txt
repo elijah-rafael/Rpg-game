@@ -35,7 +35,7 @@ else
   if won
     !set p_socks
     !tokens 25
-    !xp 40
+    !xp 3
     "Oh, that's BEAUTIFUL. Take this, it was in somebody's pocket for a year."
   else
     "It's all right. It has waited since Tuesday."
@@ -76,7 +76,7 @@ else
   !puzzle crossword
   if won
     !set p_cross
-    !xp 40
+    !xp 3
     !give hotfix 2
     "THAT'S what they meant! It's always about the brackets."
   else
@@ -100,7 +100,7 @@ else
   if won
     !set p_simon
     !tokens 30
-    !xp 45
+    !xp 3
     * It thought about that. Then it paid out, one coin at a time, as if it was counting the days.
   else
     * The screen said: AGAIN? It didn't sound like a question.
@@ -166,7 +166,7 @@ elif spar1
   - "Ring the bell"
     !battle usr3 spar2
     !tokens 40
-    !xp 60
+    !xp 4
     "THAT'S what I'm talking about! Did you SEE that? You must have, you were in it."
   - "Another time"
     "They'll be here. They've nowhere else to be."
@@ -176,7 +176,7 @@ else
   - "Ring the bell"
     !battle usr2 spar1
     !tokens 25
-    !xp 40
+    !xp 3
     "Look at that footwork! You wait for the last moment, and THEN you move. I tell them that every day."
   - "Another time"
     "Mind the bucket."
@@ -194,7 +194,7 @@ else
   if won
     !set p_forms
     !tokens 30
-    !xp 45
+    !xp 3
     * CLERK_7 looked at the pile for a long time, and then wiped something from the corner of one eye with form 9.
     "Eleven years," said the clerk. "Eleven years I've sat here."
   else
@@ -232,7 +232,7 @@ once
   T: It's a blue square.
   "As I said."
   M: I'm a TRIANGLE! Look, TRACE! I'm four pixels!
-  !xp 20
+  !xp 3
 else
   "I do have one over, from last week. Nobody collected it. There's a chair on it, and a very well-lit nothing." The PHOTOGRAPHER turned it face down. "I keep thinking that somebody will come."
 @npc booth.b BYSTANDER =blurred is:BLURRED_MAN
@@ -258,7 +258,7 @@ else
   if won
     !set p_reels
     !tokens 30
-    !xp 45
+    !xp 3
     "He MARRIES her? I've been showing it for nine years, and I thought it was a war film!"
   else
     "I'll run it as it is and say it's French."
@@ -309,7 +309,7 @@ else
     if won
       !set p_books
       !tokens 30
-      !xp 45
+      !xp 3
       "So THAT'S where the poetry was. Please, take something from the tin."
     else
       "Never mind. It holds the door."
@@ -360,7 +360,7 @@ else
   if won
     !set p_darts
     !tokens 35
-    !xp 45
+    !xp 3
     "OH! Did you see that? Did anybody SEE that?"
   else
     "Bust! Happens to us all. My round. No. Your round."
@@ -380,7 +380,7 @@ else
   if won
     !set p_chess
     !tokens 30
-    !xp 45
+    !xp 3
     "Every king in his corner. How restful."
   else
     "Draw? We always draw."
@@ -406,7 +406,7 @@ once
   "In here they can do whatever they like! They can delete the whole world! It's not the real one. We tell them when they're older."
   T: And do they ask?
   "One did, this morning. She'd dug right down to the bottom of the sand. 'It's painted,' she said. I gave her a biscuit."
-  !xp 60
+  !xp 4
 else
   "Shoes off, please. We don't let anything out that came in on them."
 @npc sandbox.q PUPIL =digger is:SMALL_DIGGER
@@ -441,7 +441,7 @@ else
   if won
     !set p_air
     !tokens 45
-    !xp 110
+    !xp 8
     !give lts 1
     "Four degrees! It's come down four degrees! I've got to put a jumper on!"
   else
@@ -460,7 +460,7 @@ once
   * Behind three generations of doorbells there was a box. "SUPPORTED UNTIL SPRING." It didn't say which one.
   !give patchset 1
   !tokens 60
-  !xp 140
+  !xp 10
 else
   * Doorbells. All of them still remember how it goes.
 
@@ -475,7 +475,7 @@ once
   - Read it
     * Page one: "This page is intentionally left blank." Page two explained page one. I got as far as forty before somebody turned the light off.
     "You READ it," said the WRITER, in a very small voice. "Forty pages!"
-    !xp 120
+    !xp 8
     !tokens 40
   - "I'll have a look when something breaks"
     "That's what everybody says," said the WRITER. "And then something breaks, and they press all the buttons."
@@ -496,7 +496,7 @@ else
   if won
     !set p_sched
     !tokens 45
-    !xp 110
+    !xp 8
     "It comes out! They'll finish at the same moment! And then they can all..." He looked at his watch. "What do people do then?"
   else
     "That took eleven minutes. I'm writing it down."
@@ -548,5 +548,5 @@ if redlight
 else
   * A red light, a big button and a chair. I pressed it. It thought about it for as long as it takes to read a sentence like this one, and then went green.
   !set redlight
-  !xp 160
+  !xp 11
   !tokens 70

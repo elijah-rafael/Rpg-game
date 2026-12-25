@@ -63,6 +63,8 @@ static func now(id: String) -> String:
 	var c: Dictionary = Content.cases[id]
 	var k := step(id)
 	if unclaimed(id):
+		if G.n(id) >= Content.total(id):
+			return "That's every one of them. Word has got round: %s has been asking for you." % c.who
 		return "Nobody has asked for these yet. Keep looking, and find out who collects them."
 	return c.end if k >= c.steps.size() else c.steps[k][0]
 
@@ -76,7 +78,7 @@ static func parts(id: String) -> Array:
 
 ## The people and things a case is waiting for, as entities.
 static func points(id: String) -> Array:
-	if state(id) != "open" or unclaimed(id):
+	if state(id) != "open" or unclaimed(id) and G.n(id) < Content.total(id):
 		return []
 	var ids: Array
 	if id == "main":

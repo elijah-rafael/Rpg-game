@@ -46,7 +46,7 @@ elif thumbs>=10
   "That's Mrs Heap's boy. That's the Tmpnams, all nine of them. That's..." WILSON polished the glass with a sleeve. "I'm a pawnbroker. I give people money for the thing they can't do without. I'm not a good man. But I can hang ten pictures."
   !gear cache
   !tokens 215
-  !xp 700
+  !xp 85
 elif met_wilson
   "{thumbs} of {of:thumbs}. The wind takes them. Look in the lanes, and look where the truck went."
 else
@@ -95,7 +95,7 @@ M: Somebody was being CLEVER. They tied it on so they could find their way back!
 !set done_wool
 !tokens 190
 !give servicepack 1
-!xp 560
+!xp 65
 
 # ---------------------------------------------------------------- side: rent day
 @case rent | Rent day | MRS HEAP | 9 | met_heap | Everybody in TMPFS FLATS got the same letter this morning. The rent has doubled. Yesterday it had doubled as well.
@@ -129,12 +129,12 @@ T: I'd like to see the contract.
   !set landlord_tenant
   !set done_rent
   !tokens 270
-  !xp 620
+  !xp 75
 - "They're not paying"
   "Then," said LANDLORD, and he got wider, "I shall have to ask you all to LEAVE."
   !battle landlord done_rent
   !tokens 270
-  !xp 620
+  !xp 75
   * When he'd finished falling down the stairs, the whole house was on the landing. Nobody clapped. MRS HEAP held the door for him.
 @npc flats.c PAGE =flatspage
 "I'm only here while I'm needed. That's true of everybody, isn't it? But it says so on my door."
@@ -155,7 +155,7 @@ elif swap_sorted
   "I thought so! I could smell my own pillow! But there was somebody else's toothbrush, and I thought, well, perhaps I'm wrong about ME."
   !tokens 205
   !give doublejava 2
-  !xp 560
+  !xp 65
 else
   !set met_page
   "Excuse me. Am I in the right room? I went to sleep upstairs. I woke up in the CELLAR. Then I went to sleep there and woke up in a room, and it's got my name on it, but it isn't my wallpaper."
@@ -169,7 +169,7 @@ elif met_page
   !puzzle swapbeds
   if won
     !set swap_sorted
-    !xp 160
+    !xp 19
     "That's them. Oh, that's lovely, that is. I can sit down."
 else
   "Shh! Page fault in 12! Page fault in 30! I've been up and down those stairs since the war."
@@ -204,7 +204,7 @@ else
   * She tasted it. She had to turn round for a bit.
   !set done_soup
   !tokens 175
-  !xp 520
+  !xp 60
 - "Use this" ?? item:java
   !give java -1
   * I poured in my java. The whole pot sat up.
@@ -212,7 +212,7 @@ else
   !set done_soup
   !set soup_java
   !tokens 175
-  !xp 520
+  !xp 60
 - "I'll come back"
   "It'll still be here," she said. "That's the trouble with it."
 @npc soup.b SLEEPER =souper
@@ -251,7 +251,7 @@ if won
   "It matters a bit," said TEACHER. "But not as much as people tell you."
   !tokens 185
   !gear noroot
-  !xp 600
+  !xp 70
 @npc school.b PUPIL =pupil
 if ch>=12
   "I did a register! Everybody has to shout! I did the whole STREET!"
@@ -273,7 +273,7 @@ elif leak_solved
   T: Some of them came in once. In 2009.
   "Exactly! What if TONIGHT'S the night!" She looked along the shelf of glasses, each one with a name on it. "...I could let some of them go, I suppose. I'd keep the glass."
   !tokens 215
-  !xp 580
+  !xp 70
 else
   !set met_bucket
   "Mind the puddle. It's LEAK, that is. It's always LEAK. We start full in the morning, and by midnight we've run out of everything, and nobody's drunk a thing."
@@ -290,7 +290,7 @@ else
 if won
   !set leak_solved
   * It all runs down to the cellar. Four hundred barrels, each with a little label. "Reserved."
-  !xp 160
+  !xp 19
 @npc leaky.r TRACEROUTE =traceroute
 "I left home this morning, and I stopped at every single corner and asked where I was. Nineteen corners. It was a lovely day out."
 
@@ -312,7 +312,7 @@ else
 !puzzle stashpile
 if won
   !set stash_seen
-  !xp 150
+  !xp 18
   * At the very bottom there was a cardboard box: "do this first. TODO."
   "That's been here since before me," said the keeper. "It's quite light."
 @npc 9@12010,12200 TODO =todo2 name:TODO ? stash_seen
@@ -330,7 +330,7 @@ else
     "That's what I've been doing," he said. Then he sat down on the kerb and opened the box. "Has anybody got a pen?"
   !set done_stash
   !tokens 175
-  !xp 560
+  !xp 65
 @npc stash.b COPYPASTA =copypasta name:A_loud_man r:22 ? !done_copy
 !set met_copy
 "SEND THIS TO TEN FRIENDS OR YOUR HARD DRIVE WILL"
@@ -348,7 +348,7 @@ else
   !set done_copy
   !set copy_quiet
 !tokens 125
-!xp 420
+!xp 50
 @case copycase | Forward this to ten friends | COPYPASTA | 9 | met_copy | There's a man in STASH who says something terrible will happen if you don't pass it on.
 + Make him stop | done_copy | copypasta
 = Nothing happened. Nothing went on happening. It was wonderful. | 125 tokens
@@ -379,7 +379,7 @@ elif asked_watch
     * By the evening there were nine people in the kitchen, and one of them had brought a cake.
   !set done_unlinked
   !tokens 210
-  !xp 600
+  !xp 70
 else
   !set met_nobody
   "You found it? Nobody finds it. It isn't on anything. I was having a cup of tea, and somebody took the sign off the front, and since then nobody's ever knocked."

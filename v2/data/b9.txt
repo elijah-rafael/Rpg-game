@@ -15,7 +15,7 @@ elif held_wipe
   !set done_vol
   "One minute past." MRS. VOLATILE looked at the clock as if it might take it back. "It's one minute past four. EIGHT! Blow, love! Blow!" There were eight candles, and this time all of them got blown out. The whole street sang it, far too loud, for everybody who'd never got to the end of the song.
   !tokens 230
-  !xp 700
+  !xp 85
   !give lts 2
 elif met_vol
   "THE WIPERS' DEPOT. I've baked it already. I bake it every year. You can't not bake it."
@@ -59,7 +59,7 @@ elif knows_wall
   * PIP. OLD SALLY. NODE 4. THE TWINS. MR. ARGH. BO. NNN. LITTLE HEX. AUNT EOF. And the last one, which nobody had said out loud: JUNIOR.
   "Junior was mine," said the KEEPER.
   !tokens 240
-  !xp 720
+  !xp 85
   !give patchset 1
 elif read_wall
   "Eleven. They used something that doesn't leave a hole. It's as if they'd never been there. THE SKIPPING ROPE, that's where the old ones sit. One of them may remember."
@@ -107,7 +107,7 @@ elif q_lamplighter
   "It lights ITSELF? Whenever it notices that it's out? * She hung it in the window. Outside, somebody took it down. It was back before they'd got to the bottom of the ladder."
   !set done_lamplighter
   !tokens 230
-  !xp 484
+  !xp 60
   !give lts 1
 elif met_lamplighter
   "The WICK SELLER is supposed to have something that lights itself. From before. I never had the money."
@@ -147,7 +147,7 @@ elif q_borrowedcoat
   "It comes APART? * The coat turned out to be three coats, buttoned one inside the other. Nobody had ever unbuttoned it. For a moment all nine of them were quite still."
   !set done_borrowedcoat
   !tokens 215
-  !xp 484
+  !xp 60
   !give lts 1
 elif met_borrowedcoat
   "The NEEDLEWOMAN made it. She said, if ever there was a problem, we should come back. There's a problem."
@@ -189,7 +189,7 @@ elif q_lullabyload
   * It hummed. It was a stupid, broad, warm, even hum. The SLEEPLESS WOMAN wanted to say thank you. She got as far as "tha".
   !set done_lullabyload
   !tokens 220
-  !xp 484
+  !xp 60
   !give lts 1
 elif met_lullabyload
   "The RADIO MENDER's got a room full of old noises. One of them must be ours."
@@ -247,7 +247,7 @@ else
   if won
     !set p_xcorecollect
     !tokens 70
-    !xp 220
+    !xp 26
     "A ticket, a note and half a biscuit. I'll put his name on it. If I can find it out."
   else
     "Never mind. It has waited this long."
@@ -271,7 +271,7 @@ else
   if won
     !set p_xscratchdisk
     !tokens 70
-    !xp 220
+    !xp 26
     "THAT'S the one! They were dancing to that until the building got wiped!"
   else
     "Leave it for now. Come back with a clear head."
@@ -289,7 +289,7 @@ else
   if won
     !set p_xinode
     !tokens 70
-    !xp 220
+    !xp 26
     "All five of them! They came when you called them! I'd only ever shouted 'you there'."
   else
     "That's all right. Nobody gets it the first time."
@@ -308,11 +308,11 @@ else
   ? Forty people, one stove. The SHELTER KEEPER held out a ladle.
   - Take the ladle.
     * TRACE served soup for an hour. Nobody asked for ID. Somebody said "thanks, square". It was the best title TRACE had had so far.
-    !xp 154
+    !xp 18
     !set p_xshelterlast
   - "Who pays for this?"
     "An envelope, every month. No name on it. It says 'This soup is hot.' Just that. It's stopped, since Tuesday."
-    !xp 154
+    !xp 18
     !set p_xshelterlast
 @npc xshelterlast.b DIRECTOR =soupman is:SOUP_MAN
 "It IS hot. He was right."
@@ -328,7 +328,7 @@ else
   if won
     !set p_xmountpoint
     !tokens 70
-    !xp 220
+    !xp 26
     "You're up! Look at that! You can see all of /home from here!"
   else
     "Leave it for now. Come back with a clear head."
@@ -346,7 +346,7 @@ else
   if won
     !set p_xtincantelep
     !tokens 70
-    !xp 220
+    !xp 26
     "I can hear them! I can hear all the way to the end of the street! They're saying 'who's this?'"
   else
     "Nearly. It'll keep."
@@ -364,7 +364,7 @@ else
   if won
     !set p_xrmnever
     !tokens 70
-    !xp 220
+    !xp 26
     "My blue spoon! I KNEW I had it! Now I can... no, no, leave the pile. Put the pile back!"
   else
     "Leave it for now. Come back with a clear head."
@@ -404,7 +404,7 @@ else
   if won
     !set p_xdustbunnies
     !tokens 70
-    !xp 220
+    !xp 26
     "Quiet! Look, they're all coming out! There's hundreds!"
   else
     "That's all right. Nobody gets it the first time."
@@ -424,7 +424,7 @@ else
   if won
     !set p_xfreelist
     !tokens 70
-    !xp 220
+    !xp 26
     "Everybody's in! No gaps! You ought to run for mayor!"
   else
     "Close! Well. Closer than the last one."
@@ -441,11 +441,11 @@ else
   ? A needle, a lamp, an empty chair. "What'll it be?"
   - "This is not true."
     "...You're the third today. Something's going round. I wouldn't mind if it stayed."
-    !xp 154
+    !xp 18
     !set p_xephemeralin
   - "Mum."
     "Everybody's second choice. Everybody's first choice is somebody's name."
-    !xp 154
+    !xp 18
     !set p_xephemeralin
 @npc xephemeralin.b DEPENDENCY =armofnames is:ARM_OF_NAMES
 "Eleven nights I've had the same name put on. The twelfth night I'm going to ring her."
@@ -461,7 +461,7 @@ else
   if won
     !set p_xzerodaycare
     !tokens 70
-    !xp 220
+    !xp 26
     "They're off! All nine! Without a single privilege escalated!"
   else
     "Nearly. It'll keep."
@@ -508,7 +508,7 @@ else
   if won
     !set p_xroughdrafts
     !tokens 70
-    !xp 220
+    !xp 26
     "You put 'the rain' last. I'd had it first. Yours is better. Damn."
   else
     "That's all right. Nobody gets it the first time."
@@ -526,7 +526,7 @@ else
   if won
     !set p_xfourhertzch
     !tokens 70
-    !xp 220
+    !xp 26
     "You held the bottom! Nobody wants the bottom! That's what everybody else stands on!"
   else
     "Close! Well. Closer than the last one."
@@ -546,7 +546,7 @@ else
   if won
     !set p_xleastrecent
     !tokens 70
-    !xp 220
+    !xp 26
     "That's how it's meant to go. I noticed that you read Mia's twice. Most people don't."
   else
     "Never mind. It has waited this long."
@@ -564,7 +564,7 @@ else
   if won
     !set p_xleanto
     !tokens 70
-    !xp 220
+    !xp 26
     "It's standing! By ITSELF! Neighbours! You can breathe out! NO! Not all at ONCE!"
   else
     "Leave it for now. Come back with a clear head."
@@ -582,7 +582,7 @@ else
   if won
     !set p_xsneakernet
     !tokens 70
-    !xp 220
+    !xp 26
     "FOUR TERABYTES in nine minutes! Never underestimate the bandwidth!"
   else
     "Leave it for now. Come back with a clear head."
@@ -619,7 +619,7 @@ else
   if won
     !set p_xkindling
     !tokens 70
-    !xp 220
+    !xp 26
     "Those three stay. The terms and conditions burn BEAUTIFULLY, by the way. Hours."
   else
     "Nearly. It'll keep."
@@ -637,7 +637,7 @@ else
   if won
     !set p_xumbrellahos
     !tokens 70
-    !xp 220
+    !xp 26
     "Fwoomp! That's the sound! It's going to live!"
   else
     "Nearly. It'll keep."
@@ -684,7 +684,7 @@ else
   if won
     !set p_xstickybit
     !tokens 70
-    !xp 220
+    !xp 26
     "Not a single fight at the jar tonight! That's the first time since we've had a jar!"
   else
     "Nearly. It'll keep."
@@ -731,7 +731,7 @@ else
   if won
     !set p_xhandmedowns
     !tokens 70
-    !xp 220
+    !xp 26
     "It's all up! And look at that, it nearly looks like a street where people live!"
   else
     "That's all right. Nobody gets it the first time."
@@ -749,7 +749,7 @@ else
   if won
     !set p_xfusebox
     !tokens 70
-    !xp 220
+    !xp 26
     "Forty kettles! On ONE lead! And nothing's melting! ...That's just a normal smell."
   else
     "Close! Well. Closer than the last one."
@@ -767,7 +767,7 @@ else
   if won
     !set p_xreadonlymem
     !tokens 70
-    !xp 220
+    !xp 26
     "Dah, dah, dee... That's it. That's the one. Nobody's sung that with me since... who are you, love?"
   else
     "Leave it for now. Come back with a clear head."
@@ -784,11 +784,11 @@ else
   ? Next to the stone was an empty plinth.
   - Put something of TRACE's on it.
     * TRACE put down the stub of a pencil. The CURATOR wrote a card: "Pencil. It was here." Then the CURATOR had to go and look out of the window for a bit.
-    !xp 154
+    !xp 18
     !set p_xmuseumthiss
   - "What's so special about the stone?"
     "It's still here."
-    !xp 154
+    !xp 18
     !set p_xmuseumthiss
 @npc xmuseumthiss.b DOCKHAND =schoolclass is:SCHOOL_CLASS
 * A class of six looked at the stone. "It's a GOOD stone," said the smallest.
@@ -810,7 +810,7 @@ else
   if won
     !set p_xtempagency
     !tokens 70
-    !xp 220
+    !xp 26
     "Not one shift without somebody! And the one with the grudge says that he's enjoying himself!"
   else
     "That's all right. Nobody gets it the first time."
@@ -843,7 +843,7 @@ else
   if won
     !set p_xratking
     !tokens 70
-    !xp 220
+    !xp 26
     "One, two, three... eleven! And they're all still on speaking terms!"
   else
     "That's all right. Nobody gets it the first time."
@@ -861,7 +861,7 @@ else
   if won
     !set p_xlookout
     !tokens 70
-    !xp 220
+    !xp 26
     "They all lit! All the way down to the shore! They'll never catch us in bed now!"
   else
     "Never mind. It has waited this long."
@@ -879,7 +879,7 @@ else
   if won
     !set p_xnullsweetnu
     !tokens 70
-    !xp 220
+    !xp 26
     "You're in! There's nothing in here! Isn't it lovely?"
   else
     "Close! Well. Closer than the last one."
@@ -896,11 +896,11 @@ else
   ? The BALLOON was red, and tied to a brick so that it couldn't be garbage-collected.
   - Give her an old theory about the case.
     "It was the butler." Oh, that's a GOOD one, it's hardly been used! Here's your balloon.
-    !xp 154
+    !xp 18
     !set p_xragbone
   - Keep the theories. Look at the balloon.
     "...You just want to hold it for a moment. Go on. Everybody does."
-    !xp 154
+    !xp 18
     !set p_xragbone
 @npc xragbone.b CHILD =balloonchild is:BALLOON_CHILD
 * The BALLOON CHILD let go. Nobody said anything for a good while. It was a fine thing to watch.

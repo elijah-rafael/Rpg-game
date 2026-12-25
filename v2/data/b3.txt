@@ -2,7 +2,7 @@
 
 @case spoons | Forty silver spoons | LADY ALLOC | 3 | met_spoon | Lady Alloc lent out forty silver spoons over the years, and never wrote down to whom. She'd like them back before Saturday. She'd also like nobody to know.
 + Ask the butler who keeps count | saw_spoon | spoonbutler
-+ Fetch the spoons from the cellar at FREE & EASY | p_freeeasy_z | clearman
++ Fetch the spoons from the cellar at FREE & EASY | p_freeeasy_z | spoonbox
 + Bring them back | done_spoon | ladyalloc
 = If you lend something, write down to whom. It isn't mistrust. It's so that you know whom you've got to visit. | 520 tokens, a patch set
 
@@ -15,7 +15,7 @@ elif p_freeeasy_z
   !set done_spoon
   "Forty! And one that isn't mine!" LADY ALLOC held it up against the light. There was a small dent in it. "It's from the kitchen maid. She must have put in her own, because one was missing. Forty years ago. And never said a word." It was quiet for a moment. "I'll take that one round myself."
   !tokens 520
-  !xp 1500
+  !xp 180
   !give patchset 1
 elif met_spoon
   "The butler's over there. He counts. He's counted ME."
@@ -40,7 +40,7 @@ elif saw_spoon
   "Silver? Could be. It all goes down there. We don't look at it, we just write 'free' on the door. If something's still using it down there, that's not our department."
 else
   "You're done with it, we clear it. You're not done with it, we clear it. Free and easy!"
-@obj freeeasy.z box
+@obj freeeasy.z box =spoonbox
 once
   * In the last room everything was laid out neatly, in rows, as if somebody were still expecting guests. A tablecloth. Forty places. Forty silver spoons, and one more, with a dent in it. TRACE wrapped them up in the hat.
   !set p_freeeasy_z
@@ -67,13 +67,13 @@ elif knows_anc
     !set done_anc
     "Yes. In the middle. With a lamp." It was the first time that he'd sounded like a lord. "And I'd like that address in /tmp."
     !tokens 540
-    !xp 1600
+    !xp 190
     !give lts 3
   - "Ask him yourself. You've got his name."
     !set done_anc
     "I can't ask him, he's... Oh. I SEE. What would HE do." He was already taking the vase off the wall. "He'd give me this back, and tell me to go outside."
     !tokens 540
-    !xp 1600
+    !xp 190
     !give lts 3
 elif saw_anc
   "There's a signature under the vase! It's from the OVERPAINTERS. They still exist! It's on the roof!"
@@ -105,7 +105,7 @@ elif saw_anc
   "The twelfth. Yes. That was me. I was sixteen." The PAINTER wiped a brush that was already clean. "He opened the gates one morning, and he said: 'There's four hundred rooms in here and nobody in them, and down there it's the other way round.' He gave it all away. Then he went down himself. The family had him painted over within the week. With a VASE."
   T: What became of him?
   "He ran a soup kitchen. He was happy as a lark. I know, because I used to go there. The paint paid badly."
-  !xp 420
+  !xp 50
 else
   "You've got somebody in a picture that you don't want any more? Vase, dog or curtain. Dog costs extra."
 
@@ -123,7 +123,7 @@ elif q_silentpiano
   "The VARNISH? It was the varnish? * She sat down. She put one finger on the C. It was out of tune, and it was the loveliest thing that had ever happened in that room."
   !set done_silentpiano
   !tokens 530
-  !xp 924
+  !xp 110
   !give lts 2
 elif met_silentpiano
   "The tuner's still alive. PERFECT PITCH, on the roof. It's his handwriting on the sign, he'll know."
@@ -163,7 +163,7 @@ elif q_goldfish
   "All ELEVEN? In the big pond? And they've got... CHILDREN? * The lord had to hold on to the curtain. 'I read to an empty bowl for years, and they'd just... moved up in the world.'"
   !set done_goldfish
   !tokens 525
-  !xp 924
+  !xp 110
   !give lts 2
 elif met_goldfish
   "The bowl's water comes from the POND HOUSE. I always thought that it only came IN."
@@ -203,7 +203,7 @@ elif q_lastletter
   "One can never be sure? NEVER? Then one may as well... * He put down the pen. He went and opened both doors, and switched on every lamp in the house. After a while somebody came in. 'We saw the lights,' they said."
   !set done_lastletter
   !tokens 520
-  !xp 924
+  !xp 110
   !give lts 2
 elif met_lastletter
   "INK & PATIENCE sells me the ink. By the barrel. The INK MAKER must know how others do it."
@@ -239,11 +239,11 @@ else
   ? A second door opened. In it stood THE ONE, in a different dressing gown.
   - "And who's that?"
     "That's... nobody. That's a race condition. We went through the same door at the same time. We don't talk about it."
-    !xp 294
+    !xp 35
     !set p_xsingleton
   - Say nothing, and bow twice.
     * Both of them nodded, at exactly the same time, and both of them looked annoyed about it.
-    !xp 294
+    !xp 35
     !set p_xsingleton
 @npc xsingleton.b VALET =theotherone is:THE_OTHER_ONE
 "He's the copy."
@@ -259,7 +259,7 @@ else
   if won
     !set p_xabstractgar
     !tokens 170
-    !xp 420
+    !xp 50
     "A FLOWER! It's concrete! It's got PETALS! Don't tell Her Ladyship, she'll want an interface for it!"
   else
     "Nearly. It'll keep."
@@ -309,7 +309,7 @@ else
   if won
     !set p_xjailbutnice
     !tokens 170
-    !xp 420
+    !xp 50
     "There's MORE? It goes ON? There's a STREET? With people in it who don't work for me?"
   else
     "Leave it for now. Come back with a clear head."
@@ -327,7 +327,7 @@ else
   if won
     !set p_xsupernode
     !tokens 170
-    !xp 420
+    !xp 50
     "THREE handshakes! To the man who does the drains! We're practically FAMILY! How dreadful!"
   else
     "That's all right. Nobody gets it the first time."
@@ -345,7 +345,7 @@ else
   if won
     !set p_xbutleroverf
     !tokens 170
-    !xp 420
+    !xp 50
     "Every one of them indoors! And one could still open a door! You're wasted on murder, sir."
   else
     "That's all right. Nobody gets it the first time."
@@ -363,7 +363,7 @@ else
   if won
     !set p_xinheritance
     !tokens 170
-    !xp 420
+    !xp 50
     "Percival! From nothing at all, by way of an animal! I've always suspected it."
   else
     "Never mind. It has waited this long."
@@ -383,7 +383,7 @@ else
   if won
     !set p_xobservers
     !tokens 170
-    !xp 420
+    !xp 50
     "A HOLE! In the HEDGE! And 'Duke'! I'll have to notify everybody! In no particular order!"
   else
     "Close! Well. Closer than the last one."
@@ -401,7 +401,7 @@ else
   if won
     !set p_xmemoized
     !tokens 170
-    !xp 420
+    !xp 50
     "That's it, with the little laugh at the end! He doesn't even need to be in the room!"
   else
     "Close! Well. Closer than the last one."
@@ -419,7 +419,7 @@ else
   if won
     !set p_xprivatememb
     !tokens 170
-    !xp 420
+    !xp 50
     "One had to throw out a LORD. I've waited for that my entire life."
   else
     "Never mind. It has waited this long."
@@ -461,7 +461,7 @@ else
   if won
     !set p_ximmutableto
     !tokens 170
-    !xp 420
+    !xp 50
     "All the old hedges, out of the way! One can see the SEA! I'd no idea there was a sea!"
   else
     "That's all right. Nobody gets it the first time."
@@ -479,7 +479,7 @@ else
   if won
     !set p_xprotocolsch
     !tokens 170
-    !xp 420
+    !xp 50
     "ENCHANTED! Two hundred and fifty! That means 'how perfectly all right'!"
   else
     "That's all right. Nobody gets it the first time."
@@ -499,7 +499,7 @@ else
   if won
     !set p_xcr0quet
     !tokens 170
-    !xp 420
+    !xp 50
     "ALL of them? You... walked round the back? There's a BACK?"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -530,7 +530,7 @@ else
   if won
     !set p_xrestorefrom
     !tokens 170
-    !xp 420
+    !xp 50
     "It restored! She's got her smile back! Do you know how often that works the first time? NEVER!"
   else
     "Leave it for now. Come back with a clear head."
@@ -558,7 +558,7 @@ else
   if won
     !set p_xdemeterdeme
     !tokens 170
-    !xp 420
+    !xp 50
     "No." In only four weeks! That's a landmark ruling!
   else
     "Nearly. It'll keep."
@@ -575,11 +575,11 @@ else
   ? On the raft tonight: a perfectly good telephone. "It's three years old," somebody whispered.
   - Salute.
     * Everybody saluted. The telephone rang once, out on the water. Nobody dared say anything until it had stopped.
-    !xp 294
+    !xp 35
     !set p_xsunsetclaus
   - Wade in, and fetch it.
     * TRACE came back with wet knees. The telephone still had half its battery. Somebody at the back began, very slowly, to clap.
-    !xp 294
+    !xp 35
     !set p_xsunsetclaus
 @npc xsunsetclaus.b LOADER =deprecatedge is:DEPRECATED_GENTLEMAN
 "I'm still perfectly functional. There's just a line through me."
@@ -595,7 +595,7 @@ else
   if won
     !set p_xsecretsmana
     !tokens 170
-    !xp 420
+    !xp 50
     "Changed, and nobody's noticed! That's all that I ever ask of an evening!"
   else
     "Close! Well. Closer than the last one."
@@ -657,7 +657,7 @@ else
   if won
     !set p_xepochsons
     !tokens 170
-    !xp 420
+    !xp 50
     "That's the chime for 2038. Three, fourteen, and seven. After that it goes round to 1901, and everybody'll need new hats."
   else
     "That's all right. Nobody gets it the first time."
@@ -675,7 +675,7 @@ else
   if won
     !set p_xmarblepipel
     !tokens 170
-    !xp 420
+    !xp 50
     "Not one marble in the wrong lane! Speculation's allowed when you're this good!"
   else
     "Nearly. It'll keep."
@@ -693,7 +693,7 @@ else
   if won
     !set p_xsinglesourc
     !tokens 170
-    !xp 420
+    !xp 50
     "ASSERT was sent for." It's never said that before. It isn't "ASSERT left", then. Somebody SENT for him.
   else
     "Close! Well. Closer than the last one."
@@ -711,7 +711,7 @@ else
   if won
     !set p_xdeepcopypor
     !tokens 170
-    !xp 420
+    !xp 50
     "There. Every face lit. And there's one behind it, and one behind that."
   else
     "Close! Well. Closer than the last one."
@@ -754,7 +754,7 @@ else
   if won
     !set p_xdesignpatte
     !tokens 170
-    !xp 420
+    !xp 50
     "It's a shed! It's STILL a shed! With a visitor, a bridge and a façade, but you can get the mower in!"
   else
     "No hurry. It isn't going anywhere, and neither am I."
@@ -784,11 +784,11 @@ else
   ? Forty people in black. In the middle, a man, asleep, hat on his chest.
   - Say "notify".
     * He sat up. "Is it my turn?" The widow hit him with the flowers, and then she held on to him for a very long time.
-    !xp 294
+    !xp 35
     !set p_xwakeupcall
   - Say "notifyAll".
     * He sat up. So did eleven others that nobody'd known about, at the back, under the coats. It became rather a good party.
-    !xp 294
+    !xp 35
     !set p_xwakeupcall
 @npc xwakeupcall.b VENDOR =formerlylate is:FORMERLY_LATE_MAN
 "Best lie-in of my life. You should've heard the speeches!"
@@ -804,7 +804,7 @@ else
   if won
     !set p_xhedgesort
     !tokens 170
-    !xp 420
+    !xp 50
     "I'd have been at it until autumn! I'm going to go home and... what do people DO at home?"
   else
     "Nearly. It'll keep."

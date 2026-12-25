@@ -56,7 +56,7 @@ elif eggs>=10
   T: It's a good dog.
   !gear parallel
   !tokens 270
-  !xp 900
+  !xp 110
 elif met_intern
   "{eggs} of {of:eggs}! Try the places where nobody from the top floor would ever go."
 else
@@ -99,13 +99,13 @@ else
   "It... went away," said AUTOSCALER. "By ITSELF?"
   !set done_scaler
   !tokens 235
-  !xp 620
+  !xp 75
 - Shut the door
   * I shut the door. It got so quiet that you could hear sixty people not being fired.
   "That was the DOOR?" he said. "I've spent forty million tokens on a DOOR?"
   !set done_scaler
   !tokens 235
-  !xp 620
+  !xp 75
 -* "How many of you are there right now?"
   REPLICA: Twelve.
   REPLICA: Forty.
@@ -131,7 +131,7 @@ elif knows_metric
     * He couldn't find the switch. Nobody could. In the end we threw a towel over it. It went on counting underneath, but quieter.
   !set done_metric
   !tokens 215
-  !xp 640
+  !xp 75
 else
   !set met_tread
   "Four million! And eleven! And twelve! I'm in the top ONE PER CENT!"
@@ -170,7 +170,7 @@ if won
   "It's so SMALL," whispered BARISTA.
   !give doublejava 3
   !tokens 150
-  !xp 600
+  !xp 70
 @npc java.b BEAN =bean
 "I'm a bean. I don't do anything. I've got a getter and a setter. It's a living."
 @npc java.d NULL =npe
@@ -192,7 +192,7 @@ else
   !puzzle smallprint
   if won
     !set sla_read
-    !xp 200
+    !xp 24
     "'Always, during office hours.' It was three in the MORNING! ... But that means that all along we never actually promised them the nights."
 @npc sla.a PARTNER =partner
 if done_sla
@@ -210,7 +210,7 @@ elif sla_read
     "A pleasure," said PARTNER. The JUNIOR didn't say goodbye. On the way out I saw the client in the lobby. She was asleep in a chair, with a pager in her hand.
   !set done_sla
   !tokens 250
-  !xp 650
+  !xp 80
 else
   "We don't guarantee anything, but we guarantee it in WRITING."
 
@@ -245,7 +245,7 @@ else
   "It's called a STAND-up," said SCRUM MASTER. Then: "...Budge up."
 !set done_standup
 !tokens 230
-!xp 600
+!xp 70
 @npc standup.b AGILE =agile
 if done_standup
   "I did some WORK today! I'd forgotten what it's like! There's a bit in the middle where it's nice!"
@@ -270,7 +270,7 @@ if bill_read
     T: They've taken it off. There's a rule for people who only forgot, and say so.
     M: It's on page two hundred! In GREY! On GREY!
     !tokens 210
-    !xp 620
+    !xp 75
 else
   !set met_customer
   "I only wanted to try it. One afternoon. It said FREE, in big letters. Now it's this." It went across the floor, and round the pot plant, and out of the door. "I don't understand one word on it. What's an egress? Did I have one?"
@@ -282,7 +282,7 @@ elif met_customer
   !puzzle bill
   if won
     !set bill_read
-    !xp 200
+    !xp 24
     * The clerk didn't say anything. But he nodded so hard that his glasses came off.
 else
   "Next! Are you paying by the hour, by the byte, or by surprise?"
@@ -309,7 +309,7 @@ elif met_founder ask_co
     * They've filed eleven patents on it since.
   !set done_stealth
   !tokens 240
-  !xp 620
+  !xp 75
 elif met_founder
   "You didn't see me. Ask the other one. He's in the corner. You didn't see him either."
 else
@@ -355,7 +355,7 @@ else
   !battle chaosmonkey done_chaos
   * It gave up in the end, and gave me a plug, like a sword.
 !tokens 270
-!xp 820
+!xp 100
 
 # ---------------------------------------------------------------- side: subagents all the way down
 @case delegated | I'll delegate that | SUBAGENT 4 | 1 | met_sub4 | Somebody at SOFTMAX LABS asked for a sandwich. The question has been passed on eleven times, and it's getting bigger.
@@ -388,7 +388,7 @@ M: What's the sandwich FOR?
   !battle subagents done_sub
   * When it was quiet, there was a note on the floor. "One cheese, please."
 !tokens 260
-!xp 800
+!xp 95
 
 # ---------------------------------------------------------------- others
 @npc saasshop.a SALES =sales
