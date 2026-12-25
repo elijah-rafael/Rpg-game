@@ -423,7 +423,8 @@ func goal(id_: String) -> Array:
 		# to the Kernel and back there is only the boat
 		var here := City.sector(player.position) == "5"
 		if here != (City.sector(best[0]) == "5"):
-			var boat := find("islequay" if here else ("quay2" if G.flags.has("crossed") else "quay"))
+			var over := G.flags.has("crossed")
+			var boat := find(("islequay" if over else "isleboat") if here else ("quay2" if over else "cityboat"))
 			if boat and boat.position.distance_to(best[0]) > 1:
 				best = [boat.position, "boat to %s" % City.info("8" if here else "5")[0]]
 		var there := by_train(best[0])
@@ -794,9 +795,13 @@ func exit_check() -> String:
 func free_spot(p: Vector2, r := 24.0) -> Vector2:
 	if walkable(p, minf(r, 17.0)) and not (id == "city" and City.shut(p)):
 		return p
-	for ring in range(1, 90):
+	# nobody is washed up on the Kernel's island, or from there on the mainland
+	var isle := id == "city" and City.on_isle(p)
+	for ring in range(1, 130):
 		for i in 24:
 			var q := p + Vector2.from_angle(PI / 2 + i * TAU / 24) * ring * 8
+			if id == "city" and City.on_isle(q) != isle:
+				continue
 			if walkable(q, r) and (not City.shut(q) if id == "city" else not Maps.at(m, Vector2i((q / Maps.CELL).floor())) in [" ", "X"]):
 				return q
 	return p

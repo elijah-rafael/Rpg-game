@@ -51,8 +51,8 @@ if at:harbour
   !xp 60
   !next customs
 elif at:gather !helmsman_in
-  T: I need a boat on Sunday. To the island.
-  "To the KERNEL? Nobody docks at the KERNEL. You ask the KERNEL, politely, through the proper calls, and it does the thing for you, and you go home."
+  T: I need a boat on Sunday. At two in the morning. To the island.
+  "To the KERNEL? The ferry's in bed by then, and it only goes to look at the door. Nobody goes in. You ask the KERNEL, politely, through the proper calls, and it does the thing for you, and you go home."
   T: I need to ask in person.
   if done_bottle
     "You brought me ten letters out of the sea that nobody else would've bent down for." HELMSMAN put on a coat that had seen things. "I'll take you myself."

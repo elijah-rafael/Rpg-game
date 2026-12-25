@@ -704,9 +704,51 @@ if foreman_in helmsman_in gran_in at:gather
   !next rings
   !warp city 8200,7230
   !fade in 1.0
-  "The door's straight ahead. I'll stay here with the engine running. Anybody asks, I'm a buoy."
+  "The guard's gone round the back to count the horns. You've got your key, and the door's straight ahead. I'll stay here with the engine running. Anybody asks, I'm a buoy."
 - "Not yet"
   "Then don't be long. The clock's about the only thing in this city that isn't for sale."
+
+# Before that night the ferry goes over and back for anybody, but the door is shut.
+@who MODE_SWITCH hex 7fd8ff lines
+@who GENERAL_PROTECTION shield ff6a5a one
+
+@npc 8@7770,8465 MODE_SWITCH =cityboat ? !crossed
+if at:crossing
+  "Not tonight. The KERNEL's stopped taking calls. HELMSMAN says he'll go anyway. He's never asked me for a life jacket before."
+else
+  "User space to kernel space, and back. All day long. It's only a few minutes, but they're the most expensive minutes in the city. Ask anybody who's measured it."
+  ? The ferry to the KERNEL. No charge, no timetable.
+  - "Take me across"
+    "You'll get as far as the landing. The tower's shut. But it's a very good door, if you like doors."
+    !warp city 8200,7230
+  - "Another time"
+    "I'll be back before you've noticed I was gone. That's the idea of me."
+
+@npc kernel+-190,430 MODE_SWITCH =isleboat ? !crossed
+"Seen the door? Everybody comes for the door."
+? The ferry back to the Docks.
+- "Back to the Docks"
+  !warp city 7700,8465
+- "Not yet"
+  "Take your time. The KERNEL gives everybody some."
+
+@npc kernel+78,66 GENERAL_PROTECTION =ringguard ? !crossed
+if done_mainframe
+  "That's a real key." GENERAL PROTECTION looked at it for a long time. "I'd still have to stop you. It's a pity. If there were a lot of noise somewhere, on a Sunday, I'd have to go and look."
+else
+  "Halt. That's ring zero in there. You're from ring three. I can tell by the shoes."
+  ? The biggest person I'd ever seen, in front of the only door.
+  -* "What's in there?"
+    "Everything that everybody shares. The memory, the time, and the doors to all the other doors. That's why there's a me."
+  -* "What if I just walked in?"
+    "Then you'd stop. I don't mean walking."
+  -* "Who are you?"
+    "GENERAL PROTECTION. If somebody goes where they shouldn't, it's called a General Protection Fault. MY fault! I only stand here!"
+  - "Good night"
+    "Permission to leave granted. It's the only one I've got."
+
+@lock kernel ? !crossed
+* No handle, no bell. A small sign: "PRIVILEGED MODE ONLY. Please make your request from outside."
 
 @npc 8@7600,8465 HELMSMAN =quay2 ? crossed
 "Out to the KERNEL again? She's warmed up."
@@ -724,7 +766,7 @@ if foreman_in helmsman_in gran_in at:gather
 - "We're staying"
   "Then mind the step. It's ring three."
 
-@room ring3 | The Kernel, ring 3 | cfe6ff | 10151f | heap | kernel | dark when:crossed
+@room ring3 | The Kernel, ring 3 | cfe6ff | 10151f | heap | kernel | dark
 gen kind:ring len:6 marks:abcdeq wide:16 seed:3 foes:krn1,krn2*6
 
 @foe ring3.a krn1

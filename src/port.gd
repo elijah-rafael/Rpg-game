@@ -363,6 +363,7 @@ func _draw() -> void:
 			for q in [x + 5, x + WIDE - 5]:
 				draw_circle(Vector2(q, y), 5, Color(.11, .13, .18))
 				draw_arc(Vector2(q, y), 5, 0, TAU, 12, Color(City.GOLD, .5), 1.5, true)
+	Art.text(self, G.disp, Vector2(7900, 8474), "KERNEL FERRY", 22, Color(City.ICE, .5), 1)
 	for b in berths:
 		# the crane's side: rails and a painted slot for every box, behind a fence of light
 		var w: float = b.walk
@@ -385,9 +386,12 @@ func _draw_deck() -> void:
 				_boat(q[0], q[1], p.now > 5)
 			else:
 				_ship(deck, q[0], q[1], p, p.now, true)
+	# the ferry to the Kernel, and HELMSMAN's own on the last night, wherever they took you last
+	var there := City.on_isle(world.player.position)
 	if G.cond("from:crossing"):
-		# HELMSMAN's own, wherever it took you last
-		_boat(Vector2(8284, 7310) if City.sector(world.player.position) == "5" else Vector2(7600, 8392), -PI / 2 if City.sector(world.player.position) == "5" else 0.0, false)
+		_boat(Vector2(8284, 7310) if there and G.flags.has("crossed") else Vector2(7600, 8392), -PI / 2 if there and G.flags.has("crossed") else 0.0, false)
+	if not G.flags.has("crossed"):
+		_boat(Vector2(8284, 7310) if there else Vector2(7770, 8392), -PI / 2 if there else 0.0, false)
 	deck.draw_set_transform(Vector2.ZERO)
 	for b in berths:
 		if b.phase != "away":

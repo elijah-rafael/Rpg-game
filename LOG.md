@@ -4,6 +4,18 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.14 (code 16), 2026-12-25
+From Mislav: the save woke up on the Kernel's island, with no boat to the shore. A boat there and back from somewhere, and a
+locked door or a guard at the Kernel.
+
+- **Why.** 1.0.13 took away the middle one of the three old piers. A save made on it was put on the nearest ground, and that was the
+  island. Now nobody is ever washed up there from the mainland or the other way round. Every place that a save from
+  1.0.12 or 1.0.13 can hold has been tried (88,000): each one ends up somewhere you can stand, and on the right side of the water.
+- **Ferry.** MODE SWITCH takes you from the quay in the Docks to the island and back, from the beginning of the game. When you are on
+  the island and your case is not, the arrow points to the boat. On the last night HELMSMAN goes instead, as before.
+- **Tower.** GENERAL PROTECTION stands at the only door, which is shut (a padlock shows it, like at other shut doors) until chapter 12.
+- `tests/ferry.tscn`: three saves on the island, early, on the last night and after it: boat back, boat over, door shut or open.
+
 ## 1.0.13 (code 15), 2026-12-25
 From Mislav: on the docks the map shows the hero in the water; no people on the Kernel's island, and the map should say what it is
 and that it is restricted; bigger cargo ships, two docks with ships and cranes on both sides, cranes that never stand still, and

@@ -336,8 +336,8 @@ else
 like gateway flip
 @npc ferry.a LOADER =ferryman is:PRIVILEGE_CLERK
 once
-  "No boats to the island. Not today, not tomorrow. It's not that they've stopped. It's that you're not privileged. I don't make the rules. I'm in ring three myself."
-  T: Who does get on?
+  "The island? No ticket needed. MODE SWITCH takes you over from the quay in the Docks. But you won't get in. You're not privileged. I don't make the rules. I'm in ring three myself."
+  T: Who does get in?
   "Interrupts," said the clerk. "They push right in."
 else
   "There's one ferry a day that nobody gets on or off. It's called a heartbeat. If it doesn't come, that's when we worry."

@@ -61,7 +61,7 @@ static func draw(ci: CanvasItem, at: Vector2, w: float) -> Transform2D:
 		ci.draw_rect(Rect2(o + Vector2(-tw / 2 - 7, -19), Vector2(tw + 14, 41)), Color(.02, .025, .045, .78))
 		Art.text(ci, G.disp, o, d[0], 20, d[2].lerp(Color.WHITE, .3), 1)
 		Art.text(ci, G.bold, o + Vector2(0, 16), "Lv %d-%d" % [d[3], d[4]], 14, level_tint(d[3], d[4], lv), 1)
-	# the Kernel: what it is, and whether you can go there. Once you can, the way there as well
+	# the Kernel: what it is, and whether you can go in
 	var open: bool = G.cond("from:crossing")
 	var o: Vector2 = tf * (City.ISLE + Vector2(860, 0))
 	var tw := G.disp.get_string_size("THE KERNEL", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
@@ -69,11 +69,11 @@ static func draw(ci: CanvasItem, at: Vector2, w: float) -> Transform2D:
 	Art.text(ci, G.disp, o + Vector2(7, -2), "THE KERNEL", 20, City.ICE)
 	var d: Array = City.info("5")
 	Art.text(ci, G.bold, o + Vector2(7, 14), "Lv %d-%d" % [d[3], d[4]] if open else "RESTRICTED", 14, level_tint(d[3], d[4], lv) if open else Color("ff5a68"))
-	if open:
-		var a: Vector2 = tf * Vector2(7600, 8420)
-		var b: Vector2 = tf * Vector2(8200, 7380)
-		for i in 5:
-			ci.draw_line(a.lerp(b, i / 5.0), a.lerp(b, (i + .55) / 5.0), City.ICE, 2, true)
+	# the ferry
+	var a: Vector2 = tf * Vector2(7770, 8420)
+	var b: Vector2 = tf * Vector2(8200, 7380)
+	for i in 5:
+		ci.draw_line(a.lerp(b, i / 5.0), a.lerp(b, (i + .55) / 5.0), City.ICE, 2, true)
 	return tf
 
 ## Green where you are past it, white where you belong, red where you are not ready yet.

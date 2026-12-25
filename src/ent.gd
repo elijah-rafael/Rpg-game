@@ -206,7 +206,8 @@ func _door_name(ci: CanvasItem) -> void:
 		var box := Rect2(p - Vector2(15, 15), Vector2(30, 30))
 		ci.draw_rect(box, Color(.02 + c.r * .05, .03 + c.g * .05, .06 + c.b * .05, .88))
 		ci.draw_rect(box, Color(c, .45 if been else .95), false, 1.5 if been else 2.2)
-		_kind(ci, Content.rooms[d.to].get("inside", "talk"), p, Color(c.lerp(Color.WHITE, .35), .6 if been else 1.0))
+		var shut: bool = Content.locks.has(d.get("b", "")) and G.cond(Content.locks[d.b][0])
+		_kind(ci, "lock" if shut else Content.rooms[d.to].get("inside", "talk"), p, Color(c.lerp(Color.WHITE, .35), .6 if been else 1.0))
 		return
 	var nm := label()
 	var size := 17
@@ -224,6 +225,9 @@ func on_roof() -> bool:
 ## A little picture of what goes on behind a door.
 func _kind(ci: CanvasItem, kind: String, p: Vector2, c: Color) -> void:
 	match kind:
+		"lock":
+			ci.draw_rect(Rect2(p + Vector2(-8, -2), Vector2(16, 11)), c)
+			ci.draw_arc(p + Vector2(0, -2), 5.5, PI, TAU, 14, c, 2.5, true)
 		"shop":
 			ci.draw_arc(p, 8, 0, TAU, 20, c, 2, true)
 			ci.draw_rect(Rect2(p - Vector2(1.5, 5), Vector2(3, 10)), c)

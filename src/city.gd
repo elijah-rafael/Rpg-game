@@ -43,6 +43,10 @@ static func chunk(k: Vector2i) -> Dictionary:
 	var w: Array = where[k]
 	return bytes_to_var(blob.slice(w[0], w[0] + w[1]).decompress(w[2], FileAccess.COMPRESSION_ZSTD))
 
+## The Kernel's island and its landing. Only a boat goes there.
+static func on_isle(p: Vector2) -> bool:
+	return p.distance_to(ISLE) < 900
+
 static func sector(p: Vector2) -> String:
 	if p.distance_to(ISLE) < 1000:
 		return "5"
