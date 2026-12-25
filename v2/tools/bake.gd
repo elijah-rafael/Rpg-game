@@ -9,7 +9,6 @@ const CH := Vector2(1350, 1100)          # size of a chunk
 const PAVE := 34.0                       # pavement between a kerb and a wall
 const OUT := 1250.0                      # how far the dressing goes on past the edge
 const HALF := 76.0                       # half the motorway
-const DECK := 16.0
 
 var roads := {}                          # id -> [points, width, name]
 var ids: Array = []
@@ -24,6 +23,7 @@ var peds: Array = []
 var stops := {}
 var rail := PackedVector2Array()
 var rng := RandomNumberGenerator.new()
+var out_rng := RandomNumberGenerator.new()
 var trees: Array = []
 var pits: Array = []
 var bad: Array = []
@@ -55,7 +55,6 @@ func _ready() -> void:
 	_island()
 	_motorways()
 	_ends()
-	_tunnels()
 	_verify()
 	_furniture()
 	_holes()
@@ -330,7 +329,11 @@ func _road(p: PackedVector2Array, w: float, ri: int) -> void:
 				dot(e, 3.5, Color(.012, .018, .032), 8)
 				dot(e, 2, Color(c, .30), 8)
 			var L := Crowd._len(l)
-			if L > 150 and not outer:
+			if outer:
+				# not in every street, and in no hurry; from a stream of its own, so that the city stays as it is
+				if L > 150 and out_rng.randf() < .85:
+					chunk(Crowd.at(l, minf(L / 2, 400))[0]).lanes.append([l, L, c, 1.0 if o > 0 else -1.0, out_rng.randf_range(130, 230), out_rng.randf() * 900, 430.0])
+			elif L > 150:
 				# pulses only need the middle of the line to know where they belong
 				chunk(Crowd.at(l, L / 2)[0]).lanes.append([l, L, c, 1.0 if o > 0 else -1.0, rng.randf_range(150, 260), rng.randf() * 900, 620.0 if wide else 900.0])
 
@@ -1150,13 +1153,7 @@ func _blocks() -> void:
 	for z in D.ZONES:
 		free = minus_all(free, poly_of(z[1]))
 	free = minus_all(free, Build.rect(D.STRIP[0] - 4, D.STRIP[1] - 4, D.STRIP[2] + 4, D.STRIP[3] + 8))
-	# the ramps come down over what would be the end of the blocks
-	for i in D.motorways()[3][0].size() - 1:
-		var a: Vector2 = D.motorways()[3][0][i]
-		var b: Vector2 = D.motorways()[3][0][i + 1]
-		if a.y > 4400 and b.y < 8800:
-			free = minus_all(free, band(PackedVector2Array([a - (b - a).normalized() * 8, b + (b - a).normalized() * 8]), HALF + 26)[0])
-	for q in band(D.motorways()[0][0], 104):
+	for q in band(D.motorways()[0], 104):
 		outer = minus_all(outer, q)
 	print("  blocks: ", free.size())
 	for s in _coast():
@@ -1559,7 +1556,7 @@ func _building(fp: PackedVector2Array, z: float, c: Color, ex := {}) -> void:
 	ch.b.append(i)
 	var bb := box(fp)
 	buildings.append({"at": at, "hull": Geometry2D.convex_hull(fp), "high": high, "z": z, "c": c, "name": ex.get("name", ""), "s": ex.get("s", ""), "w": bb.size.x, "h": bb.size.y,
-		"v": g.v, "uv": g.uv, "col": g.col, "fp": fp, "far": far, "deck": 0, "id": ex.get("id", ""), "sign": ex.get("sign", Vector2.ZERO)})
+		"v": g.v, "uv": g.uv, "col": g.col, "fp": fp, "far": far, "id": ex.get("id", ""), "sign": ex.get("sign", Vector2.ZERO)})
 
 ## Returns how high it reaches.
 func _shape(g: Build, p: PackedVector2Array, z: float, c: Color, i: int, ex: Dictionary) -> float:
@@ -1683,53 +1680,30 @@ func _island() -> void:
 # ------------------------------------------------------------------ motorways
 
 func _motorways() -> void:
-	# pillars keep clear of the streets, and of the motorway that lies on the ground
-	var streets: Array = P.all + [[D.motorways()[0][0], HALF * 2]]
-	for mi in D.motorways().size():
-		var way: PackedVector2Array = D.motorways()[mi][0]
-		var zs: PackedFloat32Array = D.motorways()[mi][1]
-		# the soft shadow of what stands up
-		for i in way.size() - 1:
-			if zs[i] + zs[i + 1] > 20:
-				for k in 5:
-					for q in band(PackedVector2Array([way[i], way[i + 1]]), HALF + 34 - k * 9):
-						fill(q, Color(0, 0, .01, .12))
-		# in pieces, each of which knows what it hides
-		var i := 0
-		while i < way.size() - 1:
-			var a := way[i]
-			var b := way[i + 1]
-			if zs[i] < 1 and zs[i + 1] < 1:
-				var j := i + 1
-				while j < way.size() - 1 and zs[j + 1] < 1:
-					j += 1
-				_ground_way(way.slice(i, j + 1))
-				i = j
-				continue
-			if zs[i] != zs[i + 1]:
-				var j := i + 1
-				while j < way.size() - 1 and j < i + 4 and zs[j + 1] != zs[j]:
-					j += 1
-				_ramp(way, zs, i, j, mi)
-				i = j
-				continue
-			var d := (b - a).normalized()
-			var L := a.distance_to(b)
-			var turn := func(k: int) -> bool: return k > 0 and k < way.size() - 1 and absf((way[k] - way[k - 1]).normalized().dot((way[k + 1] - way[k]).normalized())) < .3
-			var x0 := HALF + 8 if turn.call(i) else 0.0
-			var x1 := L - (HALF + 8 if turn.call(i + 1) else 0.0)
-			var n := maxi(1, int((x1 - x0) / 620))
-			for j in n:
-				_deck([a + d * lerpf(x0, x1, j / float(n)), a + d * lerpf(x0, x1, (j + 1) / float(n)), ""], zs[i], mi, streets)
-			if turn.call(i + 1):
-				_deck([b, b, "corner", d, (way[i + 2] - b).normalized()], zs[i], mi, streets)
-			i += 1
+	for way in D.motorways():
+		_ground_way(way)
+	for q in D.TUNNELS:
+		_portal(q[0], q[1])
+
+## Where a motorway goes under the city: it runs down between two walls into the dark, and the street above goes on as if
+## nothing had happened. (The dark itself is drawn over the cars, by src/deck_cars.gd.)
+func _portal(at: Vector2, on: Vector2) -> void:
+	var al := on.orthogonal()
+	var W := HALF + 22
+	var r := Rect2(at - al * W, Vector2.ZERO).expand(at + al * W).expand(at + on * 146 + al * W)
+	_building(Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), 54.0, Color("8fa6c8"), {"plain": true, "far": true})
+	for s in [-1.0, 1.0]:
+		for k in 7:
+			var q: Vector2 = at + al * s * (HALF + 2) - on * (20 + k * 44)
+			halo(q, 70, Color(D.GOLD, .34 - k * .04))
+			dot(q, 3, Color(1, .9, .68), 8)
+	text(at - on * 420, "TUNNEL", 30, Color(1, 1, 1, .34))
 
 ## Points beside a line, with the corners mitred.
 static func _beside(l: PackedVector2Array, o: float) -> PackedVector2Array:
 	return DeckCars.offset(l, o)
 
-## A motorway that lies on the ground: just paint, and a rail on each side.
+## A motorway: paint, and a wall on each side.
 func _ground_way(way: PackedVector2Array) -> void:
 	for q in band(way, HALF + 8):
 		fill(q, Color(.030, .038, .060))
@@ -1767,18 +1741,7 @@ func _rails(l: PackedVector2Array) -> void:
 				p.reverse()
 			chunk((a + b) / 2).low.prism(p, 0, 34, Color(.42, .50, .62), 4000.0, 3.0)
 
-## Where a car has to be to belong to this stretch. At the foot of a ramp that goes a good way further, so that its
-## headlights are never cut off by the ramp.
-func _reach(b: Dictionary) -> PackedVector2Array:
-	var p: PackedVector2Array = Geometry2D.offset_polygon(b.hull, 70)[0]
-	if b.get("foot", 0.0) != 0.0:
-		for q in p.duplicate():
-			p.append(q + Vector2(0, b.foot * 105))
-		p = Geometry2D.convex_hull(p)
-		p.remove_at(p.size() - 1)
-	return p
-
-## The shut-off ground round the middle motorway, where it comes down.
+## The shut-off ground of the motorway beside the sea.
 func _strip() -> void:
 	var r := Build.rect(D.STRIP[0], D.STRIP[1], D.STRIP[2], D.STRIP[3])
 	fill(r, Color(.034, .042, .064))
@@ -1788,174 +1751,6 @@ func _strip() -> void:
 			seg(Vector2(D.STRIP[0] + 8, y), Vector2(D.STRIP[0] + D.STRIP[2] - 8, y - 12), Color(1, 1, 1, .025), 2)
 	_rails(PackedVector2Array([Vector2(5701, 4502), Vector2(5503, 4502), Vector2(5503, 8698), Vector2(5701, 8698)]))
 	solids.append(r)
-	var way: PackedVector2Array = D.motorways()[3][0]
-	var zs: PackedFloat32Array = D.motorways()[3][1]
-	for i in way.size() - 1:
-		if zs[i] < 120 and zs[i + 1] < 120:
-			solids.append(band(PackedVector2Array([way[i], way[i + 1]]), HALF + 12)[0])
-
-## A stretch that climbs and bends: a wall on each side while it is low, pillars once it is high.
-func _ramp(way: PackedVector2Array, zs: PackedFloat32Array, i0: int, i1: int, mi: int) -> void:
-	var at := (way[i0] + way[i1]) / 2
-	var W := HALF + 8
-	var g := Build.new()
-	var strip := func(o: float, w: float, dz: float, c: Color) -> void:
-		var l := _beside(way, o - w / 2)
-		var r := _beside(way, o + w / 2)
-		for i in range(i0, i1):
-			g.quad(l[i] - at, l[i + 1] - at, r[i + 1] - at, r[i] - at, Vector2(0, zs[i] + dz), Vector2(0, zs[i + 1] + dz), Vector2(0, zs[i + 1] + dz), Vector2(0, zs[i] + dz), Color(c, 1))
-	for s in [-1.0, 1.0]:
-		var l := _beside(way, s * W)
-		for i in range(i0, i1):
-			var a := l[i] - at
-			var b := l[i + 1] - at
-			var low := [maxf(0, zs[i] - DECK), maxf(0, zs[i + 1] - DECK)]
-			if zs[i] < 130 and zs[i + 1] < 130:
-				low = [0.0, 0.0]
-			g.quad(a, b, b, a, Vector2(0, low[0]), Vector2(0, low[1]), Vector2(0, zs[i + 1]), Vector2(0, zs[i]), Color(.075, .092, .14, 1))
-			if zs[i] >= 130 and i % 4 == 2:
-				var p := way[i] + (l[i] - way[i]) * .8
-				if P.all.all(func(rd): return P._dist(p, rd[0]) > rd[1] / 2 + 20):
-					_pillar(g, Build.rect(p.x - 12, p.y - 12, 24, 24), at, zs[i] - DECK)
-	strip.call(0.0, W * 2, 0.0, Color(.030, .038, .060))
-	strip.call(0.0, HALF * 2, 0.0, Color(.054, .066, .097))
-	for s in [-1.0, 1.0]:
-		strip.call(s * (HALF - 5), 2.0, 0.0, Color(.19, .20, .23))
-		strip.call(s * 37.5, 2.4, 0.0, Color(.12, .13, .16))
-		var l := _beside(way, s * (HALF + 6))
-		for i in range(i0, i1):
-			g.quad(l[i] - at, l[i + 1] - at, l[i + 1] - at, l[i] - at, Vector2(0, zs[i]), Vector2(0, zs[i + 1]), Vector2(0, zs[i + 1] + 9), Vector2(0, zs[i] + 9), Color(.075, .095, .145, 1))
-		strip.call(s * (HALF + 6), 3.0, 9.0, Color(.36, .43, .52))
-	strip.call(0.0, 2.5, 0.0, Color(.35, .29, .18))
-	var pts := PackedVector2Array()
-	for s in [-1.0, 1.0]:
-		pts.append_array(_beside(way, s * W).slice(i0, i1 + 1))
-	var hull := Geometry2D.convex_hull(pts)
-	hull.remove_at(hull.size() - 1)
-	if Geometry2D.is_polygon_clockwise(hull):
-		hull.reverse()
-	var H := maxf(zs[i0], zs[i1])
-	chunk(at).b.append(buildings.size())
-	buildings.append({"at": at, "hull": hull, "high": H + 9, "z": H, "c": D.GOLD, "name": "", "s": "", "w": 0.0, "h": 0.0, "v": g.v, "uv": g.uv, "col": g.col, "fp": hull, "far": false, "deck": mi + 1,
-		"foot": 1.0 if zs[i1] < 1 else (-1.0 if zs[i0] < 1 else 0.0)})
-
-## Where the motorway goes down under the ocean, at either end.
-func _tunnels() -> void:
-	for y in [0.0, 13200.0]:
-		_building(Build.rect(15560, y - 98, 440, 196), 46.0, Color("8fa6c8"), {"plain": true, "far": true})
-		for k in [15470.0, 15000.0]:
-			text(Vector2(k, y - 48 if y > 0 else y + 48), "OCEAN TUNNEL", 22, Color(1, 1, 1, .3))
-
-func _deck(q: Array, H: float, mi: int, streets: Array) -> void:
-	var a: Vector2 = q[0]
-	var b: Vector2 = q[1]
-	var at := (a + b) / 2
-	if at.x > 17600 or at.x < -1500 or at.y < -1450 or at.y > 14650:
-		return
-	var g := Build.new()
-	var W := HALF + 8
-	var hull: PackedVector2Array
-	var gold := D.GOLD
-	if q[2] == "corner":
-		hull = Build.rect(at.x - W, at.y - W, W * 2, W * 2)
-		for s in [Vector2(-56, -56), Vector2(56, -56), Vector2(56, 56), Vector2(-56, 56)]:
-			_pillar(g, Build.rect(s.x - 13, s.y - 13, 26, 26), at, H - DECK)
-		var into: Vector2 = q[3]
-		var out: Vector2 = q[4]
-		var sq := Build.rect(-W, -W, W * 2, W * 2)
-		for i in 4:
-			var v := sq[i]
-			var w := sq[(i + 1) % 4]
-			var n := ((v + w) / 2).normalized()
-			if n.dot(into) > .5 or n.dot(-out) > .5:
-				g.quad(v, w, w, v, Vector2(0, H - DECK), Vector2(0, H - DECK), Vector2(0, H), Vector2(0, H), Color(.085, .105, .16, 1))
-		g.quad(sq[0], sq[1], sq[2], sq[3], Vector2(0, H), Vector2(0, H), Vector2(0, H), Vector2(0, H), Color(.054, .066, .097, 1))
-		# the lines go round it
-		var pin := (out - into) * W        # the inside corner
-		for r in [[2.0, 3.0, Color(.36, .43, .52)], [W, 2.5, Color(.35, .29, .18)], [W * 2 - 2, 3.0, Color(.36, .43, .52)]]:
-			var arc := PackedVector2Array()
-			var f := (-out).angle()
-			var sw := angle_difference(f, into.angle())
-			for i in 13:
-				arc.append(pin + Vector2.from_angle(f + sw * i / 12.0) * r[0])
-			for i in 12:
-				var n2 = (arc[i + 1] - arc[i]).orthogonal().normalized() * r[1] / 2
-				g.quad(arc[i] - n2, arc[i + 1] - n2, arc[i + 1] + n2, arc[i] + n2, Vector2(0, H), Vector2(0, H), Vector2(0, H), Vector2(0, H), Color(r[2], 1))
-	else:
-		var d := (b - a).normalized()
-		var n := d.orthogonal()
-		hull = PackedVector2Array([a - n * W, b - n * W, b + n * W, a + n * W])
-		var L := a.distance_to(b)
-		var A := a - at
-		var B := b - at
-		var flat := func(o: float, w: float, h: float, c: Color) -> void:
-			g.quad(A + n * (o - w / 2), B + n * (o - w / 2), B + n * (o + w / 2), A + n * (o + w / 2), Vector2(0, h), Vector2(0, h), Vector2(0, h), Vector2(0, h), Color(c, 1))
-		# pillars, two and two with a beam across, clear of every street that passes below
-		var x := 110.0
-		while x < L - 60:
-			var p := a + d * x
-			if _in_the_way(p, n, streets, d):
-				x += 20
-				continue
-			for s in [-66.0, 66.0]:
-				var fp := Transform2D(d.angle(), p + n * s - at) * Build.rect(-13, -10, 26, 20)
-				_pillar(g, fp, at, H - DECK)
-			var e := d * 14
-			var nn := n * (HALF - 4)
-			g.quad(p - at - nn - e, p - at + nn - e, p - at + nn + e, p - at - nn + e, Vector2(0, H - DECK), Vector2(0, H - DECK), Vector2(0, H - DECK), Vector2(0, H - DECK), Color(.035, .042, .064, 1))
-			x += 300
-		for s in [-1.0, 1.0]:
-			var o: Vector2 = n * s * W
-			g.quad(A + o, B + o, B + o, A + o, Vector2(0, H - DECK), Vector2(0, H - DECK), Vector2(0, H), Vector2(0, H), Color(.085, .105, .16, 1))
-			flat.call(s * W, 2.5, H - DECK, Color(.30, .36, .46))
-		flat.call(0.0, W * 2, H, Color(.030, .038, .060))
-		flat.call(0.0, HALF * 2, H, Color(.054, .066, .097))
-		for s in [-1.0, 1.0]:
-			flat.call(s * (HALF - 5), 2.0, H, Color(.19, .20, .23))
-		flat.call(0.0, 2.5, H, Color(.35, .29, .18))
-		x = 0
-		while x < L - 26:
-			for s in [-37.5, 37.5]:
-				var o: Vector2 = A + d * x + n * s
-				g.quad(o - n * 1.2, o + d * 26 - n * 1.2, o + d * 26 + n * 1.2, o + n * 1.2, Vector2(0, H), Vector2(0, H), Vector2(0, H), Vector2(0, H), Color(.20, .21, .24, 1))
-			x += 74
-		for s in [-1.0, 1.0]:
-			var o: Vector2 = n * s * (HALF + 6)
-			g.quad(A + o, B + o, B + o, A + o, Vector2(0, H), Vector2(0, H), Vector2(0, H + 9), Vector2(0, H + 9), Color(.075, .095, .145, 1))
-			flat.call(s * (HALF + 6), 3.0, H + 9, Color(.36, .43, .52))
-	if Geometry2D.is_polygon_clockwise(hull):
-		hull.reverse()
-	chunk(at).b.append(buildings.size())
-	buildings.append({"at": at, "hull": hull, "high": H + 9, "z": H, "c": gold, "name": "", "s": "", "w": 0.0, "h": 0.0, "v": g.v, "uv": g.uv, "col": g.col, "fp": hull, "far": false, "deck": mi + 1})
-
-func _pillar(g: Build, p: PackedVector2Array, at: Vector2, h: float) -> void:
-	if Geometry2D.is_polygon_clockwise(p):
-		p.reverse()
-	var u := 0.0
-	var w := PackedVector2Array()
-	for i in 4:
-		var a := p[i]
-		var b := p[(i + 1) % 4]
-		var l := a.distance_to(b)
-		g.quad(a, b, b, a, Vector2(u, 0), Vector2(u + l, 0), Vector2(u + l, h), Vector2(u, h), [Color(.24, .28, .38, .75), Color(.17, .20, .28, .75)][i % 2])
-		u += l + 21
-		w.append(a + at)
-	if inside(mid(w)):
-		solids.append(w)
-
-func _in_the_way(p: Vector2, n: Vector2, streets: Array, d: Vector2) -> bool:
-	for rd in streets:
-		for s in [-66.0, 0.0, 66.0]:
-			var q = p + n * s
-			for i in rd[0].size() - 1:
-				var e: Vector2 = (rd[0][i + 1] - rd[0][i]).normalized()
-				if absf(e.dot(d)) > .97:
-					continue        # the one it runs along
-				if Geometry2D.get_closest_point_to_segment(q, rd[0][i], rd[0][i + 1]).distance_to(q) < rd[1] / 2 + 40:
-					return true
-	return false
-
-# ------------------------------------------------------------------ the monorail
 
 func _rail() -> void:
 	var pts := D.RAIL.map(func(q): return Vector2(q[0], q[1]))
@@ -1979,7 +1774,7 @@ func _verify() -> void:
 			bands.append([k, q, box(q)])
 	for i in buildings.size():
 		var b: Dictionary = buildings[i]
-		if b.far or b.deck:
+		if b.far:
 			continue
 		for q in bands:
 			if q[2].intersects(box(b.fp)):
@@ -2078,7 +1873,7 @@ func _furniture() -> void:
 			carry -= L
 	# bits and pieces against the walls
 	for b in buildings:
-		if b.far or b.deck or b.name == "" and b.z <= 90 and b.w < 100 and b.h < 60:
+		if b.far or b.name == "" and b.z <= 90 and b.w < 100 and b.h < 60:
 			continue
 		var fp: PackedVector2Array = b.fp
 		for k in fp.size():
@@ -2200,20 +1995,9 @@ func _save() -> void:
 	for b in buildings:
 		st.shapes.append([b.hull, b.high, null])
 	st.find_rows()
-	# decks that cross have no line between them: the higher one is always on top. That is the one down the middle
-	# (the last), also for its ramps, which are only low where nothing crosses
-	var rows := []
-	for r in st.rows:
-		var a: Dictionary = buildings[r[0]]
-		var b: Dictionary = buildings[r[1]]
-		if a.deck and b.deck and a.deck != b.deck:
-			var up: int = D.motorways().size()
-			if not Geometry2D.intersect_polygons(a.hull, b.hull).is_empty() or a.at.distance_to(b.at) < 900:
-				r = [r[0], r[1], Vector2.ZERO, -1.0] if b.deck == up or a.deck != up and b.z > a.z else [r[1], r[0], Vector2.ZERO, -1.0]
-		rows.append(r)
 	var ra := PackedInt32Array()
 	var rn := PackedVector3Array()
-	for r in rows:
+	for r in st.rows:
 		ra.append_array([r[0], r[1]])
 		rn.append(Vector3(r[2].x, r[2].y, r[3]))
 	for q in D.PIERS.slice(0, 3):
@@ -2232,9 +2016,9 @@ func _save() -> void:
 	_index()
 	var out := {"rows": ra, "rown": rn, "solids": solids, "grid": solid_grid, "doors": doors, "bad": bad, "rail": rail, "stops": stops, "alleys": alleys.map(func(a): return mid(a)).filter(func(p): return City.BOUNDS.grow(-40).has_point(p) and not _solid_near(p, 17)),
 		"roads": ids.map(func(k): return [k, roads[k][0], roads[k][1], D.sector(roads[k][0][roads[k][0].size() / 2])]), "land": land, "trees": trees,
-		"names": names, "hazards": hazards, "late": late, "walks": walks, "loaf": loaf, "fires": fires, "life": [D.LIFE, D.PLACES], "outer": D.outer_roads(), "motorways": D.motorways(), "sectors": D.sectors()}
-	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "deck": b.deck, "sign": b.sign, "fp": b.fp} if not b.deck else {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": "", "s": "", "w": 0.0, "h": 0.0, "deck": b.deck, "fp": b.hull, "reach": _reach(b)})
-	out.map = buildings.filter(func(b): return not b.far and not b.deck).map(func(b): return [b.fp, b.c, b.name != ""])
+		"names": names, "hazards": hazards, "late": late, "walks": walks, "loaf": loaf, "fires": fires, "life": [D.LIFE, D.PLACES], "outer": D.outer_roads(), "motorways": D.motorways(), "tunnels": D.TUNNELS, "sectors": D.sectors()}
+	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "sign": b.sign, "fp": b.fp})
+	out.map = buildings.filter(func(b): return not b.far).map(func(b): return [b.fp, b.c, b.name != ""])
 	out.zones = D.ZONES.filter(func(z): return z[0] in ["park", "lake", "pool", "blank"]).map(func(z): return [z[0], poly_of(z[1])])
 	var keys := []
 	var blobs := PackedByteArray()
@@ -2255,4 +2039,4 @@ func _save() -> void:
 	f.store_buffer(hz)
 	f.store_buffer(blobs)
 	f.close()
-	print("%d buildings, %d rows, %d solids, %d chunks, %.1f MB, head %.1f MB raw" % [buildings.size(), rows.size(), solids.size(), chunks.size(), (hz.size() + blobs.size()) / 1e6, head.size() / 1e6])
+	print("%d buildings, %d rows, %d solids, %d chunks, %.1f MB, head %.1f MB raw" % [buildings.size(), st.rows.size(), solids.size(), chunks.size(), (hz.size() + blobs.size()) / 1e6, head.size() / 1e6])

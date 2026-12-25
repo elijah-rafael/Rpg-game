@@ -126,7 +126,7 @@ func _build_city() -> void:
 		life.world = self
 		life.lake = lake
 		add_child(life)
-	var cars := DeckCars.new()        # the ones on the ground
+	var cars := DeckCars.new()
 	cars.world = self
 	cars.z_index = -205
 	add_child(cars)
@@ -591,7 +591,8 @@ func _walk(dt: float) -> void:
 			return
 	if id == "city" and not in_alley():
 		var s := City.sector(player.position)
-		if s != sector:
+		# the lines run down the middle of avenues, so it only counts once you are across
+		if s != sector and [Vector2(100, 0), Vector2(-100, 0), Vector2(0, 100), Vector2(0, -100)].all(func(o): return City.sector(player.position + o) == s):
 			sector = s
 			G.main.enter_sector(s)
 

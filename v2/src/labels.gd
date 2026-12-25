@@ -9,6 +9,8 @@ var world
 var over: Array = []             # per street name: how much of it a building hides, 0..1
 var turn := 0
 
+var signs: Array = []            # where the names of doors are, so that they don't cover each other
+
 func _ready() -> void:
 	if world.id == "city":
 		over.resize(City.d.names.size())
@@ -27,7 +29,7 @@ func _process(dt: float) -> void:
 				over[i] = 0.0
 	queue_redraw()
 
-## Does a building or a motorway stand between the camera and any part of this name?
+## Does a building stand between the camera and any part of this name?
 func hidden(q: Array) -> bool:
 	var c: Vector2 = world.cam.position
 	var w := G.disp.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, q[2]).x / 2
@@ -45,14 +47,13 @@ func hidden(q: Array) -> bool:
 
 ## A point is behind a building if some height of the building, leaning away from the camera, lies over it.
 static func covers(b: Dictionary, p: Vector2, c: Vector2) -> bool:
-	if b.deck:
-		return Geometry2D.is_point_in_polygon(c + (p - c) / (1 + b.z * .00105), b.fp)
 	for h in [0.0, .25, .5, .75, 1.0]:
 		if Geometry2D.is_point_in_polygon(c + (p - c) / (1 + b.high * h * .00105), b.fp):
 			return true
 	return false
 
 func _draw() -> void:
+	signs.clear()
 	if world.id == "city":
 		for i in over.size():
 			if over[i] > .01:

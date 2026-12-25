@@ -123,7 +123,7 @@ func _spots() -> Array:
 			for k in [-1.0, 1.0]:
 				var n: Vector2 = a[1].orthogonal() * k
 				var p: Vector2 = a[0] + n * (r[2] / 2 + 12)
-				if City.BOUNDS.grow(-150).has_point(p) and City.roomy(p, 21) and not City.shut(p) and not World.ALLEY.grow(300).has_point(p) and _far(p, doors, 135) and _far(p, stops, 230) and not _hole(p, 60):
+				if City.BOUNDS.grow(-150).has_point(p) and City.roomy(p, 21) and [45, 75].all(func(x): return City.roomy(p - n * x, 20)) and not City.shut(p) and not World.ALLEY.grow(300).has_point(p) and _far(p, doors, 135) and _far(p, stops, 230) and not _hole(p, 130):
 					var wall := [-60, -30, 0, 30, 60].all(func(x): return not City.roomy(p + n * 34 + a[1] * x, 6))
 					if wall or City.roomy(p, 85):
 						out.append(p)

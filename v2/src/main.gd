@@ -129,7 +129,7 @@ func _draw_card() -> void:
 	Art.text(card, G.disp, Vector2(v.x / 2, v.y / 2 + 16), card_text[1], Ui.fit(G.disp, card_text[1], 72, v.x - 70), Color(.88, .95, 1, card_a), 1)
 	card.draw_line(Vector2(v.x / 2 - 220 * card_a, v.y / 2 + 44), Vector2(v.x / 2 + 220 * card_a, v.y / 2 + 44), Color(Art.BLUE, card_a), 2)
 
-## Walking under the motorway into another part of town.
+## Walking across an avenue into another part of town.
 func enter_sector(id: String) -> void:
 	var d := City.info(id)
 	var lv: int = G.party.trace.lv

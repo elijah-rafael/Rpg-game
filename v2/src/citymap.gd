@@ -23,7 +23,7 @@ static func _make() -> void:
 		var k: Color = b[1]
 		add.call(b[0], Color(k.r * .42, k.g * .42, k.b * .42) if not b[2] else Color(k.r * .85, k.g * .85, k.b * .85))
 	for m in City.d.motorways:
-		for q in Geometry2D.offset_polyline(m[0], 34):
+		for q in Geometry2D.offset_polyline(m, 34):
 			for r in Geometry2D.intersect_polygons(q, Build.rect(-150, -150, 16500, 13500)):
 				add.call(r, Color(.42, .37, .24))
 	mesh = ArrayMesh.new()

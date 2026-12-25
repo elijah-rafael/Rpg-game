@@ -77,7 +77,7 @@ if past:bar
 @folk 4 IDLE Man_on_a_bench
 "Ninety-nine per cent of this city is me. People don't realise."
 @folk 4 BYSTANDER Commuter
-"I take the train to the next sector and back again. Look down when you go over the motorway. All those headers, and not one of them looks up."
+"I take the train to the next sector and back again. Look out of the window when it goes along the sea. All those headers on the motorway, and then the tunnel swallows them, one by one."
 @folk 4 PRESS Reporter
 "Any comment? 'No comment'? That's a comment. In my trade that's the best sort, nobody has to compile it."
 @folk 4 TEMPFILE Girl_who_won_t_stay
@@ -696,3 +696,9 @@ else
 "The doors on that wall? Not me. I only do windows."
 @folk 9 WIDOW NEIGHBOUR_WITH_FLOWERS
 "They come back over the wall in the bucket. I've got so many vases out that I can't get to the sink."
+@folk 2 GUEST WOMAN_LOOKING_UP
+"There used to be a motorway up there. I keep ducking."
+@folk 2 LOREM MAN_WITH_A_DECKCHAIR_AND_A_PLAN
+"Full sun on Modulo Avenue! Since this morning! I've been waiting nineteen years for a bit of sky."
+@folk 3 VALET BUTLER_WITH_BINOCULARS
+"They've taken the flyover down, and now one can see Lakeside from the library. Madam is having the library turned round."

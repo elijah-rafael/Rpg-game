@@ -425,7 +425,7 @@ M: "Nothing will be lost." That's what the check says. "Assert: nothing will be 
 !learn patch
 !gear strict
 !xp 60
-M: The Build Works are behind the motorway. You need a permit for Gate 7. AUDITD does permits. I read that on a sign, so I'm quite sure.
+M: The Build Works are across SOUTHBRIDGE. You need a permit for Gate 7. AUDITD does permits. I read that on a sign, so I'm quite sure.
 !next sign
 
 @npc precinct.a AUDITD =desk ? from:registry
@@ -451,7 +451,7 @@ if at:sign
     AUDITD: Then no gate. I don't make the rules. I used to at least write them down.
     * I thought about walking off. Then I thought about eleven minutes, and one slip for every night of the week. I signed it. I used somebody else's pen, as if that helped.
   !clue form
-  "Pleasure. Gate 7 is at the south end, under the motorway. TOUCH will stamp you through. Or take the train, the station lets you into the Build Works now."
+  "Pleasure. Gate 7 is at the south end, right on SOUTHBRIDGE. TOUCH will stamp you through. Or take the train, the station lets you into the Build Works now."
   !set trains
   !xp 30
   !next gate7

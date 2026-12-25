@@ -1,48 +1,19 @@
 class_name DeckCars
 extends Node2D
-## The cars on one stretch of the motorway. They belong to the stretch, so they are hidden by what hides it.
-## Without a stretch: all the cars where the motorways lie on the ground.
+## The cars on the motorways, which all lie on the ground, and the dark they disappear into where one goes under the city.
 
-const K := .00105
 const TURN := 48.0
 const LANES := [-54.0, -21.0, 21.0, 54.0]
 
-static var ways := {}            # [motorway, lane] -> [points, distance along at each point, distance at each corner, speed]
-static var cars := {}            # motorway -> its cars, the same every time
+static var ways := {}            # [motorway, lane] -> [points, distance along at each point]
 
 var world
-var b := {}
-var mine: Array = []             # [car, lane] that ever come past here
-var a0 := {}                     # lane -> where this stretch begins and ends along it
-
-func _ready() -> void:
-	if b.is_empty():
-		return
-	var m: int = b.deck - 1
-	for o in LANES:
-		var w := way(m, o)
-		var lo := INF
-		var hi := -INF
-		for i in w[0].size() - 1:
-			# only the part of the lane within reach of the stretch
-			var q := Geometry2D.get_closest_point_to_segment(b.at, w[0][i], w[0][i + 1])
-			if q.distance_to(b.at) < 420:
-				var s: float = w[1][i] + w[0][i].distance_to(q)
-				lo = minf(lo, s - 520)
-				hi = maxf(hi, s + 520)
-		a0[o] = [lo, hi]
 
 static func way(m: int, o: float) -> Array:
 	if not ways.has([m, o]):
-		var l := offset(City.d.motorways[m][0], o)
-		var h: PackedFloat32Array = City.d.motorways[m][1]
+		var l := offset(City.d.motorways[m], o)
 		var pts := PackedVector2Array([l[0]])
-		var zs := PackedFloat32Array([h[0]])
 		for i in range(1, l.size() - 1):
-			if (l[i] - l[i - 1]).normalized().dot((l[i + 1] - l[i]).normalized()) > .7:
-				pts.append(l[i])      # a gentle bend needs no rounding
-				zs.append(h[i])
-				continue
 			var a: Vector2 = l[i] + (l[i - 1] - l[i]).normalized() * TURN
 			var c: Vector2 = l[i] + (l[i + 1] - l[i]).normalized() * TURN
 			var mid := a + c - l[i]
@@ -50,24 +21,17 @@ static func way(m: int, o: float) -> Array:
 			var sweep := angle_difference(from, (c - mid).angle())
 			for j in 17:
 				pts.append(mid + Vector2.from_angle(from + sweep * j / 16.0) * TURN)
-				zs.append(h[i])
 		pts.append(l[-1])
-		zs.append(h[-1])
 		var along := PackedFloat32Array([0.0])
 		for i in range(1, pts.size()):
 			along.append(along[-1] + pts[i].distance_to(pts[i - 1]))
-		ways[[m, o]] = [pts, along, zs]
+		ways[[m, o]] = [pts, along]
 	return ways[[m, o]]
 
 static func on(w: Array, s: float) -> Vector2:
 	s = clampf(s, 0, w[1][-1])
 	var i := clampi(w[1].bsearch(s), 1, w[0].size() - 1)
 	return w[0][i - 1].lerp(w[0][i], (s - w[1][i - 1]) / maxf(.01, w[1][i] - w[1][i - 1]))
-
-## How high the lane is at s.
-static func height(w: Array, s: float) -> float:
-	var i := clampi(w[1].bsearch(s), 1, w[0].size() - 1)
-	return lerpf(w[2][i - 1], w[2][i], clampf((s - w[1][i - 1]) / maxf(.01, w[1][i] - w[1][i - 1]), 0, 1))
 
 static func offset(l: PackedVector2Array, o: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -81,37 +45,34 @@ static func offset(l: PackedVector2Array, o: float) -> PackedVector2Array:
 	return out
 
 func _process(_dt: float) -> void:
-	if b.is_empty() or world.on_screen(b.at, 700):
-		queue_redraw()
-
-## Where a point on the deck appears.
-func up(p: Vector2, z: float) -> Vector2:
-	return p + (p - world.cam.position) * z * K
+	queue_redraw()
 
 func _draw() -> void:
-	if not b.is_empty():
+	var c: Vector2 = world.cam.position
+	var far: float = world.view_size().length() / 2 + 150
+	for m in City.d.motorways.size():
 		for li in LANES.size():
-			_lane(b.deck - 1, li, a0[LANES[li]][0], a0[LANES[li]][1])
-	else:
-		var c: Vector2 = world.cam.position
-		var far: float = world.view_size().length() / 2 + 150
-		for m in City.d.motorways.size():
-			for li in LANES.size():
-				var w := way(m, LANES[li])
-				for i in w[0].size() - 1:
-					if w[2][i] > 1 or w[2][i + 1] > 1:
-						continue
-					# the part of this straight that is on the screen
-					var q := Geometry2D.get_closest_point_to_segment(c, w[0][i], w[0][i + 1])
-					var off := q.distance_to(c)
-					if off < far:
-						var s: float = w[1][i] + w[0][i].distance_to(q)
-						var r := sqrt(far * far - off * off)
-						# at the foot of a ramp the ramp takes over, or it would cover half a lorry
-						var a: float = w[1][i] + (174 if i > 0 and w[2][i - 1] > 1 else 0)
-						var z: float = w[1][i + 1] - (174 if i + 2 < w[2].size() and w[2][i + 2] > 1 else 0)
-						_lane(m, li, maxf(a, s - r), minf(z, s + r))
+			var w := way(m, LANES[li])
+			for i in w[0].size() - 1:
+				# the part of this straight that is on the screen
+				var q := Geometry2D.get_closest_point_to_segment(c, w[0][i], w[0][i + 1])
+				var off := q.distance_to(c)
+				if off < far:
+					var s: float = w[1][i] + w[0][i].distance_to(q)
+					var r := sqrt(far * far - off * off)
+					_lane(m, li, maxf(w[1][i], s - r), minf(w[1][i + 1], s + r))
 	draw_set_transform(Vector2.ZERO)
+	for q in City.d.tunnels:
+		if world.on_screen(q[0], 460):
+			_dark(q[0], q[1])
+
+func _dark(at: Vector2, on_: Vector2) -> void:
+	var al := on_.orthogonal() * 84
+	var a := at - on_ * 330
+	var b := at - on_ * 40
+	var night := Color(.004, .006, .012, .96)
+	draw_primitive(PackedVector2Array([a - al, a + al, b + al, b - al]), PackedColorArray([Color(night, 0), Color(night, 0), night, night]), PackedVector2Array())
+	draw_primitive(PackedVector2Array([b - al, b + al, at + on_ * 20 + al, at + on_ * 20 - al]), PackedColorArray([night, night, night, night]), PackedVector2Array())
 
 ## The cars of one lane between two points along it.
 func _lane(m: int, li: int, s0: float, s1: float) -> void:
@@ -135,27 +96,14 @@ func _lane(m: int, li: int, s0: float, s1: float) -> void:
 		var axle: float = {"car": 18.0, "van": 21.0, "truck": 40.0}[kind] * signf(v)
 		var f := on(w, s + axle)
 		var r := on(w, s - axle)
-		var at := (f + r) / 2
-		if not b.is_empty() and not Geometry2D.is_point_in_polygon(at, b.reach):
-			continue
-		var z := height(w, s)
-		var p := up(at, z)
-		if not world.on_screen(p, 200):
-			continue
-		var see := clampf(remap(p.distance_to(world.cam.position), 210, 380, .0, 1), 0, 1) if z > 100 else 1.0
-		if see > .02:
-			_car({"k": kind, "c": [City.CYAN, City.ROSE, City.ICE, City.GOLD, City.ORANGE, City.VIOLET][(h / 1000) % 6]}, p, (f - r).angle(), Vector2.ONE * (1 + z * K), see)
+		if world.on_screen((f + r) / 2, 200):
+			_car({"k": kind, "c": [City.CYAN, City.ROSE, City.ICE, City.GOLD, City.ORANGE, City.VIOLET][(h / 1000) % 6]}, (f + r) / 2, (f - r).angle())
 
-func _car(c: Dictionary, p: Vector2, ang: float, tilt: Vector2, see := 1.0) -> void:
+func _car(c: Dictionary, p: Vector2, ang: float) -> void:
 	var l: float = {"car": 27.0, "van": 31.0, "truck": 56.0}[c.k]
 	var w: float = {"car": 11.0, "van": 12.5, "truck": 13.0}[c.k]
 	var col: Color = c.c
-	draw_set_transform(p, ang, tilt)
-	if see < 1:
-		# close to the hero the motorway thins out, and so does what is on it
-		draw_rect(Rect2(-l, -w, l * 2, w * 2), Color(col, .5 * see), false, 1.5)
-		return
-	draw_set_transform(p, ang, tilt)
+	draw_set_transform(p, ang)
 	# headlights on the road ahead, colour on the road beneath
 	draw_primitive(PackedVector2Array([Vector2(l, -w * .8), Vector2(l + 105, -w * 2.3), Vector2(l + 105, w * 2.3), Vector2(l, w * .8)]),
 		PackedColorArray([Color(1, .96, .82, .30), Color(1, .96, .82, 0), Color(1, .96, .82, 0), Color(1, .96, .82, .30)]), PackedVector2Array())

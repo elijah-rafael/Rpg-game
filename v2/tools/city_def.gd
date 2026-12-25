@@ -51,7 +51,7 @@ static func roads() -> Dictionary:
 		var a := TAU * i / 24
 		loop.append_array([8200 + cos(a) * 1750, 2500 + sin(a) * 1080])
 	return {
-		# under the motorways, on the sector lines
+		# the avenues on the sector lines
 		"mod": [P([5400, 40, 5400, 4400]), 130.0, "MODULO AVENUE"],
 		"mod2": [P([5400, 8800, 5400, 13160]), 130.0, "MODULO AVENUE"],
 		"north": [P([10800, 40, 10800, 4400, 40, 4400]), 130.0, "NORTHBRIDGE"],
@@ -150,32 +150,15 @@ static func outer_roads() -> Array:
 		a.append([P([x, 13240, x, 14600]), 90.0])
 	return a
 
-## The motorways: [points, height at each]. Round the city they lie on the ground, and go down into tunnels at the
-## ocean. The ones between sectors stand on pillars. The one down the middle comes to the ground beside the sea.
+## The motorways, all on the ground. The first goes round the city and is where it ends: at the ocean it turns off and
+## leaves the map. The other runs beside the sea in sector 4 and goes under the city at both ends (TUNNELS).
 static func motorways() -> Array:
-	var p := PackedVector2Array([Vector2(5400, -1500), Vector2(5400, 4500)])
-	var z := PackedFloat32Array([270, 270])
-	for i in range(1, 21):
-		p.append(Vector2(5400 + 190 * smoothstep(0, .55, i / 20.0), 4500 + 50 * i))
-		z.append(270 * (1 - smoothstep(-.12, 1.0, i / 20.0)) / (1 - smoothstep(-.12, 1.0, 0.0)))
-	for i in 21:
-		p.append(Vector2(p[21 - i].x, 13200 - p[21 - i].y))
-		z.append(z[21 - i])
-	p.append(Vector2(5400, 14700))
-	z.append(270)
-	var flat := func(n: int, h: float) -> PackedFloat32Array:
-		var a := PackedFloat32Array()
-		a.resize(n)
-		a.fill(h)
-		return a
-	return [
-		[P([15900, 0, 0, 0, 0, 13200, 15900, 13200]), flat.call(4, 0.0)],
-		[P([10800, -1500, 10800, 4400, -1500, 4400]), flat.call(3, 200.0)],
-		[P([10800, 14700, 10800, 8800, -1500, 8800]), flat.call(3, 200.0)],
-		[p, z],
-	]
+	return [P([15780, -2600, 15780, 0, 0, 0, 0, 13200, 15780, 13200, 15780, 15800]), P([5590, 4500, 5590, 8700])]
 
-## The ground under and beside the middle motorway where it is too low to walk under.
+## Where it goes under: [the mouth, which way is in]
+const TUNNELS := [[Vector2(5590, 4650), Vector2.UP], [Vector2(5590, 8550), Vector2.DOWN]]
+
+## The ground beside the sea that belongs to it.
 const STRIP := [5500, 4500, 200, 4200]
 
 ## The monorail goes round through these, and stops at the ones with a name.

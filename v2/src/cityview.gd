@@ -18,7 +18,6 @@ var lock := Mutex.new()
 var stale := true                # the set of buildings changed
 var lanes: Array = []            # of light, in the chunks that are loaded
 var rows_of := {}
-var decks := {}                  # building -> its cars
 var roofs := {}
 var where: Array = []            # chunks that are not all there yet
 
@@ -169,13 +168,6 @@ func _put(ch: Dictionary, j: int) -> void:
 		ch.root.add_child(l)
 		stack.shapes[i][2] = l
 		roofs[i] = l
-	if b.deck:
-		var c := DeckCars.new()
-		c.world = world
-		c.b = b
-		c.z_index = 1
-		n.add_child(c)
-		c.position = -b.at
 	stale = true
 
 func _drop(k: Vector2i) -> void:

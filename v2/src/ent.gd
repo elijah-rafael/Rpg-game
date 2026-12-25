@@ -194,6 +194,14 @@ func _door_name(ci: CanvasItem) -> void:
 		o = Vector2(gap if out.x > 0 else -gap - w - lead, 7)
 	var been: bool = G.flags.has("been_" + str(d.get("to", "")))
 	var box := Rect2(position + o + Vector2(-7, -size - 1), Vector2(w + lead + 14, tall))
+	if ci is Labels:
+		# two doors across a street from each other: the second sign moves down
+		for i in 4:
+			for q in ci.signs:
+				if q.intersects(box):
+					o.y += q.end.y + 4 - box.position.y
+					box.position.y = q.end.y + 4
+		ci.signs.append(box)
 	ci.draw_rect(box, Color(.02 + c.r * .05, .03 + c.g * .05, .06 + c.b * .05, .88 if street else .62))
 	if street:
 		ci.draw_rect(box, Color(c, .45 if been else .95), false, 1.5 if been else 2.2)
