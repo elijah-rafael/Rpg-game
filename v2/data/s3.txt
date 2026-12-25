@@ -45,7 +45,7 @@ like init
 @collect keys | Under the doormat | LOCKSMITH | 3 | met_lock | Root Hills has the best locks in the city, and ten spare keys lying about in the lanes. | spare key | spare keys
 + Find the spare keys of Root Hills | keys>=10 | locksmith
 + Take them to the LOCKSMITH | done_keys | locksmith
-= Ten keys, ten very red faces. | 750 tokens, two LTS
+= Ten keys, ten very red faces. | 450 tokens, two LTS
 @npc 3@13050,2500 LOCKSMITH =locksmith
 if done_keys
   "They've all bought a bigger lock. And I've sold them all a bigger doormat."
@@ -54,7 +54,7 @@ elif keys>=10
   "Ten. And what did we learn?" The LOCKSMITH laid them out on the wall. Every one had a label with the address on. "Four thousand tokens for a door. And a key under a gnome."
   M: One of them had the PASSWORD on it. The password was "password".
   "That'll be the judge."
-  !tokens 750
+  !tokens 450
   !give lts 2
   !xp 1400
 elif met_lock
@@ -79,7 +79,7 @@ else
 @case selfsigned | Who says so? | SELF-SIGNED | 3 | met_self | SELF-SIGNED has papers. SELF-SIGNED wrote them. Nobody in Root Hills will open the door to somebody who only has their own word for it.
 + Learn how trust works at the CA | ca_done | calady
 + Vouch, or don't | done_self | selfsigned
-= Everybody at the top of the chain signed their own papers, too. They only did it earlier. | 620 tokens
+= Everybody at the top of the chain signed their own papers, too. They only did it earlier. | 370 tokens
 @npc ca.c SELF-SIGNED =selfsigned
 if done_self
   if self_vouched
@@ -97,7 +97,7 @@ elif ca_done
   - "Nothing. They just hung it higher"
     * SELF-SIGNED laughed until the whole queue was looking. Then took the paper, stood on a chair, and hung it on the wall next to the ROOT. Nobody said anything. Nobody has taken it down.
   !set done_self
-  !tokens 620
+  !tokens 370
   !xp 1100
 else
   !set met_self
@@ -125,7 +125,7 @@ else
 @case vaultcase | A listening job | VAULT MANAGER | 3 | met_vault | The manager of THE VAULT would like to be robbed. Politely, once, and in writing, so that he knows where it hurts.
 + Open the safe | safe_open | safe
 + Tell the manager | done_vault | vaultmanager
-= The wall was a metre thick. The lock hummed the tune. | 800 tokens
+= The wall was a metre thick. The lock hummed the tune. | 480 tokens
 @npc bankvault.a VAULT_MANAGER =vaultmanager name:THE_MANAGER
 if done_vault
   "I've had it changed. It doesn't hum now. It says 'ow'."
@@ -134,7 +134,7 @@ elif safe_open
   "THAT'S impossible. A thousand million combinations."
   T: I didn't try any. I listened. It clicks a bit longer when it's right.
   * He sat down on the floor of his own vault. "A metre of steel," he said, "and it was TELLING people."
-  !tokens 800
+  !tokens 480
   !xp 1200
 else
   !set met_vault
@@ -155,7 +155,7 @@ if won
 @case goldencase | The wrinkle | WRINKLE | 3 | met_wrinkle | At the GOLDEN IMAGE they make everybody perfect. It's the same perfect for everybody. Somebody would like to go home as themselves.
 + Speak to the STYLIST | saw_stylist | stylist
 + Get the face back | done_golden | wrinkle
-= Eighty-one years, and every one of them back where it belonged. | 650 tokens
+= Eighty-one years, and every one of them back where it belonged. | 390 tokens
 @npc golden.b WRINKLE =wrinkle name:A_perfect_stranger
 if done_golden
   "There! That one's from laughing. That one's from my brother. That one, I slept on a zip."
@@ -171,7 +171,7 @@ elif saw_stylist
     "I'll keep the knee," said the stranger, after some thought. "The knee's marvellous. The rest of it's mine."
   * It took a minute. Then there was a person in the chair, instead of a picture of one.
   !set done_golden
-  !tokens 650
+  !tokens 390
   !xp 1100
 else
   !set met_wrinkle
@@ -192,7 +192,7 @@ else
 @case coldcase | Twelve hours to thaw | GRANDDAUGHTER | 3 | met_gd | It's cheap to put somebody into COLD STORAGE. It's getting them out that takes time, and money, and somebody who remembers which shelf.
 + Get the ICEMAN's panel going | cold_on | iceman
 + Be there when he wakes up | done_cold | grandfather
-= "What time is it?" he said. It was the first thing. She told him. She told him all of it. | 680 tokens
+= "What time is it?" he said. It was the first thing. She told him. She told him all of it. | 410 tokens
 @npc cold.b GRANDDAUGHTER =granddaughter
 if done_cold
   "He's had nine sandwiches. He's telling me about the war. I don't know which war. I don't CARE."
@@ -224,13 +224,13 @@ else
     "Is it still there?"
     GRANDDAUGHTER: I live in it. I kept your CHAIR.
   !set done_cold
-  !tokens 680
+  !tokens 410
   !xp 1150
 
 # ---------------------------------------------------------------- side: the exam
 @case examcase | Least privilege | PROFESSOR | 3 | met_prof | The ACADEMY teaches people how to be allowed to do more. Its final exam has never been passed, and the PROFESSOR would like somebody to find out why.
 + Sit the exam | done_exam | professor
-= Give everybody exactly as much as they need, and not a crumb more. Then be there when they need more. | 700 tokens, two overclocks
+= Give everybody exactly as much as they need, and not a crumb more. Then be there when they need more. | 420 tokens, two overclocks
 @npc academy.a PROFESSOR =professor
 if done_exam
   "I gave everybody the wrong EXAM," said the PROFESSOR. "For thirty years. I've sent out four thousand letters of apology. They all want a certificate."
@@ -248,7 +248,7 @@ if won
   "The cook gets the kitchen," the PROFESSOR said. "Only the KITCHEN. It's so... it's so RESTFUL."
   STUDENT: What did you give YOURSELF?
   T: Nothing. I'm only visiting.
-  !tokens 700
+  !tokens 420
   !give overclock 2
   !xp 1150
 @npc academy.b STUDENT =student
@@ -263,7 +263,7 @@ else
 @case regatta | The butlers' regatta | COMMODORE | 3 | met_comm | Every year the YACHT CLUB races. The owners drink. The butlers row. This year the butlers have won, and the club won't have it.
 + Hear what the SKIPPER says | met_skipper | skipper
 + Sort it out on the terrace | done_regatta | valet
-= The cup's in the kitchen, now. They keep the spoons in it. | 750 tokens
+= The cup's in the kitchen, now. They keep the spoons in it. | 450 tokens
 @npc yacht.b COMMODORE =commodore
 if done_regatta
   "They've asked me to row. ME. In a BOAT." He showed me his hands. "I've got a BLISTER. I've shown it to everybody."
@@ -290,14 +290,14 @@ if met_comm
   "Then I'm afraid, sir," said VALET, taking off his jacket, and folding it, "that we'll have to show you out."
   !battle butlers done_regatta
   * They were very polite about it, even at the end. One of them brushed down my coat. I left the cup on the step where they'd find it.
-!tokens 750
+!tokens 450
 !xp 1450
 
 # ---------------------------------------------------------------- side: right-click
 @case gallerycase | Stolen, and still there | GALLERIST | 3 | met_gallerist | The most expensive picture in Root Hills has been stolen. It's hanging on the wall. That's what's so upsetting.
 + Look at the picture | saw_ape | ape
 + Talk to the owner | done_gallery | owner3
-= He'd bought the receipt. It was a very beautiful receipt. | 650 tokens
+= He'd bought the receipt. It was a very beautiful receipt. | 390 tokens
 @npc gallery.a GALLERIST =gallerist
 if done_gallery
   "I've hung the receipt next to it. People like the receipt better."
@@ -323,7 +323,7 @@ elif saw_ape
   - "Somebody liked it enough to want a copy"
     "They did, didn't they?" THE OWNER went a bit pink. "Nobody's ever wanted anything of mine just to LOOK at."
   !set done_gallery
-  !tokens 650
+  !tokens 390
   !xp 1050
 else
   "I own that. No, not the wall. No, not the picture. It's complicated."
@@ -332,7 +332,7 @@ else
 @case spacase | How to do nothing | BUSY MAN | 3 | met_busy | A guest at the IDLE SPA has been lying down for three days and is still at a hundred per cent.
 + See what's keeping him busy | saw_top | busytable
 + Help him stop | done_spa | busyman
-= Nought per cent. He slept through the applause. | 640 tokens
+= Nought per cent. He slept through the applause. | 385 tokens
 @npc spa.c BUSY_MAN =busyman
 if done_spa
   "zzz... zero... zzz..."
@@ -347,7 +347,7 @@ elif saw_top
     * The hum stopped. I hadn't noticed that there was a hum. All over the spa, people sat up and asked who'd turned off the sea.
   "I can hear my own FAN," whispered the guest. "It's going... round... and..."
   !set done_spa
-  !tokens 640
+  !tokens 385
   !xp 1050
 else
   !set met_busy
@@ -370,7 +370,7 @@ if won
 @case uptime | Nine thousand days | DEACON | 3 | met_deacon | In the CHURCH OF UPTIME stands a server that has never once been switched off. It's a miracle. It's also in terrible pain.
 + Ask the OLD SERVER | met_oldserver | oldserver
 + Decide what to tell the DEACON | done_uptime | deacon
-= It was off for ninety seconds. Nobody in the church breathed. Then a light came on, and it said, "Oh, that's BETTER." | 720 tokens
+= It was off for ninety seconds. Nobody in the church breathed. Then a light came on, and it said, "Oh, that's BETTER." | 430 tokens
 @npc uptimechurch.a DEACON =deacon
 if done_uptime
   if rebooted
@@ -391,7 +391,7 @@ elif met_oldserver
     OLD SERVER: Well. Since you ask.
     * It was still talking when we left.
   !set done_uptime
-  !tokens 720
+  !tokens 430
   !xp 1200
 else
   !set met_deacon
@@ -416,7 +416,7 @@ else
 @case honeycase | An open door | NEIGHBOUR | 3 | met_neigh | There's a villa on the hill with the door wide open, the silver on the table and nobody home. The NEIGHBOUR has counted who goes in. She hasn't counted anybody coming out.
 + Look at the house | done_bear | honeypot
 + Tell the NEIGHBOUR | done_honey | neighbour
-= If it looks too easy, somebody is standing behind it with a notebook. | 850 tokens
+= If it looks too easy, somebody is standing behind it with a notebook. | 510 tokens
 @npc 3@14300,1650 NEIGHBOUR =neighbour
 if done_honey
   "I've got eleven burglars in my kitchen. They're being so HELPFUL. One of them does the crossword."
@@ -425,7 +425,7 @@ elif done_bear
   T: They're all right. They were in the cellar. It wrote down everything they said.
   "Everything?"
   T: Mostly they asked for a phone, and whether somebody could tell their mothers.
-  !tokens 850
+  !tokens 510
   !xp 700
 else
   !set met_neigh

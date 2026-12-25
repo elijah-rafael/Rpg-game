@@ -3,7 +3,7 @@ extends Node
 # asked about but never set, people standing in walls, places nobody can get to.
 # godot --headless --path . res://tests/content.tscn
 
-const CMDS := {"set": 1, "clr": 1, "next": 0, "add": 2, "ending": 1, "puzzle": 1, "timer": 2, "xp": 1, "follower": 0, "part": 0, "obj": 0, "clue": 1, "give": 2, "gear": 1, "tokens": 1, "hint": 1, "title": 1,
+const CMDS := {"set": 1, "clr": 1, "next": 0, "add": 2, "ending": 1, "puzzle": 1, "timer": 2, "xp": 1, "upgrade": 1, "follower": 0, "part": 0, "obj": 0, "clue": 1, "give": 2, "gear": 1, "tokens": 1, "hint": 1, "title": 1,
 	"fade": 2, "alone": 0, "street": 1, "wait": 1, "sfx": 1, "music": 0, "shake": 1, "flash": 0, "heal": 0, "save": 0, "join": 0, "battle": 1, "warp": 2, "spawn": 1, "shop": 1, "roll": 1, "end": 0, "run": 1, "learn": 1, "friend": 1}
 var bad := []
 var sets := {}

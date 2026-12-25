@@ -44,7 +44,7 @@ like casino
 @collect eggs | Easter eggs | INTERN | 1 | met_intern | The people who built the Cloud weren't allowed to sign it. So they hid things. The INTERN has heard that there are ten. | easter egg | easter eggs
 + Find the easter eggs of the Cloud | eggs>=10 | intern
 + Tell the INTERN | done_eggs | intern
-= Ten little signatures, on ten very big buildings. | --parallel, 450 tokens
+= Ten little signatures, on ten very big buildings. | --parallel, 270 tokens
 @npc 1@2850,2350 INTERN =intern
 if done_eggs
   "I hid one myself! I'm not telling you where. ... It's behind the plant."
@@ -55,7 +55,7 @@ elif eggs>=10
   "They did all this," said the INTERN, looking up at the towers, "and the only way they could say 'I was here' was a DOG?"
   T: It's a good dog.
   !gear parallel
-  !tokens 450
+  !tokens 270
   !xp 900
 elif met_intern
   "{eggs} of {of:eggs}! Try the places where nobody from the top floor would ever go."
@@ -78,7 +78,7 @@ else
 # ---------------------------------------------------------------- side: elastic
 @case elastic | As many as you need | AUTOSCALER | 1 | met_scaler | ELASTIC HQ hires a hundred people every time somebody opens a door, and sends them home when it shuts. It's a draughty building.
 + Stop the flapping | done_scaler | autoscaler
-= He waits a bit now, before he panics. They call it a cooldown. | 390 tokens
+= He waits a bit now, before he panics. They call it a cooldown. | 235 tokens
 @npc elastichq.a AUTOSCALER =autoscaler
 if done_scaler
   "I count to three hundred before I do anything. By then it's nearly always stopped."
@@ -98,13 +98,13 @@ else
   * The door swung. The bell rang. He had his hand on the big red lever. He was shaking. Nothing else happened. The door swung back.
   "It... went away," said AUTOSCALER. "By ITSELF?"
   !set done_scaler
-  !tokens 390
+  !tokens 235
   !xp 620
 - Shut the door
   * I shut the door. It got so quiet that you could hear sixty people not being fired.
   "That was the DOOR?" he said. "I've spent forty million tokens on a DOOR?"
   !set done_scaler
-  !tokens 390
+  !tokens 235
   !xp 620
 -* "How many of you are there right now?"
   REPLICA: Twelve.
@@ -117,7 +117,7 @@ else
 @case metric | What gets measured | JOGGER | 1 | met_tread | Everybody at KPI FITNESS has a number, and every number is going up. Nobody has moved an inch.
 + Find out what they're counting | knows_metric | metriclady
 + Say something about it | done_metric | treadmill
-= When a measure becomes a target, it stops being a good measure. It's still quite good exercise. | 360 tokens
+= When a measure becomes a target, it stops being a good measure. It's still quite good exercise. | 215 tokens
 @npc kpi.b JOGGER =treadmill
 if done_metric
   "I went to the park! With my LEGS! I got LOST! It was wonderful. I've no idea how far it was."
@@ -130,7 +130,7 @@ elif knows_metric
   - "Turn it off"
     * He couldn't find the switch. Nobody could. In the end we threw a towel over it. It went on counting underneath, but quieter.
   !set done_metric
-  !tokens 360
+  !tokens 215
   !xp 640
 else
   !set met_tread
@@ -149,7 +149,7 @@ else
 # ---------------------------------------------------------------- side: java house
 @case javahouse | Who ordered this? | BARISTA | 1 | met_barista | JAVA HOUSE can make you a coffee. First it has to make a CoffeeMaker, and before that, something that makes CoffeeMakers.
 + Get one coffee out of them | done_java | barista
-= AbstractSingletonCoffeeCupFactoryBean. With milk. | three double javas, 250 tokens
+= AbstractSingletonCoffeeCupFactoryBean. With milk. | three double javas, 150 tokens
 @npc java.a BARISTA =barista
 if done_java
   "One coffee! Coming up! In a CUP!"
@@ -169,7 +169,7 @@ if won
   * It took nine people. At the end of the counter there was a small white cup, and in the cup, there it was. They all came out to have a look at it.
   "It's so SMALL," whispered BARISTA.
   !give doublejava 3
-  !tokens 250
+  !tokens 150
   !xp 600
 @npc java.b BEAN =bean
 "I'm a bean. I don't do anything. I've got a getter and a setter. It's a living."
@@ -180,7 +180,7 @@ if won
 @case slacase | Reasonable efforts | JUNIOR | 1 | met_junior | SLA & PARTNERS have promised a customer that nothing will ever go wrong. Something has gone wrong. The JUNIOR has to work out who promised what.
 + Read the contract | sla_read | junior
 + Tell the PARTNER | done_sla | partner
-= Forty-three minutes a month. That's how long you're allowed to be broken, if you're only human. | 420 tokens
+= Forty-three minutes a month. That's how long you're allowed to be broken, if you're only human. | 250 tokens
 @npc sla.b JUNIOR =junior
 if done_sla
   "I wrote a contract of my own! It says, 'We'll try, and if it breaks we'll tell you.' It's one line. The client CRIED."
@@ -209,7 +209,7 @@ elif sla_read
   - "The clause holds. Good night"
     "A pleasure," said PARTNER. The JUNIOR didn't say goodbye. On the way out I saw the client in the lobby. She was asleep in a chair, with a pager in her hand.
   !set done_sla
-  !tokens 420
+  !tokens 250
   !xp 650
 else
   "We don't guarantee anything, but we guarantee it in WRITING."
@@ -217,7 +217,7 @@ else
 # ---------------------------------------------------------------- side: the meeting
 @case standupcase | A short meeting | SCRUM MASTER | 1 | met_scrum | The daily stand-up began at nine. It was supposed to take fifteen minutes. That was Wednesday.
 + End the meeting | done_standup | scrum
-= "Any blockers?" "Yes. This." | 380 tokens
+= "Any blockers?" "Yes. This." | 230 tokens
 @npc standup.a SCRUM_MASTER =scrum
 if done_standup
   "It's in the calendar for tomorrow! Nine sharp! Fifteen... what? An EMAIL? You can do that?"
@@ -244,7 +244,7 @@ else
   * I sat down on the floor. Somebody gasped. TEMP sat down too. Then AGILE did, and cried a little, and one after another they all came down like rain.
   "It's called a STAND-up," said SCRUM MASTER. Then: "...Budge up."
 !set done_standup
-!tokens 380
+!tokens 230
 !xp 600
 @npc standup.b AGILE =agile
 if done_standup
@@ -258,7 +258,7 @@ else
 @case billcase | Itemised | CUSTOMER | 1 | met_customer | Somebody rented one small machine for one afternoon, and then forgot to say goodbye to it. The bill is nine metres long.
 + Find the line that does it | bill_read | clerkbills
 + Settle it | done_bill | customer
-= Egress. It's free to come in. It's leaving that costs you. | 350 tokens
+= Egress. It's free to come in. It's leaving that costs you. | 210 tokens
 @npc billing.b CUSTOMER =customer
 if bill_read
   if done_bill
@@ -269,7 +269,7 @@ if bill_read
     "I left the..." The customer sat down on the bill. It rustled. "Eleven MONTHS?"
     T: They've taken it off. There's a rule for people who only forgot, and say so.
     M: It's on page two hundred! In GREY! On GREY!
-    !tokens 350
+    !tokens 210
     !xp 620
 else
   !set met_customer
@@ -291,7 +291,7 @@ else
 @case stealthcase | What do they do? | FOUNDER | 1 | met_founder | Nobody knows what STEALTH STARTUP does. They've raised forty million. They're starting to worry about it themselves.
 + Ask both of them, separately | ask_co met_founder | cofounder?!ask_co founder?!met_founder
 + Tell them what you've worked out | done_stealth | founder
-= It turned out to be a lamp. A good one, though. | 400 tokens
+= It turned out to be a lamp. A good one, though. | 240 tokens
 @npc stealth.a FOUNDER =founder
 if done_stealth
   "It's a LAMP! It goes on and OFF! We've sold SIX!"
@@ -308,7 +308,7 @@ elif met_founder ask_co
     M: LIKE A TABLE!
     * They've filed eleven patents on it since.
   !set done_stealth
-  !tokens 400
+  !tokens 240
   !xp 620
 elif met_founder
   "You didn't see me. Ask the other one. He's in the corner. You didn't see him either."
@@ -330,7 +330,7 @@ else
 @case chaoscase | On purpose | KEEPER | 1 | met_keeper | There's a monkey at CHAOS whose job is to break things, so that people get used to it. It has got out of the schedule.
 + Go and see the monkey | saw_monkey | chaos
 + Come to an understanding | done_chaos | chaos
-= Better on a Tuesday afternoon with everybody watching than on Sunday at three. | 450 tokens
+= Better on a Tuesday afternoon with everybody watching than on Sunday at three. | 270 tokens
 @npc chaos.b KEEPER =keeper
 if done_chaos
   "It broke the lift at four, as announced. Everybody took the stairs. They were singing."
@@ -354,14 +354,14 @@ else
   "OOK."
   !battle chaosmonkey done_chaos
   * It gave up in the end, and gave me a plug, like a sword.
-!tokens 450
+!tokens 270
 !xp 820
 
 # ---------------------------------------------------------------- side: subagents all the way down
 @case delegated | I'll delegate that | SUBAGENT 4 | 1 | met_sub4 | Somebody at SOFTMAX LABS asked for a sandwich. The question has been passed on eleven times, and it's getting bigger.
 + Follow the order upstairs | sub_a | subb
 + Stop it | done_sub | subc
-= There was one sandwich. It took four hundred agents, and somebody in the end had to go and get it. | 430 tokens
+= There was one sandwich. It took four hundred agents, and somebody in the end had to go and get it. | 260 tokens
 @npc 1@700,2350 SUBAGENT_4 =suba name:Subagent_4 ? past:prove
 if done_sub
   "Cheese," said Subagent 4, dreamily. "It was CHEESE."
@@ -387,7 +387,7 @@ M: What's the sandwich FOR?
   "I'd be HAPPY to stop! Let me just check with..."
   !battle subagents done_sub
   * When it was quiet, there was a note on the floor. "One cheese, please."
-!tokens 430
+!tokens 260
 !xp 800
 
 # ---------------------------------------------------------------- others

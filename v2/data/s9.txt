@@ -37,7 +37,7 @@ like ledger
 @collect thumbs | Family pictures | WILSON | 9 | met_wilson | The truck came through on Thursday, and ten families lost the only picture they had. WILSON has kept the frames. | picture | pictures
 + Find the family pictures of /tmp | thumbs>=10 | wilson
 + Take them to WILSON | done_thumbs | wilson
-= Ten frames, ten pictures. They're a bit blurry. So are families. | --cache, 360 tokens
+= Ten frames, ten pictures. They're a bit blurry. So are families. | --cache, 215 tokens
 @npc pawn.a WILSON =wilson
 if done_thumbs
   "I'll never sell those frames. People come in only to look."
@@ -45,7 +45,7 @@ elif thumbs>=10
   !set done_thumbs
   "That's Mrs Heap's boy. That's the Tmpnams, all nine of them. That's..." WILSON polished the glass with a sleeve. "I'm a pawnbroker. I give people money for the thing they can't do without. I'm not a good man. But I can hang ten pictures."
   !gear cache
-  !tokens 360
+  !tokens 215
   !xp 700
 elif met_wilson
   "{thumbs} of {of:thumbs}. The wind takes them. Look in the lanes, and look where the truck went."
@@ -71,7 +71,7 @@ else
 @case wool | Forty dropped stitches | GRANDCHILD | 9 | gran_ok | GRAN's grandchild has lost a rabbit. It's knitted. It's also the only one who remembers the rabbit's name.
 + Follow the thread from GRAN'S | wool1 wool2 | woolA?!wool1 woolB?!wool2
 + Get the rabbit back | done_wool | rabbitman
-= As long as one person is holding the other end, it's not lost. | 320 tokens, a service pack
+= As long as one person is holding the other end, it's not lost. | 190 tokens, a service pack
 @obj 9@11700,9700 paper =woolA name:Pink_wool ? gran_ok !wool1
 !set wool1
 * A pink thread, tied to a drainpipe. It goes round the corner and up the lane, at about the height of somebody very small.
@@ -93,7 +93,7 @@ M: Somebody was being CLEVER. They tied it on so they could find their way back!
 - "Give it here"
   * He gave it here. He went on mopping. I've thought about it since.
 !set done_wool
-!tokens 320
+!tokens 190
 !give servicepack 1
 !xp 560
 
@@ -101,7 +101,7 @@ M: Somebody was being CLEVER. They tied it on so they could find their way back!
 @case rent | Rent day | MRS HEAP | 9 | met_heap | Everybody in TMPFS FLATS got the same letter this morning. The rent has doubled. Yesterday it had doubled as well.
 + Find out who is behind the letters | met_landlord | landlord
 + Settle the rent | done_rent | landlord
-= He'd been charging them for the air. Nobody had read page nine, because nobody had thought there'd be a page nine. | 450 tokens
+= He'd been charging them for the air. Nobody had read page nine, because nobody had thought there'd be a page nine. | 270 tokens
 @npc flats.b MRS_HEAP =heap
 if done_rent
   "We've bought a kettle. For the landing. It belongs to EVERYBODY. I keep going out to look at it."
@@ -128,12 +128,12 @@ T: I'd like to see the contract.
   "Four tokens," he said faintly. "For acoustics."
   !set landlord_tenant
   !set done_rent
-  !tokens 450
+  !tokens 270
   !xp 620
 - "They're not paying"
   "Then," said LANDLORD, and he got wider, "I shall have to ask you all to LEAVE."
   !battle landlord done_rent
-  !tokens 450
+  !tokens 270
   !xp 620
   * When he'd finished falling down the stairs, the whole house was on the landing. Nobody clapped. MRS HEAP held the door for him.
 @npc flats.c PAGE =flatspage
@@ -145,7 +145,7 @@ T: I'd like to see the contract.
 @case swapin | Which room was I in? | PAGE | 9 | met_page | The SWAP HOTEL is always full, so it moves its guests to the cellar whenever they fall asleep. PAGE has woken up as somebody else.
 + Sort out the rooms with the PORTER | swap_sorted | porter
 + Tell PAGE where home is | done_swap | page
-= Everybody is in their own bed. It's a big thing, when you've been in the cellar. | 340 tokens, two double javas
+= Everybody is in their own bed. It's a big thing, when you've been in the cellar. | 205 tokens, two double javas
 @npc swaph.c PAGE =page
 if done_swap
   "Room 0x2F. MY room 0x2F. I put a sock on the handle."
@@ -153,7 +153,7 @@ elif swap_sorted
   !set done_swap
   T: 0x2F. Second door on the left. It was you all along.
   "I thought so! I could smell my own pillow! But there was somebody else's toothbrush, and I thought, well, perhaps I'm wrong about ME."
-  !tokens 340
+  !tokens 205
   !give doublejava 2
   !xp 560
 else
@@ -182,7 +182,7 @@ else
 # ---------------------------------------------------------------- side: soup of nothing
 @case soupline | Bottomless | SOUP LADY | 9 | met_soup | Soup out of /dev/zero never runs out. Then again, there isn't anything in it.
 + Put something in the pot | done_soup | souplady
-= It still never runs out. Now you can tell. | 290 tokens
+= It still never runs out. Now you can tell. | 175 tokens
 @npc soup.a SOUP_LADY =souplady
 if done_soup
   "There's a queue all the way to the bridge! Have a bowl. No, sit. SIT."
@@ -203,7 +203,7 @@ else
   T: Taste it.
   * She tasted it. She had to turn round for a bit.
   !set done_soup
-  !tokens 290
+  !tokens 175
   !xp 520
 - "Use this" ?? item:java
   !give java -1
@@ -211,7 +211,7 @@ else
   "What's THAT?" said the man at the front, with both eyes open for the first time. "What day is it? I had a SHOP!"
   !set done_soup
   !set soup_java
-  !tokens 290
+  !tokens 175
   !xp 520
 - "I'll come back"
   "It'll still be here," she said. "That's the trouble with it."
@@ -228,7 +228,7 @@ else
 # ---------------------------------------------------------------- side: school
 @case school | How do you begin? | TEACHER | 9 | met_teacher | BOOTSTRAP SCHOOL teaches people who have nothing how to start from nothing. Today the first lesson is missing.
 + Help the class with the sum | done_school | teacher
-= You start with one very small thing that works. Then you stand on it. | 310 tokens, --noroot
+= You start with one very small thing that works. Then you stand on it. | 185 tokens, --noroot
 @npc school.a TEACHER =teacher
 if done_school
   "They've gone on without me. They're on fractions. I'm just standing here being PROUD."
@@ -249,7 +249,7 @@ if won
   * One. Two, four, eight. You could see it go along the benches: that you can get there. From one.
   PUPIL: So it doesn't matter what you START with!
   "It matters a bit," said TEACHER. "But not as much as people tell you."
-  !tokens 310
+  !tokens 185
   !gear noroot
   !xp 600
 @npc school.b PUPIL =pupil
@@ -262,7 +262,7 @@ else
 @case leakycase | It goes somewhere | BUCKET | 9 | met_bucket | The LEAKY BUCKET loses a little of everything, all day. LEAK has been blamed for it for years. LEAK says it's somebody else this time.
 + Find where it goes | leak_solved | leakpipes
 + Tell the landlady | done_leaky | bucket
-= A leak isn't something you lose. It's something you've forgotten you're still holding. | 360 tokens
+= A leak isn't something you lose. It's something you've forgotten you're still holding. | 215 tokens
 @npc leaky.a BUCKET =bucket
 if done_leaky
   "Not a drop! I don't know what to do with the mop. I've put a hat on it."
@@ -272,7 +272,7 @@ elif leak_solved
   "In case they come BACK!"
   T: Some of them came in once. In 2009.
   "Exactly! What if TONIGHT'S the night!" She looked along the shelf of glasses, each one with a name on it. "...I could let some of them go, I suppose. I'd keep the glass."
-  !tokens 360
+  !tokens 215
   !xp 580
 else
   !set met_bucket
@@ -298,7 +298,7 @@ if won
 @case stashed | Put away for later | STASH KEEPER | 9 | met_stash | People leave things at STASH when they have to do something else in a hurry. Hardly anybody comes back.
 + Look at what's on top of the pile | stash_seen | stashkeeper
 + Give one thing back | done_stash | todo2
-= Last in, first out. The oldest things are at the bottom, and nobody ever gets that far. | 290 tokens
+= Last in, first out. The oldest things are at the bottom, and nobody ever gets that far. | 175 tokens
 @npc stash.a STASH_KEEPER =stashkeeper
 if done_stash
   "One went OUT! I've had to buy an 'OUT' tray!"
@@ -329,7 +329,7 @@ else
   - "Do it whenever you like"
     "That's what I've been doing," he said. Then he sat down on the kerb and opened the box. "Has anybody got a pen?"
   !set done_stash
-  !tokens 290
+  !tokens 175
   !xp 560
 @npc stash.b COPYPASTA =copypasta name:A_loud_man r:22 ? !done_copy
 !set met_copy
@@ -347,17 +347,17 @@ else
   * He stood there with his fists closed for a whole minute. Nothing fell off. "It's very QUIET," he said, "not telling anybody."
   !set done_copy
   !set copy_quiet
-!tokens 210
+!tokens 125
 !xp 420
 @case copycase | Forward this to ten friends | COPYPASTA | 9 | met_copy | There's a man in STASH who says something terrible will happen if you don't pass it on.
 + Make him stop | done_copy | copypasta
-= Nothing happened. Nothing went on happening. It was wonderful. | 210 tokens
+= Nothing happened. Nothing went on happening. It was wonderful. | 125 tokens
 
 # ---------------------------------------------------------------- side: unlinked
 @case unlinked | A house with no address | NOBODY | 9 | met_nobody | Somebody lives in UNLINKED HOUSE. The register says there's no such house. There's a light on.
 + Ask at TMPWATCH | asked_watch | watchwoman
 + Decide what to tell NOBODY | done_unlinked | nobody
-= The name is gone, but the door's open. As long as somebody holds the door, there's a house. | 350 tokens
+= The name is gone, but the door's open. As long as somebody holds the door, there's a house. | 210 tokens
 @npc unlinked.a NOBODY =nobody
 if done_unlinked
   if unl_name
@@ -378,7 +378,7 @@ elif asked_watch
     M: I'll tell EVERYBODY!
     * By the evening there were nine people in the kitchen, and one of them had brought a cake.
   !set done_unlinked
-  !tokens 350
+  !tokens 210
   !xp 600
 else
   !set met_nobody

@@ -33,7 +33,7 @@ like cron flip
 @collect semis | Loose semicolons | LINT | 7 | met_lint | Twelve semicolons have fallen off things in the Build Works. Without them nobody knows where anything stops. | semicolon | semicolons
 + Find the loose semicolons | semis>=12 | lint
 + Take them back to LINT | done_semis | lint
-= Twelve full stops for people who aren't quite finished. | --Werror, 200 tokens
+= Twelve full stops for people who aren't quite finished. | --Werror, 120 tokens
 @npc lint.a LINT =lint
 if done_semis
   "Your collar's crooked. There. ; ... Sorry. Habit."
@@ -41,7 +41,7 @@ elif semis>=12
   !set done_semis
   "Twelve;" said LINT; "all twelve;" It polished each one on its sleeve. "You can't imagine what it's like. Whole sentences just running into the street."
   !gear werror
-  !tokens 200
+  !tokens 120
   !xp 260
   "Take this. It means: treat every little thing as if it were serious. People hate it. They hit much harder."
 elif met_lint
@@ -70,7 +70,7 @@ else
 @case compilers | A failure to communicate | CLANG | 7 | met_clang / met_gcc | Two compilers, next door to one another. One of them says what's wrong so that nobody can understand it. The other one is very sorry.
 + Translate for the customer in GCC | gcc_done | gcc
 + Tell CLANG | done_comp | clang
-= They've knocked a hole in the wall between the shops. For arguing through. | 150 tokens
+= They've knocked a hole in the wall between the shops. For arguing through. | 90 tokens
 @npc gcc.a GCC =gcc
 if gcc_done
   "It was perfectly clear what I said. ... How did you put it? 'You forgot a bracket.' Hm. It lacks something."
@@ -96,7 +96,7 @@ if done_comp
 elif gcc_done
   !set done_comp
   "You did? In plain words? And he LET you?" CLANG put both hands on the counter. "Forty years he's been right about everything, and nobody's ever thanked him, because nobody could tell. Tell him... No. I'll tell him. With a little arrow under it, to show where."
-  !tokens 150
+  !tokens 90
   !xp 100
 else
   !set met_clang
@@ -106,7 +106,7 @@ else
 @case mymachine | Works on my machine | RUNNER | 7 | met_runner | A RUNNER's job works perfectly at home and nowhere else. The home is upstairs, and there are stairs.
 + Find out what's different | knows_env | dockhand
 + Decide what to do with the machine | done_mach | runner
-= It works on everybody's machine now, because it IS his machine. | 160 tokens
+= It works on everybody's machine now, because it IS his machine. | 95 tokens
 @npc runners.a RUNNER =runner
 if done_mach
   "Four hundred passes in a row! ... I miss my kettle."
@@ -119,7 +119,7 @@ elif knows_env
     "The CAT?"
     DOCKHAND: You said it works at home. I'm not taking any chances.
     !set done_mach
-    !tokens 160
+    !tokens 95
     !xp 150
   - Teach the job to wait for the right thing
     "You mean... write down what it actually needs? Like a list?" It was plain that nobody had ever suggested a list. "What if I forget something?"
@@ -127,7 +127,7 @@ elif knows_env
     "I suppose that's better than a kettle."
     !set done_mach
     !gear verbose
-    !tokens 100
+    !tokens 60
     !xp 170
 else
   !set met_runner
@@ -149,8 +149,8 @@ else
 @case zed | Waiting to be collected | ZED | 7 | met_zed | ZED has finished. Work done, tools away. But nobody has come to say so, and until they do, ZED can't leave.
 + Find ZED's parent | met_nanny | nanny
 + Take the message back | done_zed | zed
-= "How did it go?" "It went well." That was all. It was all it ever needed. | 120 tokens
-@npc 7@2050,9960 ZED =zed ? !done_zed
+= "How did it go?" "It went well." That was all. It was all it ever needed. | 70 tokens
+@npc 7@1890,9770 ZED =zed ? !done_zed
 if met_nanny
   T: She says: how did it go?
   * It took ZED a moment to find a voice.
@@ -160,7 +160,7 @@ if met_nanny
   T: She said to say it twice. Well done.
   * There was a little click, like a lamp being switched off by somebody who knows they'll be back in the morning. Then there was just the pavement.
   !set done_zed
-  !tokens 120
+  !tokens 70
   !xp 160
   M: I'm not crying. It's condensation. I've got a very high temperature setting.
 elif met_zed
@@ -217,20 +217,20 @@ else
     * He put the hat on the counter, very neatly, and went out into the rain without it.
   !set done_poison
   !gear compress
-  !tokens 60
+  !tokens 35
   !xp 170
 - "Hands where I can see them"
   "Is... THIS... on the list?"
   !battle scabs done_poison
   !gear compress
-  !tokens 90
+  !tokens 55
   !xp 170
   * He'd brought friends. They'd brought bearings. The bearings let them down.
 
 # ---------------------------------------------------------------- side: brown-out
 @case brownout | Brown-out | DYNAMO | 7 | met_dynamo | Every time somebody boils a kettle, half the Works goes dim. DYNAMO says the wiring is an insult.
 + Put the wiring right | done_dyn | dynamo
-= The lights of the Works, all on at the same time. You can see it from the Docks. | 140 tokens, overclock
+= The lights of the Works, all on at the same time. You can see it from the Docks. | 85 tokens, overclock
 @npc power.b DYNAMO =dynamo
 if done_dyn
   "FEEL that? Fifty times a second and not a hiccup. I could run a second moon."
@@ -249,7 +249,7 @@ if won
   !set done_dyn
   !sfx gate
   "HA!" All over the Works lamps came on that nobody had seen lit for years. Somebody cheered. Somebody else shouted that they'd been asleep.
-  !tokens 140
+  !tokens 85
   !give overclock 1
   !xp 170
 @npc power.c SPARK =spark
@@ -259,7 +259,7 @@ if won
 @case merge | Ours and theirs | OURS | 7 | met_ours / met_theirs | Two brothers built the same wall from both ends. They've met in the middle, and it doesn't.
 + Listen to both sides | met_ours met_theirs | ours?!met_ours theirs?!met_theirs
 + Settle it | done_merge | ours theirs
-= There's a door in it now. | --lockfile or a merge wrench, 150 tokens
+= There's a door in it now. | --lockfile or a merge wrench, 90 tokens
 @npc 7@2900,10640 OURS =ours
 if done_merge
   "It's a good wall. It's got a funny bit in the middle, but it's a good wall."
@@ -299,7 +299,7 @@ else
   !set merge_door
   !give wrench 1
 !set done_merge
-!tokens 150
+!tokens 90
 !xp 190
 
 # ---------------------------------------------------------------- side: after the strike
@@ -320,12 +320,12 @@ if strike_won
     "...Is there a form for joining the OTHER thing?" he said.
     !set scabs_join
     !set done_scabs
-    !tokens 100
+    !tokens 60
     !xp 230
   - Stand in the door
     "It's nothing personal."
     !battle scabs done_scabs
-    !tokens 160
+    !tokens 95
     !xp 230
 elif strike_deal
   "I've been sent to buy the siren. Three thousand tokens, and you'd never have to hear it again."
@@ -337,11 +337,11 @@ elif strike_deal
     "Could they count me?"
     !set scabs_join
     !set done_scabs
-    !tokens 100
+    !tokens 60
     !xp 230
   - Throw him out
     !battle scabs done_scabs
-    !tokens 160
+    !tokens 95
     !xp 230
 else
   "We're here to take the hooks down. Neater without them. FOREMAN signed for it. He didn't look up."
@@ -359,7 +359,7 @@ else
     * I took one end of the ladder. Nobody stopped us. Nobody has ever looked at me the way PICKET did.
     !set hooks_gone
     !set done_scabs
-    !tokens 240
+    !tokens 145
     !xp 120
 
 # ---------------------------------------------------------------- others

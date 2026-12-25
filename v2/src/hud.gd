@@ -178,7 +178,7 @@ func _draw() -> void:
 	if place_t > 0:
 		var a := minf(1, minf(place_t, (3.2 - place_t) * 3))
 		Art.text(self, G.disp, Vector2(v.x / 2, tp + 170), place, fit(G.disp, place, 48, v.x - 60), Color(1, 1, 1, .9 * a), 1)
-		Art.text(self, G.font, Vector2(v.x / 2, tp + 202), place_sub, 19, Color(Color(.7, .85, 1) * place_c, .8 * a), 1)
+		Art.text(self, G.font, Vector2(v.x / 2, tp + 202), place_sub, 19, Color((Color(.8, .9, 1) * place_c).lerp(Color.WHITE, .25), .9 * a), 1)
 	var y := tp + 230
 	for x in toasts:
 		var a := clampf(x[1], 0, 1)
@@ -263,7 +263,7 @@ func _goal_arrow(w, v: Vector2, id: String) -> void:
 	var lim := v / 2 - Vector2(48, 60)
 	var k := minf(lim.x / maxf(absf(d.x), .01), lim.y / maxf(absf(d.y), .01))
 	var p := c + d * k
-	p.y = clampf(p.y, top() + 190, v.y - bot() - 64)
+	p.y = clampf(p.y, top() + 190, v.y - bot() - (150 if tip_t > 0 else 64))
 	if id != "main":
 		p += Vector2(0, 62) if absf(d.x) > absf(d.y) and G.follow_main else Vector2.ZERO
 	var a := d.angle()
@@ -271,5 +271,7 @@ func _goal_arrow(w, v: Vector2, id: String) -> void:
 	draw_arc(p, 24, 0, TAU, 28, Color(c2, .5), 1.5, true)
 	draw_colored_polygon(PackedVector2Array([p + Vector2.from_angle(a) * 15, p + Vector2.from_angle(a + 2.5) * 11, p + Vector2.from_angle(a - 2.5) * 11]), c2)
 	var note: String = q[1] if q[1] != "" else "%dm" % int(w.player.position.distance_to(g) / 24)
+	if place_t > 0 and p.y < top() + 270:
+		return   # the name of the place is being shown there
 	var nw := G.font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2
 	Art.text(self, G.font, Vector2(clampf(p.x, nw + 8, v.x - nw - 8), p.y + 41), note, 14, Color(c2, .9), 1)

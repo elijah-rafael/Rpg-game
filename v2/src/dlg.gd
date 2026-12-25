@@ -183,6 +183,10 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			visible = true
 		"timer": M.world.timer(a[1], float(a[2]))
 		"xp": M.gain_xp(int(a[1]))
+		"upgrade":
+			G.upgrade(a[1])
+			M.toast("%s: %s" % [Data.UPGRADES[a[1]][0], Data.UPGRADES[a[1]][1]])
+			Snd.play("quest", -4)
 		"follower":
 			G.flags.erase("follower")
 			G.vars.erase("follower")

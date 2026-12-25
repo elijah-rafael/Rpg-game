@@ -163,7 +163,7 @@ static func _stray(s: String, _n: int, rng: RandomNumberGenerator) -> Vector2:
 			continue
 		if _used.any(func(q): return q.distance_to(p) < 330) or City.d.doors.values().any(func(q): return q[0].distance_to(p) < 190) or City.stops().keys().any(func(q): return City.stop(q).distance_to(p) < 300):
 			continue
-		if City.d.bad.any(func(q): return q[0].distance_to(p) < q[1] + 40) or not City.roomy(p, 26):
+		if City.d.bad.any(func(q): return q[0].distance_to(p) < q[1] + 40) or City.shut(p) or not City.roomy(p, 26):
 			continue
 		_used.append(p)
 		return p

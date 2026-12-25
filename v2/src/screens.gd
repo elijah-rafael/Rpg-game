@@ -143,11 +143,7 @@ func _buy_up(id: String, p: int) -> void:
 	if G.tokens < p:
 		return
 	G.tokens -= p
-	G.vars["up_" + id] = G.n("up_" + id) + 1
-	var gain: Dictionary = Data.UPGRADES[id][3]
-	for who in G.party:
-		for k in gain:
-			G.party[who][k] += gain[k]
+	G.upgrade(id)
 	Snd.play("quest", -4)
 	G.save_game()
 

@@ -34,7 +34,7 @@ like dotcache
 @collect packets | Messages in bottles | UDP | 8 | met_udp | UDP threw ten messages in the direction of the sea. Whether they arrived is, in UDP's opinion, not UDP's problem. | bottle | bottles
 + Pick up the bottles along the Docks | packets>=10 | udp
 + Give them to UDP | done_bottle | udp
-= All ten arrived. In the wrong order, but all ten. | UDP comes when called, 180 tokens
+= All ten arrived. In the wrong order, but all ten. | UDP comes when called, 110 tokens
 @npc 8@8080,8960 UDP =udp
 if done_bottle
   "I sent you a birthday card! Maybe! I don't know when it is!"
@@ -44,7 +44,7 @@ elif packets>=10
   * We read them. "HELLO." "ARE YOU THERE." "I SAW A WHALE." "HELLO." "NO REASON."
   "I'm going to write to everybody," said UDP. "If you're ever in a fight, shout! I'll throw something! I can't promise that you'll get it!"
   !friend udp
-  !tokens 180
+  !tokens 110
   !xp 420
 elif met_udp
   "{packets} of {of:packets}! That's better odds than usual!"
@@ -68,7 +68,7 @@ else
 @case handshake | A proper handshake | TCP | 8 | met_tcp | TCP has a letter for POSTMASTER at Port 25, and won't send it until everybody has agreed that everybody is ready.
 + Take the letter to Port 25 | letter_sent | postmaster
 + Bring TCP the receipt | done_tcp | tcp
-= Sent. Received. Received that you received it. | 150 tokens
+= Sent. Received. Received that you received it. | 90 tokens
 @npc http.b TCP =tcp
 if done_tcp
   "Did you get home safely last time? Good. I ask everybody. Then I ask again."
@@ -78,7 +78,7 @@ elif letter_sent
   "He GOT it. And does he know that I know that he's got it?"
   T: He does now.
   * TCP let go of a breath that must have been years old.
-  !tokens 150
+  !tokens 90
   !xp 380
 elif met_tcp
   "You still have it? You're sure? Could you say that you're sure?"
@@ -114,7 +114,7 @@ else
 @case spam | Dear friend | POSTMASTER | 8 | met_spam | Port 25 is up to its knees in letters from a prince. There isn't a prince.
 + Help POSTMASTER sort the bags | spam_sorted | postmaster
 + See what's moving in the last bag | done_spam | spambag
-= Nine in ten were rubbish. The tenth was somebody's mother. That's why you have to look. | 180 tokens, two patch sets
+= Nine in ten were rubbish. The tenth was somebody's mother. That's why you have to look. | 110 tokens, two patch sets
 @script spam_start POSTMASTER
 !set met_spam
 "HELO. I can't get to the counter. Eleven thousand since breakfast. They all begin 'Dear friend', and I've none of them ever met."
@@ -131,7 +131,7 @@ T: Do you ever get an answer?
 "...No," said the bag. "Not since I started. RE: RE: RE: PLEASE."
 !battle spam done_spam
 * It burst. Under all the paper there was one small letter in a different hand. "Dear Tomas, are you eating? Mum."
-!tokens 180
+!tokens 110
 !give patchset 2
 !xp 330
 @npc smtp.b MAILER-DAEMON =mailer
@@ -141,7 +141,7 @@ T: Do you ever get an answer?
 @case oldlock | The guard at Port 22 | TELNET | 8 | met_telnet | TELNET stood at this door for thirty years and shouted every password out loud. Now there's somebody new, and TELNET won't go home.
 + Talk to the new guard | met_ssh | ssh
 + Find TELNET something to do | done_telnet | telnet
-= The whole dock can hear him, and for once that's the idea. | --trap or 170 tokens
+= The whole dock can hear him, and for once that's the idea. | --trap or 100 tokens
 @npc 8@6620,9240 TELNET =telnet
 if done_telnet
   if telnet_horn
@@ -163,7 +163,7 @@ elif met_ssh
   - "Go home. You've done your shift"
     "Thirty years," he said, and it was the quietest I ever heard him. "Nobody ever said the shift was over."
     !set done_telnet
-    !tokens 170
+    !tokens 100
     !xp 340
 else
   !set met_telnet
@@ -187,7 +187,7 @@ else
 @case bleed | Heartbleed | NURSE | 8 | met_nurse | There's a patient at Port 443 who answers every question with rather more than you asked.
 + Ask the patient something | asked_heart | heart
 + Find what's drinking from it | done_bleed | bleeder
-= Ask for three letters, get three letters. That's all it needed. Somebody to check. | --keep-alive, 210 tokens
+= Ask for three letters, get three letters. That's all it needed. Somebody to check. | --keep-alive, 125 tokens
 @npc https.a NURSE =nurse
 if done_bleed
   "Steady as a clock. It's stopped telling me my own password."
@@ -216,13 +216,13 @@ T: One's enough. T.
 "It never SAID no," it hissed. "It never once checked how long the word was!"
 NURSE: It does now.
 !gear keepalive
-!tokens 210
+!tokens 125
 !xp 420
 
 # ---------------------------------------------------------------- side: wrong directions
 @case wrongway | The wrong address | RESOLVER | 8 | met_resolver | Half the Docks went to the wrong house yesterday. Port 53 gave them all the same directions, and for once it didn't check.
 + Find the way round the bad links | done_dns | resolver
-= "It's always me," said DNS. "Even when it isn't." | 200 tokens
+= "It's always me," said DNS. "Even when it isn't." | 120 tokens
 @npc dns.a RESOLVER =resolver
 if done_dns
   "It's always DNS. They say it before they've even looked. ... Yes, all right, this time it was."
@@ -239,7 +239,7 @@ else
 if won
   !set done_dns
   "THAT way! Of course. It's written down now. It'll take a day for everybody to forget the old one. They'll shout at me until then."
-  !tokens 200
+  !tokens 120
   !xp 360
 @npc dns.b BGP =bgp
 "THIS WAY! No, wait. THAT way! ... Everybody's moving. I've never got used to it."
@@ -250,7 +250,7 @@ if won
 @case kraken | Something under Pier 21 | MATE | 8 | met_mate | Boats that stop at Port 21 come away lighter. The MATE says that it has a great many arms, and opinions.
 + Go and look under the floor of Port 21 | saw_kraken | kraken
 + Come to some arrangement | done_kraken | kraken
-= Two hundred and six crates, sorted by size. It only wanted somebody to say which pile they go on. | 210 tokens, --greedy or --lockfile
+= Two hundred and six crates, sorted by size. It only wanted somebody to say which pile they go on. | 125 tokens, --greedy or --lockfile
 @npc ftp.a MATE =mate
 if done_kraken
   if kraken_job
@@ -272,20 +272,20 @@ else
   !set kraken_job
   !set done_kraken
   !gear greedy
-  !tokens 140
+  !tokens 85
   !xp 420
 - "Put them down"
   "WHERE?"
   T: Anywhere!
   "ANYWHERE," said KRAKEN, "IS THE WHOLE PROBLEM."
   !battle kraken done_kraken
-  !tokens 210
+  !tokens 125
   !xp 420
 
 # ---------------------------------------------------------------- side: time wait
 @case timewait | Two more minutes | WIDOW | 8 | met_widow | A lady in the SAILORS' MISSION is waiting for somebody who has already said goodbye.
 + Sit with her | done_widow | widow
-= You wait a little longer than you need to. In case there was one more thing. | --priority, 80 tokens
+= You wait a little longer than you need to. In case there was one more thing. | --priority, 50 tokens
 @npc mission.c WIDOW =widow
 if done_widow
   "I've started going for walks. I still listen. But I walk."
@@ -305,7 +305,7 @@ else
     "Then I can let go of the line." She patted my hand. "Thank you for not saying anything clever."
     !set done_widow
     !gear polite
-    !tokens 80
+    !tokens 50
     !xp 360
   - "He's not coming back, ma'am"
     "I know that, dear. I'm not waiting for him to come back. I'm waiting to be SURE."
@@ -325,14 +325,14 @@ else
 + "To whoever has the light" | mail2 | lamplighter2
 + "To Mum, row nine" | mail3 | stowaway2
 + Tell DEAD LETTER | done_mailround | deadletter2
-= Undeliverable only means that nobody has tried hard enough yet. | 240 tokens, a full bag of LTS
+= Undeliverable only means that nobody has tried hard enough yet. | 145 tokens, a full bag of LTS
 @npc deadletters.6,6 DEAD_LETTER =deadletter2 name:Desk ? past:letters
 if done_mailround
   "Look! Empty! I can see the BOTTOM of this one!"
 elif mail3
   !set done_mailround
   "All three? By HAND?" It took off its glasses, and wiped the wrong side of them. "I've got two more sacks. No. I'll do them. I'll do them MYSELF."
-  !tokens 240
+  !tokens 145
   !give lts 3
   !xp 480
 else

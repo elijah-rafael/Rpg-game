@@ -383,13 +383,18 @@ func goal(id_: String) -> Array:
 		if dd < bd:
 			bd = dd
 			best = [p, ""]
-	if id == "city" and not best.is_empty() and bd > 3600:
-		# too far to walk: the train is quicker
-		var there := _nearest_stop(best[0])
-		var here := _nearest_stop(player.position)
-		if here != there and City.stop(here).distance_to(player.position) < bd * .5:
-			return [City.stop(here), "train to %s" % City.info(there)[0]]
+	if id == "city" and not best.is_empty():
+		var there := by_train(best[0])
+		if there != "":
+			return [City.stop(_nearest_stop(player.position)), "train to %s" % City.info(there)[0]]
 	return best
+
+## The station to get off at, if the train is the quicker way to p. Walking towards the station never changes the answer.
+func by_train(p: Vector2) -> String:
+	var here := _nearest_stop(player.position)
+	var there := _nearest_stop(p)
+	var feet := City.stop(here).distance_to(player.position) + City.stop(there).distance_to(p)
+	return there if here != there and feet + 900 < p.distance_to(player.position) * .75 else ""
 
 func _nearest_stop(p: Vector2) -> String:
 	var b := "4"

@@ -236,6 +236,8 @@ func _chores() -> Array:
 						if G.cond(e.c) and not nogo.has(e.id): out.append(e)
 				else:
 					for e in Cases.points(id):
+						# a wanted bug far above us has to wait
+						if Foes.foes.has(e.id) and Foes.foes[e.id].lv > G.party.trace.lv + 1: continue
 						if used.get(e.id, 0) < 6 and not nogo.has(e.id): out.append(e)
 			else:
 				for e in by_look.get(c.who, []):
@@ -309,10 +311,10 @@ func _roam(dt: float) -> void:
 		w.interact(ent)
 		return
 	# take the train
-	if w.id == "city" and far > 3600 and step > 6:
-		var a: String = w._nearest_stop(pl)
-		var c: String = w._nearest_stop(g)
-		if a != c and City.stop(a).distance_to(pl) < far * .5:
+	if w.id == "city" and step > 6:
+		var c: String = w.by_train(g)
+		if c != "":
+			var a: String = w._nearest_stop(pl)
 			var st = w.find("station_" + a)
 			if st.position.distance_to(pl) < 110 or jump:
 				w.busy = true

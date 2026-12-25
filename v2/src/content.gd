@@ -19,7 +19,7 @@ class_name Content
 ##   ? question, then "- answer ?? cond" or "-* answer" (comes back to the question), each with an indented block
 ##   ?clue question, then "- clue" blocks and "- else"
 
-const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "deep"]
+const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep"]
 
 static var looks := {}
 static var rooms := {}           # id -> {name, col, floor, music, map, door, ...}
@@ -251,7 +251,7 @@ static func _free(p: Vector2) -> Vector2:
 	for ring in 14:
 		for k in maxi(1, ring * 6):
 			var q := p + Vector2.from_angle(TAU * k / maxi(1, ring * 6)) * ring * 24
-			if City.roomy(q, 24):
+			if City.roomy(q, 24) and not City.shut(q):
 				return q
 	return p
 
@@ -262,6 +262,8 @@ static func alley(sec: String, n: int) -> Vector2:
 	if _alleys.is_empty():
 		for p in City.d.alleys:
 			var s := City.sector(p)
+			if City.shut(p):
+				continue
 			if not _alleys.has(s):
 				_alleys[s] = []
 			_alleys[s].append(p)

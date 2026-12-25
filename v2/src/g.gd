@@ -142,6 +142,13 @@ func price(p: int) -> int:
 func upgrade_price(id: String) -> int:
 	return price(int(Data.UPGRADES[id][2] * (1 + n("up_" + id))))
 
+func upgrade(id: String) -> void:
+	vars["up_" + id] = n("up_" + id) + 1
+	var gain: Dictionary = Data.UPGRADES[id][3]
+	for p in party:
+		for k in gain:
+			party[p][k] += gain[k]
+
 func xp_next(lv: int) -> int:
 	return int(14 * pow(lv, 1.55)) + 6
 
