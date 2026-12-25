@@ -607,7 +607,7 @@ if saw_lathe saw_rivet saw_shim at:canteen
   !next line
 
 @room line | The Assembly Line | ff944d | 14100c | heap | line | dark
-gen kind:belt len:5 marks:abcdef wide:15
+gen kind:belt len:7 marks:abcdef wide:15 foes:blg1,blg2*6
 
 @foe line.a blg1
 @foe line.b blg2
@@ -723,7 +723,7 @@ else
   "Working. Aren't we all."
 
 @room smelter | The Smelter | ff6a4d | 1a0c08 | heap | smelter | dark
-gen kind:works len:5 marks:abcdefg wide:15
+gen kind:works len:8 marks:abcdefg wide:15 foes:blg2,blg3,blg4*8
 
 @foe smelter.a blg2 ? from:smelter
 @foe smelter.b blg3 ? from:smelter

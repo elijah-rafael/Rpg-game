@@ -699,7 +699,7 @@ else
   "Going up? So is everybody. It's a problem."
 
 @room tower | The Stairs | 8fd0ff | 0d1420 | heap | balancer.b | dark
-gen kind:stairs len:5 marks:abcdef wide:15
+gen kind:stairs len:9 marks:abcdef wide:15 foes:cld1,cld2*8
 
 @foe tower.a cld1 ? from:balancer
 @foe tower.b cld2 ? from:balancer

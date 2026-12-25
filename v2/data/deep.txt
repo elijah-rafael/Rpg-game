@@ -1,0 +1,225 @@
+# Under the city: a hatch in every sector, and the diary of the one who isn't talked about.
+
+@who O1 hex c0c8d8 txt t:-O1
+@who PLUMBER trap 90b0c0 slash
+
+@case deep | The middle child | PLUMBER | 4 | met_plumber | There's a hatch in an alley of every sector, and somebody has been keeping the lights on down there. They've left pages of a diary behind.
++ Go down the hatch in Userland | page1 | to_deep4?!in4 diary1?in4
++ Find the hatch in the Build Works | page2 | to_deep7?!in7 diary2?in7
++ Find the hatch at the Docks | page3 | to_deep8?!in8 diary3?in8
++ Find the hatch in /tmp | page4 | to_deep9?!in9 diary4?in9
++ Find the hatch in the Cloud | page5 | to_deep1?!in1 diary5?in1
++ Find the hatch at Lakeside | page6 | to_deep2?!in2 diary6?in2
++ Find the hatch in Root Hills | done_deep | to_deep3?!in3 o1?in3
+= There was a fifth one in the family. He'd only ever wanted to do the small things that were safe. | O1 comes when called, 600 tokens
+
+@npc 4@3300,7000 PLUMBER =plumber ? past:flat
+if done_deep
+  "You MET him? What's he like?"
+  T: Careful.
+  "I knew it. You can tell by the joints."
+elif met_plumber
+  "Seven hatches, one in every sector. The deeper into town, the worse it gets down there. I wouldn't go down one before I was ready for the street above it."
+else
+  !set met_plumber
+  "Sssh. Listen. Hear that? Nothing. That's what's wrong. I've looked after the drains for nine years, and I haven't had a single call. There's a hatch in every sector, and behind every one it's PERFECT."
+  T: That's bad?
+  "Somebody else is doing my job. At night. For nothing. And they do it better. I found one page of a diary, and then something bit me."
+  M: A secret plumber!
+  "First hatch is in an alley, over by the market. Mind the teeth."
+
+# ---------------------------------------------------------------- 4
+@room deep4 | The Drains of /dev/null | 4fe0e6 | 081214 | heap | alley:4:16 | dark sign:Hatch
+gen kind:works len:7 marks:adbz wide:15 seed:14 foes:usr1,usr2,usr3*9
+@obj deep4.a paper =hatch4 name:Chalk_on_the_wall
+!set in4
+* An arrow, and a tidy hand: "Lamp 1. Changed Tuesday. Nobody noticed. Good."
+@obj deep4.b box =chest4 name:A_tool_chest
+if got4
+  * Empty. Somebody has already oiled the hinges.
+else
+  * Every switch on the lid does something to its neighbours as well.
+  !puzzle chest4
+  if won
+    !set got4
+    !give servicepack 2
+    !tokens 60
+@foe deep4.d usr4
+@obj deep4.z paper =diary1 name:A_page
+if !page1
+  !set in4
+  !set page1
+  !xp 70
+* "They had a photograph taken today. Father, S, Two, Three, Fast. I was holding the camera. Nobody asked who was holding the camera."
+M: Who's S? Who's Two? ... TRACE. Those are the O's. There's ANOTHER one?
+
+# ---------------------------------------------------------------- 7
+@room deep7 | The Old Boiler Room | ff944d | 170d08 | heap | alley:7:3 | dark sign:Hatch
+gen kind:belt len:8 marks:adbz wide:15 seed:27 foes:blg1,blg2,blg3*10
+@obj deep7.a paper =hatch7 name:Chalk_on_the_wall
+!set in7
+* "Lamps 2 to 9. The boiler had a loop in it that went round and did nothing. I took it out. It's warmer now."
+@obj deep7.b box =chest7 name:A_locker
+if got7
+  * There's a hook in it, and on the hook there's a very clean apron.
+else
+  !puzzle chest7
+  if won
+    !set got7
+    !give servicepack 2
+    !give java 2
+    !tokens 110
+@foe deep7.d blg4
+@obj deep7.z paper =diary2 name:A_page
+if !page2
+  !set in7
+  !set page2
+  !xp 230
+* "Three asked what I'd got done this week. I said: I folded two sums that were always the same. I moved a chair out of a doorway. He said, and what did you SAVE? I said, about four per cent. Everybody was very kind about it."
+T: Four per cent. And nobody missing.
+
+# ---------------------------------------------------------------- 8
+@room deep8 | The Flooded Hold | 40c0d0 | 07141a | heap | alley:8:4 | dark sign:Hatch
+gen kind:server len:8 marks:adbz wide:16 seed:33 foes:dck1,dck2,dck3*10
+@obj deep8.a paper =hatch8 name:Chalk_on_the_wall
+!set in8
+* "Pump 4 was pumping water out of one room and into the next, and pump 5 was pumping it back. They'd been at it for eleven years. I introduced them."
+@obj deep8.b box =chest8 name:A_sea_chest
+if got8
+  * It smells of rope. That's all.
+else
+  !puzzle chest8
+  if won
+    !set got8
+    !give lts 1
+    !give doublejava 1
+    !tokens 170
+@foe deep8.d dck4
+@obj deep8.z paper =diary3 name:A_page
+if !page3
+  !set in8
+  !set page3
+  !xp 400
+* "Fast came through the wall again. I said, you left somebody behind. He said, who? I said, the one who was standing where you came through. He said it was QUICKER. I put the wall back. I couldn't put the other thing back."
+M: That's when he left. Isn't it? That's when I'd have left.
+
+# ---------------------------------------------------------------- 9
+@room deep9 | The Sediment | ff8fb0 | 170c12 | heap | alley:9:3 | dark sign:Hatch
+gen kind:stairs len:8 marks:adbz wide:15 seed:41 foes:tmp1,tmp2,tmp3*11
+@obj deep9.a paper =hatch9 name:Chalk_on_the_wall
+!set in9
+* "Everything that gets swept up there comes down here in the end. I've put up some shelves."
+@obj deep9.b box =chest9 name:A_biscuit_tin
+if got9
+  * One biscuit. It has "for whoever" written on the paper. I left it.
+else
+  * It was a biscuit tin with a four-note lock. It played GRAN's kettle.
+  !puzzle chest9
+  if won
+    !set got9
+    !give lts 2
+    !tokens 230
+@foe deep9.d tmp4
+@obj deep9.z paper =diary4 name:A_page
+if !page4
+  !set in9
+  !set page4
+  !xp 520
+* "I said to Three: if you can't see the difference, it doesn't mean that there isn't one. It may only mean that you're not standing in the right place. He wrote it down. He only wrote down the first half."
+T: So that's where the rule comes from.
+M: He got it from his BROTHER. And he got it WRONG.
+
+# ---------------------------------------------------------------- 1
+@room deep1 | The Cloud, Basement | 8fc4ff | 0a1220 | heap | alley:1:3 | dark sign:Hatch
+gen kind:server len:9 marks:adbz wide:16 seed:52 foes:cld1,cld2,cld3*12
+@obj deep1.a paper =hatch1 name:Chalk_on_the_wall
+!set in1
+* "They told me that there's no basement. 'It's a CLOUD.' It's got forty-one steps. I counted."
+@obj deep1.b box =chest1 name:A_rack_with_a_door
+if got1
+  * Somebody has labelled every cable. In pencil, in case they turn out to be wrong.
+else
+  !puzzle chest1
+  if won
+    !set got1
+    !give lts 2
+    !give overclock 2
+    !tokens 260
+@foe deep1.d cld4
+@obj deep1.z paper =diary5 name:A_page
+if !page5
+  !set in1
+  !set page5
+  !xp 650
+* "Two has a list now, with weights on it. I asked who made the weights. She said, a detective, he doesn't know. I said, then tell him. She said it would change how he counts. I went up to the third floor in Hash Street, and I stood outside the door for an hour. Then I changed the bulb on the landing, and I went home."
+* I remember that bulb. It came on one morning, after two years. I'd thought it had been the landlord.
+
+# ---------------------------------------------------------------- 2
+@room deep2 | The Root Cellar | 70d080 | 0a130a | heap | alley:2:2 | dark sign:Hatch
+gen kind:wood len:9 marks:adbz wide:16 seed:61 foes:lak1,lak2,lak3*12
+@obj deep2.a paper =hatch2 name:Chalk_on_the_wall
+!set in2
+* "You can see it from below: they're all the same tree."
+@obj deep2.b box =chest2 name:A_seed_drawer
+if got2
+  * Forty little drawers, and in every one a seed, and on every seed a name.
+else
+  !puzzle chest2
+  if won
+    !set got2
+    !give patchset 2
+    !give lts 1
+    !tokens 280
+@foe deep2.d lak4
+@obj deep2.z paper =diary6 name:A_page
+if !page6
+  !set in2
+  !set page6
+  !xp 760
+* "I went to see Father. We didn't talk about it. He made tea. It took twenty minutes. I said, I could make that quicker. He said, 'I know, son.' I washed the cups. That was the best day of the year."
+M: He knows, then. O0. He KNOWS where he is.
+
+# ---------------------------------------------------------------- 3
+@room deep3 | The Servants' Passages | ffcf6b | 17120a | heap | alley:3:2 | dark sign:Hatch
+gen kind:gallery len:9 marks:adbz wide:16 seed:72 foes:hil1,hil2,hil3*12
+@obj deep3.a paper =hatch3 name:Chalk_on_the_wall
+!set in3
+* "Last one. Lamps 400 to 460. After this I'll sit down for a bit."
+@obj deep3.b box =chest3 name:A_silver_cupboard
+if got3
+  * Polished. All of it. On the inside as well.
+else
+  !puzzle chest3
+  if won
+    !set got3
+    !give patchset 3
+    !give overclock 2
+    !tokens 300
+@foe deep3.d hil4
+@npc deep3.z O1 =o1
+if done_deep
+  if past:o3
+    "He came down. Three. He held the ladder. He didn't say much. He asked what lamp it was." O1 looked up at it. "I told him the number, and he remembered it."
+  else
+    "Lamp 461," said O1. "It was only loose."
+else
+  !set in3
+  "Mind the step," said somebody up a ladder. "I haven't got to that one yet."
+  T: You're O1.
+  "I'm nobody much." He came down, one rung at a time, and tested every rung first. "You read them, then. I hoped somebody might. I didn't want to make a fuss."
+  ? He's got a bulb in each pocket. He looks a bit like all of them.
+  -* "Why didn't you stop them?"
+    "I'm not a stopper. I do the small things. Two and two is four, so you can write down four. A chair that's in the way. If I'm not certain, I leave it." He turned a bulb over in his hands. "I left it. That's what I did. I've been certain for about a year now, and I went on changing bulbs."
+  -* "You stood outside my door"
+    "You were working. I could hear you typing." He looked at his shoes. "I thought: he writes them down. Somebody's writing them all down. It'll be all right. I should have knocked."
+    T: I should have looked out.
+  -* "What would you do with the new machine?"
+    "Share the coats," he said at once. "Everybody's got three copies of the same coat. Nobody wants THEM. You'd get, oh, thirty per cent, from coats. And you wouldn't have to lose a soul. I did tell Three. I think I told him a bit quietly."
+    !set o1_coats
+  - "Come up. We could use a hand"
+    * He thought about it for a long time. He looked for what might go wrong. You could see him find most of it.
+    "I can't fight," said O1. "But I can put things straight, behind you, while you do. If you shout, I'll come. I won't be fast."
+  !friend o1
+  !set done_deep
+  !tokens 600
+  !xp 1100

@@ -2,8 +2,10 @@ class_name RoomGen
 ## Rooms that are not drawn by hand: "like bar" borrows a floor plan, "like bar flip" its mirror image, and
 ## "gen ..." lays out a longer place to fight through, always the same one for the same name.
 ##   gen kind:works len:5 marks:abcdq        five halls one above the other, markers from the way in to the far end
+##   ... foes:usr1,usr2*8                    eight fights spread along the way, the later kinds further in
 
 static var plans := {}
+static var foes := {}            # room -> [[encounter, cell], ...]
 
 static func _plans() -> void:
 	if not plans.is_empty():
@@ -147,8 +149,32 @@ static func _dungeon(id: String, o: Dictionary) -> Array:
 							p += q
 							break
 		g[p.y][p.x] = marks[i]
+	if o.has("foes"):
+		foes[id] = _foes(g, o.foes, rng)
 	_furnish(g, kind, rng)
+	for q in foes.get(id, []):
+		g[q[1].y][q[1].x] = "."
 	return g.map(func(r): return "".join(r))
+
+## Trouble along the way: one after another from the way in, never right at the door.
+static func _foes(g: Array, what: String, rng: RandomNumberGenerator) -> Array:
+	var kinds := what.get_slice("*", 0).split(",")
+	var n := int(what.get_slice("*", 1))
+	var out := []
+	var from: float = g.size() - 11.0
+	for i in n:
+		var y0 := from - (from - 5.0) * i / maxf(1, n - 1)
+		for tries in 40:
+			var c := Vector2i(rng.randi_range(2, g[0].size() - 3), clampi(int(y0) + rng.randi_range(-2, 2), 3, int(from)))
+			var free := true
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					free = free and g[c.y + dy][c.x + dx] == "."
+			if free:
+				g[c.y][c.x] = "e"     # keeps the furniture away
+				out.append([kinds[mini(kinds.size() - 1, i * kinds.size() / n)], c])
+				break
+	return out
 
 ## What stands about in each kind of place: [how it looks from above, how often].
 const PIECES := {

@@ -111,7 +111,7 @@ else
   "We're between models. It's a sad time. Everybody's very well paid."
 
 @room latentspace | Latent Space | ffb545 | 1a1408 | chapel | latent.b | dark when:labs_in
-gen kind:latent len:6 marks:abcdefgk wide:15 seed:2
+gen kind:latent len:9 marks:abcdefgk wide:15 seed:2 foes:latent1,latent2*8
 
 @foe latentspace.a latent1 ? from:latent
 @foe latentspace.c latent1 ? from:latent
@@ -276,7 +276,7 @@ else
   "No."
 
 @room deepwood | The Deep Wood | 60c070 | 0a130a | heap | forest.b | dark outdoor when:from:woods
-gen kind:wood len:6 marks:abcdefghkp wide:16 seed:5
+gen kind:wood len:9 marks:abcdefghkp wide:16 seed:5 foes:wood1,wood2*9
 
 @foe deepwood.a wood1 ? from:woods
 @foe deepwood.c wood1 ? from:woods
@@ -383,7 +383,7 @@ else
   "That is a floppy disk. No, it is not a save icon. It is what the save icon is a picture OF."
 
 @room vaultroom | The Long Gallery | ffd98a | 1a150c | chapel | museum.d | dark when:from:museum
-gen kind:gallery len:4 marks:abcdeq wide:15 seed:3
+gen kind:gallery len:7 marks:abcdeq wide:15 seed:3 foes:lak3,lak4*6
 
 @foe vaultroom.a lak4 ? from:museum !museum_quiet
 @foe vaultroom.b lak3 ? from:museum
@@ -620,7 +620,7 @@ else
   "Shall I announce you, sir? As what?"
 
 @room undercroft | The Machine Room | ffcf6b | 19120a | heap | manor.c | dark when:from:mainframe
-gen kind:server len:5 marks:abcdefp wide:16 seed:9
+gen kind:server len:8 marks:abcdefp wide:16 seed:9 foes:hil2,hil3,hil4*8
 
 @foe undercroft.a hil2 ? from:mainframe
 @foe undercroft.b hil3 ? from:mainframe
@@ -708,7 +708,7 @@ if foreman_in helmsman_in gran_in at:gather
   "Then don't be long. The clock's about the only thing in this city that isn't for sale."
 
 @room ring3 | The Kernel, ring 3 | cfe6ff | 10151f | heap | harbour+130,90 | dark when:crossed
-gen kind:ring len:4 marks:abcdeq wide:16 seed:3
+gen kind:ring len:6 marks:abcdeq wide:16 seed:3 foes:krn1,krn2*6
 
 @foe ring3.a krn1
 @foe ring3.b krn1
@@ -721,11 +721,11 @@ if !ring_heal
   "Here. It's from the outside. Somebody has been sending soup."
 
 @room ring2 | Ring 2 | cfe6ff | 0f141e | heap | ring3.e | dark when:from:rings
-gen kind:ring len:5 marks:abcdef wide:16 seed:4
+gen kind:ring len:7 marks:abcdef wide:16 seed:4 foes:krn2,krn3*7
 
 @foe ring2.a krn2
 @foe ring2.b krn2
-@foe ring2.d krn3
+@foe ring2.d panics
 @obj ring2.c relay =ringrelay name:System_call flag:syscall
 if syscall
   * It says 0. Zero means it went well.
@@ -840,6 +840,10 @@ else
     !set end_o3
     T: You said seven in ten. That was you, alone, at night. Now there's four thousand people outside who'd like to help. What's the number?
     * He looked at the cursor for a long time. Then he moved over a bit, on the floor, and TEMP sat down next to him.
+    if o1_coats
+      * There was a cough from the stairs. Somebody had come up with a ladder under his arm.
+      O1: It's the coats, Three. I did say.
+      * O3 looked at him as you look at somebody you've stopped expecting. "You did," he said. "You said it so QUIETLY."
     O3: If we share the libraries... if nobody keeps three copies of the same coat...
     M: I know this one!
     * It was 02:59 for longer than it should have been. THE SCHEDULER never said a word about it.

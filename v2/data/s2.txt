@@ -40,7 +40,7 @@ like lost flip
 @collect bugs | Rare bugs | ENTOMOLOGIST | 2 | met_ento | Ten rare bugs live round the lake. The ENTOMOLOGIST doesn't want them killed. Only written down. | bug | bugs
 + Find the bugs of Lakeside | bugs>=10 | ento
 + Take your notes to the ENTOMOLOGIST | done_bugs | ento
-= Ten bugs, ten pins on the map, and nobody was stepped on. | 1,100 tokens, two LTS
+= Ten bugs, ten pins on the map, and nobody was stepped on. | 550 tokens, two LTS
 @npc insects.a ENTOMOLOGIST =ento
 if done_bugs
   "There's an eleventh, now you've gone. There's always one more. That's the one real LAW in my field."
@@ -49,7 +49,7 @@ elif bugs>=10
   "The Heisenbug! You SAW it? And it was still there?"
   T: I looked at it sideways.
   "The Bohrbug, always in the same place. The Mandelbug, all legs. The Schroedinbug: it worked for years, and then somebody pointed out that it couldn't." The ENTOMOLOGIST wrote until the pencil was gone. "And you didn't fix a single one of them. You've no idea how rare that is."
-  !tokens 1100
+  !tokens 550
   !give lts 2
   !xp 1200
 elif met_ento
@@ -76,7 +76,7 @@ else
 # ---------------------------------------------------------------- side: towels
 @case towels | Reserved | BATH GUARD | 2 | met_guard2 | The CONNECTION POOL has twenty places. All of them have a towel on, and nobody is in the water.
 + Do something about the towels | done_pool | towel
-= You borrow it, you use it, you give it back. It's the third part that people forget. | 980 tokens
+= You borrow it, you use it, you give it back. It's the third part that people forget. | 490 tokens
 @npc pool.a BATH_GUARD =guard2
 if done_pool
   "Splashing! Do you hear that? That's SPLASHING! I might have to rescue somebody!"
@@ -108,7 +108,7 @@ else
     !set pool_jump
   -* "What if they never come back?"
     "Don't," said the towel. "We don't talk about that."
-  !tokens 980
+  !tokens 490
   !xp 900
 @npc pool.4,8 BATHER =bather
 if done_pool
@@ -120,7 +120,7 @@ else
 @case duckcase | Talk to the duck | STUCK MAN | 2 | met_stuck | A man on the shore has been stuck on the same line for a week. He doesn't need an answer. He needs a duck.
 + Find a duck by the lake | item:duck / done_duck | duckfisher
 + Bring it to him | done_duck | stuckman
-= He explained it to the duck. The duck didn't say anything. That was the clever part. | 940 tokens
+= He explained it to the duck. The duck didn't say anything. That was the clever part. | 470 tokens
 @npc 2@6300,3350 STUCK_MAN =stuckman name:A_man_with_a_notebook
 if done_duck
   "We're on chapter two! He's a wonderful listener. He never interrupts. He's got one eyebrow, and he uses it."
@@ -132,7 +132,7 @@ elif item:duck
   M: The duck's a GENIUS!
   !give duck -1
   !set done_duck
-  !tokens 940
+  !tokens 470
   !xp 880
 else
   !set met_stuck
@@ -153,7 +153,7 @@ else
 @case redblack | Both, actually | RED BLACK | 2 | met_redblack | In the nursery there's a sapling that's red on some days and black on others, and it leans.
 + Help the GARDENER balance the bed | bed_done | gardener
 + Tell the sapling what you think | done_redblack | redblack
-= It isn't that it can't make up its mind. That's how it stays upright. | 960 tokens, a seedling
+= It isn't that it can't make up its mind. That's how it stays upright. | 480 tokens, a seedling
 @npc nursery.a GARDENER =gardener
 if done_redblack
   "Look at it! Straight as a rule! It's four colours now. I've stopped asking."
@@ -186,7 +186,7 @@ elif bed_done
     "I thought the cane was MINE," it said.
   !set done_redblack
   !give seedling 1
-  !tokens 960
+  !tokens 480
   !xp 900
 else
   "GARDENER's busy with the bed. I don't want to be any trouble."
@@ -194,7 +194,7 @@ else
 # ---------------------------------------------------------------- side: the flytrap
 @case flytrap | Try, catch | VENUS FLYTRAP | 2 | met_venus | Somebody has been catching every exception round the lake and swallowing it. That's why nobody ever hears that anything is wrong.
 + Speak to VENUS | done_venus | venus
-= She lets them go now, after she's written down what they said. | 1,050 tokens, two patch sets
+= She lets them go now, after she's written down what they said. | 520 tokens, two patch sets
 @npc nursery.c VENUS_FLYTRAP =venus r:24 ? !done_venus
 !set met_venus
 "Hello, darling. Has something gone wrong? Tell me. I'll make it go away." Something small in her mouth was still saying 'but the DAM is'.
@@ -210,7 +210,7 @@ T: What did you do with that?
   "And have everybody UPSET?"
   !battle sirena done_venus
   * She let go in the end. Thirty small voices went off over the lake in thirty directions, each still in the middle of its sentence.
-!tokens 1050
+!tokens 520
 !give patchset 2
 !xp 1150
 
@@ -218,7 +218,7 @@ T: What did you do with that?
 @case lakehousecase | A place for everything | ON WRITE | 2 | met_onwrite / met_onread | Two people share the LAKEHOUSE. One won't let anything in until it has been labelled. The other throws it all in the lake, and sorts it out when it's needed. It's never needed.
 + Hear both of them | met_onwrite met_onread | onwrite?!met_onwrite onread?!met_onread
 + Decide what goes where | done_lakehouse | onwrite
-= There's a hook by the door for the keys, and a box for the rest. They're both insufferable about it. | 1,000 tokens
+= There's a hook by the door for the keys, and a box for the rest. They're both insufferable about it. | 500 tokens
 @npc lakehouse.b ON_WRITE =onwrite
 if done_lakehouse
   "I labelled the box. It says 'the rest'. I had to go and lie down."
@@ -231,7 +231,7 @@ elif met_onwrite met_onread
     "She's allowed to HAVE a heap?"
     M: A lake AND a house! It's a...
     * We all looked at the sign over the door for a while.
-    !tokens 1000
+    !tokens 500
     !xp 920
 else
   !set met_onwrite
@@ -247,7 +247,7 @@ else
 @case swampcase | It used to be a lake | RANGER ROWE | 2 | met_ranger | In the south-west corner the lake is going green. Nobody knows what's in there any more, and it has started to answer back.
 + Look for the thing in the reeds | saw_swamp | swampthing
 + Help it | done_swamp | swampthing
-= You could see right to the bottom. There was a bicycle, a love letter and the year 2006. | 990 tokens
+= You could see right to the bottom. There was a bicycle, a love letter and the year 2006. | 500 tokens
 @npc ranger.b RANGER_ROWE =ranger name:RANGER
 if done_swamp
   "Clear as glass. I put up a sign: 'If you throw something in, say what it is.' People DO. They stand there and tell the lake."
@@ -265,14 +265,14 @@ if won
   * We read it out, one sheet at a time. A shopping list. Somebody's temperature. The measurements of a room that isn't there any more. With every label it got a bit smaller, and a bit clearer.
   "OH," it said. "I'M A TUESDAY." It was only a voice by then, and rather a nice one. "I'M ONLY SOMEBODY'S TUESDAY."
   !set done_swamp
-  !tokens 990
+  !tokens 500
   !xp 940
 
 # ---------------------------------------------------------------- side: star and snowflake
 @case warehousecase | Star and Snowflake | STAR | 2 | met_star | Two sisters run the DATA WAREHOUSE. One keeps everything close. The other keeps everything somewhere else, and knows exactly where.
 + Find the shortest way to the answer | wh_done | star
 + Hear what SNOWFLAKE says | done_wh | snowflake
-= It's under W, and also under T. They've put up a rope between the two. | 970 tokens, a rollback
+= It's under W, and also under T. They've put up a rope between the two. | 480 tokens, a rollback
 @npc warehouse.a STAR =star
 if done_wh
   "She came for tea. She'd put the milk in a separate jug, the jug on a separate tray, and the tray in a separate ROOM. It was very good milk."
@@ -301,7 +301,7 @@ elif wh_done
   M: When is it?
   * It was on Tuesday. There was a parcel already wrapped. It took three rooms to get to it.
   !set done_wh
-  !tokens 970
+  !tokens 480
   !give rollback 1
   !xp 900
 else
@@ -311,7 +311,7 @@ else
 @case abcase | Two endings | DIRECTOR | 2 | met_director | The A/B THEATRE plays every night with two endings, half the house each, and keeps the one that sells more ice cream. Tonight both actors have refused.
 + Talk to A and to B | met_a met_b | actora?!met_a actorb?!met_b
 + Go on stage | done_ab | director
-= There were eleven seconds of silence. Then somebody dropped an ice cream. | 1,020 tokens
+= There were eleven seconds of silence. Then somebody dropped an ice cream. | 510 tokens
 @npc abtheatre.a DIRECTOR =director
 if done_ab
   "Significant! At NINETY-FIVE PER CENT! I don't even care of WHAT!"
@@ -329,7 +329,7 @@ elif met_a met_b
   !set done_ab
   "Which was it? A or B? Which one did you DO?" The DIRECTOR shook me by the coat. "I've got to write it DOWN!"
   T: Neither.
-  !tokens 1020
+  !tokens 510
   !xp 960
 else
   !set met_director

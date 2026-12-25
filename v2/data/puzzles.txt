@@ -84,7 +84,7 @@ seed: 31
 @puzzle syscall | bits | A system call | The KERNEL wants exactly this number. Every button is one instruction.
 start: 5
 target: 74
-steps: 6
+steps: 8
 ops: <<1 +1 -1 ^15
 
 # ---- Userland
@@ -171,7 +171,7 @@ seed: 13
 @puzzle stashpile | stack | Eleven years of "asdf" | Number 1 is at the bottom of it all. Lift them out in order.
 cols: 1 5 3/6 2/4 7
 cap: 4
-moves: 11
+moves: 7
 
 # ---- the Cloud
 @puzzle javaorder | sort | One coffee | Who has to exist before whom? Tap two to swap them.
@@ -281,3 +281,37 @@ wrong: That's allowed to do that. And look how little it is.
 + 30 3 * * *   Backups, half past three
 + 0 6 * * *   Wake the bakers, six
 + 0 9 * * 1   Everybody sighs, Mondays, nine
+
+# ---- under the city
+@puzzle chest4 | lights | The tool chest | Every switch flips its neighbours too. Light them all.
+size: 3
+moves: 4
+seed: 3
+
+@puzzle chest7 | bits | The locker | A number for a lock. Every button is one instruction.
+start: 3
+target: 100
+steps: 7
+ops: <<1 +1 -1 ^15
+
+@puzzle chest8 | stack | The sea chest | Number 1 opens it. Lift them out in order.
+cols: 4 1 6/2 5 7/3
+cap: 4
+moves: 9
+
+@puzzle chest9 | echo | The biscuit tin | It whistles. Whistle back.
+len: 7
+keys: 4
+seed: 29
+
+@puzzle chest1 | route | The rack | Turn the pieces until every lamp has power.
+size: 6 6
+seed: 57
+
+@puzzle chest2 | graph | The roots | Find the cheapest way through. You have exactly as much as it costs.
+size: 13
+seed: 21
+
+@puzzle chest3 | pack | The silver cupboard | Pick a set, then a shelf. Every number has to fit, exactly.
+sizes: 8 7 6 5 4 3 2 1
+bins: 13 12 11

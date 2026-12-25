@@ -81,7 +81,7 @@ func _title(v: Vector2) -> void:
 	var ly := top() + v.y * .10
 	Art.halo(self, Vector2(v.x / 2, ly + 40), 420, Color(Art.BLUE, .10))
 	Art.text(self, G.disp, Vector2(v.x / 2, ly + 60), "DANGLING", 112, Color(.82, .92, 1), 1)
-	Art.text(self, G.disp, Vector2(v.x / 2, ly + 162), "POINTER", 112, Color(.82, .92, 1), 1)
+	Art.text(self, G.disp, Vector2(v.x / 2, ly + 162), "POINTER 2", 112, Color(.82, .92, 1), 1)
 	var y := v.y - bot() - v.y * .07 - (188 if G.has_save() else 92)
 	if G.has_save():
 		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
@@ -105,7 +105,10 @@ func _shop(v: Vector2) -> void:
 	var h := 106.0
 	# the list grows up from the button, within reach of a thumb
 	var gear: Array = s[2].filter(func(f): return not G.flag_gear.has(f[0]))
-	var y := maxf(top() + 150, foot - 30 - (s[1].size() + gear.size()) * h)
+	var ups: Array = (s[3] if s.size() > 3 else []).filter(func(u): return G.n("up_" + u) < Data.UPGRADES[u][4])
+	var rows: int = s[1].size() + gear.size() + ups.size()
+	h = minf(h, (foot - top() - 180) / rows)
+	var y := maxf(top() + 150, foot - 30 - rows * h)
 	Art.text(self, G.disp, Vector2(v.x / 2, y - 70), s[0], fit(G.disp, s[0], 44, w), City.GREEN, 1)
 	Art.text(self, G.bold, Vector2(v.x / 2, y - 28), "%d tokens" % G.tokens, 24, Art.AMBER, 1)
 	for id in s[1]:
@@ -125,6 +128,28 @@ func _shop(v: Vector2) -> void:
 		Art.text(self, G.font, r.position + Vector2(22, 71), Data.FLAGS[f[0]][1], fit(G.font, Data.FLAGS[f[0]][1], 18, w - 44), Color(1, 1, 1, .7))
 		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
 		y += h
+
+	for u in ups:
+		var p := G.upgrade_price(u)
+		var r := Rect2(20, y, w, h - 12)
+		btn(r, "", _buy_up.bind(u, p), City.GOLD, 22, G.tokens >= p)
+		Art.text(self, G.bold, r.position + Vector2(22, 39), Data.UPGRADES[u][0], 25, Color.WHITE)
+		Art.text(self, G.font, r.position + Vector2(22, 71), Data.UPGRADES[u][1], 18, Color(1, 1, 1, .7))
+		Art.text(self, G.font, Vector2(r.end.x - 210, y + 38), "%d of %d" % [G.n("up_" + u), Data.UPGRADES[u][4]], 18, Color(1, 1, 1, .6))
+		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
+		y += h
+
+func _buy_up(id: String, p: int) -> void:
+	if G.tokens < p:
+		return
+	G.tokens -= p
+	G.vars["up_" + id] = G.n("up_" + id) + 1
+	var gain: Dictionary = Data.UPGRADES[id][3]
+	for who in G.party:
+		for k in gain:
+			G.party[who][k] += gain[k]
+	Snd.play("quest", -4)
+	G.save_game()
 
 func _buy_flag(id: String, p: int) -> void:
 	if G.tokens >= p:

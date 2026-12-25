@@ -67,16 +67,23 @@ const FLAGS := {
 }
 
 ## name, things, flags with their price
+## Bought for good, for everybody in the party: [name, what it does, first price, {stat: how much}, how often]
+const UPGRADES := {
+	"ram": ["More RAM", "+10 max HP for both of you. For good.", 240, {"mhp": 10}, 5],
+	"core": ["Another core", "+2 power for both of you. For good.", 320, {"pow": 2}, 4],
+	"sink": ["Heat sink", "+2 defence for both of you. For good.", 280, {"def": 2}, 4],
+	"bus": ["Wider bus", "+4 max cycles for both of you. For good.", 260, {"mcyc": 4}, 4],
+}
 const SHOPS := {
 	"apt": ["APT", ["hotfix", "servicepack", "java", "rollback", "overclock"], [["debug", 90]]],
 	"pawn": ["PAWN", ["hotfix", "java", "rollback"], [["greedy", 160], ["quiet", 120]]],
 	"market": ["PIPE MARKET", ["hotfix", "java", "overclock"], []],
 	"canteen": ["CANTEEN", ["hotfix", "servicepack", "java"], []],
-	"artifacts": ["ARTIFACT STORE", ["servicepack", "java", "rollback", "overclock"], [["compress", 220]]],
-	"chandler": ["CHANDLER", ["servicepack", "java", "doublejava", "rollback", "overclock"], [["lockfile", 260]]],
-	"saas": ["EVERYTHING AS A SERVICE", ["servicepack", "lts", "patchset", "doublejava", "rollback", "overclock"], [["warm", 480], ["parallel", 520]]],
-	"ranger": ["RANGER", ["servicepack", "lts", "doublejava", "rollback"], [["background", 560]]],
-	"allowlist": ["THE ALLOW LIST", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["werror", 900]]],
+	"artifacts": ["ARTIFACT STORE", ["servicepack", "java", "rollback", "overclock"], [["compress", 220]], ["ram", "sink"]],
+	"chandler": ["CHANDLER", ["servicepack", "java", "doublejava", "rollback", "overclock"], [["lockfile", 260]], ["ram", "core"]],
+	"saas": ["EVERYTHING AS A SERVICE", ["servicepack", "lts", "patchset", "doublejava", "rollback", "overclock"], [["warm", 480], ["parallel", 520]], ["ram", "core", "sink", "bus"]],
+	"ranger": ["RANGER", ["servicepack", "lts", "doublejava", "rollback"], [["background", 560]], ["ram", "sink", "bus"]],
+	"allowlist": ["THE ALLOW LIST", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["werror", 900]], ["ram", "core", "sink", "bus"]],
 }
 
 ## What waits in the streets of each sector: [encounter, how many, when]

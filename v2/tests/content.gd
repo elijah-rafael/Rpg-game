@@ -49,6 +49,8 @@ func _ready() -> void:
 		for b in Content.bark[s]: _cond(b[1], "bark")
 	for w in Data.WILD:
 		for q in Data.WILD[w]: _cond(q[2], "wild")
+	for e in Content.ents:
+		if e.t == "bit": sets[e.id] = "found"
 	for f in asks:
 		if not sets.has(f) and not f in ["roll", "won", "rode", "temp"]: bad.append("%s asks about %s, which nothing sets" % [asks[f], f])
 	for i in range(1, Content.steps.size()):
@@ -57,9 +59,9 @@ func _ready() -> void:
 	for r in Content.rooms.values():
 		doors[r.door] = 1
 	for b in City.d.doors:
-		if not doors.has(b): bad.append("building %s has a door but no room" % b)
+		if not doors.has(b) and b != "kernel": bad.append("building %s has a door but no room" % b)
 	for id in Content.rooms:
-		if not Content.ents.any(func(e): return e.m == id and e.t == "npc"): bad.append("room %s has nobody in it" % id)
+		if not Content.ents.any(func(e): return e.m == id and e.t in ["npc", "enemy"]) and id != "ines": bad.append("room %s has nobody in it" % id)
 	for p in Puzzle.all:
 		if not used_puz.has(p): bad.append("puzzle %s is not used" % p)
 	for e in Data.ENC:

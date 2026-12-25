@@ -19,7 +19,7 @@ class_name Content
 ##   ? question, then "- answer ?? cond" or "-* answer" (comes back to the question), each with an indented block
 ##   ?clue question, then "- clue" blocks and "- else"
 
-const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "rooms"]
+const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "deep"]
 
 static var looks := {}
 static var rooms := {}           # id -> {name, col, floor, music, map, door, ...}
@@ -272,13 +272,17 @@ static func _room_done(id: String) -> void:
 	var r: Dictionary = rooms[id]
 	if r.map.size() > 0 and (r.map[0].begins_with("like ") or r.map[0].begins_with("gen ")):
 		r.map = RoomGen.make(id, r.map[0].split(" ", false))
+		var k := 0
+		for q in RoomGen.foes.get(id, []):
+			k += 1
+			ents.append({"t": "enemy", "id": "foe_%s_%d" % [id, k], "m": id, "p": Vector2(q[1]) + Vector2(.5, .5), "enc": q[0], "c": "", "look": "", "s": ""})
 	if r.map.is_empty():
 		bad("room %s has no map" % id)
 		r.map = ["###", "#@#", "#X#"]
 	var d: String = r.door
 	if d == "":
 		return
-	if "+" in d:
+	if "+" in d or ":" in d or "@" in d:
 		# not a building: a boat at the quay
 		var e := {"t": "door", "id": "to_" + id, "to": id, "at": "@", "name": r.get("sign", r.name).replace("_", " "), "c": r.get("when", "").replace(",", " "), "look": "", "s": ""}
 		_place(e, d, "room " + id)

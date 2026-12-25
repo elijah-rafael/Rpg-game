@@ -1214,6 +1214,7 @@ const FRIENDS := {
 	"oom": ["f_oom", "Call OOM KILLER", "Hits whoever has the most HP. Hard."],
 	"make": ["f_make", "Call FOREMAN", "Four hands, one hammer: cracks every state there is."],
 	"udp": ["f_udp", "Call UDP", "Throws a lot of things. Some of them arrive."],
+	"o1": ["f_o1", "Call O1", "Nothing fancy. Mends both of you by a third, +15 Cycles each."],
 	"volatile": ["f_volatile", "Call VOLATILE", "Nobody can predict it, least of all them. +20 Cycles each."],
 }
 
@@ -1249,6 +1250,12 @@ func _call(id: String) -> void:
 				if randf() < .7: _friend_hit(f, big * .8)
 				else: pop(at(f) + Vector2(0, -f.r - 14), "LOST", Color(1, 1, 1, .7), 24)
 				await until(beat + .5)
+		"o1":
+			for p in alive_heroes():
+				var n: int = G.party[p].mhp / 3
+				G.party[p].hp = mini(G.party[p].mhp, G.party[p].hp + n)
+				G.party[p].cyc = mini(G.party[p].mcyc, G.party[p].cyc + 15)
+				pop(at(p) + Vector2(0, -82), "+%d" % n, Color("80ffb0"), 34)
 		"volatile":
 			for p in alive_heroes():
 				G.party[p].cyc = mini(G.party[p].mcyc, G.party[p].cyc + 20)

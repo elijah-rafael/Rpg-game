@@ -138,6 +138,10 @@ func heal_all() -> void:
 func price(p: int) -> int:
 	return maxi(1, int(round(p * (1.0 - clampf(stat("trace", "nice") * .008, 0, .35)))))
 
+## The next one of these costs more than the last.
+func upgrade_price(id: String) -> int:
+	return price(int(Data.UPGRADES[id][2] * (1 + n("up_" + id))))
+
 func xp_next(lv: int) -> int:
 	return int(14 * pow(lv, 1.55)) + 6
 

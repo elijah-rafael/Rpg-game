@@ -47,6 +47,7 @@ var rng := RandomNumberGenerator.new()
 var opened := {}
 var nogo := {}
 var todo := []
+var live: FileAccess
 var target := ""
 var target_t := 0.0
 var todo_at := ""
@@ -73,6 +74,9 @@ func _ready() -> void:
 	add_child(M)
 	G.reset()
 	for x in a:
+		if x.begins_with("out:"):
+			live = FileAccess.open(x.substr(4), FileAccess.WRITE)
+	for x in a:
 		if x.begins_with("from:"):
 			_skip_to(x.substr(5))
 			M.begin(true)
@@ -95,6 +99,9 @@ func _skip_to(id: String) -> void:
 
 func say(s: String) -> void:
 	print("%5.0fm  %s" % [t / 60, s])
+	if live:        # a long run can be followed while it goes
+		live.store_line("%5.0fm  %s" % [t / 60, s])
+		live.flush()
 
 func finish(how: String) -> void:
 	say("%s  level %d/%d, %d fights (%d in the street), %d lost %s, %d words read, walking %dm talking %dm fighting %dm" % [how, G.party.trace.lv, G.party.temp.lv, fights, wilds, losses, lost_to, words, walk_t / 60, talk_t / 60, fight_t / 60])
@@ -143,6 +150,7 @@ func _process(dt: float) -> void:
 		return
 	if M.btl:
 		fight_t += dt
+		if live and int(t) % 60 == 0 and int(t - dt) % 60 != 0: live.store_line("       fight %s menu %s only %s beat %.1f over %s act %s aim %s frozen %s" % [M.btl.enc_id, M.btl.menu, M.btl.only, M.btl.beat, M.btl.over, M.btl.act.get("k", ""), aim.size(), M.btl.frozen]); live.flush()
 		_fight(M.btl)
 		return
 	if was != "":
@@ -174,6 +182,7 @@ func _process(dt: float) -> void:
 	if M.moving or M.world.busy or M.world.riding:
 		return
 	walk_t += dt
+	if live and int(t) % 60 == 0 and int(t - dt) % 60 != 0: live.store_line("       at %s %s going to %s, path %d, acted %.1f, target %s, mode %s move %s speed %s near %s" % [M.world.id, M.world.player.position.round(), path_to.round(), path.size(), acted, target, M.world.process_mode, M.world.move, M.world.speed.round(), M.world.near.d.id if M.world.near else ""]); live.flush()
 	_roam(dt)
 
 func _shop() -> void:
@@ -186,6 +195,11 @@ func _shop() -> void:
 		for i in ["lts", "servicepack", "hotfix", "rollback", "doublejava", "java"]:
 			if i in sh[1] and G.count(i) < 4 and G.tokens > G.price(Data.ITEMS[i][2]) * 1.5:
 				M.screens._buy(i, G.price(Data.ITEMS[i][2]))
+				return
+		for u in sh[3] if sh.size() > 3 else []:
+			var p := G.upgrade_price(u)
+			if G.n("up_" + u) < Data.UPGRADES[u][4] and G.tokens > p * 1.3:
+				M.screens._buy_up(u, p)
 				return
 	M.screens.visible = false
 	M.screens.out(0)
@@ -455,7 +469,9 @@ func _fight(x: Battle) -> void:
 	last = b.menu
 	last_t = t
 	match b.menu:
-		"cmd" when b.only != "": b.choose(b.only)
+		"cmd" when b.only != "":
+			aim = []
+			b.choose(b.only)
 		"cmd":
 			turn += 1
 			aim = _pick()
@@ -464,7 +480,7 @@ func _fight(x: Battle) -> void:
 			elif k == k.to_upper(): b.choose(k)
 			else: b.choose("pipes")
 		"pipes":
-			var o := b.pipes().filter(func(q): return q[0] == aim[0])
+			var o := b.pipes().filter(func(q): return aim.is_empty() or q[0] == aim[0])
 			b.choose(o[0] if not o.is_empty() else "back")
 		"items": b.choose(aim[1] if aim.size() > 1 and aim[1] is String else "back")
 		"target": b.choose(aim[1] if aim.size() > 1 and aim[1] is Dictionary else b.alive_foes()[0])
