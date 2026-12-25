@@ -70,6 +70,59 @@ func _flood() -> void:
 					q.append(n)
 	print("%d places to stand" % q.size())
 	_closed(seen, wide, H)
+	_narrow(seen, wide, H)
+
+const EASY := 26.0            # half of a way that nobody thinks about twice
+
+## Says where you can go but would have to look for the gap: every way has to be wide enough for the hero and as much again.
+func _narrow(seen: PackedByteArray, wide: int, H: float) -> void:
+	var easy := {}
+	for k in seen.size():
+		if seen[k] and City.roomy(Vector2(k % wide, k / wide) * H, EASY):
+			easy[k] = true
+	var isles := []
+	var todo := easy.duplicate()
+	while not todo.is_empty():
+		var q := [todo.keys()[0]]
+		todo.erase(q[0])
+		var i := 0
+		while i < q.size():
+			for d in [1, -1, wide, -wide]:
+				if todo.erase(q[i] + d):
+					q.append(q[i] + d)
+			i += 1
+		if q.size() > 12:
+			isles.append(q)
+	isles.sort_custom(func(a, b): return a.size() > b.size())
+	for q in isles.slice(1):
+		print("  narrow way to %d cells at %s" % [q.size(), Vector2(q[0] % wide, q[0] / wide) * H])
+	# what is left when everything within reach of an easy place is taken away
+	var near := PackedByteArray()
+	near.resize(seen.size())
+	var n := int(ceil(EASY * 1.35 / H))
+	for k in easy:
+		for y in range(-n, n + 1):
+			for x in range(-n, n + 1):
+				if Vector2(x, y).length() <= EASY * 1.35 / H:
+					near[k + y * wide + x] = 1
+	var left := {}
+	for k in seen.size():
+		if seen[k] and not near[k] and City.roomy(Vector2(k % wide, k / wide) * H, 17.5):
+			left[k] = true
+	var many := 0
+	while not left.is_empty():
+		var q := [left.keys()[0]]
+		left.erase(q[0])
+		var i := 0
+		while i < q.size():
+			for d in [1, -1, wide, -wide]:
+				if left.erase(q[i] + d):
+					q.append(q[i] + d)
+			i += 1
+		if q.size() >= 3:
+			many += 1
+			print("  narrow: %d cells at %s" % [q.size(), Vector2(q[q.size() / 2] % wide, q[q.size() / 2] / wide) * H])
+	print("%d narrow places, %d parts of the city behind one" % [many, isles.size() - 1])
 
 ## Says where there is open ground that looks as if you could walk there, and you can't.
 func _closed(seen: PackedByteArray, wide: int, H: float) -> void:
@@ -144,6 +197,11 @@ func _folk() -> void:
 			if not alone.has(k):
 				alone[k] = []
 			alone[k].append(p)
+	for k in alone:
+		for p in alone[k]:
+			if City.BOUNDS.grow(-50).has_point(p) and City.roomy(p, 34) and _far(p, doors, 110) and _far(p, stops, 230) and not _hole(p, 60):
+				spots.append(p)
+				break
 	var gain := func(p: Vector2) -> int:
 		var n := 0
 		for x in range(int((p.x - VIEW.x) / cell), int((p.x + VIEW.x) / cell) + 1):

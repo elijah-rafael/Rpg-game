@@ -55,6 +55,8 @@ func _ready() -> void:
 	_island()
 	_motorways()
 	_ends()
+	_put_props()
+	_plug()
 	_verify()
 	_furniture()
 	_holes()
@@ -134,11 +136,206 @@ func inside(p: Vector2) -> bool:
 # ------------------------------------------------------------------ chunks and what is drawn in them
 
 func chunk(p: Vector2) -> Dictionary:
+	if dry:
+		return nowhere
 	var k := Vector2i((p / CH).floor())
 	if not chunks.has(k):
-		chunks[k] = {"v": PackedVector2Array(), "c": PackedColorArray(), "hv": PackedVector2Array(), "hu": PackedVector2Array(), "hc": PackedColorArray(),
-			"text": [], "g": PackedVector2Array(), "gc": PackedColorArray(), "b": [], "low": Build.new(), "lanes": [], "live": []}
+		chunks[k] = _empty()
 	return chunks[k]
+
+func _empty() -> Dictionary:
+	return {"v": PackedVector2Array(), "c": PackedColorArray(), "hv": PackedVector2Array(), "hu": PackedVector2Array(), "hc": PackedColorArray(),
+		"text": [], "g": PackedVector2Array(), "gc": PackedColorArray(), "b": [], "low": Build.new(), "lanes": [], "live": []}
+
+# ------------------------------------------------------------------ things that stand about
+
+const GAP := 56.0                  # nobody has to look twice at a way this wide: the hero is 34
+var props: Array = []              # [what you bump into, how it is drawn, the dice before it, where it may be pushed]
+var dry := false                   # nothing is really drawn: only the dice are rolled
+var nowhere := _empty()
+
+## Something that stands in the open. It is drawn once every wall is up, and only where it leaves an easy way round it on
+## every side. `back`: slide it this way until it stands against a wall. `draw` gets how far it was moved.
+func _prop(hit: PackedVector2Array, draw: Callable, back := Vector2.ZERO) -> void:
+	var dice := rng.state
+	if not dry:
+		dry = true
+		draw.call(Vector2.ZERO)
+		dry = false
+		props.append([hit, draw, dice, back])
+
+func _put_props() -> void:
+	_index()
+	var dice := rng.state
+	var out := {}
+	var kept := 0
+	for q in props:
+		var o := Vector2.ZERO
+		if q[3] != Vector2.ZERO:
+			for i in 44:
+				var to: Vector2 = q[3] * i * 3
+				if _gap(Transform2D(0, to) * q[0]) < 4:
+					o = to
+					break
+		var hit: PackedVector2Array = Transform2D(0, o) * q[0]
+		var g := _gap(hit)
+		if g > 5 and g < GAP:
+			var s := D.sector(hit[0])
+			out[s] = out.get(s, 0) + 1
+			continue
+		kept += 1
+		rng.state = q[2]
+		q[1].call(o)
+		_solid(hit)
+	rng.state = dice
+	# nobody sits inside a wall
+	loaf = loaf.filter(func(l): return not _solid_near(l[0], 9))
+	print("  %d things stand about, left out because they were in the way: %s" % [kept, out])
+
+## The last cracks: whatever is still too narrow to walk into without thinking gets filled up to the walls, so it no
+## longer looks like a way.
+func _plug() -> void:
+	const H := 14.0
+	const W := int(16240 / H)
+	const N := int(13200 / H)
+	const FAR := 38.0
+	var easy := PackedByteArray()
+	easy.resize(W * N)
+	for y in range(8, N - 5):
+		for x in range(8, W):
+			easy[y * W + x] = int(not _solid_near(Vector2(x, y) * H, GAP / 2 - 1))
+	# only what hangs together with the rest of the city counts
+	var main_ := PackedByteArray()
+	main_.resize(W * N)
+	var q := PackedInt32Array([int(round(5290 / H)) * W + int(round(1338 / H))])
+	main_[q[0]] = 1
+	var i := 0
+	while i < q.size():
+		for d in [1, -1, W, -W]:
+			var n: int = q[i] + d
+			if easy[n] and not main_[n]:
+				main_[n] = 1
+				q.append(n)
+		i += 1
+	var near := PackedByteArray()
+	near.resize(W * N)
+	var disc := []
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			if Vector2(x, y).length() * H < FAR:
+				disc.append(y * W + x)
+	for k in q:
+		for d in disc:
+			near[k + d] = 1
+	var left := {}
+	for y in range(8, N - 7):
+		for x in range(8, W):
+			var k := y * W + x
+			var p := Vector2(x, y) * H
+			if not near[k] and p.distance_to(D.ISLE) > 1300 and p.y < 13095 and not _solid_near(p, 7):
+				left[k] = true
+	var many := 0
+	while not left.is_empty():
+		var c := [left.keys()[0]]
+		left.erase(c[0])
+		var j := 0
+		while j < c.size():
+			for d in [1, -1, W, -W]:
+				if left.erase(c[j] + d):
+					c.append(c[j] + d)
+			j += 1
+		if c.size() < 3:
+			continue
+		var at := Vector2(c[0] % W, c[0] / W) * H
+		if c.size() > 420:
+			print("  ! narrow way to %d cells at %s" % [c.size(), at])
+			continue
+		var bars := {}
+		for k in c:
+			bars[k] = true
+		many += 1
+		var first := plugs.size()
+		# row by row, then cut to fit between the walls
+		for k in c:
+			if bars.has(k - 1):
+				continue
+			var e: int = k
+			while bars.has(e + 1):
+				e += 1
+			var o := Vector2(k % W, k / W) * H
+			var parts := [Build.rect(o.x - 13, o.y - 7, (e - k) * H + 26, H)]
+			var seen := {}
+			for x in range(int(o.x / 200), int((o.x + (e - k) * H) / 200) + 1):
+				for s in solid_grid.get(Vector2i(x, int(o.y / 200)), []):
+					if not seen.has(s):
+						seen[s] = true
+						parts = minus_all(parts, solids[s])
+			for p in parts:
+				if area(p) < 60:
+					continue
+				if doors.values().any(func(z): return z[0].distance_to(mid(p)) < 70):
+					print("  ! a door in a crack at ", mid(p))
+					continue
+				var grown := Geometry2D.offset_polygon(p, .6)
+				if grown.size() != 1:
+					continue
+				p = grown[0]
+				var z := first
+				while z < plugs.size():
+					var both := Geometry2D.merge_polygons(plugs[z], p)
+					if both.size() == 1:
+						p = both[0]
+						plugs.remove_at(z)
+						z = first
+					else:
+						z += 1
+				plugs.append(p)
+	for p in plugs:
+		_solid(p)
+		var t := tint(p[0])
+		chunk(mid(p)).low.prism(p, 0, 20, Color(t.r * .42, t.g * .42, t.b * .42), 4000.0, 2.0)
+	print("  filled up %d cracks" % many)
+
+var plugs: Array = []
+
+## Adds something solid after the index was made.
+func _solid(p: PackedVector2Array) -> void:
+	solids.append(p)
+	var b := box(p).grow(60)
+	for x in range(int(floor(b.position.x / 200)), int(floor(b.end.x / 200)) + 1):
+		for y in range(int(floor(b.position.y / 200)), int(floor(b.end.y / 200)) + 1):
+			var key := Vector2i(x, y)
+			if not solid_grid.has(key):
+				solid_grid[key] = PackedInt32Array()
+			solid_grid[key].append(solids.size() - 1)
+
+## How much room there is between this and the nearest thing you can't walk through, up to GAP.
+func _gap(p: PackedVector2Array) -> float:
+	var best := GAP
+	var b := box(p).grow(GAP)
+	var seen := {}
+	for x in range(int(floor(b.position.x / 200)), int(floor(b.end.x / 200)) + 1):
+		for y in range(int(floor(b.position.y / 200)), int(floor(b.end.y / 200)) + 1):
+			for k in solid_grid.get(Vector2i(x, y), []):
+				if seen.has(k):
+					continue
+				seen[k] = true
+				var s: PackedVector2Array = solids[k]
+				if not box(s).intersects(b):
+					continue
+				if not Geometry2D.intersect_polygons(s, p).is_empty():
+					return 0.0
+				for i in p.size():
+					for j in s.size():
+						var e := Geometry2D.get_closest_points_between_segments(p[i], p[(i + 1) % p.size()], s[j], s[(j + 1) % s.size()])
+						best = minf(best, e[0].distance_to(e[1]))
+	var c := mid(p)
+	for v in p:
+		var d := (v - c).normalized()
+		for k in [2.0, 14.0, 26.0, 38.0, 50.0]:
+			if k < best and not inside(v + d * k):
+				best = k
+	return best
 
 func tri(ch: Dictionary, p: PackedVector2Array, c: Color) -> void:
 	for i in Geometry2D.triangulate_polygon(p):
@@ -433,7 +630,8 @@ func _zones() -> void:
 				var pal := [D.ORANGE, D.ROSE, D.GOLD, D.TEAL]
 				var n := int(b.size.x / 170)
 				for i in n:
-					_stall(Vector2(b.position.x + (i + .5) * b.size.x / n, b.position.y + (70 if i % 2 else 150)), pal[i % 4])
+					var q := Vector2(b.position.x + (i + .5) * b.size.x / n, b.position.y + 26)
+					_prop(Build.rect(q.x - 44, q.y - 26, 88, 44), func(o): _stall(q + o, pal[i % 4]), Vector2.UP)
 			"stacks":
 				fill(p, Color(.050, .056, .076))
 				line(p, Color(D.GOLD, .3), 3, true)
@@ -452,13 +650,13 @@ func _zones() -> void:
 						seg(a + (e - a) * x / L, a + (e - a) * minf(x + 14, L) / L, Color(1, 1, 1, .42), 2.5)
 						x += 26
 				text(at + Vector2(0, 8), "<optimized out>", 24, Color(1, 1, 1, .26))
-				# where the wrecking machine is still at it
-				_hazard(b.position + Vector2(44, 22), Vector2.UP, 34)
-				_hazard(b.position + Vector2(22, 70), Vector2.LEFT, 30)
-				_hazard(b.end - Vector2(48, 22), Vector2.DOWN, 34)
+				# where the wrecking machine is still at it: fenced off on every side
+				var f := Rect2(b.position + Vector2(8, 8), Vector2(104, 104))
 				for i in 9:
-					var q := b.position + Vector2(rng.randf_range(34, 96), rng.randf_range(44, 100))
-					_scrap(q, rng.randf_range(4, 9))
+					_scrap(_in(f, 24), rng.randf_range(4, 9))
+				solids.append(Build.rect(f.position.x, f.position.y, f.size.x, f.size.y))
+				for s in [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT]:
+					_hazard(f.get_center() + s * 52, s, 46)
 
 ## A yellow and black board across something nobody should walk into.
 func _hazard(at: Vector2, on: Vector2, w: float) -> void:
@@ -476,7 +674,9 @@ func _site(b: Rect2, promise: String) -> void:
 	fill(p, Color(.052, .048, .052))
 	for i in int(b.get_area() / 5000):
 		oval(_in(b, 24), Vector2(rng.randf_range(14, 40), rng.randf_range(6, 16)), Color(.09, .075, .06, .5), rng.randf_range(-.3, .3))
-	var pit := b.grow_individual(-b.size.x * .24, -b.size.y * .24, -b.size.x * .24, -b.size.y * .2)
+	var mx := maxf(b.size.x * .24, GAP + 22)
+	var my := maxf(b.size.y * .22, GAP + 22)
+	var pit := b.grow_individual(-mx, -my, -mx, -my)
 	var h := Build.rect(pit.position.x, pit.position.y, pit.size.x, pit.size.y)
 	fill(h, Color(.012, .012, .018))
 	line(h, Color(c, .35), 2.5, true)
@@ -511,7 +711,7 @@ func _ward(b: Rect2) -> void:
 	var r := b.grow(-62)
 	fill(Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), Color(.062, .052, .062))
 	var gx := b.get_center().x
-	var bars := [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(gx + 44, r.end.y)], [Vector2(gx - 44, r.end.y), Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]
+	var bars := [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(gx + 64, r.end.y)], [Vector2(gx - 64, r.end.y), Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]
 	for q in bars:
 		var a: Vector2 = q[0]
 		var e: Vector2 = q[1]
@@ -549,7 +749,7 @@ func _ward(b: Rect2) -> void:
 	solids.append(Art.poly(10, 24, 0, well))
 	text(Vector2(gx, r.end.y + 44), "QUARANTINE", 24, Color(D.RED, .7))
 	for s in [-1, 1]:
-		_hazard(Vector2(gx + s * 92, r.end.y + 30), Vector2.DOWN, 34)
+		_hazard(Vector2(gx + s * 104, r.end.y + 13), Vector2.DOWN, 34)
 
 func _in(b: Rect2, m: float) -> Vector2:
 	return Vector2(rng.randf_range(b.position.x + m, b.end.x - m), rng.randf_range(b.position.y + m, b.end.y - m))
@@ -560,7 +760,10 @@ func _near_road(p: Vector2, m: float) -> bool:
 			return true
 	return false
 
-func _tree(at: Vector2, r: float, c: Color) -> void:
+func _tree(at: Vector2, r: float, c: Color, back := Vector2.ZERO) -> void:
+	_prop(Art.poly(8, 15, 0, at), func(o): _draw_tree(at + o, r, c), back)
+
+func _draw_tree(at: Vector2, r: float, c: Color) -> void:
 	halo(at, r * 2.2, Color(c, .16))
 	dot(at, r, Color(c.r * .07, c.g * .09, c.b * .08, .9), 20)
 	for i in 5:
@@ -573,8 +776,8 @@ func _tree(at: Vector2, r: float, c: Color) -> void:
 			dot(q, 3.2, Color(c, .85), 8)
 		dot(p, 3.6, Color(c, .9), 8)
 	dot(at, 4.5, c, 10)
-	trees.append(at)
-	solids.append(Art.poly(8, 15, 0, at))
+	if not dry:
+		trees.append(at)
 
 func _park(p: PackedVector2Array, b: Rect2) -> void:
 	var c := D.GREEN if D.sector(b.get_center()) == "2" else tint(b.get_center()).lerp(D.GREEN, .6)
@@ -625,7 +828,8 @@ func _room(q: Vector2, r: float) -> bool:
 	return inside(q) and not _near_road(q, r * .5) and solids.all(func(s): return s.size() > 60 or Geometry2D.get_closest_point_to_segment(q, s[0], s[s.size() / 2]).distance_to(q) > r)
 
 func _sits(q: Vector2, look: Vector2) -> void:
-	loaf.append([q, look])
+	if not dry:
+		loaf.append([q, look])
 
 func _bench(q: Vector2, d: Vector2, n: Vector2, c: Color) -> void:
 	# n: the way you look when you sit on it
@@ -648,7 +852,6 @@ func _table(q: Vector2, c: Color) -> void:
 		tri(chunk(q), PackedVector2Array([q, q + Vector2.from_angle(a) * 27, q + Vector2.from_angle(a + TAU / 8) * 27]), Color(c.r, c.g, c.b, 1) * (.42 if i % 2 else .16) + Color(0, 0, 0, .55))
 	ring(q, 27, Color(c, .85), 1.8, 8)
 	dot(q, 3, Color.WHITE, 8)
-	solids.append(Art.poly(8, 13, 0, q))
 
 func _flowers(q: Vector2, d: Vector2, n: Vector2) -> void:
 	var p := PackedVector2Array([q - d * 40 - n * 11, q + d * 40 - n * 11, q + d * 40 + n * 11, q - d * 40 + n * 11])
@@ -671,7 +874,6 @@ func _fountain(q: Vector2, r: float) -> void:
 		dot(q + a * r * .8, 2.6, Color(D.ICE, .8), 6)
 	dot(q, 8, D.ICE, 12)
 	halo(q, r * 3, Color(D.CYAN, .22))
-	solids.append(Art.poly(12, r, 0, q))
 	for i in 7:
 		var a := Vector2.from_angle(TAU * i / 7 + .4)
 		_sits(q + a * (r + 17), -a)
@@ -713,7 +915,7 @@ func _sector3_sea() -> void:
 		var q := mid_[i].lerp(_front(D.SEAFRONT3, 175)[i], .35)
 		if not _near_road(q, 60):
 			spots.append(q)
-			_fountain(q, 40)
+			_prop(Art.poly(12, 40, 0, q), func(o): _fountain(q + o, 40), _inland(q, (mid_[i + 1] - mid_[i - 1]).normalized()))
 	var last := Vector2.INF
 	x = 70.0
 	var k := 0
@@ -749,20 +951,25 @@ func _sector3_sea() -> void:
 		var m := at + n * 58
 		if free and not _near_road(m, 56) and inside(m):
 			match k % 6:
-				0, 3: _tree(m, 34, [D.GREEN, D.TEAL, D.ACID][k % 3])
+				0, 3: _tree(m, 34, [D.GREEN, D.TEAL, D.ACID][k % 3], n)
 				1:
-					for s in [-62.0, 0.0, 62.0]:
-						var q: Vector2 = m + d * s + n * (6 if s else -4)
-						_table(q, [D.ROSE, D.CYAN, D.GOLD, D.MAG][(k / 6) % 4])
-						for j in 3:
-							if rng.randf() < .72:
-								var e := Vector2.from_angle(TAU * j / 3 + s)
-								_sits(q + e * 32, -e)
+					# a cafe: one row of tables along the wall
+					var c: Color = [D.ROSE, D.CYAN, D.GOLD, D.MAG][(k / 6) % 4]
+					_prop(PackedVector2Array([m - d * 89 - n * 27, m + d * 89 - n * 27, m + d * 89 + n * 27, m - d * 89 + n * 27]), func(o):
+						for s in [-62.0, 0.0, 62.0]:
+							var q: Vector2 = m + d * s + o
+							_table(q, c)
+							for j in 3:
+								if rng.randf() < .72:
+									var e := -n.rotated((j - 1) * 1.1)
+									_sits(q + e * 32, -e), n)
 				2, 5: _flowers(m, d, n)
 				4:
-					_stall(m, [D.ORANGE, D.ROSE, D.TEAL, D.GOLD][(k / 6) % 4])
-					for j in rng.randi_range(2, 4):
-						_sits(m + Vector2(-34 + j * 27, 44 + (j % 2) * 10), Vector2.UP)
+					var c: Color = [D.ORANGE, D.ROSE, D.TEAL, D.GOLD][(k / 6) % 4]
+					_prop(Build.rect(m.x - 44, m.y - 26, 88, 44), func(o):
+						_stall(m + o, c)
+						for j in rng.randi_range(2, 4):
+							_sits(m + o + Vector2(-34 + j * 27, 44 + (j % 2) * 10), Vector2.UP), n)
 		k += 1
 		x += 170
 	# what it is called
@@ -776,11 +983,18 @@ func _sector3_sea() -> void:
 	for q in [[13880, 5950, .2, D.ICE, 1.1], [13900, 6110, -.1, D.ROSE, .9], [13590, 5860, 2.9, D.GOLD, 1.0], [13580, 6040, 3.2, D.CYAN, 1.2], [12690, 6010, .1, D.WARM, 1.0], [12390, 6060, 3.0, D.GREEN, .85], [16220, 2280, 1.4, D.ICE, 1.2], [16180, 1950, 1.7, D.GOLD, 1.0]]:
 		_yacht(Vector2(q[0], q[1]), q[2], q[3], q[4])
 
-func _rock(q: Vector2, r: float, wet := false) -> void:
+## Rocks lie in the water or right at its edge, where nobody walks. One on land is as solid as it looks.
+func _rock(q: Vector2, r: float, wet := false, back := Vector2.ZERO) -> void:
 	var p := PackedVector2Array()
 	var n := rng.randi_range(6, 8)
 	for i in n:
 		p.append(q + Vector2.from_angle(TAU * i / n + rng.randf_range(-.25, .25)) * r * rng.randf_range(.72, 1.08))
+	if back == Vector2.ZERO:
+		_draw_rock(q, r, p, wet)
+	else:
+		_prop(p, func(o): _draw_rock(q + o, r, Transform2D(0, o) * p, wet), back)
+
+func _draw_rock(q: Vector2, r: float, p: PackedVector2Array, wet: bool) -> void:
 	tri(chunk(q), Transform2D(0, Vector2(4, 6)) * p, Color(0, 0, 0, .45))
 	tri(chunk(q), p, Color(.075, .07, .085) if not wet else Color(.045, .05, .065))
 	var top := PackedVector2Array()
@@ -791,8 +1005,9 @@ func _rock(q: Vector2, r: float, wet := false) -> void:
 	seg(p[0], top[1], Color(1, 1, 1, .08), 1.2)
 	if wet:
 		ring(q, r * 1.35, Color(.7, .85, 1, .10), 2, 14)
-	elif r > 17:
-		solids.append(p)
+
+func _heap(q: Vector2, r: float, back: Vector2) -> void:
+	_prop(Art.poly(8, r * .8, 0, q), func(o): _scrap(q + o, r), back)
 
 ## A heap of what used to be something.
 func _scrap(q: Vector2, r: float) -> void:
@@ -821,7 +1036,6 @@ func _scrap(q: Vector2, r: float) -> void:
 				var p := Transform2D(a, o) * Build.rect(-9, -9, 18, 18)
 				fill(p, Color(c.r * .16, c.g * .16, c.b * .16))
 				line(p, Color(c, .55), 1.5, true)
-	solids.append(Art.poly(8, r * .72, 0, q))
 
 func _fire(q: Vector2, d: Vector2, n: Vector2) -> void:
 	halo(q, 250, Color(D.ORANGE, .30))
@@ -829,11 +1043,17 @@ func _fire(q: Vector2, d: Vector2, n: Vector2) -> void:
 	dot(q + Vector2(3, 5), 16, Color(0, 0, 0, .5), 12)
 	dot(q, 14, Color(.10, .07, .06), 12)
 	ring(q, 14, Color(D.ORANGE, .9), 2.5, 12)
-	solids.append(Art.poly(8, 13, 0, q))
-	fires.append(q)
-	var many := rng.randi_range(3, 5)
+	if not dry:
+		fires.append(q)
+	for i in 9:
+		var a := Vector2.from_angle(TAU * i / 9 + .2) * 26
+		dot(q + a, 6.5, Color(.10, .09, .105), 6)
+		ring(q + a, 6.5, Color(.5, .45, .5, .5), 1.2, 6)
+	# they all sit with their backs to the sea
+	var many := rng.randi_range(3, 4)
 	for i in many:
-		var e := (d * cos(TAU * i / many + .5) + n * sin(TAU * i / many + .5)) * rng.randf_range(44, 54)
+		var a := lerpf(-1.35, 1.35, i / float(many - 1))
+		var e := (d * sin(a) - n * cos(a)) * rng.randf_range(47, 53)
 		var c: Color = [D.TEAL, D.VIOLET, D.ROSE, D.ORANGE][rng.randi() % 4]
 		# whatever there is to sit on: a crate, a tyre, half a sofa
 		match rng.randi() % 3:
@@ -883,7 +1103,7 @@ func _sector9_sea() -> void:
 		if D.PIERS.any(func(q): return absf(a[0].x - q[0] - q[2] / 2) < q[2] / 2 + 26 and absf(a[0].y - q[1] - q[3]) < 200):
 			x += 24
 			continue
-		_rock(a[0] + n * rng.randf_range(-16, 8), rng.randf_range(10, 23), rng.randf() < .35)
+		_rock(a[0] - n * rng.randf_range(10, 24), rng.randf_range(10, 23), rng.randf() < .35)
 		if rng.randf() < .38:
 			_rock(a[0] - n * rng.randf_range(26, 120), rng.randf_range(6, 20), true)
 		x += rng.randf_range(20, 36)
@@ -895,27 +1115,29 @@ func _sector9_sea() -> void:
 		var n := _inland(a[0], d)
 		var at: Vector2 = a[0]
 		match k % 5:
-			0: _fire(at - n * 14, d, n)
+			0: _prop(Art.poly(10, 34, 0, at), func(o): _fire(at + o, d, n), n)
 			1:
-				_scrap(at + n * 52, 34)
-				_rock(at - n * 46, 20)
-				_sits(at - n * 24, -n)
+				_heap(at + n * 40, 34, n)
+				_sits(at - n * 60, -n)
 			2: # a sheet on poles, and somebody at home
 				var q := at + n * 46
 				var c: Color = [D.TEAL, D.ORANGE, D.VIOLET, D.ROSE][(k / 5) % 4]
 				var p := PackedVector2Array([q - d * 44 - n * 24, q + d * 40 - n * 28, q + d * 46 + n * 24, q - d * 38 + n * 26])
-				fill(Transform2D(0, Vector2(6, 9)) * p, Color(0, 0, 0, .4))
-				fill(p, Color(c.r * .15, c.g * .15, c.b * .17))
-				line(p, Color(c, .7), 1.8, true)
-				seg(p[0], p[2], Color(c, .3), 1.4)
-				seg(p[1], p[3], Color(c, .3), 1.4)
-				solids.append(p)
-				_sits(q - n * 44 + d * 12, -n)
-				if rng.randf() < .6: _sits(q - n * 47 - d * 20, -n)
+				if Geometry2D.is_polygon_clockwise(p):
+					p.reverse()
+				_prop(p, func(o):
+					var s: PackedVector2Array = Transform2D(0, o) * p
+					fill(Transform2D(0, Vector2(6, 9)) * s, Color(0, 0, 0, .4))
+					fill(s, Color(c.r * .15, c.g * .15, c.b * .17))
+					line(s, Color(c, .7), 1.8, true)
+					seg(s[0], s[2], Color(c, .3), 1.4)
+					seg(s[1], s[3], Color(c, .3), 1.4)
+					_sits(q + o - n * 44 + d * 12, -n)
+					if rng.randf() < .6: _sits(q + o - n * 47 - d * 20, -n), n)
 			3:
-				_scrap(at - n * 44, 24)
-				_rock(at + n * 56 + d * 30, 26)
-				_rock(at + n * 62 - d * 26, 18)
+				_heap(at + n * 44, 24, n)
+				_rock(at + n * 40 + d * 40, 26, false, n)
+				_rock(at + n * 50 - d * 34, 18, false, n)
 				if rng.randf() < .7: _sits(at + n * 24 + d * 26, -n)
 			4: # washing between two posts
 				var p0 := at + n * 34 - d * 62
@@ -959,7 +1181,7 @@ func _loiter() -> void:
 			var b := box(poly_of(z[1]))
 			var n := int(b.size.x / 170)
 			for i in n:
-				var q := Vector2(b.position.x + (i + .5) * b.size.x / n, b.position.y + (70 if i % 2 else 150))
+				var q := Vector2(b.position.x + (i + .5) * b.size.x / n, b.position.y + 26)
 				for j in rng.randi_range(2, 4):
 					_sits(q + Vector2(-32 + j * 24, 42 + (j % 2) * 9), Vector2.UP)
 	# round the lake
@@ -979,7 +1201,6 @@ func _stall(o: Vector2, c: Color) -> void:
 	for i in 5:
 		dot(o + Vector2(-34 + i * 17, 6), 4.5, Color(c.lerp(Color.WHITE, .3), .8), 8)
 	line(Build.rect(o.x - 44, o.y - 26, 88, 44), Color(c, .7), 1.5, true)
-	solids.append(Build.rect(o.x - 44, o.y - 22, 88, 40))
 
 func _containers(b: Rect2) -> void:
 	var pal := [D.ORANGE, D.TEAL, D.BLUE, D.ROSE, D.GOLD, D.VIOLET]
@@ -1264,7 +1485,7 @@ func _open_up(turn_ := 0) -> int:
 	hard.resize(W * N)
 	for y in range(8, N):
 		for x in range(8, W):
-			if _solid_near(Vector2(x, y) * H, 17.5):
+			if _solid_near(Vector2(x, y) * H, GAP / 2):
 				hard[y * W + x] = 1
 			if x < 11 or y < 11 or y * H > 13030:
 				hard[y * W + x] = 1
@@ -1275,13 +1496,17 @@ func _open_up(turn_ := 0) -> int:
 	for y in N:
 		for x in W:
 			var k := y * W + x
-			soft[k] = int(x >= 8 and y >= 8 and not hard[k] and not _solid_near(Vector2(x, y) * H, 17.5))
+			soft[k] = int(x >= 8 and y >= 8 and not hard[k] and not _solid_near(Vector2(x, y) * H, GAP / 2))
 	# gaps that look like an alley and are too narrow for one: made into one, whatever else happens to them
+	var disc := []
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			if Vector2(x, y).length() * H < 38:
+				disc.append(y * W + x)
 	var near := func(k: int, m: PackedByteArray) -> bool:
-		for dy in [-W, 0, W]:
-			for dx in [-1, 0, 1]:
-				if m[k + dx + dy]:
-					return true
+		for d in disc:
+			if m[k + d]:
+				return true
 		return false
 	var tight := {}
 	for y in range(12, N - 12):
@@ -1316,11 +1541,11 @@ func _open_up(turn_ := 0) -> int:
 				if p.distance_to(a) > e.distance_to(a):
 					e = p
 			gaps.append(PackedVector2Array([a, e]))
-	if turn_ < 2:
+	if turn_ < 4:
 		for g in gaps:
 			_lane(g)
 	fills = gaps
-	if gaps.size() > 0 and turn_ < 2:
+	if gaps.size() > 0 and turn_ < 4:
 		print("  widened ", gaps.size(), " gaps")
 		return _open_up(turn_ + 1)
 	var been := PackedByteArray()
@@ -2006,11 +2231,15 @@ func _end(at: Vector2, on: Vector2, w: float) -> void:
 	seg(at - al * w - on * 58, at + al * w - on * 58, Color(c, .55), 3.5)
 	seg(at - al * w - on * 64, at + al * w - on * 64, Color(0, 0, 0, .5), 7)
 	var n := maxi(2, int(w * 2 / 62))
+	# they stand in one row right against the wall, so nobody has to try the gaps between them
+	var row := PackedVector2Array([at - al * w - on * 29, at + al * w - on * 29, at + al * w, at - al * w])
+	if Geometry2D.is_polygon_clockwise(row):
+		row.reverse()
+	solids.append(row)
 	for i in n:
 		var q := at + al * w * ((i + .5) / n * 2 - 1) - on * 17
 		var box_p := Build.rect(q.x - 15, q.y - 11, 30, 22) if on.x == 0 else Build.rect(q.x - 11, q.y - 15, 22, 30)
 		chunk(q).low.prism(box_p, 0, 12, Color(c, .7), 4000.0, 2.0)
-		solids.append(box_p)
 		for j in 5:
 			dot(q + Vector2.from_angle(TAU * j / 5 + i) * 8, 6, Color(.14, .46, .26), 10)
 			dot(q + Vector2.from_angle(TAU * j / 5 + i) * 8 + Vector2(-1.5, -1.5), 2, Color(D.GREEN, .7), 6)
@@ -2026,28 +2255,37 @@ func _holes() -> void:
 			var L := Crowd._len(p)
 			for i in int(L / 300):
 				var a := Crowd.at(p, rng.randf_range(100, L - 100))
-				var q: Vector2 = a[0] + a[1].orthogonal() * rng.randf_range(-.25, .25) * roads[k][1]
-				if D.sector(q) == s and roads[k][1] > 70 and inside(q) and not doors.values().any(func(o): return o[0].distance_to(q) < 150) and not D.RAIL.any(func(o): return Vector2(o[0], o[1]).distance_to(q) < 230):
-					spots.append([q, roads[k][1]])
+				# against one wall, or in the very middle of a wide street: either way there is an easy way past
+				var half: float = roads[k][1] / 2 + PAVE
+				var r: float = clampf(roads[k][1] * rng.randf_range(.34, .52), 30, minf(70, half - GAP * .75))
+				var s_: float = [-1, 1][rng.randi() % 2]
+				var off: float = half - r if half - r < GAP + 16 or rng.randf() < .5 else 0.0
+				var q: Vector2 = a[0] + a[1].orthogonal() * s_ * off
+				if D.sector(q) == s and roads[k][1] > 70 and inside(q) and not doors.values().any(func(o): return o[0].distance_to(q) < 150) and not D.RAIL.any(func(o): return Vector2(o[0], o[1]).distance_to(q) < 230) and _round(q, r, a[1], a[1].orthogonal() * s_, off > 0):
+					spots.append([q, r, a[1]])
 		for i in 14 if s == "9" else 8:
 			for tries in 60:
+				if spots.is_empty():
+					break
 				var q: Array = spots[rng.randi() % spots.size()]
 				if bad.any(func(b): return b[0].distance_to(q[0]) < 420):
 					continue
-				bad.append([q[0], clampf(q[1] * rng.randf_range(.34, .52), 32, 76), 0 if i < 5 else rng.randi_range(5, 10), s])
+				bad.append([q[0], q[1], 0 if i < 5 else rng.randi_range(5, 10), s])
 				if i in [0, 2, 4]:
 					# somebody has at least put a board in front of it
-					var hole: Array = bad[-1]
-					var al := Vector2.RIGHT
-					for k in ids:
-						for j in roads[k][0].size() - 1:
-							if Geometry2D.get_closest_point_to_segment(hole[0], roads[k][0][j], roads[k][0][j + 1]).distance_to(hole[0]) < 40:
-								al = (roads[k][0][j + 1] - roads[k][0][j]).normalized()
 					for e in [-1, 1]:
-						var at: Vector2 = hole[0] + al * e * (hole[1] + 20)
-						if not _solid_near(at, 70):
-							_hazard(at, al * e, minf(hole[1] * .8, 40))
+						_hazard(q[0] + q[2] * e * (q[1] + 14), q[2] * e, q[1])
 				break
+
+## Is there an easy way past a hole here? d: along the street, n: to the wall it lies against, if it does.
+func _round(q: Vector2, r: float, d: Vector2, n: Vector2, at_wall: bool) -> bool:
+	for u in range(int(-r) - 60, int(r) + 61, 12):
+		for v in range(int(r) + 9, int(r + GAP) + 9, 12):
+			if _solid_near(q + d * u - n * v, 8) or not at_wall and _solid_near(q + d * u + n * v, 8):
+				return false
+		if at_wall and absf(u) < r + 24 and not _solid_near(q + d * u + n * (r + 6), 8):
+			return false
+	return true
 
 # ------------------------------------------------------------------ out
 

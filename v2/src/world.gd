@@ -359,7 +359,17 @@ func door_color(e: Ent) -> Color:
 
 # ------------------------------------------------------------------ queries
 
+## The hole in the paving that somebody this wide would step into, or an empty array.
+func hole(p: Vector2, r: float) -> Array:
+	if id == "city":
+		for b in City.d.bad:
+			if absf(b[0].x - p.x) < 100 and b[0].distance_to(p) < b[1] - 8 + r and City.is_bad(b):
+				return b
+	return []
+
 func walkable(p: Vector2, r := 17.0) -> bool:
+	if not hole(p, r - 1).is_empty():
+		return false
 	var ks = grid.get(Vector2i(int(floor(p.x / 200)), int(floor(p.y / 200))), [])
 	for k in ks:
 		var poly: PackedVector2Array = solids[k]
@@ -540,8 +550,16 @@ func _walk(dt: float) -> void:
 	if id != "city":
 		step += Maps.belt(Maps.at(m, Vector2i((was / Maps.CELL).floor()))) * 130 * dt
 	var p := push_out(was + step)
+	var h := hole(p, 17)
+	if not h.is_empty():
+		p = push_out(h[0] + (p - h[0]).normalized() * (h[1] + 9))
 	for e in ents:
-		if e.visible and e.wide > 0:
+		if e.visible and e.d.t == "npc":
+			# nobody blocks the way: they step aside. Only somebody you can't see yet says so
+			if e.hidden_now() and e.bark_t <= 0 and p.distance_squared_to(e.position) < 1500:
+				e.bark = "Ow. Somebody's standing here."
+				e.bark_t = 2.0
+		elif e.visible and e.wide > 0:
 			var far := e.wide + 17
 			if e.d.t == "gate":
 				# a square one, so nobody squeezes past
@@ -551,9 +569,6 @@ func _walk(dt: float) -> void:
 					else: p.y = e.position.y + 41 * signf(q.y)
 			elif p.distance_squared_to(e.position) < far * far:
 				p = e.position + (p - e.position).normalized() * far
-				if e.d.t == "npc" and e.hidden_now() and e.bark_t <= 0:
-					e.bark = "Ow. Somebody's standing here."
-					e.bark_t = 2.0
 	if gate and gate_shut() and p.y > GATE.position.y - 17 and p.y < GATE.end.y + 40:
 		p.y = GATE.position.y - 17
 	if not walkable(p, 12):

@@ -42,7 +42,7 @@ func _reach(w: World, id: String, bodies: bool) -> void:
 	var wide := []
 	if bodies:
 		for e in w.ents:
-			if e.wide > 0 and e.visible and e.d.t == "npc":
+			if e.wide > 0 and e.visible and e.d.t != "gate":
 				wide.append([e.position, e.wide + 15])
 	var start: Vector2 = Vector2(1338, 5290) if id == "city" else w.default_spawn()
 	var q := [Vector2i((start / S).round())]
@@ -92,7 +92,7 @@ func _reach(w: World, id: String, bodies: bool) -> void:
 func _block(w: World, id: String) -> void:
 	var g := 11.0
 	for e in w.ents:
-		if e.wide <= 0 or e.d.t != "npc":
+		if e.wide <= 0 or e.d.t == "gate":
 			continue
 		var n := 12
 		var free := {}

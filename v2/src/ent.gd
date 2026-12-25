@@ -15,6 +15,7 @@ var think := 0.0
 var chasing := false
 var bark := ""
 var bark_t := 0.0
+var aside := Vector2.ZERO  # how far they have stepped out of your way
 var wide := 0.0         # how much room it takes up; 0 is walked through
 var on := true          # should be here, as far as the story goes
 var gone_t := 0.0       # when to come back
@@ -34,7 +35,7 @@ func setup(def: Dictionary, w, p: Vector2) -> void:
 		var pool: Array = Data.ENC[d.enc]
 		d.pick = randi() % pool.size()
 		look = Data.FOES[pool[d.pick][0]].look
-	if d.t == "npc" or d.t == "gate" or d.look in ["body", "crate", "machine", "statue"]:
+	if d.t == "gate" or d.look in ["body", "crate", "machine", "statue"]:
 		wide = 24.0 if d.t == "gate" else r * .8
 
 func wake(b: bool) -> void:
@@ -68,12 +69,32 @@ func _process(dt: float) -> void:
 	revealed = maxf(0, revealed - dt)
 	stun = maxf(0, stun - dt)
 	bark_t = maxf(0, bark_t - dt)
+	if d.t == "npc":
+		_make_room(dt)
 	if moved_on() and position != d.aside[1]:
 		position = position.move_toward(d.aside[1], dt * 60)
 	if d.t == "enemy" and not world.frozen():
 		_enemy(dt)
 	if world.on_screen(global_position, 160):
 		queue_redraw()
+
+## People you walk into take a step to the side, and come back when you have gone past.
+func _make_room(dt: float) -> void:
+	var off: Vector2 = position - world.player.position
+	var want := Vector2.ZERO
+	var need := r + 20.0
+	if off.length() < need and not hidden_now():
+		var way: Vector2 = world.move
+		var side := off.normalized() if off.length() > 1 else Vector2.RIGHT
+		if way.length() > .1:
+			# out of the way, not along with you
+			var n := way.normalized().orthogonal()
+			side = n * (1.0 if n.dot(off) >= 0 else -1.0)
+			need = sqrt(maxf(0, need * need - pow(off.dot(way.normalized()), 2)))
+			want = side * maxf(0, need - absf(off.dot(n)))
+		else:
+			want = side * (need - off.length())
+	aside = aside.lerp(want, 1 - exp(-dt * 11))
 
 func _enemy(dt: float) -> void:
 	if stun > 0:
@@ -118,7 +139,7 @@ func _draw() -> void:
 	match d.t:
 		"npc":
 			var bob := Vector2(0, sin(t * 1.6) * 1.6)
-			Art.actor(self, bob, look, r, t)
+			Art.actor(self, bob + aside, look, r, t)
 		"enemy":
 			var c := Color("ff3b52")
 			if stun > 0:
