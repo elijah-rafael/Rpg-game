@@ -582,9 +582,9 @@ func _walk(dt: float) -> void:
 	if move.length() > .1:
 		facing = facing.lerp(move.normalized(), 1 - exp(-dt * 14))
 		steps += dt * move.length()
-		if steps > .30:
+		if steps > .34:
 			steps = 0
-			Snd.play("step", -22, randf_range(.9, 1.15))
+			Snd.play("step", randf_range(-29, -26), randf_range(.9, 1.15))
 	if trail.is_empty() or trail[0].distance_to(player.position) > 3:
 		trail.push_front(player.position)
 		if trail.size() > 60:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesises every sound effect in the game with numpy. The music is in make_music.py. Usage: make_audio.py OUT_DIR"""
+"""Synthesises every sound effect in the game with numpy. The music is in make_music.py. Usage: make_audio.py OUT_DIR [names]"""
 import sys, os, subprocess, wave, functools
 import numpy as np
 
@@ -105,7 +105,8 @@ def sfx():
     S["ping"] = fade(np.sin(2 * np.pi * 1180 * t) + .4 * np.sin(2 * np.pi * 1770 * t), 5) * .5
     S["reveal"] = seq([84, 88, 91], .06) * .6
     S["stun"] = fade(sweep(900, 220, .3, 9, 2), 10) * .4
-    S["step"] = fade(noise(.07, 6), 60) * .8
+    noise(.07, 6)      # (the old step; drawn still, so that every other sound stays as it is)
+    ts = T(.09); S["step"] = np.sin(2 * np.pi * (190 * ts + 1.2 * (1 - np.exp(-ts * 60)))) * np.exp(-ts * 48) * np.minimum(1, ts / .006) * np.minimum(1, (.09 - ts) / .02) * .6
     S["tick"] = fade(np.sin(2 * np.pi * 1500 * T(.05)), 90) * .5
     S["open"] = fade(sweep(500, 900, .12, 20), 22) * .4
     S["blip"] = fade(harm(330, .05, 1200, odd=True), 50) * .5
@@ -142,6 +143,7 @@ def sfx():
     S["sweep"] = noise(1.6, 9) * np.sin(np.pi * T(1.6) / 1.6) ** 2 * 1.6
     S["key"] = fade(noise(.04, 2), 90) * .8
     for k, y in S.items():
+        if len(sys.argv) > 2 and k not in sys.argv[2:]: continue
         y = np.asarray(y, float); save("s_" + k, y / max(1.0, np.abs(y).max()) * .9, 3)
 
 if __name__ == "__main__":

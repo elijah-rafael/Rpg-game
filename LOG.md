@@ -4,6 +4,12 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.10 (code 12), 2026-12-25
+From Mislav: the hero's footsteps are far too loud.
+
+- They were a tap of noise in the middle of what the ear hears best, three times a second, and the new music without hiss no
+  longer covered it. Now a short dull thud, 11 dB quieter to the ear, never twice quite as loud, and a little less often.
+
 ## 1.0.9 (code 11), 2026-12-25
 From Mislav: Userland's song without the sweeping sound; longer songs, more of them, some related and some not.
 
