@@ -94,12 +94,61 @@ func clear_of_hero(p: Vector2) -> float:
 func trains() -> Array:
 	var out := []
 	for i in TRAINS:
-		out.append([world.clock * SPEED + i * L / TRAINS, SPEED, [City.CYAN, City.ROSE, City.ORANGE][i % 3], false])
+		var s := _front(i, world.clock)
+		if _home(TRAINS + i, s):
+			continue
+		out.append([s, SPEED, [City.CYAN, City.ROSE, City.ORANGE][i % 3], false])
 	for i in BACK:
-		out.append([-world.clock * SPEED * .9 + (i + .37) * L / BACK, -SPEED * .9, [City.GOLD, City.CYAN][i % 2], false])
+		var s := _back(i, world.clock)
+		if not _home(i, s):
+			out.append([s, -SPEED * .9, [City.GOLD, City.CYAN][i % 2], false])
 	if not ride.is_empty():
 		out.append([ride.s, ride.get("speed", 0.0) * ride.v, Art.BLUE, true])
 	return out
+
+var gone := {}                   # trains that stay in the depot while the hero rides
+
+func _back(i: int, clock: float) -> float:
+	return -clock * SPEED * .9 + (i + .37) * L / BACK
+
+func _front(i: int, clock: float) -> float:
+	return clock * SPEED + i * L / TRAINS
+
+## Is this one in the depot? It comes back when the ride is over and nobody would see it appear.
+func _home(i: int, s: float) -> bool:
+	if gone.has(i) and not world.riding and up(at(s)[0], Z).distance_to(world.cam.position) > 1800:
+		gone.erase(i)
+	return gone.has(i)
+
+func apart(a: float, b: float) -> float:
+	return absf(fposmod(a - b + L / 2, L) - L / 2)
+
+## There is one place on top and one underneath. Before a ride, a train that would make three of them in one spot is
+## sent home, as long as nobody is looking at it. s(t): where the hero's train is after so many seconds. False if that
+## can't be done, and the hero's train had better wait a moment.
+func clear_way(s: Callable, secs: float, from := 0.0) -> bool:
+	var before := gone.duplicate()
+	for i in BACK:
+		var seen: bool = up(at(_back(i, world.clock))[0], Z).distance_to(world.cam.position) < 1500
+		var k := from
+		while k < secs and not gone.has(i):
+			var b := _back(i, world.clock + k)
+			var h: float = s.call(k)
+			if apart(b, h) < 2800:
+				for j in TRAINS:
+					var f := _front(j, world.clock + k)
+					if gone.has(TRAINS + j) or gone.has(i):
+						continue
+					if apart(f, h) < 2100 and apart(f, b) < 1100:
+						if not seen:
+							gone[i] = true
+						elif up(at(_front(j, world.clock))[0], Z).distance_to(world.cam.position) > 1500:
+							gone[TRAINS + j] = true
+						else:
+							gone = before
+							return false
+			k += .1
+	return true
 
 ## How far a car has swung under the rail, 0 to 1. Of two trains that meet, one hangs from the rail until the other has
 ## gone over it: the hero's always stays on top, and otherwise the ones that go round the other way give way.

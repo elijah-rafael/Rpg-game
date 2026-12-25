@@ -10,12 +10,20 @@ var term: Array = []
 var cur := ""
 var term_full := ""
 var paint_t := 0.0
+var art := TitleArt.new()
+
+func _init() -> void:
+	art.show_behind_parent = true
+	art.visible = false
+	add_child(art)
 
 func open(m: String, d := {}) -> void:
 	mode = m
 	data = d
+	art.visible = m == "title"
 	if m == "title":
 		data.pair = G.saved_partner()
+		art.start(view(), data.pair)
 	appear = 0
 	scroll = 0
 	visible = true
@@ -37,52 +45,12 @@ func _draw() -> void:
 		"term": _term(v)
 
 func _title(v: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(.014, .019, .034))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 12
-	var hz := v.y * .56
-	Art.halo(self, Vector2(v.x * .5, hz), v.x * .9, Color(City.ROSE, .10))
-	Art.halo(self, Vector2(v.x * .74, hz - 60), v.x * .6, Color(City.CYAN, .12))
-	for layer in 3:
-		var x := -40.0 - fmod(t * (3 + layer * 4), 60)
-		rng.seed = 100 + layer
-		while x < v.x + 60:
-			var w := rng.randf_range(50, 130)
-			var h := rng.randf_range(110, 430) * (1.0 - layer * .22)
-			var c: Color = [City.VIOLET, City.CYAN, City.ROSE, City.TEAL][rng.randi() % 4]
-			var sh := .022 + layer * .010
-			draw_rect(Rect2(x, hz - h, w, h), Color(sh, sh * 1.25, sh * 2.0))
-			draw_line(Vector2(x, hz - h), Vector2(x + w, hz - h), Color(c, .14 + layer * .14), 1.5)
-			for i in int(w * h / 1100):
-				var q := Vector2(x + 7 + rng.randi_range(0, int(w - 18) / 11) * 11, hz - h + 10 + rng.randi_range(0, int(h - 16) / 14) * 14)
-				var a := rng.randf()
-				if a < .6:
-					draw_rect(Rect2(q, Vector2(5, 8)), Color(c.lerp(Color(1, .8, .5), a), .10 + layer * .12))
-			x += w + rng.randf_range(2, 16)
-	draw_rect(Rect2(0, hz, v.x, v.y - hz), Color(.018, .024, .040))
-	draw_line(Vector2(0, hz), Vector2(v.x, hz), Color(City.CYAN, .4), 2)
-	for i in 26:
-		var x := v.x * rng.randf()
-		draw_line(Vector2(x, hz + 6), Vector2(x, hz + rng.randf_range(24, 120)), Color([City.ROSE, City.CYAN, City.GOLD][i % 3], .06), rng.randf_range(3, 12))
-	var hp := Vector2(v.x * .5, hz + 54)
-	Art.halo(self, hp, 240, Color(Art.BLUE, .16))
-	var pr := fmod(t * .35, 1.0)
-	draw_set_transform(hp, 0, Vector2(1, .45))
-	draw_arc(Vector2.ZERO, 60 + pr * 520, 0, TAU, 80, Color(Art.BLUE, (1 - pr) * .5), 3, true)
-	draw_set_transform(Vector2.ZERO)
-	if data.get("pair", false):
-		var tp := hp + Vector2(78, 6)
-		Art.halo(self, tp, 190, Color(Data.LOOK["TEMP"].col, .16))
-		var lk: Dictionary = Data.LOOK["TEMP"].duplicate()
-		lk.ctx = .4
-		Art.actor(self, tp + Vector2(0, sin(t * 1.7) * 3), lk, 40, t)
-		hp.x -= 62
-	Art.actor(self, hp, Data.LOOK["TRACE"], 46, t)
-	var ly := top() + v.y * .10
-	Art.halo(self, Vector2(v.x / 2, ly + 40), 420, Color(Art.BLUE, .10))
-	Art.text(self, G.disp, Vector2(v.x / 2, ly + 60), "DANGLING", 112, Color(.82, .92, 1), 1)
-	Art.text(self, G.disp, Vector2(v.x / 2, ly + 162), "POINTER 2", 112, Color(.82, .92, 1), 1)
-	var y := v.y - bot() - v.y * .07 - (188 if G.has_save() else 92)
+	if art.size != v:
+		art.start(v, data.get("pair", false))
+	var on := smoothstep(0, 1, (art.t - TitleArt.HOLD - .7) / .5)
+	if on <= 0:
+		return
+	var y := v.y - bot() - v.y * .05 + (1 - on) * 60 - (188 if G.has_save() else 92)
 	if G.has_save():
 		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
 		y += 98

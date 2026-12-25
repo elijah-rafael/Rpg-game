@@ -110,6 +110,9 @@ func _ready() -> void:
 			main.world.view.update(0, true)
 			main.world.clock = when + float(q.substr(5))
 			await _wait(3)
+		elif q.begins_with("hole:"):
+			main._swap("city", City.d.bad[int(q.substr(5))][0] + Vector2(120, 0))
+			await _wait(4)
 		elif q == "train":
 			main.screens.open("train", {"here": "4"})
 			await _wait(4)

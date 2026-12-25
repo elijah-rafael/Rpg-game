@@ -629,9 +629,10 @@ func _zones() -> void:
 					seg(Vector2(b.position.x, y), Vector2(b.end.x, y), Color(c, .06), 1)
 				var pal := [D.ORANGE, D.ROSE, D.GOLD, D.TEAL]
 				var n := int(b.size.x / 170)
-				for i in n:
-					var q := Vector2(b.position.x + (i + .5) * b.size.x / n, b.position.y + 26)
-					_prop(Build.rect(q.x - 44, q.y - 26, 88, 44), func(o): _stall(q + o, pal[i % 4]), Vector2.UP)
+				for i in n * 2:
+					# two rows, with room to stroll between them
+					var q := Vector2(lerpf(b.position.x + 106, b.end.x - 106, (i % n) / float(n - 1)), b.position.y + (26 if i < n else 164))
+					_prop(Build.rect(q.x - 44, q.y - 26, 88, 44), func(o): _stall(q + o, pal[(i + i / n) % 4]))
 			"stacks":
 				fill(p, Color(.050, .056, .076))
 				line(p, Color(D.GOLD, .3), 3, true)
@@ -747,7 +748,7 @@ func _ward(b: Rect2) -> void:
 	dot(well, 20, Color(.01, .03, .05), 24)
 	halo(well, 90, Color(D.CYAN, .16))
 	solids.append(Art.poly(10, 24, 0, well))
-	text(Vector2(gx, r.end.y + 44), "QUARANTINE", 24, Color(D.RED, .7))
+	text(Vector2(gx, r.end.y - 34), "QUARANTINE", 24, Color(D.RED, .7))
 	for s in [-1, 1]:
 		_hazard(Vector2(gx + s * 104, r.end.y + 13), Vector2.DOWN, 34)
 
@@ -1180,8 +1181,8 @@ func _loiter() -> void:
 		if z[0] == "market":
 			var b := box(poly_of(z[1]))
 			var n := int(b.size.x / 170)
-			for i in n:
-				var q := Vector2(b.position.x + (i + .5) * b.size.x / n, b.position.y + 26)
+			for i in n * 2:
+				var q := Vector2(lerpf(b.position.x + 106, b.end.x - 106, (i % n) / float(n - 1)), b.position.y + (26 if i < n else 164))
 				for j in rng.randi_range(2, 4):
 					_sits(q + Vector2(-32 + j * 24, 42 + (j % 2) * 9), Vector2.UP)
 	# round the lake

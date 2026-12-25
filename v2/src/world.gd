@@ -626,28 +626,40 @@ func ride(from: String, to: String) -> void:
 	riding = true
 	near = null
 	crowd.visible = false
+	for wait in 9:
+		rides.wait = float(wait)
+		if traffic.clear_way(func(k): return a + signf(d) * _along(k - 1.1 - wait, absf(d)), _go(absf(d)) + 1.5 + wait, wait):
+			break
 	while riding:
 		await get_tree().process_frame
 	crowd.visible = true
 	crowd.reset()
 
+const TOP := 1500.0
+const RAMP := 1.6
+
+func _go(way: float) -> float:
+	return way / TOP + RAMP
+
+## How far the train has come after k seconds; it eases in and out of the stations.
+func _along(k: float, way: float) -> float:
+	var go := _go(way)
+	if k <= 0: return 0.0
+	if k < RAMP: return TOP * k * k / (2 * RAMP)
+	if k < go - RAMP: return TOP * (k - RAMP / 2)
+	return way - TOP * pow(maxf(0, go - k), 2) / (2 * RAMP)
+
 func _ride(dt: float) -> void:
 	var r := rides
 	r.t += dt * (12.0 if r.skip else 1.0)
 	var way := absf(r.d)
-	const UP := 1.1
-	const TOP := 1500.0
-	# ease in and out of the stations
-	var ramp := 1.6
-	var go := way / TOP + ramp
+	var UP: float = 1.1 + r.wait
+	var go := _go(way)
 	var k: float = r.t - UP
-	var s := 0.0
-	if k > 0:
-		if k < ramp: s = TOP * k * k / (2 * ramp)
-		elif k < go - ramp: s = TOP * (k - ramp / 2)
-		else: s = way - TOP * pow(maxf(0, go - k), 2) / (2 * ramp)
+	var s := _along(k, way)
 	var v := signf(r.d)
-	traffic.ride = {"s": r.a + v * s, "v": v, "speed": 0.0 if k < 0 else TOP * minf(1, minf(k, maxf(0, go - k)) / ramp)}
+	# the train comes in once there is room for it
+	traffic.ride = {} if r.t < r.wait else {"s": r.a + v * s, "v": v, "speed": 0.0 if k < 0 else TOP * minf(1, minf(k, maxf(0, go - k)) / RAMP)}
 	var at: Array = traffic.at(r.a + v * (s - 104.0 * 1))
 	var end: float = UP + go
 	var wide := .58
@@ -660,7 +672,7 @@ func _ride(dt: float) -> void:
 	cam.zoom = Vector2(zoom, zoom)
 	var target: Vector2 = at[0]
 	cam.position = cam.position.lerp(target, 1 - exp(-dt * (4.0 if r.t < UP else 14.0)))
-	player.visible = r.t < .35
+	player.visible = r.t < r.wait + .35
 	if r.skip and not view.ready_here():
 		view.update(20000)
 	var sec := City.sector(at[0])

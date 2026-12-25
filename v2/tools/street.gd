@@ -260,7 +260,7 @@ func _spread(can: Array, d: Array, n: int) -> Array:
 		for i in can.size():
 			if d[i] > d[b]:
 				b = i
-		if d[b] < 170:
+		if d[b] < 130:
 			print("  no room for more than %d of %d" % [out.size(), n])
 			break
 		out.append(can[b])
@@ -279,7 +279,7 @@ func _wild() -> void:
 				if City.sector(a[0]) == s:
 					can.append(a[0] + a[1].orthogonal() * r[2] * (.3 if d % 2 else -.3))
 		var fine := func(p): return City.BOUNDS.grow(-160).has_point(p) and City.roomy(p, 26) and not City.shut(p) and _far(p, stops, 330) and not _hole(p, 45)
-		alleys = alleys.filter(func(p): return fine.call(p) and City.roomy(p, 31) and _far(p, doors, 120))
+		alleys = alleys.filter(func(p): return fine.call(p) and City.roomy(p, 28) and _far(p, doors, 120))
 		can = can.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, fixed, 95) and not World.ALLEY.grow(420).has_point(p))
 		var want := 0
 		for q in Data.WILD[s]:

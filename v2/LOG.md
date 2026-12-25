@@ -1,5 +1,25 @@
 # Build log, 2.0
 
+## 2.0.5 (code 6), 2026-12-25
+From Mislav: names that make no sense in a computer; ways that are hard to get through; trains that would collide; the
+station; and a nicer splash screen, home screen and icon.
+
+- **Names.** About 1,100 people are now called what they are as a program (EDGE NODE, STUCK LOOP, WATCHDOG...), and lines
+  that only a human would say were changed. `tools/what.txt` says for every name what it is; it is a note for us and is
+  not shown in the game.
+- **Ways.** Nobody blocks the way: people step aside when you walk into them (`_make_room` in `src/ent.gd`). Trees, stalls,
+  tables, rocks and scrap stand against a wall or have at least 56 pixels round them, or are left out (`_prop`). Rocks on
+  the shore lie in the water. Alleys are widened to 70, cracks are filled up to the walls (`_plug`). Holes in the paving
+  are real holes now, lie against one wall and leave a wide lane; boards close them off completely.
+  `tools/street.tscn` lists every narrow place: none left.
+- **Monorail.** Trains run both ways. When two meet, one swings under the rail and hangs there until the other has gone over
+  it (`hanging` in `src/traffic.gd`). The hero's train always stays on top. `tests/trains.tscn` rides every route.
+- **Station.** No platforms; rail and trains are nearly see-through while you are at a station.
+- **Splash, title, icon.** `tools/icon/make.py` draws the icon and the splash; `src/title_art.gd` is the title screen, which
+  starts from the same picture as the splash. The R of POINTER hangs loose.
+- **Checked.** Content, talk, walk, signs, trains, pop and save pass; the bot finished the main story at level 30 in
+  118 minutes without losing a fight. Not run on a real phone.
+
 ## 2.0.4 (code 5), 2026-12-25
 From Mislav: the highways between the sectors hide too much; and the names at the doors are the names on the roofs again.
 

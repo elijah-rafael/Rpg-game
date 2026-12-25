@@ -441,7 +441,7 @@ func practice() -> void:
 
 func title() -> void:
 	Snd.music("title")
-	fade(0, .8)
+	fade(0, .8 if screens.art.seen else 0.0)
 	while true:
 		screens.open("title")
 		var c: String = await screens.chose

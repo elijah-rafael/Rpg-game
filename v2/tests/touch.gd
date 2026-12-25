@@ -71,7 +71,8 @@ func talk(limit := 60.0) -> void:
 
 func _go() -> void:
 	var v := get_viewport().get_visible_rect().size
-	await wait(1.0)
+	while M.screens.hits.is_empty() or M.screens.art.t < 2.4:
+		await wait(.1)
 	await tap(M.screens.hits[0][0].get_center())
 	await wait(2.0)
 	check(M.world != null, "New case starts the game")
