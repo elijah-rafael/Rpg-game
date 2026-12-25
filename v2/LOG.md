@@ -20,6 +20,13 @@ From Mislav's first walk through 2.0.0.
   (`src/labels.gd`). Street names come more often, and shine through when a building or a motorway leans over them.
 - Buttons like "+8" did nothing in the number puzzles. They do now.
 
+**Playthroughs of 2.0.1 by the bot** (on foot, real fights). Main story: 131 minutes, 111 fights, level 30, none lost.
+Every side case, twice: 7 h 10 min and 7 h 57 min, about 475 fights each, 0 and 8 lost. Those two closed 74 of 76 cases.
+The other two: the bot dithered between walking and the train for one parity bit (fixed in the bot), and "A page is
+missing" moved its log on before STRCPY had owned up (fixed in the game). A quick run with skipped fights then closed
+both. Old saves that would now be inside a new building or a closed yard are moved to the nearest street.
+Not run on a real phone.
+
 ## 2.0.0 (code 1), 2026-12-25
 Asked by Mislav: a completely new 2.0, about ten times bigger, separate from 1.x. The full list is in PLAN.md.
 

@@ -50,6 +50,7 @@ var todo := []
 var live: FileAccess
 var target := ""
 var target_t := 0.0
+var riding_for := ""          # the target we are on the way to a station for
 var todo_at := ""
 var by_col := {}
 var by_look := {}
@@ -312,7 +313,10 @@ func _roam(dt: float) -> void:
 		return
 	# take the train
 	if w.id == "city" and step > 6:
-		var c: String = w.by_train(g)
+		# once off to the station, keep going: at some spots walking and riding are a tie, and flip every frame
+		var c: String = w.by_train(g) if riding_for != target else w._nearest_stop(g)
+		if c == w._nearest_stop(pl): c = ""
+		riding_for = target if c != "" else ""
 		if c != "":
 			var a: String = w._nearest_stop(pl)
 			var st = w.find("station_" + a)

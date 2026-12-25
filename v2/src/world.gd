@@ -750,12 +750,12 @@ func exit_check() -> String:
 
 ## The closest place to stand: doors are set into walls, and old saves can sit where a wall is now.
 func free_spot(p: Vector2, r := 24.0) -> Vector2:
-	if walkable(p, minf(r, 17.0)):
+	if walkable(p, minf(r, 17.0)) and not (id == "city" and City.shut(p)):
 		return p
-	for ring in range(1, 40):
+	for ring in range(1, 90):
 		for i in 24:
 			var q := p + Vector2.from_angle(PI / 2 + i * TAU / 24) * ring * 8
-			if walkable(q, r) and (id == "city" or not Maps.at(m, Vector2i((q / Maps.CELL).floor())) in [" ", "X"]):
+			if walkable(q, r) and (not City.shut(q) if id == "city" else not Maps.at(m, Vector2i((q / Maps.CELL).floor())) in [" ", "X"]):
 				return q
 	return p
 

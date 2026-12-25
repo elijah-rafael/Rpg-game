@@ -377,7 +377,7 @@ else
 
 # ---------------------------------------------------------------- side: the letter that needs an answer
 @case missingpage | A page is missing | LIBFOO | 4 | met_libfoo | Something in LIBC has been torn out, and half the city leans on it without knowing.
-+ Ask around who took it | asked_page | strcpy printf
++ Ask at the shelves who took it | page_known | strcpy printf
 + Bring it back | done_page | libfoo
 = It was four lines long. Nobody knew who'd written it. Everything had been standing on it. | 50 tokens
 @npc libc.a LIBFOO =libfoo
