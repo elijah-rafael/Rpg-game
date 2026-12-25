@@ -28,8 +28,8 @@ func _ready() -> void:
 			var q := Geometry2D.get_closest_point_to_segment(b.at, w[0][i], w[0][i + 1])
 			if q.distance_to(b.at) < 420:
 				var s: float = w[1][i] + w[0][i].distance_to(q)
-				lo = minf(lo, s - 420)
-				hi = maxf(hi, s + 420)
+				lo = minf(lo, s - 520)
+				hi = maxf(hi, s + 520)
 		a0[o] = [lo, hi]
 
 static func way(m: int, o: float) -> Array:
@@ -108,8 +108,8 @@ func _draw() -> void:
 						var s: float = w[1][i] + w[0][i].distance_to(q)
 						var r := sqrt(far * far - off * off)
 						# at the foot of a ramp the ramp takes over, or it would cover half a lorry
-						var a: float = w[1][i] + (69 if i > 0 and w[2][i - 1] > 1 else 0)
-						var z: float = w[1][i + 1] - (69 if i + 2 < w[2].size() and w[2][i + 2] > 1 else 0)
+						var a: float = w[1][i] + (174 if i > 0 and w[2][i - 1] > 1 else 0)
+						var z: float = w[1][i + 1] - (174 if i + 2 < w[2].size() and w[2][i + 2] > 1 else 0)
 						_lane(m, li, maxf(a, s - r), minf(z, s + r))
 	draw_set_transform(Vector2.ZERO)
 

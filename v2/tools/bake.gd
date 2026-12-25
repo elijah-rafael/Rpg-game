@@ -1077,6 +1077,17 @@ func _rails(l: PackedVector2Array) -> void:
 				p.reverse()
 			chunk((a + b) / 2).low.prism(p, 0, 16, Color(.30, .36, .46), 4000.0, 2.0)
 
+## Where a car has to be to belong to this stretch. At the foot of a ramp that goes a good way further, so that its
+## headlights are never cut off by the ramp.
+func _reach(b: Dictionary) -> PackedVector2Array:
+	var p: PackedVector2Array = Geometry2D.offset_polygon(b.hull, 70)[0]
+	if b.get("foot", 0.0) != 0.0:
+		for q in p.duplicate():
+			p.append(q + Vector2(0, b.foot * 105))
+		p = Geometry2D.convex_hull(p)
+		p.remove_at(p.size() - 1)
+	return p
+
 ## The shut-off ground round the middle motorway, where it comes down.
 func _strip() -> void:
 	var r := Build.rect(D.STRIP[0], D.STRIP[1], D.STRIP[2], D.STRIP[3])
@@ -1130,7 +1141,8 @@ func _ramp(way: PackedVector2Array, zs: PackedFloat32Array, i0: int, i1: int, mi
 		hull.reverse()
 	var H := maxf(zs[i0], zs[i1])
 	chunk(at).b.append(buildings.size())
-	buildings.append({"at": at, "hull": hull, "high": H + 9, "z": H, "c": D.GOLD, "name": "", "s": "", "w": 0.0, "h": 0.0, "v": g.v, "uv": g.uv, "col": g.col, "fp": hull, "far": false, "deck": mi + 1})
+	buildings.append({"at": at, "hull": hull, "high": H + 9, "z": H, "c": D.GOLD, "name": "", "s": "", "w": 0.0, "h": 0.0, "v": g.v, "uv": g.uv, "col": g.col, "fp": hull, "far": false, "deck": mi + 1,
+		"foot": 1.0 if zs[i1] < 1 else (-1.0 if zs[i0] < 1 else 0.0)})
 
 ## Where the motorway goes down under the ocean, at either end.
 func _tunnels() -> void:
@@ -1496,7 +1508,7 @@ func _save() -> void:
 	var out := {"rows": ra, "rown": rn, "solids": solids, "grid": solid_grid, "doors": doors, "bad": bad, "rail": rail, "stops": stops, "alleys": alleys.map(func(a): return mid(a)).filter(func(p): return City.BOUNDS.grow(-40).has_point(p) and not _solid_near(p, 17)),
 		"roads": ids.map(func(k): return [k, roads[k][0], roads[k][1], D.sector(roads[k][0][roads[k][0].size() / 2])]), "land": land, "trees": trees,
 		"names": names, "gates": gates, "motorways": D.motorways(), "sectors": D.sectors()}
-	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "deck": b.deck, "sign": b.sign, "fp": b.fp} if not b.deck else {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": "", "s": "", "w": 0.0, "h": 0.0, "deck": b.deck, "fp": b.hull, "reach": Geometry2D.offset_polygon(b.hull, 70)[0]})
+	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "deck": b.deck, "sign": b.sign, "fp": b.fp} if not b.deck else {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": "", "s": "", "w": 0.0, "h": 0.0, "deck": b.deck, "fp": b.hull, "reach": _reach(b)})
 	out.map = buildings.filter(func(b): return not b.far and not b.deck).map(func(b): return [b.fp, b.c, b.name != ""])
 	out.zones = D.ZONES.filter(func(z): return z[0] in ["park", "lake", "pool", "blank"]).map(func(z): return [z[0], poly_of(z[1])])
 	var keys := []
