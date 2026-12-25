@@ -23,7 +23,6 @@ var peds: Array = []
 var stops := {}
 var rail := PackedVector2Array()
 var rng := RandomNumberGenerator.new()
-var out_rng := RandomNumberGenerator.new()
 var trees: Array = []
 var pits: Array = []
 var bad: Array = []
@@ -517,8 +516,15 @@ func _road(p: PackedVector2Array, w: float, ri: int) -> void:
 		offs = []
 		for k in 4:
 			offs.append_array([(k + 1.3) * w * .065, -(k + 1.3) * w * .065])
+	# light runs in the streets of the city only, and stops at the kerb where a street ends at the motorway
+	if outer:
+		return
+	var kerb := Build.rect(170, 170, (5430 if ids[ri] in D.TEES else 20000) - 170, 13030 - 170)
 	for o in offs:
-		for l in P.along(ri, Traffic.offset(p, o)):
+		for l0 in P.along(ri, Traffic.offset(p, o)):
+			var l := _within(l0, kerb)
+			if l.size() < 2:
+				continue
 			var c := D.CYAN if wide else tint(l[l.size() / 2])
 			line(l, Color(.012, .018, .032), 5)
 			line(l, Color(c, .16), 1.5)
@@ -526,13 +532,19 @@ func _road(p: PackedVector2Array, w: float, ri: int) -> void:
 				dot(e, 3.5, Color(.012, .018, .032), 8)
 				dot(e, 2, Color(c, .30), 8)
 			var L := Crowd._len(l)
-			if outer:
-				# not in every street, and in no hurry; from a stream of its own, so that the city stays as it is
-				if L > 150 and out_rng.randf() < .85:
-					chunk(Crowd.at(l, minf(L / 2, 400))[0]).lanes.append([l, L, c, 1.0 if o > 0 else -1.0, out_rng.randf_range(130, 230), out_rng.randf() * 900, 430.0])
-			elif L > 150:
+			if L > 150:
 				# pulses only need the middle of the line to know where they belong
 				chunk(Crowd.at(l, L / 2)[0]).lanes.append([l, L, c, 1.0 if o > 0 else -1.0, rng.randf_range(150, 260), rng.randf() * 900, 620.0 if wide else 900.0])
+
+## The part of a line inside a box, still running the same way.
+func _within(l: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q in Geometry2D.intersect_polyline_with_polygon(l, b):
+		if Crowd._len(q) > Crowd._len(out):
+			out = q
+	if out.size() > 1 and l[0].distance_to(out[0]) > l[0].distance_to(out[-1]):
+		out.reverse()
+	return out
 
 var names: Array = []            # the same again, for src/labels.gd
 

@@ -4,6 +4,12 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.6 (code 8), 2026-12-25
+From Mislav: the light dots belong to the city's streets only.
+
+- The dots, and the tracks they run in, stop at the kerb where a street ends at the motorway. None cross it, and there are
+  none in the scenery outside (`_road` in `tools/bake.gd`). This replaces what 1.0.4 did.
+
 ## 1.0.5 (code 7), built again, 2026-12-25
 - Same game as the build below, with its new number and name. Package id (`com.danglingpointer.game2`) and key are the same
   on purpose: it installs over 2.0.5 and keeps the save. The code goes up by one for every build, whatever the version says.

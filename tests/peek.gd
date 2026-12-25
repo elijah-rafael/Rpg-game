@@ -113,6 +113,15 @@ func _ready() -> void:
 		elif q.begins_with("hole:"):
 			main._swap("city", City.d.bad[int(q.substr(5))][0] + Vector2(120, 0))
 			await _wait(4)
+		elif q == "lanes":
+			# no light runs past the last kerb
+			var out := 0
+			var n := 0
+			for l in main.world.view.lanes:
+				n += 1
+				for p in l[0]:
+					if not Rect2(165, 165, 16000, 12870).has_point(p): out += 1
+			print("LANES %d here, %d points outside the city" % [n, out])
 		elif q == "train":
 			main.screens.open("train", {"here": "4"})
 			await _wait(4)
