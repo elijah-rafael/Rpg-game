@@ -39,6 +39,11 @@ func _ready() -> void:
 		land.append(Build.rect(q[0], q[1], q[2], q[3]))
 	land.append(D.isle())
 	P.all = ids.map(func(k): return [roads[k][0], roads[k][1]]) + D.outer_roads()
+	for z in D.ZONES:
+		if z[0] == "plaza":
+			P.open.append(Geometry2D.offset_polygon(poly_of(z[1]), 6)[0])
+	for q in band(_front(D.SEAFRONT3, 95), 92):
+		P.open.append(q)
 	_rail()
 	_ground()
 	_water_edges()
@@ -360,28 +365,60 @@ func seg(a: Vector2, b: Vector2, c: Color, w: float) -> void:
 	var l := a.distance_to(b)
 	if l < .01:
 		return
-	if l > 700:
-		seg(a, (a + b) / 2, c, w)
-		seg((a + b) / 2, b, c, w)
-		return
 	var n := (b - a).orthogonal() / l * w / 2
-	var ch := chunk((a + b) / 2)
-	for q in [a - n, b - n, b + n, a - n, b + n, a + n]:
-		ch.v.append(q)
-		ch.c.append(c)
+	_quad(a - n, b - n, b + n, a + n, c)
 
+## Four corners. What reaches over into the next chunk is cut there: each chunk is painted by itself, so whatever one
+## leaves lying on its neighbour ends up under the neighbour's ground.
+func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, col: Color) -> void:
+	var k := (a / CH).floor()
+	if (b / CH).floor() == k and (c / CH).floor() == k and (d / CH).floor() == k:
+		var ch := chunk(a)
+		for q in [a, b, c, a, c, d]:
+			ch.v.append(q)
+			ch.c.append(col)
+		return
+	var p := PackedVector2Array([a, b, c, d])
+	if Geometry2D.is_polygon_clockwise(p):
+		p.reverse()
+	fill(p, col)
+
+## A line with proper corners: where it bends, both halves end on the same slant, with no notch and no overlap.
 func line(p: PackedVector2Array, c: Color, w: float, closed := false) -> void:
-	for i in p.size() - (0 if closed else 1):
-		seg(p[i], p[(i + 1) % p.size()], c, w)
+	var l := PackedVector2Array()
+	for v in p:
+		if l.is_empty() or l[-1].distance_to(v) > .01:
+			l.append(v)
+	if closed and l.size() > 1 and l[0].distance_to(l[-1]) < .01:
+		l.remove_at(l.size() - 1)
+	var n := l.size()
+	if n < 2:
+		return
+	if n == 2:
+		closed = false
+	var cuts := []                # at every point: the slant, as seen from the piece before and from the piece after
+	for i in n:
+		var u := (l[i] - l[(i + n - 1) % n]).normalized()
+		var v := (l[(i + 1) % n] - l[i]).normalized()
+		if not closed and i == 0: u = v
+		if not closed and i == n - 1: v = u
+		var m := (u + v).normalized().orthogonal()
+		var k := m.dot(u.orthogonal())
+		cuts.append([m * w / 2 / k, m * w / 2 / k] if k > .35 else [u.orthogonal() * w / 2, v.orthogonal() * w / 2])
+	for i in n if closed else n - 1:
+		var j := (i + 1) % n
+		var o0: Vector2 = cuts[i][1]
+		var o1: Vector2 = cuts[j][0]
+		_quad(l[i] - o0, l[j] - o1, l[j] + o1, l[i] + o0, c)
 
 func ring(at: Vector2, r: float, c: Color, w: float, n := 48) -> void:
 	line(Art.poly(n, r, 0, at), c, w, true)
 
 func dot(at: Vector2, r: float, c: Color, n := 14) -> void:
-	tri(chunk(at), Art.poly(n, r, 0, at), c)
+	fill(Art.poly(n, r, 0, at), c)
 
 func oval(at: Vector2, r: Vector2, c: Color, rot := 0.0) -> void:
-	tri(chunk(at), Transform2D(rot, r, 0, at) * Art.poly(18, 1), c)
+	fill(Transform2D(rot, r, 0, at) * Art.poly(18, 1), c)
 
 func rect(r: Rect2, c: Color, a := 0.0, at := Vector2.ZERO) -> void:
 	fill(Transform2D(a, at) * Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), c)
@@ -440,39 +477,138 @@ func _coast() -> Array:
 				out.append([s[0], s[-1], l])
 	return out
 
+## The whole outline of everything you can stand on, piers and the ground past the edge included: closed rings.
+func _shores() -> Array:
+	var rings := [Build.rect(-OUT, -OUT, 16000 + OUT, OUT + 101), Build.rect(-OUT, 13099, 16000 + OUT, OUT), Build.rect(-OUT, 99, OUT + 102, 13002)] + land
+	var again := true
+	while again:
+		again = false
+		for i in rings.size():
+			for j in range(i + 1, rings.size()):
+				var m := Geometry2D.merge_polygons(rings[i], rings[j]).filter(func(q): return not Geometry2D.is_polygon_clockwise(q))
+				if m.size() == 1:
+					rings[i] = m[0]
+					rings.remove_at(j)
+					again = true
+					break
+			if again:
+				break
+	return rings.map(func(r):
+		var out := PackedVector2Array()
+		for v in r:
+			if out.is_empty() or out[-1].distance_to(v) > 3:
+				out.append(v)
+		return out)
+
+## The colour of the shore at a point: that of the land behind it, running over into the next one where two meet.
+func _shore_tint(p: Vector2, n: Vector2) -> Color:
+	for l in land:
+		if l.size() == 4 and Geometry2D.is_point_in_polygon(p - n * 4, l):
+			# a pier has the colour of the place it belongs to
+			for v in l:
+				for o in [land[0], land[-1]]:
+					if Geometry2D.is_point_in_polygon(v, o):
+						return tint(v)
+	var c := Color(0, 0, 0, 0)
+	for k in [-240, -160, -80, 0, 80, 160, 240]:
+		c += tint(p - n * 160 + n.orthogonal() * k) / 7.0
+	return Color(c, 1)
+
 func _water_edges() -> void:
-	for s in _coast():
-		var a: Vector2 = s[0]
-		var b: Vector2 = s[1]
-		var L := a.distance_to(b)
-		if L < 2:
-			continue
-		var d := (b - a) / L
-		var n := d.orthogonal()
-		if Geometry2D.is_point_in_polygon((a + b) / 2 + n * 3, s[2]):
-			n = -n
-		var c := tint((a + b) / 2)
-		var steps := int(L / 300) + 1
-		for i in steps:
-			var p := a + d * L * i / steps
-			var q := a + d * L * (i + 1) / steps
-			var ch := chunk((p + q) / 2)
-			# the quay wall, then light on the water that fades out
-			for k in [[0.0, 14.0, Color(.075, .095, .14, 1), Color(.03, .04, .065, 1)], [14.0, 120.0, Color(c.r * .3, c.g * .3, c.b * .3, .55), Color(c, 0)]]:
-				var qd := [[p + n * k[0], k[2]], [q + n * k[0], k[2]], [q + n * k[1], k[3]], [p + n * k[0], k[2]], [q + n * k[1], k[3]], [p + n * k[1], k[3]]]
-				for v in qd:
-					ch.v.append(v[0])
-					ch.c.append(v[1])
-		if D.sector((a + b) / 2) == "9":
-			seg(a, b, Color(c, .22), 2)
-			continue
-		seg(a, b, Color(c.lerp(Color.WHITE, .2), .75), 3)
-		seg(a - n * 12, b - n * 12, Color(c, .18), 8)
-		var x := 40.0
-		while x < L - 20:
-			dot(a + d * x - n * 14, 5, Color(.12, .14, .2))
-			dot(a + d * x - n * 14, 2.5, Color(1, .9, .7, .8))
-			x += 170
+	for r in _shores():
+		var N: int = r.size()
+		var out_ := []               # which way the water is, from each side
+		for i in N:
+			var n: Vector2 = (r[(i + 1) % N] - r[i]).normalized().orthogonal()
+			out_.append(-n if Geometry2D.is_point_in_polygon((r[i] + r[(i + 1) % N]) / 2 + n * 2, r) else n)
+		for i in N:
+			var a: Vector2 = r[i]
+			var b: Vector2 = r[(i + 1) % N]
+			var n: Vector2 = out_[i]
+			if minf(a.x, b.x) < -OUT + 1 or absf(a.y - b.y) < 1 and (a.y < -OUT + 1 or a.y > 13098 + OUT):
+				continue
+			var L := a.distance_to(b)
+			var d := (b - a) / L
+			var steps := int(L / 150) + 1
+			var c0 := _shore_tint(a + d * minf(20, L / 3), n)
+			for s in steps:
+				var u := float(s) / steps
+				var v := float(s + 1) / steps
+				var c1 := _shore_tint(a + d * minf(L * v, L - minf(20, L / 3)), n)
+				# the quay wall, then light on the water that fades out
+				for k in [[0.0, 14.0, 0], [14.0, 120.0, 1]]:
+					var a0 := _reach(r, out_, i, k[0])
+					var a1 := _reach(r, out_, i, k[1])
+					var p := [a0[0].lerp(a0[1], u), a0[0].lerp(a0[1], v), a1[0].lerp(a1[1], v), a1[0].lerp(a1[1], u)]
+					var c := [_wet(c0, k[2], 0), _wet(c1, k[2], 0), _wet(c1, k[2], 1), _wet(c0, k[2], 1)]
+					_shade([p[0], p[1], p[2]], [c[0], c[1], c[2]])
+					_shade([p[0], p[2], p[3]], [c[0], c[2], c[3]])
+				# the edge itself; the shore of /tmp has only its rocks
+				if D.sector(a.lerp(b, (u + v) / 2)) == "9":
+					seg(a.lerp(b, u), a.lerp(b, v), Color(c0, .22), 2)
+				else:
+					seg(a.lerp(b, u), a.lerp(b, v), Color(c0.lerp(Color.WHITE, .2), .75), 3)
+					var e := _reach(r, out_, i, -12.0)
+					seg(e[0].lerp(e[1], u), e[0].lerp(e[1], v), Color(c0, .18), 8)
+				c0 = c1
+			var x := 40.0
+			while x < L - 20 and D.sector((a + b) / 2) != "9":
+				dot(a + d * x - n * 14, 5, Color(.12, .14, .2))
+				dot(a + d * x - n * 14, 2.5, Color(1, .9, .7, .8))
+				x += 170
+			var m: Vector2 = out_[(i + 1) % N]
+			if m.dot(d) < .0001:
+				continue
+			# round the outside of a corner the light goes in an arc
+			var bend := n.angle_to(m)
+			var many := maxi(1, int(absf(bend) / .16))
+			for j in many:
+				var n0 := n.rotated(bend * j / many)
+				var n1 := n.rotated(bend * (j + 1) / many)
+				_shade([b, b + n0 * 14, b + n1 * 14], [_wet(c0, 0, 0), _wet(c0, 0, 1), _wet(c0, 0, 1)])
+				_shade([b + n0 * 14, b + n0 * 120, b + n1 * 120], [_wet(c0, 1, 0), _wet(c0, 1, 1), _wet(c0, 1, 1)])
+				_shade([b + n0 * 14, b + n1 * 120, b + n1 * 14], [_wet(c0, 1, 0), _wet(c0, 1, 1), _wet(c0, 1, 0)])
+
+func _wet(c: Color, light: int, far: int) -> Color:
+	if light == 0:
+		return [Color(.075, .095, .14, 1), Color(.03, .04, .065, 1)][far]
+	return [Color(c.r * .36, c.g * .36, c.b * .36, .62), Color(c.r * .7, c.g * .7, c.b * .7, 0)][far]
+
+## Both ends of side `i`, moved `k` out over the water. In an inner corner it meets the next side halfway.
+func _reach(r: PackedVector2Array, out_: Array, i: int, k: float) -> Array:
+	var N := r.size()
+	var got := []
+	for e in 2:
+		var at: Vector2 = r[(i + e) % N]
+		var n: Vector2 = out_[i]
+		var m: Vector2 = out_[(i + (1 if e else N - 1)) % N]
+		var to: Vector2 = r[(i + 1 - e) % N] - at
+		var h := (n + m).normalized()
+		if n.dot(m) > .9999 or k > 0 and m.dot(to) <= 0:
+			got.append(at + n * k)
+		else:
+			# not further than half of the shorter side
+			var other: Vector2 = r[(i + (2 if e else N - 1)) % N] - at
+			var side := absf(k) * tan(absf(n.angle_to(m)) / 2)
+			got.append(at + h * k / maxf(h.dot(n), .3) * minf(1, minf(to.length(), other.length()) * .5 / side))
+	return got
+
+## A triangle that runs from one colour into another, cut along the chunks.
+func _shade(p: Array, c: Array) -> void:
+	var t := PackedVector2Array(p)
+	var full: float = (t[1] - t[0]).cross(t[2] - t[0])
+	if absf(full) < .01:
+		return
+	var b := box(t)
+	for x in range(int(floor(b.position.x / CH.x)), int(floor(b.end.x / CH.x)) + 1):
+		for y in range(int(floor(b.position.y / CH.y)), int(floor(b.end.y / CH.y)) + 1):
+			for q in Geometry2D.intersect_polygons(t, Build.rect(x * CH.x, y * CH.y, CH.x, CH.y)):
+				var ch := chunk((Vector2(x, y) + Vector2(.5, .5)) * CH)
+				for i in Geometry2D.triangulate_polygon(q):
+					var u: float = (q[i] - p[0]).cross(p[2] - p[0]) / full
+					var v: float = (p[1] - p[0]).cross(q[i] - p[0]) / full
+					ch.v.append(q[i])
+					ch.c.append(c[0] * (1 - u - v) + c[1] * u + c[2] * v)
 
 func _streets() -> void:
 	var asphalt := Color(.044, .056, .088)
@@ -482,8 +618,12 @@ func _streets() -> void:
 		fill(q, asphalt)
 	for o in [[-2.0, .22, 2.0], [11.0, .07, 1.0]]:
 		for l in P.outline(o[0]):
-			for i in l[0].size() - 1:
-				seg(l[0][i], l[0][i + 1], Color(tint(l[0][i]), o[1]), o[2])
+			# one stretch for each colour
+			var from := 0
+			for i in range(1, l[0].size()):
+				if i == l[0].size() - 1 or tint(l[0][i]) != tint(l[0][from]):
+					line(l[0].slice(from, i + 1), Color(tint(l[0][from]), o[1]), o[2])
+					from = i
 	for i in P.all.size():
 		_road(P.all[i][0], P.all[i][1], i)
 	for k in ids:
@@ -502,7 +642,7 @@ func _road(p: PackedVector2Array, w: float, ri: int) -> void:
 		if w < 60:
 			continue
 		for e in [[l[0], l[1]], [l[-1], l[-2]]]:
-			if P.open_end(p, e[0]):
+			if P.open_end(p, e[0]) or P.open.any(func(q): return Geometry2D.is_point_in_polygon(e[0] + (e[0] - e[1]).normalized() * 3, q)):
 				continue
 			var d: Vector2 = (e[0] - e[1]).normalized()
 			var bars := int((w - 14) / 11)
@@ -548,6 +688,32 @@ func _within(l: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array
 
 var names: Array = []            # the same again, for src/labels.gd
 
+## The nearest spot along this stretch where a name `half` long each way lies clear of junctions, squares and the motorway.
+func _clear(a: Vector2, d: Vector2, x: float, L: float, half: float) -> Vector2:
+	for o in [0, 60, -60, 120, -120, 180, -180, 240, -240]:
+		if x + o < half or x + o > L - half:
+			continue
+		var ok := true
+		for k in [-1.0, -.5, 0.0, .5, 1.0]:
+			var q: Vector2 = a + d * (x + o + k * half)
+			if q.x < 170 or q.y < 170 or q.y > 13030 or absf(q.x - 5530) < 34 and absf(d.x) > .9 and a.y > 4900 and a.y < 8400:
+				ok = false
+			if P.open.any(func(z): return Geometry2D.is_point_in_polygon(q, z)):
+				ok = false
+			for r in P.parts:
+				if not (r[0] is PackedVector2Array and _holds(r[0], a, d)) and (q.distance_to(r[0]) if r[0] is Vector2 else P._dist(q, r[0])) < r[1] + 14:
+					ok = false
+		if ok:
+			return a + d * (x + o)
+	return Vector2.INF
+
+## Does this street hold the stretch that starts at `a` and runs along `d`?
+func _holds(p: PackedVector2Array, a: Vector2, d: Vector2) -> bool:
+	for i in p.size() - 1:
+		if p[i].distance_to(a) < 1 and (p[i + 1] - p[i]).normalized().dot(d) > .999:
+			return true
+	return false
+
 func _names(rd: Array) -> void:
 	if rd[2] == "":
 		return
@@ -562,7 +728,10 @@ func _names(rd: Array) -> void:
 			var a := d.angle()
 			if a > PI / 2 + .01: a -= PI
 			if a < -PI / 2 + .01: a += PI
-			var q: Vector2 = p[i] + d * x
+			var q := _clear(p[i], d, x, L, rd[2].length() * clampf(rd[1] * .26, 20, 30) * .3 + 12)
+			if q == Vector2.INF:
+				x += 900 if rd[1] > 125 else 640
+				continue
 			var at: Vector2 = q + Vector2.from_angle(a).orthogonal() * -rd[1] * .32
 			var size := int(clampf(rd[1] * .26, 20, 30))
 			text(at, rd[2], size, Color(tint(q), .42), a)
@@ -748,7 +917,7 @@ func _ward(b: Rect2) -> void:
 	for q in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
 		var to: Vector2 = q + (r.get_center() - q).normalized() * 190
 		var o: Vector2 = (to - q).orthogonal().normalized() * 62
-		tri(chunk(q), PackedVector2Array([q, to - o, to + o]), Color(1, .9, .75, .05))
+		fill(PackedVector2Array([q, to - o, to + o]), Color(1, .9, .75, .05))
 		halo(q, 60, Color(1, .8, .6, .30))
 		dot(q, 7, Color(1, .92, .8), 12)
 	# houses, and the well they all drink from
@@ -862,7 +1031,7 @@ func _table(q: Vector2, c: Color) -> void:
 	dot(q + Vector2(4, 6), 27, Color(0, 0, 0, .35), 16)
 	for i in 8:
 		var a := TAU * i / 8
-		tri(chunk(q), PackedVector2Array([q, q + Vector2.from_angle(a) * 27, q + Vector2.from_angle(a + TAU / 8) * 27]), Color(c.r, c.g, c.b, 1) * (.42 if i % 2 else .16) + Color(0, 0, 0, .55))
+		fill(PackedVector2Array([q, q + Vector2.from_angle(a) * 27, q + Vector2.from_angle(a + TAU / 8) * 27]), Color(c.r, c.g, c.b, 1) * (.42 if i % 2 else .16) + Color(0, 0, 0, .55))
 	ring(q, 27, Color(c, .85), 1.8, 8)
 	dot(q, 3, Color.WHITE, 8)
 
@@ -1008,12 +1177,12 @@ func _rock(q: Vector2, r: float, wet := false, back := Vector2.ZERO) -> void:
 		_prop(p, func(o): _draw_rock(q + o, r, Transform2D(0, o) * p, wet), back)
 
 func _draw_rock(q: Vector2, r: float, p: PackedVector2Array, wet: bool) -> void:
-	tri(chunk(q), Transform2D(0, Vector2(4, 6)) * p, Color(0, 0, 0, .45))
-	tri(chunk(q), p, Color(.075, .07, .085) if not wet else Color(.045, .05, .065))
+	fill(Transform2D(0, Vector2(4, 6)) * p, Color(0, 0, 0, .45))
+	fill(p, Color(.075, .07, .085) if not wet else Color(.045, .05, .065))
 	var top := PackedVector2Array()
 	for v in p:
 		top.append(q + (v - q) * .55 + Vector2(-r, -r) * .10)
-	tri(chunk(q), top, Color(.115, .105, .125) if not wet else Color(.07, .075, .095))
+	fill(top, Color(.115, .105, .125) if not wet else Color(.07, .075, .095))
 	line(p, Color(D.ROSE.lerp(Color(.6, .6, .7), .6), .5 if not wet else .28), 1.6, true)
 	seg(p[0], top[1], Color(1, 1, 1, .08), 1.2)
 	if wet:
@@ -1100,7 +1269,7 @@ func _sector9_sea() -> void:
 			var r := rng.randf_range(16, 44)
 			for i in 6:
 				p.append(q + Vector2.from_angle(TAU * i / 6 + rng.randf_range(-.3, .3)) * r * Vector2(1.2, .8))
-			tri(chunk(q), p, [Color(.062, .052, .058), Color(.048, .046, .058), Color(.075, .066, .072)][rng.randi() % 3])
+			fill(p, [Color(.062, .052, .058), Color(.048, .046, .058), Color(.075, .066, .072)][rng.randi() % 3])
 			if rng.randf() < .3:
 				line(p, Color(1, 1, 1, .06), 1.2, true)
 			if rng.randf() < .14:
@@ -2195,7 +2364,7 @@ func _furniture() -> void:
 func _clutter(q: Vector2, a: float, c: Color) -> void:
 	var box_ := func(r: Rect2, f: Color, e: float) -> void:
 		var p := Transform2D(a, q) * Build.rect(r.position.x, r.position.y, r.size.x, r.size.y)
-		tri(chunk(q), p, f)
+		fill(p, f)
 		if e > 0: line(p, Color(c, e), 1.2, true)
 	var to := func(x: float, y: float) -> Vector2: return q + Vector2(x, y).rotated(a)
 	match rng.randi() % 8:

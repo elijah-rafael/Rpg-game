@@ -30,7 +30,7 @@ static func P(a: Array) -> PackedVector2Array:
 static func land() -> PackedVector2Array:
 	return P([100, 100, 16000, 100, 16000, 1500, 15850, 2600, 16050, 3700, 15800, 4800, 15400, 5450, 14600, 5820, 13200, 5700, 12000, 5920, 11200, 5760, 10700, 5400, 10500, 4960,
 		9700, 4800, 8800, 4950, 7900, 4780, 7000, 4900, 6200, 4800, 5900, 4840, 5700, 4980, 5700, 8280, 5900, 8420, 10500, 8420, 10760, 8220,
-		11000, 7700, 11900, 7380, 13000, 7480, 14200, 7300, 15300, 7520, 15900, 8000, 16050, 9300, 15900, 10700, 16050, 12000, 15950, 13100, 100, 13100])
+		11000, 7700, 11900, 7380, 13000, 7480, 14200, 7300, 15300, 7520, 15900, 8000, 16050, 9300, 15900, 10700, 16050, 12000, 16000, 13100, 100, 13100])
 
 const ISLE := Vector2(8200, 6500)
 
@@ -104,10 +104,10 @@ static func roads() -> Dictionary:
 		"assembly": [P([40, 9700, 6500, 9700, 7000, 9900, 10800, 9900]), 140.0, "assembly road"],
 		"pipeline": [P([40, 11100, 5400, 11100, 8200, 11200, 10800, 11200]), 150.0, "THE PIPELINE"],
 		"artifact": [P([40, 12400, 9000, 12400, 10800, 12500]), 110.0, "artifact street"],
-		"stage1": [P([800, 8800, 800, 12400]), 90.0, "stage one"],
+		"stage1": [P([900, 8800, 900, 12400]), 90.0, "stage one"],
 		"stage2": [P([2700, 8800, 2700, 11100, 2400, 11600, 2400, 12400]), 120.0, "stage two"],
 		"stage3": [P([4500, 8800, 4500, 13160]), 100.0, "stage three"],
-		"lintl": [P([800, 10400, 2700, 10400]), 70.0, "lint lane"],
+		"lintl": [P([900, 10400, 2700, 10400]), 70.0, "lint lane"],
 		"cast": [P([3600, 9700, 3600, 12400]), 80.0, "cast street"],
 		# 8 THE DOCKS
 		"p22": [P([6400, 8800, 6400, 13160]), 90.0, "port 22 st"],
@@ -125,7 +125,7 @@ static func roads() -> Dictionary:
 		"last": [P([15500, 8700, 15650, 10300, 15650, 11500, 15650, 12550]), 66.0, "last street"],
 		"heapl": [P([13500, 10100, 13700, 8265]), 56.0, ""],
 		# the island
-		"moat": [P([8200, 7150, 8200, 6990]), 90.0, ""],
+		"moat": [P([8200, 7330, 8200, 6990]), 64.0, ""],
 	}
 
 ## Streets that meet the motorway from the side get a board with arrows across from them, also these on Modulo Avenue.
@@ -178,7 +178,7 @@ static func sectors() -> Dictionary:
 ## The way along the sea in sector 3, where everybody who is anybody goes for a walk, and the shore of sector 9, where
 ## nobody ever cleaned up. Both follow the coast.
 const SEAFRONT3 := [16000, 190, 16000, 1500, 15850, 2600, 16050, 3700, 15800, 4800, 15400, 5450, 14600, 5820, 13200, 5700, 12000, 5920, 11200, 5760, 10700, 5400, 10500, 4960]
-const SEAFRONT9 := [10760, 8220, 11000, 7700, 11900, 7380, 13000, 7480, 14200, 7300, 15300, 7520, 15900, 8000, 16050, 9300, 15900, 10700, 16050, 12000, 15960, 13000]
+const SEAFRONT9 := [10760, 8220, 11000, 7700, 11900, 7380, 13000, 7480, 14200, 7300, 15300, 7520, 15900, 8000, 16050, 9300, 15900, 10700, 16050, 12000, 16004, 13000]
 
 ## How many people are about, 0 to 1. First by sector, then what changes it: [x, y, how far, how much]
 const LIFE := {"4": .5, "1": .55, "2": .32, "3": .12, "7": .2, "8": .28, "9": .38, "5": .1, "6": .2}
@@ -204,7 +204,7 @@ const ZONES := [
 	# root hills
 	["park", [12400, 1500, 760, 620]], ["pool", [14700, 3000, 380, 240]], ["park", [12200, 5180, 2200, 420]], ["plaza", [14750, 1750, 420, 420]],
 	# build works
-	["yard", [980, 9860, 800, 440]], ["site", [2880, 9860, 560, 560], "NEW LINE 7, ON TIME*"], ["yard", [3760, 11300, 600, 420]], ["yard", [980, 11300, 560, 380]],
+	["yard", [1080, 9860, 700, 440]], ["site", [2880, 9860, 560, 560], "NEW LINE 7, ON TIME*"], ["yard", [3760, 11300, 600, 420]], ["yard", [1080, 11300, 460, 380]],
 	# docks
 	["stacks", [8380, 10040, 1180, 1020]], ["stacks", [6560, 11400, 700, 420]], ["site", [5560, 9880, 660, 380], "BERTH 14: SOON"],
 	# /tmp: some of these had houses on them last week
@@ -271,7 +271,7 @@ const BUILDINGS := [
 	["books", "DOG-EARED POINTERS", 900, 6050, "w", 280, 240, 105, WARM, ""], ["arms", "THE PLUMBER'S ARMS", 1815, 8800, "n", 350, 260, 100, GOLD, ""], ["chess", "THE HALTING STATE", 510, 8800, "n", 350, 260, 110, ICE, "cut"],
 	["screws", "NUTS & VOLTS", 2405, 10400, "n", 350, 260, 95, ORANGE, ""], ["sandbox", "THE SANDBOX", 2700, 10720, "e", 350, 260, 105, GOLD, ""], ["fanclub", "THE FAN CLUB", 3600, 10630, "w", 350, 260, 105, SKY, "round"],
 	["scrap", "DEPRECATED PARTS", 3600, 11935, "e", 350, 260, 75, WARM, ""], ["docs7", "THE WRITE-ONLY PRESS", 4215, 12400, "n", 300, 230, 105, ICE, ""], ["timemotion", "TIME & MOTION", 4785, 8800, "s", 350, 260, 100, GOLD, ""],
-	["teahut", "TEA BREAK", 800, 10090, "e", 120, 90, 85, ORANGE, ""], ["boots", "BOOTS & LOADERS", 800, 11890, "e", 350, 260, 70, VIOLET, ""], ["nightly", "NIGHTLY BUILDS", 4930, 11100, "s", 350, 260, 110, BLUE, "J"],
+	["teahut", "TEA BREAK", 900, 10090, "e", 120, 90, 85, ORANGE, ""], ["boots", "BOOTS & LOADERS", 900, 11890, "e", 350, 260, 70, VIOLET, ""], ["nightly", "NIGHTLY BUILDS", 4930, 11100, "s", 350, 260, 110, BLUE, "J"],
 	["nets", "THE DRAGNET", 10090, 9900, "s", 320, 250, 80, TEAL, ""], ["fishmkt", "THE PHISH MARKET", 10390, 11200, "s", 320, 250, 95, ROSE, ""], ["pilots", "THE PILOTS' ROOM", 5400, 10435, "e", 320, 250, 100, BLUE, ""],
 	["baud", "THE BAUD HOUSE", 6059, 11123, "n", 320, 250, 95, MAG, ""], ["knots", "DEADLOCK KNOTS", 6645, 12400, "n", 320, 250, 100, WARM, ""], ["crates", "THE WRONG CONTAINER", 7768, 11184, "s", 320, 250, 80, ORANGE, ""],
 	["weigh", "WEIGH BRIDGE", 8200, 10090, "e", 110, 90, 95, ICE, ""], ["bait", "BAIT & SWITCH", 9015, 8800, "n", 200, 150, 80, GREEN, ""],

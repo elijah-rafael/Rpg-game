@@ -6,6 +6,7 @@ const KERB := 13.0
 const GAP := 36.0                # paint stops this far short of a junction, which leaves room for the zebra
 
 static var all: Array = []        # [points, width] of every street, set by the baker
+static var open: Array = []       # squares and the way along the sea, set by the baker: nothing is painted across them
 static var parts: Array = []     # [points, half width, road] and for rounded ends [centre, radius, road]
 static var boxes: Array = []     # the ground each part covers
 static var kept := {}            # answers worked out before; the streets never change
@@ -105,6 +106,8 @@ static func along(ri: int, line: PackedVector2Array) -> Array:
 	var left := [line]
 	for q in _near(ri):
 		left = _cut(left, _shape(q, GAP))
+	for q in open:
+		left = _cut(left, q)
 	return left.filter(func(l): return Crowd._len(l) > 24)
 
 ## Is a point on road `ri` inside a junction?

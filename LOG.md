@@ -4,6 +4,20 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.7 (code 9), 2026-12-25
+From Mislav: pictures in the collections list; every road checked; no gap in the light where the shore bends.
+
+- The case log shows each collection with the thing itself, drawn by the same code that draws it in the street (`Art.thing`).
+- Roads, looked at from above without the houses (`tests/peek.tscn -- OUT bare x,y,.3`). Found and repaired:
+  painted lines broke off at the borders between the pieces the city is loaded in (each piece painted over what its
+  neighbour had left on it; everything is cut at those borders now, `_quad` and `fill` in `tools/bake.gd`); lines and
+  light dots ran on into squares and under the seaside promenade (`Pave.open`); stage one met Southbridge 100 units beside
+  fork street (moved, they are one crossing now); street names lay across junctions (`_clear`); lines had notches where they
+  bend (`line` cuts both halves on the same slant); the island's road did not reach its pier.
+- The shore is one outline now, piers included (`_shores`). The light on the water goes round outer corners in an arc and
+  meets halfway in inner ones, and its colour runs over from one sector into the next. The coast no longer stops at the
+  motorway but goes on past it.
+
 ## 1.0.6 (code 8), 2026-12-25
 From Mislav: the light dots belong to the city's streets only.
 

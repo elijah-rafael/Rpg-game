@@ -1,5 +1,6 @@
 extends Node
-## Pictures of places:  peek.tscn -- /tmp/out  x,y,zoom  room:bar  map  train ...
+## Pictures of places:  peek.tscn -- /tmp/out  x,y,zoom  room:bar  map  train  tab:case,col ...
+## bare: from here on only the ground, without buildings and people
 var out := ""
 
 func _ready() -> void:
@@ -26,12 +27,17 @@ func _ready() -> void:
 		elif q.begins_with("have:"):
 			# have:cats=3 before whatever comes next; no picture
 			G.vars[q.substr(5).get_slice("=", 0)] = int(q.get_slice("=", 1))
+			G.case_order.append(q.substr(5).get_slice("=", 0))
 			continue
 		elif q.begins_with("tab:"):
 			# tab:set  tab:party  tab:case,cats
 			if main.menu == null: main.open_menu()
 			main.menu.tab = q.substr(4).get_slice(",", 0)
-			if "," in q: main.menu.case = q.get_slice(",", 1)
+			main.menu.case = ""
+			if q.ends_with(",col") or q.ends_with(",side"):
+				main.menu.shelf = q.get_slice(",", 1)
+			elif "," in q:
+				main.menu.case = q.get_slice(",", 1)
 			await _wait(6)
 		elif q.begins_with("puz:"):
 			main.set_meta("look", true)
@@ -122,6 +128,9 @@ func _ready() -> void:
 				for p in l[0]:
 					if not Rect2(165, 165, 16000, 12870).has_point(p): out += 1
 			print("LANES %d here, %d points outside the city" % [n, out])
+		elif q == "bare":
+			bare = true
+			continue
 		elif q == "train":
 			main.screens.open("train", {"here": "4"})
 			await _wait(4)
@@ -148,6 +157,12 @@ func _ready() -> void:
 				main.world.view.update(0, true)
 				main.world.bmat.set_shader_parameter("cam", p)
 				main.world.view.follow(p)
+				if bare:
+					# only the ground: every road without the houses beside it
+					for m in main.world.view.find_children("*", "", true, false):
+						if m is CanvasItem and m.z_index >= 9: m.hide()
+					for e in main.world.find_children("*", "Node2D", true, false):
+						if e is Ent: e.hide()
 			await _wait(8)
 		get_viewport().get_texture().get_image().save_png("%s_%d.png" % [out, i])
 		if _shown:
@@ -158,6 +173,7 @@ func _ready() -> void:
 		i += 1
 	get_tree().quit()
 
+var bare := false
 var _shown = null
 func _later(n) -> void:
 	_shown = n

@@ -158,10 +158,7 @@ func _draw() -> void:
 				Art.line(self, Vector2(x, -24), Vector2(x, 24), Color(c, .75 + .2 * sin(t * 2 + i)), 2)
 		"bit":
 			Art.halo(self, Vector2.ZERO, 40, Color("a0f0d0", .5 * fade))
-			if d.col == "parity":
-				Art.text(self, G.bold, Vector2(0, 9 + sin(t * 3) * 3), "1" if int(t * 2) % 2 else "0", 26, Color("a0f0d0", fade), 1)
-			else:
-				_find(fade)
+			Art.thing(self, d.col, Vector2(0, sin(t * 2.4) * 2), 1, t, fade, absi(hash(d.id)))
 		"door", "station":
 			_door()
 		"obj":
@@ -406,43 +403,3 @@ func _obj(fade: float) -> void:
 			Art.halo(self, Vector2.ZERO, 34 + sin(t * 2) * 4, Color(1, 1, 1, .16))
 			draw_arc(Vector2.ZERO, 7, 0, TAU, 14, Color(1, 1, 1, .5), 1.5, true)
 
-## The things people collect.
-func _find(f: float) -> void:
-	var b := Vector2(0, sin(t * 2.4) * 2)
-	match d.col:
-		"cats":
-			Art.actor(self, b, {"shape": "cat", "col": Color(["ffb070", "c9a0ff", "8fd0ff", "ff9fb5", "b9e04f", "e8e0c8", "80ffb0", "ffcf6b"][absi(hash(d.id)) % 8]), "in": "cat"}, 14, t)
-		"semis":
-			Art.text(self, G.disp, b + Vector2(0, 14), ";", 44, Color("b9e04f", f), 1)
-		"packets":
-			# a message in a bottle
-			draw_set_transform(b, .5)
-			draw_colored_polygon(PackedVector2Array([Vector2(-14, -7), Vector2(6, -7), Vector2(10, -3), Vector2(18, -3), Vector2(18, 3), Vector2(10, 3), Vector2(6, 7), Vector2(-14, 7)]), Color("4fe0e6", .30 * f))
-			draw_rect(Rect2(-10, -4, 14, 8), Color(1, .95, .8, .9 * f))
-			draw_set_transform(Vector2.ZERO)
-		"thumbs":
-			draw_rect(Rect2(b - Vector2(12, 14), Vector2(24, 28)), Color(.92, .9, .84, f))
-			draw_rect(Rect2(b - Vector2(9, 11), Vector2(18, 17)), Color(Color("ff9fb5"), f))
-			draw_circle(b + Vector2(-3, -3), 3.5, Color(1, 1, 1, .8 * f))
-			draw_circle(b + Vector2(4, -1), 3, Color(1, 1, 1, .8 * f))
-		"eggs":
-			draw_set_transform(b, 0, Vector2(.78, 1))
-			draw_circle(Vector2.ZERO, 14, Color("d66bff", .85 * f))
-			for i in 3:
-				draw_line(Vector2(-13 + i, -5 + i * 5), Vector2(13 - i, -5 + i * 5), Color([Color("ffcf6b"), Color("4fe0e6"), Color("ff8fd0")][i], f), 2.5)
-			draw_set_transform(Vector2.ZERO)
-		"bugs":
-			var c := Color("b9e04f", f)
-			for i in 3:
-				for s in [-1.0, 1.0]:
-					draw_line(b + Vector2(0, -5 + i * 5), b + Vector2(s * 14, -9 + i * 8 + sin(t * 9 + i) * 2), c, 1.8, true)
-			draw_set_transform(b, 0, Vector2(.7, 1))
-			draw_circle(Vector2.ZERO, 11, Color(.05, .09, .05, f))
-			draw_arc(Vector2.ZERO, 11, 0, TAU, 24, c, 2, true)
-			draw_set_transform(Vector2.ZERO)
-		"keys":
-			var c := Color("ffcf6b", f)
-			draw_arc(b + Vector2(-8, 0), 7, 0, TAU, 20, c, 3, true)
-			draw_line(b + Vector2(-1, 0), b + Vector2(16, 0), c, 3)
-			draw_line(b + Vector2(11, 0), b + Vector2(11, 7), c, 3)
-			draw_line(b + Vector2(15, 0), b + Vector2(15, 6), c, 3)

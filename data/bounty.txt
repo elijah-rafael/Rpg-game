@@ -283,7 +283,7 @@ T: The nearest one. It's always the nearest one.
 !give servicepack 2
 * The board at the station has a new face on it: STACK SMASHER, level 16. Fills every room to the ceiling and keeps going until it's somebody else's floor.
 
-@npc 9@13495,8288 STACK_SMASHER =bo9_2 ? bo9_1d !bo9_2d
+@npc 9@13330,8350 STACK_SMASHER =bo9_2 ? bo9_1d !bo9_2d
 "I've brought my own return address. Hold this."
 M: It's heavy! It's all the letter A!
 !battle bo9_2 bo9_2d

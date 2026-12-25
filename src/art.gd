@@ -213,3 +213,44 @@ static func inner(ci: CanvasItem, look: Dictionary, r: float, t: float, col: Col
 						ci.draw_line(Vector2(x, -r * .5 + j * r * .33), Vector2(x, -r * .17 + j * r * .33), soft, w)
 		"txt":
 			text(ci, G.bold, Vector2(0, r * .28), look.get("t", ""), int(r * look.get("ts", .7)), hot, 1)
+
+## One thing out of a collection, as it lies in the city and as the case log shows it. `s`: how big, `pick`: which cat.
+static func thing(ci: CanvasItem, kind: String, at: Vector2, s: float, t: float, f := 1.0, pick := 0) -> void:
+	ci.draw_set_transform(at, 0, Vector2(s, s))
+	match kind:
+		"cats":
+			actor(ci, at, {"shape": "cat", "col": Color(["ffb070", "c9a0ff", "8fd0ff", "ff9fb5", "b9e04f", "e8e0c8", "80ffb0", "ffcf6b"][pick % 8]), "in": "cat"}, 14 * s, t)
+		"semis":
+			text(ci, G.disp, Vector2(0, 14), ";", 44, Color("b9e04f", f), 1)
+		"packets":
+			# a message in a bottle
+			ci.draw_set_transform(at, .5, Vector2(s, s))
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(-14, -7), Vector2(6, -7), Vector2(10, -3), Vector2(18, -3), Vector2(18, 3), Vector2(10, 3), Vector2(6, 7), Vector2(-14, 7)]), Color("4fe0e6", .30 * f))
+			ci.draw_rect(Rect2(-10, -4, 14, 8), Color(1, .95, .8, .9 * f))
+		"thumbs":
+			ci.draw_rect(Rect2(-Vector2(12, 14), Vector2(24, 28)), Color(.92, .9, .84, f))
+			ci.draw_rect(Rect2(-Vector2(9, 11), Vector2(18, 17)), Color(Color("ff9fb5"), f))
+			ci.draw_circle(Vector2(-3, -3), 3.5, Color(1, 1, 1, .8 * f))
+			ci.draw_circle(Vector2(4, -1), 3, Color(1, 1, 1, .8 * f))
+		"eggs":
+			ci.draw_set_transform(at, 0, Vector2(.78, 1) * s)
+			ci.draw_circle(Vector2.ZERO, 14, Color("d66bff", .85 * f))
+			for i in 3:
+				ci.draw_line(Vector2(-13 + i, -5 + i * 5), Vector2(13 - i, -5 + i * 5), Color([Color("ffcf6b"), Color("4fe0e6"), Color("ff8fd0")][i], f), 2.5)
+		"bugs":
+			var c := Color("b9e04f", f)
+			for i in 3:
+				for k in [-1.0, 1.0]:
+					ci.draw_line(Vector2(0, -5 + i * 5), Vector2(k * 14, -9 + i * 8 + sin(t * 9 + i) * 2), c, 1.8, true)
+			ci.draw_set_transform(at, 0, Vector2(.7, 1) * s)
+			ci.draw_circle(Vector2.ZERO, 11, Color(.05, .09, .05, f))
+			ci.draw_arc(Vector2.ZERO, 11, 0, TAU, 24, c, 2, true)
+		"keys":
+			var c := Color("ffcf6b", f)
+			ci.draw_arc(Vector2(-8, 0), 7, 0, TAU, 20, c, 3, true)
+			ci.draw_line(Vector2(-1, 0), Vector2(16, 0), c, 3)
+			ci.draw_line(Vector2(11, 0), Vector2(11, 7), c, 3)
+			ci.draw_line(Vector2(15, 0), Vector2(15, 6), c, 3)
+		"parity":
+			text(ci, G.bold, Vector2(0, 9), "1" if int(t * 2) % 2 else "0", 26, Color("a0f0d0", f), 1)
+	ci.draw_set_transform(Vector2.ZERO)

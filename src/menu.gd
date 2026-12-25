@@ -250,10 +250,11 @@ func _card(r: Rect2, c: Color, fill := .06) -> void:
 	pane.draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Color(c, .9))
 
 func _face(id: String, p: Vector2, r: float) -> void:
-	if id != "main" and Cases.unclaimed(id):
-		pane.draw_circle(p, r, Color(_tint(id), .10))
-		pane.draw_arc(p, r, 0, TAU, 40, Color(_tint(id), .6), 2, true)
-		Art.text(pane, G.disp, p + Vector2(0, r * .36), "?", int(r * 1.1), _tint(id), 1)
+	if Cases.is_col(id):
+		# what to look for, exactly as it looks when it lies in the street
+		pane.draw_circle(p, r * 1.3, Color(_tint(id), .10))
+		pane.draw_arc(p, r * 1.3, 0, TAU, 48, Color(_tint(id), .6), 2, true)
+		Art.thing(pane, id, p, r / 17, t)
 		return
 	Art.actor(pane, p, Data.LOOK["TRACE" if id == "main" else Content.cases[id].who], r, t, {"shadow": false})
 	pane.draw_set_transform(Vector2.ZERO)
