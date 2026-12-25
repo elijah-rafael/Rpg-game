@@ -45,8 +45,17 @@ func _ready() -> void:
 		_finds(s.find, s.id)
 		for p in s.parts: _cond(p[1], s.id)
 	for b in Content.locks: _cond(Content.locks[b][0], b)
+	var heard := {}
+	var n := 0
 	for s in Content.bark:
-		for b in Content.bark[s]: _cond(b[1], "bark")
+		for b in Content.bark[s]:
+			_cond(b[1], "bark")
+			n += 1
+			if heard.has(b[0].to_lower()) and b[0].length() > 4: bad.append("said twice: " + b[0])
+			heard[b[0].to_lower()] = 1
+			for l in Crowd.in_two(b[0]):
+				if l.length() > 44: bad.append("too long to say: " + b[0])
+	print("%d things for passers-by to say" % n)
 	for w in Data.WILD:
 		for q in Data.WILD[w]: _cond(q[2], "wild")
 	for e in Content.ents:

@@ -2,7 +2,7 @@ class_name Content
 ## Everything the story is made of, read from data/*.txt: people, rooms, what stands where, cases and every line.
 ##
 ##   @who NAME shape rrggbb inner t:# ts:.6            what somebody looks like
-##   @bark 4 ? cond | text                             said by passers-by in a sector
+##   @bark 4 ? cond | text                             said by passers-by in a sector (most are in barks.txt)
 ##   @room id | Name | colour | floor | music | door | options     then the map, or "like other", or "gen ..."
 ##       door: a named building, room.marker for a room inside a room, or wall@x,y / alley@x,y for a door / a hatch in
 ##       the wall of the nearest building without a name
@@ -52,6 +52,7 @@ static func read() -> void:
 		var path := "res://data/%s.txt" % f
 		if FileAccess.file_exists(path):
 			_file(f, FileAccess.get_file_as_string(path))
+	_barks(FileAccess.get_file_as_string("res://data/barks.txt"))
 	for id in rooms:
 		_room_done(id)
 	for e in ents:
@@ -424,6 +425,23 @@ static func towards(here: String, e: Dictionary) -> Variant:
 		c = c.slice(k + 1)
 	return by_id.get("to_" + c[0], "X") if not c.is_empty() else "X"
 
+## data/barks.txt: a heading with a place and a condition, and under it one line for each thing they say.
+static func _barks(text: String) -> void:
+	var to := []
+	var need := ""
+	for l in text.split("\n"):
+		l = l.strip_edges()
+		if l.begins_with("=="):
+			var k := l.find("?")
+			var where := l.substr(2, -1 if k < 0 else k - 2).strip_edges()
+			need = "" if k < 0 else l.substr(k + 1).strip_edges()
+			if not bark.has(where):
+				bark[where] = []
+			to = bark[where]
+		elif l != "" and not l.begins_with("#"):
+			to.append([l, need])
+
+## What can be heard somewhere at this point of the story.
 static func barks(sec: String) -> Array:
 	return bark.get(sec, []).filter(func(b): return G.cond(b[1])).map(func(b): return b[0])
 

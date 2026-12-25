@@ -4,6 +4,23 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.8 (code 10), 2026-12-25
+From Mislav: big sea animals keep off the shore and the ships; party boats that do something; ten times more for the
+passers-by to say, without repeats; pop-ups that stay long enough to read.
+
+- **Sea.** Whales have their own places (`WHALES` in `src/sea_life.gd`), at least 320 units from land, and dive when a ship
+  comes near. Few animals live at the port and by the party piers (`BUSY`). More than before off the rocks of /tmp (40, was 31).
+  Cargo and small boats sail a little further south and east, out of the party boats' water.
+- **Party boats** (`src/boats.gd`). Eleven: three take guests on at the pier, go out and bring them back (one stays close, two
+  go right out), one fills up and empties without leaving, one parties at the pier for ever, one never comes in, one big
+  and four small ones are always empty. Guests walk in along the promenade from outside the picture and leave the same way.
+- **Lines.** `data/barks.txt`: about 1,260 new ones, by sector and for the promenade, the rocks, the boats, stations, markets
+  and parks; many follow the story. Nothing comes back until all the others for a place have been heard. One speaker on the
+  screen at a time, then a pause; on an empty street somebody comes round the corner. `tests/heard.tscn` listens in 176
+  places: 459 lines, none twice, 5 places at the edge of the city silent for 20 seconds.
+- **Pop-ups** stay 4 seconds and longer the more they say, the clock stops during talks and fights, more than four wait for
+  their turn, and a new flag says what it does.
+
 ## 1.0.7 (code 9), 2026-12-25
 From Mislav: pictures in the collections list; every road checked; no gap in the light where the shore bends.
 

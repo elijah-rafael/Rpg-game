@@ -61,14 +61,14 @@ static func start() -> void:
 			b["out"].append(pick(r))
 			b["hold"].append(null)
 		berths.append(b)
-		paths["in%d" % i] = curve([Vector2(18600, 6260), Vector2(15000, 6260), Vector2(11800, 6480), Vector2(10350, 7100), Vector2(9900, LINE), Vector2(x, LINE), Vector2(x, DOCK)], 260)
+		paths["in%d" % i] = curve([Vector2(18600, 6460), Vector2(15000, 6460), Vector2(11800, 6560), Vector2(10350, 7100), Vector2(9900, LINE), Vector2(x, LINE), Vector2(x, DOCK)], 260)
 		paths["back%d" % i] = curve([Vector2(x, DOCK), Vector2(x, LINE + 40), Vector2(x - 330, LINE + 40)], 200)
-		paths["out%d" % i] = curve([Vector2(x - 330, LINE + 40), Vector2(9900, LINE + 40), Vector2(10600, 7230), Vector2(12000, 6800), Vector2(15000, 6620), Vector2(18600, 6620)], 260)
+		paths["out%d" % i] = curve([Vector2(x - 330, LINE + 40), Vector2(9900, LINE + 40), Vector2(10600, 7230), Vector2(12000, 6860), Vector2(15000, 6800), Vector2(18600, 6800)], 260)
 	passing = []
-	paths["sea1"] = curve([Vector2(16560, -1500), Vector2(16560, 14700)], 10)
-	paths["sea2"] = curve([Vector2(16960, 14700), Vector2(16960, -1500)], 10)
+	paths["sea1"] = curve([Vector2(16790, -1500), Vector2(16790, 14700)], 10)
+	paths["sea2"] = curve([Vector2(17130, 14700), Vector2(17130, -1500)], 10)
 	paths["ferry"] = curve([Vector2(6260, 5420), Vector2(6260, 7000), Vector2(7100, 7430), Vector2(9400, 7360), Vector2(9900, 6500), Vector2(9500, 5420), Vector2(8200, 5290), Vector2(6700, 5250), Vector2(6260, 5420)], 300)
-	paths["skiff1"] = curve([Vector2(18000, 6950), Vector2(14000, 6960), Vector2(11900, 7040), Vector2(10500, 6500), Vector2(9900, 5500), Vector2(11500, 6120), Vector2(14000, 6020), Vector2(18000, 6050)], 260)
+	paths["skiff1"] = curve([Vector2(18000, 6630), Vector2(14000, 6630), Vector2(11900, 6700), Vector2(10500, 6400), Vector2(9900, 5500), Vector2(11300, 6250), Vector2(12000, 6330), Vector2(18000, 6330)], 260)
 	for q in [["sea1", 46.0, "cargo", 3], ["sea2", 40.0, "ferry", 2], ["ferry", 58.0, "ferry", 1], ["skiff1", 74.0, "boat", 6]]:
 		for j in q[3]:
 			var h := []
@@ -215,6 +215,14 @@ static func pose(b: Dictionary) -> Array:
 				return [q[0], q[1] + PI, false]
 			return on(paths["out%d" % b.i], b.s - back[1][-1]) + [true]
 	return [Vector2(b.x, DOCK), PI / 2, false]
+
+## Where every ship is now, and how far it reaches: [middle, half its length]
+static func hulls() -> Array:
+	var l := passing.map(func(p): return [on(paths[p.path], p.s)[0], 26.0 if p.kind == "boat" else half(p.kind).x])
+	for b in berths:
+		if b.phase != "away":
+			l.append([pose(b)[0], half(b.kind).x])
+	return l
 
 ## Where box k stands: on the pier in two rows, or in the hold three across and four along.
 static func spot(b: Dictionary, where: String, k: int) -> Vector2:

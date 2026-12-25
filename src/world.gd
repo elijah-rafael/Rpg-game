@@ -30,6 +30,7 @@ var riding := false
 var ents_root: Node2D
 var fx: Node2D
 var crowd: Node2D
+var boats: Boats
 var labels: Labels
 var t := 0.0
 var move := Vector2.ZERO         # wanted direction, 0..1, from the joystick
@@ -121,6 +122,9 @@ func _build_city() -> void:
 	var port := Port.new()
 	port.world = self
 	add_child(port)
+	boats = Boats.new()
+	boats.world = self
+	add_child(boats)
 	for lake in [false, true]:
 		var life := SeaLife.new()
 		life.world = self

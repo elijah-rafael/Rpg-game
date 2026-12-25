@@ -1060,14 +1060,6 @@ func _fountain(q: Vector2, r: float) -> void:
 		var a := Vector2.from_angle(TAU * i / 7 + .4)
 		_sits(q + a * (r + 17), -a)
 
-func _yacht(q: Vector2, a: float, c: Color, s := 1.0) -> void:
-	var hull := Transform2D(a, Vector2(s, s), 0, q) * PackedVector2Array([Vector2(-58, -17), Vector2(18, -19), Vector2(70, 0), Vector2(18, 19), Vector2(-58, 17)])
-	halo(q, 130 * s, Color(c, .18))
-	fill(hull, Color(.10, .115, .15))
-	line(hull, Color(c, .95), 2.4, true)
-	fill(Transform2D(a, Vector2(s, s), 0, q) * PackedVector2Array([Vector2(-34, -9), Vector2(12, -10), Vector2(24, 0), Vector2(12, 10), Vector2(-34, 9)]), Color(c.r * .3, c.g * .3, c.b * .3))
-	seg(q + Vector2(-50, 0).rotated(a) * s, q + Vector2(-38, 0).rotated(a) * s, Color(1, .9, .7, .8), 5)
-
 ## THE SCROLLBAR: mosaic, globe lamps on strings, benches, cafes, flowers, fountains where it bends.
 func _sector3_sea() -> void:
 	var mid_ := _front(D.SEAFRONT3, 95)
@@ -1162,8 +1154,6 @@ func _sector3_sea() -> void:
 		if ang < -PI / 2 + .01: ang += PI
 		text(a[0], "THE SCROLLBAR", 24, Color(D.GOLD, .5), ang)
 		names.append([a[0], "THE SCROLLBAR", 24, D.GOLD, ang])
-	for q in [[13880, 5950, .2, D.ICE, 1.1], [13900, 6110, -.1, D.ROSE, .9], [13590, 5860, 2.9, D.GOLD, 1.0], [13580, 6040, 3.2, D.CYAN, 1.2], [12690, 6010, .1, D.WARM, 1.0], [12390, 6060, 3.0, D.GREEN, .85], [16220, 2280, 1.4, D.ICE, 1.2], [16180, 1950, 1.7, D.GOLD, 1.0]]:
-		_yacht(Vector2(q[0], q[1]), q[2], q[3], q[4])
 
 ## Rocks lie in the water or right at its edge, where nobody walks. One on land is as solid as it looks.
 func _rock(q: Vector2, r: float, wet := false, back := Vector2.ZERO) -> void:

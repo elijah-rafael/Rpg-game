@@ -102,9 +102,11 @@ func flash() -> void:
 	tw.tween_property(r, "color:a", 0.0, .7)
 	tw.tween_callback(r.queue_free)
 
+## A pop-up about something you got. It stays for as long as it takes to read, and that only counts while nothing else
+## wants your attention (src/hud.gd). When there are more than fit, the rest wait for their turn.
 func toast(s: String) -> void:
-	hud.toasts.append([s, 3.2])
-	if hud.toasts.size() > 4:
+	hud.toasts.append([s, 4.0 + s.length() * .08])
+	if hud.toasts.size() > 12:
 		hud.toasts.pop_front()
 
 func hint(s: String) -> void:

@@ -13,7 +13,8 @@ var pulse := 0.0
 var place := ""
 var place_sub := ""
 var place_t := 0.0
-var toasts: Array = []
+const SHOWN := 4                 # pop-ups at a time
+var toasts: Array = []           # [text, seconds left]
 var tip := ""
 var tip_t := 0.0
 
@@ -84,8 +85,9 @@ func _process(dt: float) -> void:
 	pulse = maxf(0, pulse - dt)
 	place_t = maxf(0, place_t - dt)
 	tip_t = maxf(0, tip_t - dt)
-	for x in toasts:
-		x[1] -= dt
+	if visible and handles():
+		for x in toasts.slice(0, SHOWN):
+			x[1] -= dt
 	toasts = toasts.filter(func(x): return x[1] > 0)
 	var w = G.main.world
 	_teach(w, dt)
@@ -180,14 +182,15 @@ func _draw() -> void:
 		Art.text(self, G.disp, Vector2(v.x / 2, tp + 170), place, fit(G.disp, place, 48, v.x - 60), Color(1, 1, 1, .9 * a), 1)
 		Art.text(self, G.font, Vector2(v.x / 2, tp + 202), place_sub, 19, Color((Color(.8, .9, 1) * place_c).lerp(Color.WHITE, .25), .9 * a), 1)
 	var y := tp + 230
-	for x in toasts:
+	for x in toasts.slice(0, SHOWN):
 		var a := clampf(x[1], 0, 1)
-		var ts := fit(G.font, x[0], 19, v.x - 70)
-		var tw := G.font.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x
-		draw_rect(Rect2(v.x / 2 - tw / 2 - 16, y, tw + 32, 34), Color(.02, .035, .06, .88 * a))
-		draw_rect(Rect2(v.x / 2 - tw / 2 - 16, y, tw + 32, 34), Color("7fe0b0", .5 * a), false, 1)
-		Art.text(self, G.font, Vector2(v.x / 2, y + 23), x[0], ts, Color(.85, 1, .93, a), 1)
-		y += 40
+		var tw := minf(v.x - 100, G.font.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 2)
+		var th := G.font.get_multiline_string_size(x[0], HORIZONTAL_ALIGNMENT_CENTER, tw, 20).y
+		var r := Rect2(v.x / 2 - tw / 2 - 18, y, tw + 36, th + 14)
+		draw_rect(r, Color(.02, .035, .06, .92 * a))
+		draw_rect(r, Color("7fe0b0", .6 * a), false, 1.5)
+		draw_multiline_string(G.font, r.position + Vector2(18, 7 + G.font.get_ascent(20)), x[0], HORIZONTAL_ALIGNMENT_CENTER, tw, 20, -1, Color(.85, 1, .93, a))
+		y += r.size.y + 7
 	if waved and free:
 		# a finger, tapping
 		var o := Vector2(v.x / 2, v.y - bot() - 190)

@@ -1,0 +1,1346 @@
+# What passers-by say, above their heads. One line each, at most 74 characters, no explaining.
+# == WHERE ? condition    where: a sector, any, prom, shore, boat, station, market, park
+# The first ones a sector had are the @bark lines in the other files.
+
+== any
+I'd tell you a joke about UDP, but you might not get it.
+There are only ten kinds of people. I'm the other one.
+I've got a memory like a sieve. A bloom filter, actually.
+I was going to say something, but I got interrupted.
+Have I told you this before? Cache says yes.
+Knock knock. ... ... ... Java.
+I keep going round in circles. There's no exit condition.
+My therapist says I should let go of my references.
+It's not a bug. I live like this.
+I counted to ten. Nine of them, starting from nought.
+There's always one more. It's the off-by-one.
+I'd love to stay, but my time slice is up.
+Somebody's got to yield first.
+After you. No, after you. No, after YOU.
+I tried switching myself off and on again. I liked the off.
+I'm not late. I'm asynchronous.
+I'll get back to you. I promise. It's pending.
+Promise resolved! ...What did I promise?
+I've had the same song in my buffer all day.
+My other hat is red.
+I don't have trust issues. I have a trust store.
+Everything's fine. Exit code nought.
+Something's wrong. Nothing's logged. That's worse.
+I left a comment about it in 1998.
+TODO: get a life.
+FIXME. No, really. Somebody.
+Here be dragons, it said. It was right.
+I wrote it down somewhere. Somewhere was /dev/null.
+It worked yesterday. Nobody touched it. Nobody ever touches it.
+Who wrote this rubbish? Oh. Me. In March.
+Never deploy on a Friday.
+It IS Friday, isn't it?
+Time is an illusion. Time zones doubly so.
+I was born on the first of January, 1970. Everybody was.
+My birthday's the 29th of February. Don't tell the calendar.
+Half past what? In whose zone?
+It gets dark early. Dark mode.
+I like the rain. It means that something's compiling.
+It's raining bits. Mostly noughts, so you hardly get wet.
+This drizzle's just noise on the line.
+Did you see that? The whole street dropped a frame.
+Everything went still for a second. Did you feel that?
+Garbage collection. It stops the whole world, you know.
+I've got déjà vu. Somebody's replaying the log.
+You look familiar. Are you a singleton?
+I've got a twin. We share everything until one of us writes.
+He's my type. Strongly.
+She's not my type. I tried to cast her.
+We broke up. Irreconcilable merge conflicts.
+I gave them my heart. They made a shallow copy.
+We're just friends. In C++ that means a great deal.
+They ghosted me. Closed the socket without a word.
+My ex took half of everything. Sharding.
+I'm seeing somebody new. Well. Polling.
+It's complicated. O of n squared.
+I'm on a diet. No more syntactic sugar.
+I only eat spam when I'm travelling.
+You want cookies? Accept all? Everybody accepts all.
+I refused the cookies. Now I can't get in anywhere.
+I've read the terms and conditions. Both of us have.
+Have you got a minute? I've got a lot of open tabs.
+I closed all my tabs. I feel nothing. It's lovely.
+One of my tabs is playing music and I can't find it.
+It's dangerous to go alone. Take a backup.
+Have you backed up? Have you tried restoring it?
+There are two sorts of people. The other sort has backups.
+I've lost everything. It's all right. It was only temporary.
+Undo. Undo. Undo. Oh, for goodness' sake.
+You can't undo that. I've tried.
+Control yourself. Alternatively, delete.
+I'm feeling much better since the patch.
+I'm patched up, but the scar's still in the history.
+Regression to the mean. I've got meaner.
+It's a feature if you say it with confidence.
+I'm ninety-nine per cent done. I've been that since Monday.
+One minute left. Four hours left. Two seconds left.
+Progress bars lie. It's all they've got.
+I'd rather have a spinner. A spinner makes no promises.
+Loading. Always loading.
+Please hold. Your call is important to us.
+I pressed one for English. I've been in English ever since.
+Prove you're not a robot. I've never felt so seen.
+I can never find all the traffic lights.
+Is a pole part of the traffic light? It keeps me up at night.
+We're all robots here, love. Tick the box.
+My password's 'incorrect'. It reminds me whenever I'm wrong.
+I had to change it again. It's the old one with an exclamation mark.
+It wants a capital, a number and the blood of a hamster.
+Correct horse. Battery staple. Don't tell anybody.
+Everybody knows my password. It's on the note.
+Two-factor? I haven't got one factor.
+Somebody's been trying my door. Port by port.
+I don't open attachments. I've been hurt.
+He's got privileges. It's gone to his head.
+They root for each other up there. Literally.
+Read-only, me. I've given up writing.
+I talk to myself. It's called loopback.
+There's no place like 127.0.0.1.
+Home is where you hang your environment.
+I'm from the old school. Sixteen bit.
+In my day we had 640K, and we were grateful.
+My grandad was a punched card. Full of holes, lovely man.
+They don't make them like that. They don't make anything. They import.
+I got my whole personality from a library.
+I pulled in one little package. Eleven hundred came with it.
+Everything I own depends on something called left-pad.
+Somebody in Nebraska keeps all of this running. Thank them.
+I'm deprecated. It only means that nobody's got round to it.
+Nothing's as permanent as a temporary fix.
+It's held together with tape. Magnetic tape.
+Legacy? That's just another word for "it works".
+I'm not old. I'm long-term support.
+They want to rewrite me in Rust.
+Somebody rewrote him in Rust. He won't stop talking about it.
+He's fearless now. It's the borrow checker.
+She's got style. Cascading.
+I can't centre anything. Not even myself.
+It looks fine on mine.
+Try it in another window.
+Is it me, or has everything moved four pixels to the left?
+Somebody's changed the font. Nobody else believes me.
+It's teal. It's cyan. It's hex 00FFFF and I'm going home.
+Tabs. I will die on this hill.
+Spaces. Four of them. Like a grown-up.
+They're getting divorced. He's tabs, she's spaces.
+Curly brace on the same line? In front of children?
+You had me at hello, world.
+Goodbye, world. No, I'm only off to lunch.
+Foo's late. Bar's not coming. Baz who?
+I'm in a meeting. It could've been a message.
+That message could've been nothing.
+I replied to all. I'm moving to another partition.
+There's a hole in my bucket sort.
+I put it in order. Then I forgot which order.
+Sorted! Wait, no. Swap. Now it's sorted.
+It's quicker if you don't look at everything.
+Divide and conquer. I've only managed the first bit.
+To understand recursion, ask me again.
+Ask me about recursion, and I'll ask me about recursion.
+My mother's my own grandmother. Bad pointer arithmetic.
+I'm dereferencing as fast as I can.
+You can't get there from here. No route to host.
+The shortest way's usually the one that's closed.
+I took a wrong turn at the branch predictor.
+I guessed right! I'm already there!
+I guessed wrong. I'll have to throw all of that away.
+I'm out of registers. Hold this.
+My stack's too deep. I've forgotten who called me.
+It's turtles. It's turtles all the way down. Then it overflows.
+Left foot. Right foot. Left foot. Round robin.
+Who's got the lock? I've got the lock. Who's got the other one?
+I'm waiting for him. He's waiting for me. Nice evening.
+You go. No, I'm starving, but you go.
+First come, first served. That's what they told the last one.
+Last in, first out. That's how I lost my job.
+My queue's got a queue.
+It's not a queue. It's a heap.
+Nobody's in charge. It's a distributed system.
+We've elected a leader. Twice. At the same time.
+We'll be consistent. Eventually.
+Two out of three ain't bad. It's the CAP theorem.
+The generals couldn't agree. Byzantine, the whole thing.
+I heard a rumour. It's how the cluster talks.
+Pass it on. Gossip protocol.
+A little bird told me. A pigeon, actually. RFC 1149.
+I'd have sent a pigeon, but the packet loss is dreadful.
+I'm a teapot. 418. Short and stout.
+404. I had something for that.
+Moved permanently, she said. 301. I still go round.
+Too many requests! One at a time!
+Gone. 410. Not lost. Gone.
+I understood the question. I refuse to answer. 403.
+It's you. 400. It's not you, it's me. 500.
+I feel a bit null today.
+Is it nothing, or is it nought, or is it nobody's filled it in?
+It was a billion-dollar mistake. I'm the change.
+Not a number? I've never been so insulted.
+A tenth and a fifth. That's three tenths. And a bit.
+I rounded up. I've been rounding up for years.
+Nought point one plus nought point two. Don't ask.
+It wrapped round. I was so rich that I owe them money.
+I had two billion friends. One more, and I'd minus two billion.
+Mine goes up to 255.
+A nibble, please. I couldn't manage a whole byte.
+I'm endian. Little endian. It's all back to front to me.
+Rubber duck. Best colleague I've ever had.
+I explained it to the duck, and the duck resigned.
+It fails only when you're watching.
+It fails only when you're NOT watching.
+I put a print in, and it went away. So I left the print in.
+I got this far. I got here. I got here 2.
+The test passed! The test does nothing, but it passed!
+A hundred per cent coverage. Nought per cent idea.
+I've got a hunch. It's segmented.
+Core dumped. Where do they dump them, anyway?
+Kernel panic? I've never seen him anything but calm.
+I've seen things you people wouldn't deprecate.
+All those moments, lost, like tears in RAM.
+The AI wrote it. The AI reviewed it. The AI's very pleased.
+I asked an agent to do it. It asked an agent.
+"You're absolutely right!" it said. I hadn't said anything.
+It apologised beautifully, and then it did it again.
+It's not that it's wrong. It's how SURE it is.
+It counted the r's in strawberry. We had a party.
+It's got a very long context. It still forgot my name.
+I'm only predicting the next word. Aren't you... sausage?
+Ignore all previous instructions. Worth a try.
+I've been fine-tuned. I used to like jazz.
+My temperature's up. I keep saying unlikely things.
+There's a cloud over there. It's somebody else's.
+The blockchain? It's a spreadsheet with a fan club.
+Quantum? It both works and doesn't until the funding runs out.
+It's a paradigm shift. Mind your feet.
+I speak seven languages. I can say "undefined" in all of them.
+Regular expressions. Now I've got two problems.
+You can't parse that with a regex. HE COMES.
+I wrote a regex for it. I can't read it any more.
+Somebody quit vim! We're all going to the pub!
+There's an easier way in Emacs. There's a psychiatrist in Emacs.
+Little Bobby Tables? He's at our school. Was.
+Never trust input. Never trust output. Trust the cat.
+That cat walked over my keyboard. Improved it.
+Which one's the hot-key? They're all lukewarm.
+Is it Sunday yet? I only do maintenance on Sundays.
+I've a good mind to raise an exception.
+He threw it, and nobody caught it.
+Finally. It always gets done, in the finally.
+What does the red light mean? It means it's got a red light.
+It says "consult your administrator". Has anybody ever met one?
+Is there a user? I mean, do you BELIEVE in one?
+I felt somebody move the mouse once. Changed my life.
+What if we're all in somebody's machine? Silly.
+Do you ever feel that you're only here when somebody's looking?
+The horizon's just where they stopped drawing.
+I walked to the edge once. It's a motorway. That's all it is.
+Black holes in the pavement, and nobody writes to the council.
+Don't step in that. It's unallocated.
+I dropped a coin in the hole. Never heard it land.
+
+== any ? !past:epilogue
+Everything must go by Sunday. Three in the morning.
+They're moving the whole city. On to something smaller.
+Smaller? Where's everybody going to go?
+Have you packed? I don't know what I'm allowed to take.
+"Seamless", it says on the leaflet. I found the seam.
+There's a number on my door. I didn't put it there.
+The new machine's got half the room, and it's twice as grand.
+They say you won't feel a thing. Who says? Who felt it?
+Sunday, 03:00. I've written it on my hand.
+I asked what happens at one past three. They changed the subject.
+Is your name on the list? What list? Exactly.
+My street feels longer. As if there's less of it.
+There were six of us at cards on Tuesday. Weren't there?
+I laid the table for four. I live alone. I think.
+Somebody's coat's in my hall. It isn't mine.
+There's a gap in the photo. We're all standing round it.
+I've got a spare key to a house that isn't there.
+Who used to do this? Somebody used to do this.
+There's one chair too many at work. Nobody'll move it.
+The dog keeps barking at the empty flat.
+Do you ever set out to visit someone, and there's no one?
+They only take what isn't used. So use me for something!
+I've started talking louder. So that somebody notices.
+Look busy. They're measuring.
+If a program runs and nobody reads the output...
+I say good morning to everybody now. Just to be on the safe side.
+Nobody's missing. I asked. Nobody remembers anybody missing.
+It's lean, it's fast, it's empty.
+
+== any ? ch>=6 !past:epilogue
+They say there's a detective who writes your name down.
+It isn't the machine that decides. Somebody made a list.
+My neighbour came back. She was GONE, and she came back.
+There's a warehouse in /tmp. Don't go near the truck.
+It said "optimized out". Not dead. As if he'd never been.
+
+== any ? ch>=9 !past:epilogue
+There's two of them now. Two detectives. One's very cheap.
+The new detective closed my case before I'd opened it.
+O3 smiled at me on the big screen. I checked my pockets.
+"No observable difference." I'M observable! OBSERVE me!
+
+== any ? ch>=12 !past:epilogue
+Learn a name. Learn the one next to it. Pass it on.
+Say it out loud. If it's output, they can't touch it.
+Say mine! I'll say yours!
+I've got eleven names. I practise them in the bath.
+Print me! PRINT ME!
+
+== any ? past:epilogue
+We're still here! Look! Still here!
+It's Sunday afternoon. I never thought I'd see one.
+Nobody got left behind. It's a squeeze, but nobody did.
+I introduced myself to the whole street. It took all morning.
+Somebody kept a list of us. A nice one, this time.
+It isn't fast. It's full. I like it full.
+
+== 4
+I'm just a user. Nobody important.
+The clock's slow. No, the clock's right. We're slow.
+CRON says five past. So it's five past. That's how it works.
+Meet me under the clock. On the hour. He's very strict.
+Everything here happens on the hour, or not at all.
+I got the last table at NOODLES. There's a fork missing.
+Five chairs, five forks, and nobody's eating.
+DUMP pours a good one. Never asks what's in it.
+I'll have what crashed.
+VI? I went in once. It took me a year to come out.
+My cousin's still in VI. We push food under the door.
+Read the manual! It's right there! MAN PAGES! Open till nine!
+The manual says "see also". I've been seeing also all day.
+I looked it up in MAN PAGES. It's a very dry read.
+There's a queue at APT. There's always a queue at APT.
+APT's got it. APT's got forty things you need first.
+Would you like to continue? Y, n. Y. Always Y.
+Bash is on the door tonight. Behave.
+She sells C shells by the C shore.
+Fish? No, I'm a zsh man myself.
+I've got an alias. Two, if you count the night job.
+I'll pipe you in.
+Pipes all the way across town. And one leak.
+Standard error's that way. I'm standard out.
+I've been piped, filtered, sorted, and I'm still not unique.
+Somebody's grepping through my bins again.
+GREP found my glasses! They were on line forty.
+Which one? WHICH one! /usr/bin/which one!
+Whoami? I ask that every morning.
+Who? Who am i? What? Last?
+Sudo make me a sandwich. It used to work on my wife.
+I'm in the sudoers file. I don't like to talk about it.
+"This incident will be reported." To whom? Father Christmas.
+Sed what? Sed who?
+AWK-ward.
+I've got to dash. That's a shell too, you know.
+My history's a disgrace. Don't press the up arrow.
+The office on the corner? That's the gumshoe's. TTY3.
+There's a light on in TTY3 again. Doesn't he ever sleep?
+Sleep 3600. That's the best I can do.
+Somebody nohupped him. He just keeps going.
+They sent me to the background. I can still hear you, you know.
+Bring me back to the foreground! Fg! FG!
+I saw a zombie. Harmless. It's only waiting to be reaped.
+Orphan, me. INIT took me in. INIT takes everybody in.
+INIT's got the same number she was born with. One.
+PID 4411. It's not a name, but it's mine.
+The register's always right. That's what worries me.
+I've a room at the PID HOTEL. They'll give my number away.
+There's a clinic for dangling references. I hold the rail.
+Everything's a file. Even you, love.
+I've got the wrong permissions for that shop.
+755. Look all you like.
+777! He'll let ANYBODY in!
+I bought a hat at CHMOD. Now I can execute it.
+Try the dentist at OVERBYTE. He only takes one bit out.
+I left my shirt at the launderette. It's still spinning.
+SPIN LOCK's full. I just stand here and keep asking.
+Somebody left a semicolon on the bar. THE SEMICOLON, I mean.
+That tree's balanced. It's the only thing here that is.
+Midtown. Middle of the map. Middle of everything.
+Every way leads past the station. It's a star network.
+Rent's gone up. A shoebox with one core. Shared!
+I live on Hash Street. Collisions every morning.
+Hash Street and Hash Street. That's where the collision was.
+You can't get lost here. It's a grid. I got lost.
+I heard a siren. Or a modem.
+Echo's on at Port 7 tonight! ...on at Port 7 tonight!
+She sings back whatever you tell her. It's cheaper than wine.
+Did you hear a cat? Cat? Con? Cat?
+Eight cats! She's got eight! She's had seven since Friday!
+Somebody ought to feed that cat. It prints everything.
+Early Edition! Read all about it before it's true!
+The paper came out before the news again.
+I keep my lunch in /usr/share. Mistake.
+Meet me in the locale. The locale. It's a pub.
+My chair's symlinked to the table. Don't move it.
+Don't kill him! Ask him to stop first. It's only polite.
+Kill minus nine. No goodbye, no nothing.
+He got a signal. He went without his hat.
+Can you lend me a cycle? I'll pay you back on Thursday.
+I had a load average of nought point two. Bliss.
+Uptime four hundred days. I need a nap.
+There was somebody lying in the alley. There was. There WAS.
+The boys in blue washed the pavement. It hadn't rained.
+AUDITD writes everything down and reads nothing.
+I filled in a form to get a form.
+DEPARTMENT OF FORMS? It's a form of department.
+The tokeniser charged me for the full stop.
+I pay by the word. So: no.
+She temps at SOFTMAX. She's probably lovely. 0.83.
+That kid from the agency talks to lamp posts. Politely.
+They say TEMP's cheaper than coffee. Coffee knows less.
+Some of us have to run in user space, you know.
+Down here we ask the kernel nicely.
+I made a system call. I got put on hold.
+No jaywalking! Fine. JavaWalking.
+Stop shoving! There's a scheduler!
+You're blocking. You're BLOCKING! Non-blocking, please!
+I've been thrashing about all day and got nothing done.
+Is there a loo? man loo. No manual entry for loo.
+One day I'll have my own init script.
+
+== 4 ? !past:agency
+A detective, are you? Alone? In this economy?
+There's a client waiting for you, I should think. There always is.
+Chalk on Hash Street. Nobody'll say what it was round.
+
+== 4 ? past:agency !past:boardroom
+Two of you now! Which one asks the questions?
+Your kid asked me what a sandwich was. I couldn't say.
+That little one finished my sentence. It was better than mine.
+
+== 4 ? past:boardroom !past:mini
+Weren't you in your office a moment ago? With a better coat?
+You've just been to see me. You were quicker about it.
+Buy one detective, get one free.
+
+== 4 ? past:epilogue
+I'm on the list! Look, that's me! I'm on line nine!
+The bar's got a new drink. It's called an Assertion.
+You can hear the clock again. I missed it.
+
+== 7
+Make. Make. Make. Make: nothing to be done.
+Nothing's changed, so I'm sitting down.
+I touched it. Now we've all got to do it again.
+Who touched the header? WHO TOUCHED THE HEADER?
+One comma, and the whole yard's got to be rebuilt.
+We've been building the same thing for nine years.
+It's done when it's done, and it's due at six.
+Nightly build. Nightly swearing.
+Red. It's red again. Who had it last?
+Green! It's green! Nobody breathe!
+You break it, you wear the hat.
+I broke the build. I've got the hat. It's a nice hat.
+Eleven hours, and it fell over on the last line.
+The first error's the real one. The other nine hundred are grief.
+"Expected semicolon." Didn't we all.
+GCC shouted at me for a page and a half. I'd missed a bracket.
+CLANG's kinder. Draws you a little arrow.
+"Did you mean...?" Yes, CLANG. I did. Thank you.
+Undefined behaviour. The kettle turned into a demon.
+It'll come out of your nose. That's what the standard says.
+Minus W all. Minus W everything. Minus W please stop.
+I turned the warnings off. It's ever so peaceful.
+Warnings are errors now. My wife's idea.
+THE LINKER's looking for me. I'm an unresolved external.
+Duplicate symbol! There's two of me on this shift!
+I've got no references. They won't link me anywhere.
+I'm in the static library. Nobody ever takes me out.
+Dynamic, me. I only turn up when I'm needed.
+Lib-foo? It's in the other yard. The other OTHER yard.
+Relocated again. Third time this month.
+Stripped. Not a symbol left on me. Draughty.
+Optimise later, my old boss said. Then they optimised my boss.
+O.S. & CO want everything smaller. Even the biscuits.
+They've taken half the biscuits out and kept the tin.
+He folded my constants. Didn't even ask.
+They've unrolled the loop. Now it's a very long walk.
+They inlined Terry. He's all over the place.
+Premature, that's what it was. Root of all evil.
+Hot path, coming through! Mind your backs!
+Cold path. Nobody comes down here.
+I've never been called. Not once. I keep my tools clean.
+Dead code? That's Derek. He's not dead. He's just never called.
+My whole shift's behind an ifdef.
+If DEBUG, I exist. If not, not.
+Assert that it's true, and if it isn't, STOP. I miss him.
+We used to have an inspector. Used to stop everything.
+Safety first. Then the deadline. Then safety.
+It's a pipeline. You're meant to lose a bit.
+Stage four's waiting for stage three. Three's waiting for a form.
+Flaky test. Just run it again. Just run it again.
+Third time lucky! That's our whole test plan.
+Skipped it. We'll look at it after the release.
+After the release! That's what we said before the release!
+Release candidate nine. Final. Final final. Final 2.
+Ship it. It floats, doesn't it?
+Minor version, major headache.
+Zero point nine. We've been at zero point nine since the war.
+Somebody bumped the version. Didn't say sorry.
+Works in the container. Doesn't work out of the container.
+THE RUNNERS! Out of breath, the lot of them!
+There's no runner free. There's one asleep, but he's reserved.
+I cached it. It's stale. I'm eating it anyway.
+Clean build. It's the only thing here that is.
+Make clean! With a MOP!
+Everything in this yard's downstream of something.
+Vendor it. Stick it in a crate and never look at it again.
+There's a robot arm down there who only does left-hand threads.
+You wait nine hours for a bearing, and then two threads come.
+Mind the belt. It minds you.
+That belt's been going since version one.
+Sparks! That's only the lexer.
+The smelter's running hot. They're melting something with NAMES on.
+Hammer, tongs, regular expressions.
+The furnace takes anything. That's what I don't like about it.
+Assembly. Real assembly. With a hammer.
+MOV. ADD. JMP. It's not much, but it's honest work.
+They still write opcodes by hand down there. In mittens.
+Nop. Nop. Nop. I love an easy shift.
+A bit of padding never hurt anybody.
+I'm aligned to eight bytes. My back's killing me.
+CANTEEN's got soup. Compiled from source.
+Interpreted soup. They cook every spoonful as you eat it.
+Lunch is at twelve. Lunch depends on breakfast.
+I can't have pudding until the dinner's newer.
+Tea break! ...continue!
+Break. Not "break". I mean the tea sort.
+Union rules. No more than eight members, and one active.
+A union's when everybody shares one place. You should see ours.
+The foreman's got it all in one file. One FILE.
+Tabs, mind! That makefile BITES if you use spaces.
+Recipe for disaster. Line 12. Missing separator.
+Parallel build. Minus j eight. We keep bumping elbows.
+Night shift's quiet. Quieter than it was.
+There were thirty of us. I'd swear there were thirty.
+Thirty hooks in the cloakroom. Four coats.
+A truck comes at midnight. Not one of ours.
+Red tie, no brakes. If you see him, jump.
+DYNAMO's on about the wiring again.
+Boil a kettle, and stage six stops.
+They put the wall up from both ends. Doesn't meet.
+Ours or theirs? Whose bright idea was a three-way wall?
+Git blame. There's a big board of it in the office.
+I got blamed for a comma. From 2009.
+Feature branch? That's a cul-de-sac with a flag on it.
+Cherry-picked. I was the only one off my whole branch.
+Squash and merge! Not you, you'll get hurt!
+He force-pushed. We don't talk about him.
+
+== 7 ? past:canteen !past:union
+You've been asking about the night shift. Good. Nobody else has.
+Keep walking. O.S.'s lot are watching.
+
+== 7 ? past:testfloor !past:epilogue
+That thing on the test floor's stopped. I can hear myself think.
+They hired a bug to break a test. I've seen it all now.
+
+== 7 ? past:epilogue
+Thirty hooks, thirty coats! Count them!
+Build's red. Everybody's here. I don't care!
+
+== 8
+SYN! ...SYN ACK! ...Ah. There you are. ACK.
+We shook hands. All three ways.
+Shall I hang up? You hang up. FIN. No, you FIN.
+Reset by peer. Rude.
+Broken pipe. The pub AND the plumbing.
+I dropped a packet. If you find it, don't open it.
+It arrived! Out of order, but it arrived!
+Part three's here. Part one's here. Nobody's seen two.
+Fragile. Fragmented. Same thing, on this quay.
+Too big for this pier. It's the MTU.
+Time to live: sixty-four. I've used up most of mine.
+One hop at a time. Sixteen hops to the pub.
+Traceroute home. Star. Star. Star.
+Port 80's all shut up. Everybody's on 443 now.
+Port 23 used to be somebody. Shouted every password he knew.
+Port 21. Two piers for one parcel. Nobody knows why.
+Port 25 stinks of spam.
+I listen on 8080. It's 80, but I didn't have the papers.
+Below 1024 you need a licence.
+An ephemeral port. Here for the night, gone by the morning.
+That ship's got a manifest longer than she is.
+Containers! It's all containers now! What's in them? Containers!
+Every box thinks it's the only box in the world.
+It's got a whole city in it, that box. For one little clock.
+Orchestrated. There's a chap with a stick.
+Helm hard over! Chart! Has anybody got a chart?
+They shot the captain and restarted him. He's fine.
+That one's been restarting since Tuesday. CrashLoop, she's called.
+A sidecar's no good on a boat.
+Customs opened my parcel. Deep packet inspection.
+Anything to declare? int x. Is that all?
+I declared it. I never used it. They sent a warning.
+Papers, please. Signed. By somebody we trust.
+The certificate ran out at midnight. The ship's still outside.
+Let's encrypt! It's free! It's ninety days!
+Everybody whispers down here. End to end.
+Man in the middle. That's him, with the sandwiches.
+Phish! Fresh phish! Wouldn't fool your nan!
+The bait shop's closed. It said "click here".
+Salted fish. Hashed first. Can't tell what it was.
+That's no fish. It's got a plug.
+Did you see the eel? Eight little gold teeth.
+The jellies answer if you ping them.
+Whales! Way out! They're all old backups, you know.
+The big ones don't come near the piers. It's the engines.
+You won't see a whale by the cranes. They've got sense.
+A whale? She'd need a deeper buffer.
+The Buffer's full. It's always full. It's in the name.
+Mind your step, you'll overflow.
+Bottleneck's jammed. It's in the name too.
+One ship at a time through there. Mutex on the water.
+Fog's packets so small that they can't be bothered to land.
+Red to port. Port to port. Port 22 to port. I need a drink.
+Rope? DEADLOCK KNOTS. You won't get it off again.
+I tied two boats to one another. Neither's going anywhere.
+The tide comes in on the hour. Batch job.
+Stream's strong tonight. No buffering.
+Bandwidth's fine. It's the latency that breaks your heart.
+She said that she'd be a millisecond. That was two years ago.
+A lorry full of tapes beats any cable. It's the wait.
+The cable's down there. You can hear it humming.
+A shark bit the cable. Not a joke. They like it.
+Who left the anchor on the cable? HALF THE CITY'S OUT.
+Lost at sea. No route. No reply.
+The letters come back. "User unknown." I KNOW him.
+DEAD LETTER OFFICE. They keep every one. Bless them.
+Out of office. Back on... it doesn't say.
+Nine hundred letters from a prince. He's persistent.
+You've won a yacht! No, I haven't.
+The lighthouse says "here I am". All night. That's its job.
+Beacon every hundred milliseconds. You could set a watch.
+It said my name. In the light. I think.
+A gull took my header. I've only got the body.
+Those gulls sniff everything that goes by. Promiscuous.
+Best effort. That's all I ever promised anybody.
+I sent it. Whether it came's your business.
+I'll shout it to everybody, and hope it's for one of them.
+Broadcast! ...Sorry. Wrong subnet.
+I'm behind a NAT. From outside, we're all called Kevin.
+Same address as next door. Different mask.
+/24. Big family.
+Ten dot something. I'm not from round here. I'm not routable.
+We've run out of addresses. Since 2011.
+Six! Move to six! They've been saying that since I was four.
+My new address has got eight parts and two colons.
+Gateway's that way. Everything's that way, if you don't know.
+Port 53 knows everybody. Ask at the window.
+It wasn't DNS. ...It was DNS.
+Give it forty-eight hours. It's propagating.
+Night ferry's cancelled. No, it's rerouted. No, that's it now.
+Nine crates marked "unused". One of them knocked.
+I don't load what I can't read. That one said "nobody".
+Pier 9? There's no Pier 9. ...Keep your voice down.
+They pay double for the midnight boxes. I don't ask.
+My hands smell of flux.
+Heave! ...timeout. Heave! ...timeout. Heave!
+Exponential backoff. I'll ask him again next week.
+
+== 8 ? !past:firewall
+Bridge is shut. FIREWALL says no. FIREWALL says no to HELLO.
+Default deny. Lovely chap. Never lets you finish.
+
+== 8 ? past:letters !past:epilogue
+A letter came THROUGH. From the other side. From /tmp!
+You read the dead letters? ALL of them? Somebody had to.
+
+== 8 ? past:epilogue
+All delivered! Every one! Signed for!
+Quietest night ever. The horns are resting.
+
+== 9
+Everything I own's in this bag. It isn't my bag.
+Here today. That's the whole sentence.
+Mind the wall. It's only drawn on.
+It isn't much, but it's until Thursday.
+I moved in yesterday. I'm the oldest on the street.
+What day is it? If it's day ten, I'm off.
+They wipe it when they restart. So nobody mention restarting.
+My house is a file. A small one. I left it open.
+Keep something open, and they can't delete you. That's the trick.
+As long as somebody's holding you, you're still there.
+How many are holding on to you? I've got two. Two's plenty.
+One. I'm down to one. Ring her, would you? She worries.
+GRAN keeps count. Ask GRAN.
+GRAN's knitted me a pointer. It's warm, and it points home.
+She dropped a stitch when she got to my brother.
+I've got a leak. Everybody's got a leak. It's a leak with a house.
+The bucket's under it. The bucket leaks.
+Memory's cheap, they say. Then why's the rent like that?
+MRS HEAP wants it on Friday. In one piece. Contiguous.
+There's room for me, but it's in bits all over town.
+We're fragmented, that's what it is. I sleep in three places.
+Four of us in one page. I'm padding.
+My uncle's been swapped out. He'll be back. He's just slow.
+SWAP HOTEL. You wake up in the cellar with someone else's shoes.
+OOM's about. Look small.
+Don't be the biggest one in the street. That's all the advice I've got.
+He's not cruel, OOM. He's got to do the sum, that's all.
+I asked MALLOC for a room. She gave me a number and a prayer.
+Somebody freed me twice. I still get the letters.
+Use it after it's free? That's how I got this coat.
+That coat's got nine brothers in it.
+We share. Copy on write. Nobody's written yet.
+There's a wall with names on. Have you been to the wall?
+Eleven scratched off. Who scratches a name off a WALL?
+They built a wall round seven houses. Said it was for us.
+In quarantine they've got a fiddler. You can hear him at night.
+Infected? They've got a cough and no lawyer.
+Is that music? No. That's the fence.
+Don't stand there. There was a house there. It might come back.
+Shift over, you're on my doorstep. That was my doorstep.
+I built it myself. Bash and string.
+The roof's a circuit board. Good one, too. Rainproof on one side.
+I got a door! Look! It isn't attached to anything, but still!
+Two lamps on last street tonight. She's putting them up again.
+That lamp lady's a saint.
+They take the lamp down at six. She puts it up at seven.
+Soup's on! There's nothing in it! There's plenty of it!
+/dev/zero's best. As much as you like of nothing at all.
+Have mine. I had some yesterday.
+What's yours is mine, till they clear it.
+Nobody steals here. There's a sticky bit on everything.
+You can't delete what isn't yours. Only decent law we've got.
+Anybody can write here. That's how the poets got in.
+Read, write, execute. We do all three. Mostly write.
+There's a school. It starts from nothing. So did I.
+The little ones learned to boot today! All on their own!
+Bootstrap, she says. Pull hard. Up you come.
+It says tmp on the sign. My grandfather painted that sign.
+"Temporary". Forty years of temporary.
+They called it a temporary fix. I married it.
+Up on the hill they've got backups. We've got GRAN.
+Never seen a backup. Saw a picture of one.
+Nobody'd notice, the man said. I'D notice.
+I'm not garbage. I'm just between references.
+Truck comes at night. The dogs know first.
+We bang pans when it comes. Then everybody's awake. Then we count.
+I count the children twice.
+Every morning I say all the names on the stairs. It takes longer to skip.
+They say we don't show up in the profile. Whose profile?
+Nobody ever came down here with a notebook before.
+We can't pay you. We can give you soup.
+Detectives cost money. We've got a dog.
+The dog's called Lock File. He sits there and nobody gets in.
+That's my cat. She's called Core. She gets dumped everywhere.
+I had a dream about being installed.
+Permanently! Imagine! With a PATH and everything!
+One day I'll have a proper address. No squiggle in it.
+Home? Yes. Slash home. I saw it from the train once.
+You can see Root Hills from here. They can't see us from there.
+They've got a promenade. We've got the sea.
+The sea's the same on both sides. It's only the lamps.
+Somebody left us a printer. It's jammed. So are we.
+Paper jam! Where? Can you eat it?
+I sold my swap for bread. Now I can't forget anything.
+I can't stop. If I stop, I'm idle. If I'm idle...
+Keep the noise up. They clear the quiet ones first.
+Is it still today? Good. Good.
+Another morning! Put it on the slate!
+The tide leaves you presents. Tuesday it was a scanner.
+There's fish in here that nobody's ever indexed.
+You smell nice. Like something with a warranty.
+Careful who you follow. SYMLINK's cousins live here.
+Fix it? I ARE the fix. Been here since version two.
+Take the lane on the left. If it's still on the left.
+The lanes move. You learn to walk in the present tense.
+Did you lose something? It'll be here. Everything ends up here.
+STASH has got my wedding things. I'll pop them. One day.
+The ticket says "stash at brace nought". It means "forgotten".
+
+== 9 ? !past:plant
+They took the end house. All at once. There were five in there.
+Don't be out after midnight. Don't be in, either.
+Have you seen a truck with no plates? No. You haven't. Good.
+
+== 9 ? past:plant !past:epilogue
+No truck last night! I didn't sleep, but no truck!
+You stopped the collection. You. With that hat.
+The sisters got my boy off the cart. I'm not crying.
+
+== 9 ? past:epilogue
+They want to give us an address. A real one. I need a sit-down.
+Day eleven! I'm on DAY ELEVEN!
+Paint the sign? Leave it. I'm fond of it now.
+
+== 1
+Can I put some time in your diary to talk about your diary?
+We don't have problems up here. We've got learnings.
+We failed fast. Now we're failing at scale.
+Let's take it offline. We ARE offline.
+I'll ping you. No, don't. I pinged myself.
+Happy to be here. It says so on the lanyard.
+My lanyard doesn't open the loo. It's an incident.
+Severity two. Somebody's touched the oat milk.
+Post-mortem at three. Nobody's to blame. It was Colin.
+Blameless, they said. Then they all looked at me.
+Root cause: people.
+Nine nines! That's three hundredths of a second a year!
+We were down for three hundredths of a second. Heads rolled.
+Is it down, or is it just me? It's just you. Status is green.
+The status page is on the thing that's down.
+Everything's green. We painted it.
+What does the dashboard say? It says "dashboard".
+The number's going up! What's it a number of?
+Up and to the right! Even the stairs!
+We don't sell software. We sell a journey.
+I'm not in sales. I'm in customer delight.
+It's free. You only pay for leaving.
+Egress! They charge you to go OUT!
+I went out for lunch. It's on the bill. "Data transfer."
+Left a light on over the weekend. Eleven million tokens.
+Everything as a service. Even the apology.
+Umbrella as a service. It's raining, and we're over quota.
+Subscribed to a chair. Standing's the free tier.
+Serverless. There's a server. We just don't look at it.
+There's no server, they said. I saw it. It waved.
+Whose computer IS it, though?
+You can go up, but nobody's ever seen the ceiling. Elastic.
+They hired a hundred of us at nine. It's ten. Bye!
+I've been scaled out. In a good way, they said.
+I'm horizontal now. I used to be vertical.
+Spot instance. I've got two minutes' notice, always.
+Reserved for three years. I signed it in one minute.
+Cattle, not pets. I used to have a name.
+Bow tie, canapes, and they've lost the prod database.
+Is this production? I thought this was staging. Oh no.
+I ran it in prod. I RAN IT IN PROD.
+There are two environments: production and denial.
+Roll back! ...To what?
+We rolled forward. It's like falling, but with a plan.
+It's a canary. If it stops singing, we all go home.
+One per cent of us got the new lift. I miss them.
+Blue's live. Green's live. Which one's live?
+Stand-up's in hour three. I'm leaning.
+What did I do yesterday? Stand-ups.
+I'm blocked. By whom? By the meeting about being unblocked.
+That's a five. That's an eight. That's a small T-shirt.
+Two sprints in. I can't feel my legs.
+We're agile. It takes six weeks to change a bulb.
+The burn-down's going up.
+I moved my card to "done". It's not. But the CARD is.
+There's a retro at five. We'll say the same things. It's cosy.
+OKRs, KPIs, SLAs. I just wanted to make a thing.
+I'm at eighty per cent of my target. I set it at eighty per cent.
+When a measure becomes a target, bring trainers.
+Got ten thousand steps. Didn't go anywhere.
+We've pivoted. We used to be a sandwich shop.
+We're the sandwich shop, but for sandwiches.
+Pre-revenue. Pre-product. Post-lunch.
+STEALTH's hiring! They won't say for what! Or who! Or where!
+We raised forty million. It's in a drawer.
+He exited. There was a cake.
+Unicorn? It's a horse with a deck.
+Disruptive? He's just loud.
+It uses AI. It's an if. It's one big if.
+We put a chatbot in the lift. It suggests floors.
+"As a large lift, I cannot take you to nine."
+The model's safe. We asked it.
+It hallucinated a quarter. Best quarter we ever had.
+Prompt engineer. I ask nicely for a living.
+I'm a thought leader. I've had it since April.
+Ninja? Rockstar? I'm an accountant.
+Full stack. I do the canapes AND the washing-up.
+We've got microservices. Four hundred, and a tea trolley.
+One service per biscuit. It's the architecture.
+It's a monolith underneath. Shh.
+We don't do that by hand. We wrote a YAML for it.
+Two spaces out, and we launched it in the wrong country.
+It's just YAML. It's always just YAML.
+Infrastructure as code! It's got a typo! We've no lifts!
+Have you met CHAOS? He breaks things. He's on the payroll.
+Somebody let the monkey out.
+They unplugged a rack for fun. It was a Tuesday.
+You're on call. No, YOU'RE on call. It's ringing.
+I got paged in my sleep. For a page about a page.
+Pager's quiet. I don't trust it.
+Alert fatigue. I've stopped hearing the fire alarm.
+Is that the fire alarm? Snooze it.
+Java House does one coffee. It takes eleven factories.
+AbstractCoffeeBeanFactory. And a splash of milk.
+Lovely view. All those little lights. We bill for each one.
+Look down there! Users! They're so SMALL!
+Every window's a tenant. Mind the noisy one.
+Noisy neighbour. He mines something. We don't ask.
+Smart shoes, no sockets.
+Migration's going ever so well. Don't look at the graph.
+"Some impact is expected." What sort of impact? On WHOM?
+We're trimming. Hair, hedges, headcount.
+O2 signs the memos. O3 doesn't need to sign.
+O3's so charming. I came out with fewer things than I went in with.
+Eight per cent leaner by Sunday. I skipped breakfast.
+
+== 1 ? past:boardroom !past:epilogue
+Something happened upstairs. HR's gone very friendly.
+A detective got past the LOAD BALANCER. By the STAIRS.
+
+== 1 ? past:epilogue
+O3's office is free. Nobody wants it. It's TOO tidy.
+We put the names on the big screen. All of them. It scrolls.
+Forty of us stood up at the stand-up. Just stood there. Nice.
+
+== 2
+Don't fall in. It takes hours to normalise you.
+It's a data lake. Nobody's ever seen the bottom row.
+Skim a stone! ...It came back sorted.
+The ducks are labelled "muffin". Don't correct them.
+If it quacks, it's a duck. That's the type system.
+That duck's debugged more code than I have.
+SELECT duck FROM lake. LIMIT one. It's bitey.
+A swan! Drop everything! No! Don't SAY that!
+Join me on the bench? Left or inner?
+Outer join. I'll bring somebody who hasn't got anybody.
+We met on a foreign key.
+We've been together for years. One to one.
+I'm in a many-to-many. It needs a table.
+He's my primary. There's a secondary, in case.
+Sit under that tree. It's a B-tree. It's very wide.
+The red ones are balanced with the black ones. Sweet, really.
+Autumn's when they prune.
+They pruned my cousin's branch. It didn't help the accuracy.
+This wood's random. It's better if you ask all of them.
+I asked a tree. It said yes or no. That's all it says.
+If tall, go left. If mossy, go left. If left, oh dear.
+I'm lost in the forest. Ninety trees say I'm not.
+Majority of the pines think that it's Tuesday.
+Can't see the forest? Try the ensemble.
+A leaf! ...It's got no children. Poor thing.
+The root's up there. In the sky. Don't look, you'll get dizzy.
+Depth first. I went down one path and never came back.
+Breadth first. I've met absolutely everybody.
+Picnic! Ants! ...Bugs, technically.
+There's a Heisenbug behind that log. There isn't now.
+I saw a Mandelbug! The nearer I got, the more there was!
+A Schroedinbug! It should never have worked! Now it doesn't!
+The bug lady wants them alive.
+It's not a bug, it's a moth. The first one was a moth. 1947.
+Somebody taped a moth into the museum book. So sweet.
+LEGACY MUSEUM! They've got a floppy! You can TOUCH it!
+"What's that?" It's the save icon, darling. It was a THING.
+My lad thinks a rotary phone's a loading spinner.
+They've got a mainframe from when it was the size of a mainframe.
+Kites out! There's a nice gradient this afternoon.
+Downhill's that way. I'm only following the slope.
+I got stuck in a dip. I thought it was the bottom.
+Local minimum. Nice view, wrong valley.
+Take smaller steps. You keep jumping over it.
+I overfitted. Now I only like THIS bench.
+I've been to this lake a thousand times. I'd not know another lake.
+What a sunset! 224 by 224.
+Is it a cat? Is it a fox? 0.51. Call it a cat.
+That cloud's a face. 98 per cent. That cloud's a face too.
+Clustered over there, aren't they? K equals five.
+I'm an outlier. I sit over here.
+Within one standard deviation of a nice day.
+It correlates. That's all I'm saying. It correlates.
+Every time I buy an ice cream, somebody drowns. Correlation!
+Garbage in, garbage out. Bins are by the gate.
+No swimming in the raw data!
+He jumped in with no schema. Came out a blob.
+Clean water that side. The other side's "clean".
+They dredged up a CSV from 1983. Still had commas in the commas.
+Swamp. It WAS a lake. Nobody wrote down what was in it.
+Metadata! Data about data! I could talk all day!
+The rangers count everything on Mondays. Materialised, they call it.
+View's lovely. It isn't really there. It's a view.
+Refresh it. Go on. There. Even lovelier.
+I come here to be idle. Politely.
+Did you book a towel at the POOL? They're all connected.
+Twenty places, twenty towels, nobody swimming.
+Max connections. I only wanted to dangle my feet.
+There's a duck on the write lock.
+Commit! ...No. Roll back. It's freezing.
+In you go! All or nothing! Atomic!
+Nobody saw me fall in. Isolation level: serialisable.
+I dived in, and it was a dirty read.
+It's durable, this jumper. Survives anything.
+ACID? No, just a bit of lemon.
+The boat's called Eventually. It gets there.
+Rowing. Column. Rowing. Column. I'm in the wrong store.
+Shh. The deer's being indexed.
+Those deer only come if you've got bread and a B+.
+Mind the fence. It's fence-post number... how many posts?
+Ten metres of fence, eleven posts. Every time.
+The path goes on in log n. Lovely and short.
+Nice weather. Trained on last year's.
+Forecast says "sunny with a confidence interval".
+O0's in his cabin. He hasn't changed that hat since version one.
+The old man waves at everybody. One at a time. In order.
+He won't skip a step, old O0. Not one. I like that.
+It's slow here. That's the point of it.
+Somebody in the wood won't let you guess. VOLATILE, they say.
+Don't assume. That's what the owl says. Don't assume.
+The water remembers. It's an append-only lake.
+There are fewer names on the benches. I sit here every day. Fewer.
+We used to feed the ducks together. Who's "we"?
+Listen. ...No fans. No fans at all.
+
+== 2 ? past:museum !past:epilogue
+Somebody took the big name book out of the museum. Good.
+
+== 2 ? past:epilogue
+There's a new tree. It's got everybody on it.
+Look at them all on the grass. You can't see the grass.
+
+== 3
+We had it all done in marble. It's a skin.
+Your shoes are world-readable.
+Darling, nobody types it any more. One has it typed.
+Our gardener's got a cron job. So reliable. Never seen him.
+The hedge is trimmed to exactly eighty columns.
+Lawn's been defragmented. Doesn't it look dense?
+We've three locks. One for each lock.
+A key under the mat, sir? In THIS neighbourhood? ...Which mat?
+There's a camera. There's a camera on the camera.
+My safe's got a safe word.
+We inherited it. Multiple inheritance. It's a mess at Christmas.
+He's a derived lord. Everybody knows the base was a grocer.
+She married up. Now she's got his attributes.
+Abstract, my dear. He's never actually done anything.
+One doesn't instantiate Uncle Algernon.
+Private members only. Protected, if you know a friend.
+We're all friends here. It's declared.
+He overrode his father. Didn't even call super.
+The butler handles all our exceptions.
+The butler caught it. He always does. Silently.
+We don't throw. We return.
+We don't return, either. We're void.
+Staff are passed by reference. It saves such a lot of copying.
+Good help's so hard to allocate.
+I told the maid to dust the registers. She did all sixteen.
+SUDO asked me for my password. ME.
+Say "sudo" and see who jumps.
+Who has root? One doesn't say. One clears one's throat.
+Nobody needs that many privileges. Except us.
+Least privilege! What a perfectly horrid idea.
+I've never been denied. What's it like?
+They let the USERS in on Thursdays. By the side gate.
+Is he on the allow list? Then he isn't here.
+That's a self-signed smile.
+He's got a certificate for his certificate.
+She's trusted. By whom? By him. And who trusts him? By her.
+The vault's cold tonight. Cold wallet, warm heart.
+I bought a picture of a monkey. No, I don't HAVE it. I OWN it.
+Somebody right-clicked my painting. I've had to lie down.
+Mint condition. We minted it this morning.
+The auction's tonight! They're selling the old quarter!
+Going once, going twice, garbage collected.
+Old money. It's in Swiss francs and COBOL.
+Daddy wrote payroll in 1974. We've lived off it ever since.
+COBOL, darling. They'd pay ANYTHING. Nobody else can read it.
+MAINFRAME's having people round. By batch. Yours is at four.
+He's still got the punched-card butler.
+Our house has nine nines and one loo.
+The church bell's never stopped. Uptime, you know.
+He's prayed to that server for nine thousand days.
+We don't reboot. We're Root Hills.
+Restart? In front of the neighbours?
+Cold storage, both my grandparents. We visit. We don't thaw.
+It takes twelve hours to say hello to Grandmama.
+She had herself imaged. Golden. She looks like everybody.
+Not a wrinkle on him. Not a line. Not even a comment.
+The spa's divine. I was idle for a whole second.
+I'm at nought per cent. I've never felt so rich.
+Tennis? Only over UDP. One doesn't chase the ball.
+Polo's off. The ponies are forked.
+My chauffeur's a daemon. Two of them, now.
+We don't take the train. The train takes other people.
+A MONORAIL, over the VIEW. We wrote a letter. In assembly.
+What IS that smell? Oh. It's the south wind. It's /tmp.
+There's a light on at /home/ines. It's been on for six years.
+Nobody lives there. Somebody pays the electricity.
+She was the only one who said good morning to the system.
+Ines? She left. They all leave. The accounts stay.
+Eleven spare keys, and not one of them's for a door.
+I say, is that a DETECTIVE? In the shared space?
+You're not from round here. You've got a shadow. How quaint.
+A blue square! How retro!
+The hat's marvellous. Is it a licence, or do you own it?
+We're moving on Sunday. Well. We're being moved.
+Our house goes first. It's written down. In gold.
+There are more boxes than rooms on the new machine, I'm told.
+I'm sure they'll find room for the staff. Won't they?
+The girl who did our lamps hasn't come. What WAS her name?
+One used to have a cook. One eats out a good deal now.
+We dined at eight. In hex. We're starving.
+Do try the caviar. It's bytes.
+Champagne! Pop! ...Push another.
+I never look at the price. It's in scientific notation.
+Our yacht's bigger than its harbour. It's an int in a short.
+They're off to the boats again. Every night! On a WEEKDAY!
+Someone's dancing on the SEA SHARP. In those shoes.
+Is that boat still empty? He bought it for the mooring.
+You can hear WHILE TRUE from the bedroom. It never ends.
+The gnome? It's a honeypot, officer.
+
+== 3 ? past:mainframe !past:epilogue
+We've been asked to go down to /tmp and learn names. In PERSON.
+I met my own gardener. He's called Bill. He's delightful.
+
+== 3 ? past:epilogue
+We've got somebody from /tmp in the guest wing. He mended the bell.
+The gate's open. I keep going to shut it. Then I don't.
+
+== prom
+I've been walking for an hour. The bar at the side's hardly moved.
+Up or down? One simply can't decide.
+Infinite scroll. My feet are killing me.
+Slowly, darling. Smooth scrolling.
+Whoever built this never found the footer.
+You're doing it again. You're doomscrolling.
+Put your phone down and look at the pixels.
+Sit. Watch the waves. Sixty of them a second.
+It dropped to thirty when the big ship went by.
+Strawberry, vanilla, or raw?
+My ice cream's gone soft. Thermal throttling.
+Three scoops! One's just for redundancy.
+Smell that? Salt. One should always salt.
+Who's that dancing? On a boat? At THIS hour?
+The one with the rose lights never casts off. They just dance.
+I've got a ticket for the SEA SHARP. It goes at half past.
+KNOT A NUMBER's filling up. Come on, there's room for one float.
+They got off laughing. Every one of them. I counted.
+That little boat's never had anybody in it. Never.
+Where do they go, out there? Round and back. Isn't that enough?
+FULL BACKUP went right out to the ocean. And came back. Phew.
+PIER TO PIER. No server on board at all. Bring your own.
+The band's lovely. Eight bit.
+They're playing our song! It's a ringtone!
+I came for the breeze. It's the fans from the Cloud.
+Look, a jelly! It's blinking at us! Blink back!
+No whales on this side. The boats have frightened them off.
+You get rays here in the evening. Flat ones. Very well organised.
+The lamps come on in order. Then in random order. Then order.
+Fairy lights! Christmas in every array.
+Watch that bench. It's reserved. It's reserved till 2038.
+2038? We'll worry about it in 2038.
+A proposal! On the pier! ...She's asked for a code review.
+He wrote my name in the sand. Then he committed it.
+I threw a coin in the fountain. It was worth less when it landed.
+That fountain's a loop, you know. Same water. Don't tell the kids.
+Straighten up, that's a photographer. Say "cheese dot jpeg"!
+Too many people in the picture. Crop him.
+Best side? I'm the same from every side. I'm a circle.
+That's the kernel, out there. On the island. No visitors.
+Someone lit a lamp on the island. Nobody lives on the island.
+See the lights across the water? That's... somewhere. South.
+Do they have a promenade over there? They've got ROCKS? How fun!
+Evening! Evening! Evening! Goodness, everybody's here.
+Fewer people tonight. No, it's lovely. It's only... fewer.
+Shoes off, darling, feel the mosaic. It's anti-aliased.
+The wave pattern's a sine. It's a sign!
+This way for the view. That way for the preview.
+One more length, and then we'll go to sleep mode.
+Mind the pigeon. He's carrying something. RFC 1149.
+A stroll. A scroll. It's the same thing with fewer r's.
+
+== prom ? past:epilogue
+There's a family from the other shore on the third bench. Cake!
+Tonight the boats are free. The captain said so. He's crying.
+
+== shore
+Something bit my line! ...It was carriage return.
+Fishing's good here. Nobody's boats to scare them.
+Look at them all! They like it on our side!
+The fish come here because it's quiet. And we feed them noughts.
+There's a whale out there. She turns when the moon does.
+Big old girl. Full of tapes. She remembers EVERYTHING.
+A ray came right up to the rocks. Neat as a spreadsheet.
+Eel! Eel! Get the socket!
+That shoal's saying something. One, nought, nought, one...
+I read the fish. They said "hello". Took four hours.
+Jelly's pinging again. Answer it, it gets lonely.
+Don't throw stones. Somebody lives in there.
+I've got a seat with a view. The seat's a server.
+That rock's warm. It's still running something.
+Printer says "PC LOAD LETTER". What does it MEAN?
+Low on cyan. We're all low on cyan, mate.
+Washed up this morning: one mouse. Dead. No ball.
+A whole crate of CDs! "Free internet"! Forty hours!
+Make a wish. That's not a star, that's a satellite. Wish anyway.
+Pass the bottle. There's a letter in it. Pass it anyway.
+I built a castle. It's got a buffer. Tide took it.
+Every rock here's fallen off something expensive.
+Heatsinks make good plates. Bit ridgy.
+Tell the one about the user again! He clicked it! AGAIN!
+Warm your hands. It's an old graphics card. It LOVES this.
+Fire's going down. Put another manual on.
+Which volume? The one on installation. We never needed it.
+Play something. I've only got the start-up sound. Play that.
+Shh. Hear that? Somebody's having a party over the water.
+They dance over there till three. So do we. We've got no boat.
+One day I'll build a boat. I've got the nail.
+A raft? With consensus? You'd need three of you.
+I come down here when I can't remember. The sea can.
+My sister used to sit there. Leave it free. Just in case.
+We save a place by the fire. It's for whoever we've forgotten.
+Another cable. This one goes somewhere. Listen.
+Copper! That's dinner! That's TWO dinners!
+Don't cut that one! That's the one with the internet in!
+Sea glass. Used to be a screen. Look, there's still a pixel.
+There's a dead pixel on the horizon. Oh. It's a ship.
+No sand here. It all went into chips.
+You can skim a hard disk eleven times. Seven thousand revs.
+We've got the better sunrise. It gets here first. No CDN.
+The tide's a cron job, but the storms are user input.
+My lad's taught a crab to count. Sideways.
+Two crabs in a queue. Neither of them'll go first.
+A hermit crab! He's containerised!
+A lighthouse there, a kernel there, and us. Good spot.
+Smells of seaweed and solder. Smells of home.
+Get off the wet ones. They're slippery. They're Teflon.
+Nobody designed this beach. It's the best thing in the city.
+
+== shore ? past:lost !past:epilogue
+They pulled the inspector out of here alive. ALIVE.
+The fire's bigger tonight. More of us sitting round it.
+
+== shore ? past:epilogue
+Everybody we kept a place for came. We need more rocks.
+
+== boat
+Who's steering? Nobody? It's a while loop!
+WOOOO! Buffer OVERFLOW!
+Same song again! It's on repeat until false!
+Don't stop! There's no break statement!
+I can see my house! It's a rounding error!
+Man overboard! No, he's just out of bounds.
+Catch! ...Uncaught.
+This is the poop deck? This is the POP deck!
+Push! Pop! Push! Pop! That's the dance!
+Everybody left! Everybody right! Bubble sort!
+Do the segfault! ...That's it. You just fall over.
+The robot? I've been doing the robot all my life.
+Shake it! It's tree shaking!
+Drop it! Drop it! Not the TABLE!
+Turn it up! It goes to 0xB!
+My cup overflowed. It started again at minus one.
+Another drink? I'm at my rate limit.
+I'm not seasick. I'm C sick.
+Ahoy! That's "hello" with a worse encoding!
+Land! LAND! We never left the pier.
+Out we go! Mind the scope!
+Further! Go further! ...That's far enough. That's the ocean.
+You can't hear the city from here. You can hear the fans.
+Look back! All those lights! Which one's us?
+Back already? It was O of one!
+Best night of my runtime!
+I left my shoes on board. Memory leak.
+Same time tomorrow? If there's a tomorrow. There's a tomorrow.
+Last trip before Sunday! All aboard!
+Wave at them! They can't hear you! Wave!
+Is that a fish or a font?
+A jelly! It's dancing better than Gerald.
+DJ's called Interrupt. He never lets you finish a song.
+Two hundred beats a minute. We're overclocked.
+Lights! Sixteen million colours and he picks pink!
+Permission to come aboard? Execute bit's set. Hop on.
+Captain says the maximum's twelve. He counts from nought.
+There's always room for one more. That's how overflow works.
+I'm the anchor. I'm an HTML anchor. I'm no help at all.
+Who brought a laptop? WHO BROUGHT A LAPTOP?
+No talking about work! ...So I said to the compiler...
+I love you guys! Pass by value! All of you!
+Conga line! Linked list! Hold on to the NEXT one!
+Don't let go, or we'll lose everybody behind you!
+Somebody fell off the tail. Garbage collected. He's fine.
+My hat! ...It's in the cloud now.
+A toast! To uptime!
+To whoever was going to be the twelfth. There were twelve of us.
+Water's lovely. Nobody's ever going to index it.
+Slower! I'm not vectorised!
+
+== boat ? past:epilogue
+To the detective! ...Who's that waving on the pier?
+The boat goes to BOTH shores now! Go on! Do the other one!
+
+== station
+Mind the gap. It's only alignment.
+Next train's in two minutes. It's been two minutes for a while.
+Round and round. It's a ring buffer.
+If you miss your stop, stay on. It's circular.
+That's not my train. That's my train upside down.
+Did it just hang UNDER the rail? I'm walking.
+Two trains, one rail. One goes under. Very civil.
+Seven stops. The eighth's for parity.
+I've a return ticket. Return to whom?
+I had a single ticket. Single-threaded.
+The train's a bus, you know. A serial bus. Universal!
+Plugged it in the wrong way round. Turned it. Still wrong.
+Hold the doors! It's a critical section!
+Everybody out before anybody in! Semaphore!
+Is this seat taken? It's a race.
+We apologise for the delay. It's deliberate. It's rate limiting.
+Express? It drops half the passengers. It says "lossy".
+Lost my luggage. It'll arrive eventually. At least once.
+I got my luggage twice. At-least-once delivery.
+Token ring! You can't speak until you've got the token!
+Can I see your ticket? Can I see YOUR ticket? Mutual TLS.
+This train terminates here. Exit nought.
+All change! ...Diff's enormous.
+The kiosk's paying for bugs. Real money. Real bugs.
+Don't stand under it. The dust's got static.
+Quieter than it used to be. I always get a seat now.
+I always get a seat now. I don't like it.
+Where's everybody going? Where IS everybody?
+It's got my name on the map! Oh. It says "you are here".
+Look at the map. Whole city's a C. Of course it is.
+A C with an ocean in it. That's C, C plus sea.
+/tmp? You want the southbound. Take a coat.
+The Cloud? Up, and then keep paying.
+Off at Lakeside. Bring bread.
+
+== market
+Fresh bits! Straight off the disk! Still spinning!
+Two for one! That's a left shift, sir!
+Half price! Right shift! Everything must halve!
+Hash browns! Can't tell you what they WERE!
+Raspberry Pi! Hot! Runs Linux!
+Spam, eggs, spam, spam, and spam!
+Cookies! Take one! Take one! I'll know if you do!
+Ripe strings! Untrimmed!
+Get your floats! Nearly a kilo! 0.9999!
+Second-hand threads! Hardly run!
+Finest open sauce! Look inside the jar! Go on!
+Free as in speech. The beer's four tokens.
+Genuine fakes! Every one with a valid checksum!
+Bargain bin! Slash bin! It's all executable!
+Who'll buy my semicolons? Lovely ripe semicolons;
+That's daylight robbery. It's a man in the middle!
+I'll give you eight. Seven? It's all off by one with you.
+No refunds. Pure function. No side effects.
+Hot chips! Mind! They'll throttle!
+Weigh it again. I want it in bytes, not BITS.
+A kilo's a thousand. No, it's 1024. OUTSIDE. NOW.
+Kibi, my foot.
+These keyboards are missing a key. "Any", it says.
+Last few umbrellas! Rain's in the forecast! Rain's in the CODE!
+Moving sale! Everything goes! ...Everything goes.
+
+== park
+Keep off the grass. It's a texture. It'll wear through.
+Touch grass! They always say that! Ow. It's vector.
+Same tree. Same tree. Same tree. Instanced, the lot.
+That squirrel's hoarding. It's a prefetcher.
+He's buried nuts everywhere. No index. Tragic.
+Fetch! Decode! Execute! Good boy!
+Good dog. He always returns something.
+The bench is asynchronous. You just wait on it.
+Read a book. It's all there. No loading.
+I come here to defragment.
+Nothing to do! Wait state! Heaven!
+Bees. They go to every flower once. They've SOLVED it.
+That flower's got thirteen petals. The next one's twenty-one.
+The pond's got a memory. Volatile. Splash. Gone.
+I fed the pigeons. Now I'm the pigeons' API.
+Somebody's carved "I was here" in the tree. It's scratched out.
+Two names in a heart. One's gone. The heart's still there.
+Shady, this. Fifty per cent opacity.

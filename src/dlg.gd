@@ -212,7 +212,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 				G.flag_gear.append(a[1])
 				if G.equipped.size() < G.slots():
 					G.equipped.append(a[1])
-				M.toast("New flag: " + Data.FLAGS[a[1]][0])
+				M.toast("New flag: %s. %s" % [Data.FLAGS[a[1]][0], Data.FLAGS[a[1]][1]])
 				Snd.play("quest", -4)
 			else:
 				# found twice: the second one is worth money
