@@ -26,15 +26,25 @@ From Mislav: eight messages after 2.0.2, about streets, doors, collections, dang
   |---|---|---|---|
   | main story, some street fights | 30 at chapter 12 | 105 | 1 to 8 |
   | main story, no street fights at all | 30 at chapter 12 | 62 | 0 to 5 |
-  | everything | 30 at chapter @@ | @@ | @@ |
+  | everything | 30 at chapter 11 | 259 up to level 30, 418 in all | 1 to 32 |
 
   Side cases used to promise so much XP that the game had to cut it to 4% for anybody ahead of the story. Now they pay
   about a fight's worth and mean it: never less than 40% of what is written. Enemies below your level pay less than
-  before. So whoever does everything stays about two levels ahead. No enemies had to be added or taken away: there are 42 or
-  so in each sector, they come back after 7 minutes, and no level needs more than 8.
+  before. So whoever does everything is one to five levels ahead and
+  reaches 30 one chapter before the others, not two; nearly all of the fights over 10 are inside side cases. No enemies had to be added or taken away: there are 42 or
+  so in each sector, they come back after 7 minutes, and the main story never needs more than 8 for a level.
 - Fixed on the way: two cases whose arrow pointed at the person in the cellar instead of at what lay at the back of it;
   one case that named the wrong client.
-- Checked: @@TESTS
+- **Fight tutorial** cut from a dozen paragraphs to one short line a move. A moving picture in each panel shows when to
+  tap. Every move shows its hits as dots, on its button and at the foot of the screen while it runs: PING two (three from
+  level 5), BREAK three ticks and one big one (`beats_of`, `gist`, `pips` in `src/battle.gd`).
+- **Whoever goes down leaves the turn order at once**, and a combo stops with its target, ours and theirs. Team moves go
+  on with the next enemy if there is one (`_fallen`, `tests/combo.tscn`).
+- Checked: walk, talk (4,056 conversations), content, save, touch and combo tests. The bot played the main story four
+  times with real fights (121 to 134 minutes, level 30; 0, 0, 0 and 2 fights lost) and everything once with the fights won at
+  once: every side case closed; four collections stayed open because the bot's coarse map can't get into a few narrow
+  lanes that the walk test does reach. A frame costs about 10% more to draw than in 2.0.2, because of the new doors and
+  signs. Not run on a real phone.
 
 ## 2.0.2 (code 3), 2026-12-25
 From Mislav: no waterfront on the east side of sector 4, the motorway goes there instead, on the ground; the motorways

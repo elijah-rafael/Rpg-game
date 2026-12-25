@@ -7,9 +7,9 @@ A separate game from 1.x (which stays untouched in the folder above). Own source
 |---|---|---|
 | map | 5,200 x 4,200 | seven sectors that size, plus a sea, a strait and an island |
 | main case | 5 chapters, 13 steps | 12 chapters, about 55 steps |
-| side cases | 15 | about 50 (7 or 8 a sector) |
+| side cases | 15 | about 50 (7 or 8 a sector); 100 since 2.0.3 |
 | collections | 1 (20 bits) | 8 (one a sector, plus 64 bits everywhere) |
-| people to talk to | about 110 | about 300 |
+| people to talk to | about 110 | about 300; 1,400 since 2.0.3 |
 | rooms and dungeons | 40 | about 110 |
 | enemies / bosses | 11 / 12 | about 55 / 25 |
 | top level | about 10 | 30 |

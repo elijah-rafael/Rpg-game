@@ -31,6 +31,7 @@ godot --headless --path . res://tests/content.tscn                           # m
 godot --headless --path . res://tests/walk.tscn                              # can every place be reached, does anybody block a way
 godot --headless --path . res://tests/talk.tscn                              # every conversation outside the cases, to its end
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
+godot --headless --fixed-fps 60 --path . res://tests/combo.tscn              # combos end with their target, the fallen leave the turn order
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 quick     # fights won at once but paid: where the XP of each level comes from
                                                                                  # add all (every side case) or calm (nobody in the streets to fight)

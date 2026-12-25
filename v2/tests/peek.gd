@@ -43,7 +43,7 @@ func _ready() -> void:
 			_later(z)
 		elif q.begins_with("fight:"):
 			var n := q.substr(6).split(",")
-			G.has_temp = n.size() < 3 or n[2] == "won"
+			G.has_temp = n.size() < 3 or n[2] in ["won", "coach", "do", "pipes"]
 			for f in ["m_patch", "m_fork", "m_tee", "m_race", "m_watch", "m_reason", "tut_solo", "tut_duo"] + Battle.STATES.keys().map(func(x): return "st_" + x):
 				G.flags[f] = true
 			main.level_to("trace", int(n[1]) if n.size() > 1 else 10)
@@ -52,13 +52,29 @@ func _ready() -> void:
 			var b := Battle.new()
 			main._layer(7).add_child(b)
 			b.tint = Art.BLUE
-			b.start(n[0], "", 0)
+			b.start(n[0], "first" if n.size() > 2 else "", 0)
 			await get_tree().create_timer(3.0).timeout
+			while n.size() > 2 and b.menu != "cmd": await get_tree().process_frame
 			if n.size() > 2 and n[2] == "won":
 				b.over = true
 				G.party.trace.xp = 20
 				b._win()
 				await get_tree().create_timer(float(n[3])).timeout
+			if n.size() > 3 and n[2] == "coach":
+				# fight:usr1,3,coach,PING  the panel of a lesson
+				b._explain(b.LESSONS[n[3]][0], b.LESSONS[n[3]][1], false, n[3])
+				await get_tree().create_timer(1.6).timeout
+			elif n.size() > 2 and n[2] == "pipes":
+				b.menu = "pipes"
+			elif n.size() > 4 and n[2] == "do":
+				# fight:usr1,3,do,PROMPT,1.8  in the middle of a move
+				b.actor = "temp" if n[3] in ["PROMPT", "GUESS"] else "trace"
+				b.menu = ""
+				if n[3] == "foe": b.foes[0].stun = 0
+				if n[3] == "foe": b._foe_turn(b.foes[0])
+				elif b.SEQ.has(n[3]): b._do_pipe(b.pipes().filter(func(x): return x[0] == n[3])[0], b.foes[0])
+				else: b._do_move(n[3], b.foes[0])
+				await get_tree().create_timer(float(n[4])).timeout
 			await _wait(2)
 			_later(b)
 		elif q.begins_with("shop:"):
