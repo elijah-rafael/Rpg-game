@@ -4,6 +4,20 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.9 (code 11), 2026-12-25
+From Mislav: Userland's song without the sweeping sound; longer songs, more of them, some related and some not.
+
+- Before: 12 songs of 27 to 53 seconds, two of them never played anywhere. The sweeping was a brushed drum, with rain hiss
+  under it; it was in five songs. Now nothing in any song is brushed, shaken or swept, and there is no rain.
+- Now: 31 songs, 1.5 to 3 minutes each, 66 minutes together (`tools/make_music.py`, all synthesised by us).
+  - The detective's tune: title, alley, noir, stroll, office, bar, tension, battle, morning. Userland's horn melody is kept.
+  - The tune of those who are kept in mind: names, tmp, chapel, kernel, the last fight, morning.
+  - O3's pleasant tune: steward, cloud, kernel, a boss, the last fight (in minor).
+  - All their own: lake, waltz, hills, parlour, works (five beats to the bar), canteen, ports, shanty, market, club, heap, two fights.
+- Two songs for the streets of every sector, taking turns after two rounds; rooms get a song by mood and sector (`src/tunes.gd`).
+  Three fights and two bosses by place. A song goes on where it stopped when you come back out of a room or a fight.
+- `tests/tunes.tscn`: every room has a song that exists, no song is left over, fights end on the beat.
+
 ## 1.0.8 (code 10), 2026-12-25
 From Mislav: big sea animals keep off the shore and the ships; party boats that do something; ten times more for the
 passers-by to say, without repeats; pop-ups that stay long enough to read.

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Synthesises every sound and tune in the game with numpy. Usage: make_audio.py OUT_DIR"""
+"""Synthesises every sound effect in the game with numpy. The music is in make_music.py. Usage: make_audio.py OUT_DIR"""
 import sys, os, subprocess, wave, functools
-from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 SR = 32000
@@ -84,167 +83,12 @@ def drum(n):
     if n == "t":
         t = T(.3); return np.sin(2 * np.pi * (82 * t + 6 * (1 - np.exp(-t * 20)))) * np.exp(-t * 9)
 
-class Song:
-    def __init__(s, bpm, bars, sw=0.0):
-        s.b = 60 / bpm; s.bars = bars; s.n = int(round(bars * 4 * s.b * SR)); s.y = np.zeros((s.n, 2)); s.sw = sw
-    def tm(s, beat):
-        fr = beat % 1
-        if s.sw and abs(fr - .5) < .01: beat += s.sw
-        return beat * s.b
-    def put(s, y, beat, v, pan=0.0):
-        i = int(s.tm(beat) * SR) % s.n; l = np.sqrt(.5 * (1 - pan)); r = np.sqrt(.5 * (1 + pan)); k = 0
-        while k < len(y):
-            m = min(len(y) - k, s.n - i); s.y[i:i + m, 0] += y[k:k + m] * v * l; s.y[i:i + m, 1] += y[k:k + m] * v * r; k += m; i = 0
-    def n_(s, inst, m, beat, d, v=.3, pan=0.0): s.put(note(inst, m, round(d * s.b, 4)), beat, v, pan)
-    def ch(s, inst, ms, beat, d, v=.12, pan=0.0):
-        for i, m in enumerate(ms): s.n_(inst, m, beat, d, v, pan + (i - len(ms) / 2) * .12)
-    def dr(s, pat, bar, v=.5, step=.25):
-        """pat: {'k': 'x...x...'} per bar"""
-        for k, p in pat.items():
-            for i, c in enumerate(p):
-                if c != ".": s.put(drum(k), bar * 4 + i * step, v * (1 if c == "x" else .55), {"h": .25, "o": .25, "r": -.3, "b": -.1}.get(k, 0))
-    def echo(s, beats=.75, fb=.32, wet=.22):
-        d = int(beats * s.b * SR); w = np.zeros_like(s.y); x = s.y
-        for i in range(1, 4): w += np.roll(x, d * i, 0)[:, ::(-1 if i % 2 else 1)] * fb ** (i - 1)
-        s.y = s.y + w * wet
-    def room(s, wet=.16):
-        n = int(1.5 * SR); t = np.arange(n) / SR; g = np.random.default_rng(5)
-        L = s.n
-        for c in (0, 1):
-            ir = np.zeros(L); w = lp(g.normal(size=n), 4) * np.exp(-t * 4.2); m = min(n, L); ir[:m] = w[:m]
-            ir /= np.sqrt((ir ** 2).sum()); s.y[:, c] += np.fft.irfft(np.fft.rfft(s.y[:, c]) * np.fft.rfft(ir), L) * wet
-    def rain(s, v=.02):
-        g = np.random.default_rng(11); w = g.normal(size=(s.n, 2)); w = np.stack([lp(w[:, c], 3) - lp(w[:, c], 30) for c in (0, 1)], 1); s.y += w * v
-    def out(s, name, peak=.82):
-        y = np.tanh(s.y / np.abs(s.y).max() * 1.25); y = y / np.abs(y).max() * peak; save(name, y, 4)
-
 def save(name, y, q=4):
     if y.ndim == 1: y = y[:, None]
     p = f"{OUT}/{name}.wav"
     with wave.open(p, "wb") as w:
         w.setnchannels(y.shape[1]); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32000).astype("<i2").tobytes())
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-c:a", "libvorbis", "-q:a", str(q), f"{OUT}/{name}.ogg"], check=True); os.remove(p)
-
-# ---------------------------------------------------------------- tunes
-Am9, Fm7, Dm9, E7 = [57, 60, 64, 67, 71], [53, 57, 60, 64, 67], [50, 57, 60, 64, 65], [52, 56, 62, 67]
-def walk(s, roots, inst="upright", v=.42, start=0):
-    for i, r in enumerate(roots):
-        nx = roots[(i + 1) % len(roots)]
-        for b, m in enumerate((r, r + 7, r + 10, nx + (1 if nx < r else -1))): s.n_(inst, m, (start + i) * 4 + b, .9, v)
-
-def noir():  # slow walking-pace noir, a horn that takes its time
-    s = Song(72, 16, .12); pr = [Am9, Fm7, Dm9, E7] * 4; rt = [33, 29, 38, 28] * 4
-    for i in range(16):
-        s.ch("rhodes", pr[i][1:], i * 4 + (0 if i % 2 else .5), 2.6, .12); s.n_("upright", rt[i] + (12 if rt[i] < 30 else 0), i * 4, 1.8, .5); s.n_("upright", rt[i] + 7 + (12 if rt[i] < 30 else 0), i * 4 + 2.5, 1, .34)
-        s.dr({"b": "x.o.x.o.x.o.x.o.", "x": "....x.......x..." if i % 4 == 3 else "............x..."}, i, .5)
-        if i >= 4: s.ch("pad", pr[i][:3], i * 4, 4, .05)
-    for b, m, d in [(16, 76, 1.5), (17.5, 74, .5), (18, 72, 2.4), (22, 71, .5), (22.5, 72, .5), (23, 69, 2.5), (27, 65, .5), (27.5, 69, .5), (28, 68, 3), (40, 81, 1.5), (41.5, 79, .5), (42, 76, 1.5), (44, 77, 1), (45, 76, 1), (46, 72, 2.5), (50, 74, .5), (50.5, 76, .5), (51, 74, 1), (52, 71, 1), (53, 68, 2.6)]: s.n_("horn", m, b, d, .17, .15)
-    s.echo(.75, .3, .16); s.room(.22); s.rain(.012); s.out("noir")
-
-def bar():  # small smoky trio
-    s = Song(104, 16, .15); pr = [Dm9, [55, 59, 65, 69], [60, 64, 67, 71], [57, 61, 64, 67]] * 4; walk(s, [38, 43, 36, 33 + 12] * 4)
-    for i in range(16):
-        s.dr({"r": "x...x.x.x...x.x.", "b": "....x.......x...", "k": "o.......o......."}, i, .42)
-        for b in ([1.5, 3] if i % 2 else [0, 2.5]): s.ch("rhodes", pr[i], i * 4 + b, .5, .11)
-    g = np.random.default_rng(21); sc = [62, 65, 67, 69, 72, 74, 76, 77, 79]; k = 4
-    for i in range(2, 16):
-        b = i * 4 + g.choice([0, .5, 1])
-        while b < i * 4 + 3.4:
-            d = g.choice([.5, .5, 1, 1.5]); k = int(np.clip(k + g.integers(-2, 3), 0, 8))
-            if g.random() < .72: s.n_("rhodes" if i % 8 < 4 else "horn", sc[k], b, d * .9, .15, -.2)
-            b += d
-    s.room(.14); s.out("bar", .7)
-
-def plaza():
-    s = Song(92, 16, .08); pr = [[57, 60, 64, 71], [55, 59, 62, 69], [53, 57, 60, 67], [55, 59, 64, 67]] * 4; rt = [45, 43, 41, 40] * 4
-    for i in range(16):
-        for k in range(8): s.n_("pluck", pr[i][[0, 2, 1, 3, 2, 1, 3, 2][k]] + 12, i * 4 + k * .5, .4, .13, .4 * (-1) ** k)
-        s.n_("bass", rt[i] - 12, i * 4, 1.4, .4); s.n_("bass", rt[i] - 12, i * 4 + 2.5, .9, .3); s.ch("pad", pr[i], i * 4, 4, .06)
-        s.dr({"k": "x.........x.....", "x": "....x.......x...", "h": "o.x.o.x.o.x.o.x."}, i, .4)
-    for b, m, d in [(16, 76, 2), (18, 74, 1), (19, 71, 1), (20, 74, 3), (24, 72, 2), (26, 71, 1), (27, 69, 1), (28, 71, 3), (48, 79, 2), (50, 78, 1), (51, 76, 1), (52, 74, 3), (56, 72, 1.5), (57.5, 74, .5), (58, 76, 2), (60, 71, 3)]: s.n_("bell", m, b, d, .13)
-    s.echo(.75, .35, .25); s.room(.16); s.out("plaza", .7)
-
-def ports():
-    s = Song(80, 16, .1); pr = [[50, 57, 60, 65], [48, 55, 60, 64], [46, 53, 58, 62], [45, 52, 57, 61]] * 4; rt = [38, 36, 34, 33] * 4
-    for i in range(16):
-        s.ch("organ", pr[i], i * 4, 3.8, .045); s.n_("upright", rt[i], i * 4, 1.5, .5); s.n_("upright", rt[i] + 7, i * 4 + 1.5, .8, .3); s.n_("upright", rt[i] + 12, i * 4 + 3, .8, .3)
-        s.dr({"k": "x.....o.x.......", "x": "......x...x...x.", "b": "x...x...x...x..."}, i, .42)
-    for b, m, d in [(8, 69, 3), (11, 67, 1), (12, 64, 3.5), (24, 74, 2), (26, 72, 1), (27, 70, 1), (28, 69, 3.5), (40, 77, 1.5), (41.5, 76, .5), (42, 74, 2), (44, 72, 3), (56, 65, 1), (57, 69, 1), (58, 70, 2), (60, 69, 3.6)]: s.n_("horn", m, b, d, .15, -.2)
-    s.echo(1.5, .35, .2); s.room(.26); s.rain(.01); s.out("ports", .72)
-
-def tension():
-    s = Song(88, 16); rt = [33, 33, 34, 32] * 4
-    for i in range(16):
-        for k in range(8): s.n_("bass", rt[i] + (12 if k == 6 else 0), i * 4 + k * .5, .3, .26 if k else .4)
-        s.ch("pad", [rt[i] + 24, rt[i] + 31, rt[i] + 36], i * 4, 4, .07); s.dr({"k": "x.......x..o....", "x": "......x.......x.", "h": "..o...o...o...o."}, i, .38)
-        if i % 2: s.n_("bell", rt[i] + 48 + [3, 7, 10, 6][i // 2 % 4], i * 4 + 1.5, 1, .14, .5); s.n_("bell", rt[i] + 48 + [2, 8, 7, 1][i // 2 % 4], i * 4 + 2.25, 1, .10, -.5)
-    s.echo(.75, .45, .35); s.room(.24); s.out("tension", .7)
-
-def heap():
-    s = Song(76, 16, .1); rt = [31, 34, 29, 32] * 4
-    for i in range(16):
-        s.n_("sub", rt[i], i * 4, 3, .5); s.ch("pad", [rt[i] + 24, rt[i] + 27, rt[i] + 34], i * 4, 4, .08)
-        for k, m in enumerate((36, 39, 46, 43, 48, 46)): s.n_("pluck", rt[i] + m, i * 4 + k * .75, .3, .09, .5 * (-1) ** k)
-        s.dr({"t": "x.....o.....x...", "b": "....x.......x...", "h": "o..o..o..o..o..o"}, i, .36)
-    s.echo(.75, .5, .4); s.room(.3); s.out("heap", .7)
-
-def chapel():
-    s = Song(60, 12); pr = [[57, 60, 64], [55, 60, 64], [53, 57, 60], [52, 55, 59], [50, 53, 57], [52, 56, 59]] * 2
-    for i in range(12):
-        s.ch("organ", pr[i], i * 4, 3.9, .09); s.n_("organ", pr[i][0] - 12, i * 4, 3.9, .12)
-        for k in range(4): s.n_("bell", pr[i][k % 3] + 24, i * 4 + k + .5, .8, .06, .3 * (-1) ** k)
-    s.room(.45); s.out("chapel", .6)
-
-def steward():  # relentlessly pleasant
-    s = Song(108, 16); pr = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]] * 4; rt = [36, 33, 41, 43] * 4
-    for i in range(16):
-        for k in range(8): s.n_("bell", pr[i][[0, 1, 2, 3, 2, 1, 2, 1][k]] + 12, i * 4 + k * .5, .3, .10, .3 * (-1) ** k)
-        s.n_("bass", rt[i], i * 4, .8, .32); s.n_("bass", rt[i] + 7, i * 4 + 2, .8, .26); s.ch("organ", pr[i], i * 4 + 1, .4, .05); s.ch("organ", pr[i], i * 4 + 3, .4, .05)
-        s.dr({"h": "x.o.x.o.x.o.x.o.", "x": "....x.......x..."}, i, .3)
-        if i % 8 == 7: s.n_("sub", 37, i * 4 + 2, 2, .35)   # the one wrong note
-    s.room(.12); s.out("steward", .62)
-
-def fight(name, bpm, rt, minor, heavy):
-    s = Song(bpm, 16)
-    for i in range(16):
-        r = rt[i % len(rt)]
-        for k in range(8): s.n_("bass", r + (12 if k in (3, 6) else 0), i * 4 + k * .5, .36, .42)
-        if heavy: s.n_("sub", r - 12 if r > 34 else r, i * 4, 1.8, .3)
-        q = [r + 24 + m for m in minor]
-        for b in (0, 1.5, 3) if i % 2 == 0 else (0, 1.5, 2.5, 3.5): s.ch("stab", q[:3], i * 4 + b, .3, .10)
-        s.dr({"k": "x...x...x...x..." if heavy or i % 4 < 3 else "x...x...x..x..x.", "s": "....x.......x..." if i % 4 < 3 else "....x.......x.xx", "h": "x.o.x.o.x.o.x.o." if not heavy else "xoxoxoxoxoxoxoxo"}, i, .62)
-        if i >= 8:
-            for k in range(8): s.n_("pluck", q[(k * 3) % len(q)] + 12, i * 4 + k * .5, .25, .09, .5 * (-1) ** k)
-    return s
-
-def battle():
-    s = fight("battle", 124, [33, 33, 36, 31, 33, 33, 29, 28], [0, 3, 7, 10], False)
-    for b, m, d in [(0, 69, .75), (.75, 72, .75), (1.5, 76, 1.5), (4, 74, .75), (4.75, 72, .75), (5.5, 69, 1.5), (8, 72, .75), (8.75, 76, .75), (9.5, 79, 1.5), (12, 78, 1), (13, 74, 1), (14, 71, 2), (16, 69, .75), (16.75, 72, .75), (17.5, 76, 1.5), (20, 81, 1.5), (21.5, 79, .5), (22, 76, 2), (24, 77, 1), (25, 76, 1), (26, 72, 1), (27, 69, 1), (28, 68, 2), (30, 71, 2)]:
-        s.n_("lead", m, b, d * .9, .15); s.n_("horn", m, b + 32, d * .9, .15)
-    s.echo(.75, .3, .15); s.room(.08); s.out("battle", .8)
-
-def boss():
-    s = fight("boss", 132, [28, 28, 31, 30, 28, 28, 34, 33], [0, 3, 6, 10], True)
-    for b, m, d in [(0, 64, 1), (1, 67, .5), (1.5, 70, 1.5), (4, 69, .5), (4.5, 67, .5), (5, 64, 2), (8, 67, 1), (9, 71, .5), (9.5, 74, 1.5), (12, 73, 1), (13, 70, 1), (14, 66, 2), (16, 76, 1), (17, 75, .5), (17.5, 76, 1.5), (20, 79, 1), (21, 78, .5), (21.5, 76, 1.5), (24, 74, .5), (24.5, 73, .5), (25, 70, 1), (26, 67, 2), (28, 69, 1), (29, 70, 1), (30, 73, 2)]:
-        s.n_("lead", m, b, d * .9, .15); s.n_("lead", m + 12, b + 32, d * .9, .11); s.n_("horn", m, b + 32, d * .9, .12)
-    s.echo(.75, .3, .14); s.room(.09); s.out("battle_boss", .82)
-
-def final():  # Steward's muzak, in a minor key, at a run
-    s = fight("final", 140, [36, 33, 29, 31, 36, 32, 29, 31], [0, 3, 7, 10], True)
-    pr = [[60, 63, 67, 70], [57, 60, 63, 67], [53, 56, 60, 63], [55, 59, 62, 65]] * 4
-    for i in range(16):
-        for k in range(8): s.n_("bell", pr[i][[0, 1, 2, 3, 2, 1, 2, 1][k]] + 12, i * 4 + k * .5, .3, .11, .4 * (-1) ** k)
-    for b, m, d in [(0, 72, 1.5), (1.5, 75, .5), (2, 79, 2), (4, 77, 1), (5, 75, 1), (6, 72, 2), (8, 68, 1.5), (9.5, 72, .5), (10, 75, 2), (12, 74, 1), (13, 71, 1), (14, 67, 2), (16, 84, 1.5), (17.5, 82, .5), (18, 79, 2), (20, 80, 1), (21, 79, 1), (22, 75, 2), (24, 77, 1), (25, 75, 1), (26, 74, 1), (27, 72, 1), (28, 71, 4)]:
-        s.n_("lead", m, b, d * .9, .14); s.n_("horn", m - 12, b + 32, d * .9, .16); s.n_("lead", m, b + 32, d * .9, .10)
-    s.echo(.75, .3, .15); s.room(.1); s.out("battle_final", .82)
-
-def title():
-    s = Song(66, 12); pr = [[57, 60, 64, 71], [53, 60, 64, 67], [50, 57, 60, 65], [52, 56, 59, 62], [57, 60, 64, 67], [48, 55, 64, 67]] * 2; rt = [33, 29, 38, 28, 33, 36] * 2
-    for i in range(12):
-        s.ch("pad", pr[i], i * 4, 4, .08); s.n_("sub", rt[i] + (12 if rt[i] < 30 else 0), i * 4, 3.4, .32)
-        for k in range(6): s.n_("rhodes", pr[i][[0, 2, 3, 1, 3, 2][k]] + 12, i * 4 + k * .5 + .5, .8, .08, .3 * (-1) ** k)
-    for b, m, d in [(8, 76, 2), (10, 72, 1), (11, 71, 1), (12, 68, 3), (24, 81, 2), (26, 79, 1), (27, 76, 1), (28, 77, 2), (30, 72, 2), (32, 74, 2), (34, 72, 1), (35, 69, 1), (36, 71, 3.5)]: s.n_("horn", m, b, d, .13)
-    s.echo(1.5, .4, .3); s.room(.35); s.rain(.012); s.out("title", .75)
 
 # ---------------------------------------------------------------- effects
 def sfx():
@@ -300,11 +144,5 @@ def sfx():
     for k, y in S.items():
         y = np.asarray(y, float); save("s_" + k, y / max(1.0, np.abs(y).max()) * .9, 3)
 
-jobs = [noir, bar, plaza, ports, tension, heap, chapel, steward, battle, boss, final, title, sfx]
 if __name__ == "__main__":
-    import multiprocessing as mp
-    ps = [mp.Process(target=j) for j in jobs]
-    for i in range(0, len(ps), 4):
-        [p.start() for p in ps[i:i + 4]]; [p.join() for p in ps[i:i + 4]]
-    bad = [j.__name__ for j, p in zip(jobs, ps) if p.exitcode]
-    print("failed:", bad or "none")
+    sfx()

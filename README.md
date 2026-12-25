@@ -2,7 +2,7 @@
 
 A neon noir RPG set inside an ageing production server. You are TRACE, an investigator process: a blue square with a
 radar ping inside. Godot 4.6.3, GDScript, Compatibility renderer. All art is drawn in code; all audio is synthesised by
-`tools/make_audio.py`.
+`tools/make_audio.py` (effects) and `tools/make_music.py` (songs).
 
 The first, small version of the game is in [demo/](demo/README.md) as 0.x. It is retired, and has its own Android package
 and save, so both can be installed side by side. The package of this game is `com.danglingpointer.game2`: that name stays,
@@ -39,6 +39,7 @@ godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # s
 godot --headless --fixed-fps 60 --path . res://tests/combo.tscn              # combos end with their target, the fallen leave the turn order
 godot --headless --path . res://tests/signs.tscn                             # can you see every door, and the name on its roof
 xvfb-run godot --path . --resolution 720x1600 res://tests/heard.tscn         # who says what in the street, and does it repeat
+godot --headless --path . res://tests/tunes.tscn                             # which song plays where
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 quick     # fights won at once but paid: where the XP of each level comes from
                                                                                  # add all (every side case) or calm (nobody in the streets to fight)

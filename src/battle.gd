@@ -174,7 +174,7 @@ func start(enc: String, how: String, pick := -1) -> void:
 		heroes[p] = {"id": p, "off": Vector2.ZERO, "flash": 0.0, "hurt": 0.0, "sq": Vector2.ONE}
 	var last := enc in ["o3", "scheduler"]
 	bpm = 140.0 if last else (132.0 if is_boss else 124.0)
-	Snd.music("battle_final" if last else ("battle_boss" if is_boss else "battle"), true)
+	Snd.music(Tunes.fight(G.main.world, is_boss, last), true)
 	_run(how)
 
 ## The practice room: a target that never breaks, and every move you know so far.

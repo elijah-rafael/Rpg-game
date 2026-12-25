@@ -8,6 +8,9 @@ var mus: AudioStreamPlayer
 var old: AudioStreamPlayer
 var cur := ""
 var mix := 0.0
+var left_at := {}                # song -> where it was when you left it. It goes on from there
+var rounds := {}                 # song -> how many times it has been all the way round
+var was_at := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -53,7 +56,10 @@ func voice(who: String) -> void:
 func music(n: String, restart := false) -> void:
 	if n == cur and not restart:
 		return
+	if cur != "" and mus.playing:
+		left_at[cur] = mus.get_playback_position()
 	cur = n
+	was_at = 0.0
 	var t := old
 	old = mus
 	mus = t
@@ -69,13 +75,20 @@ func music(n: String, restart := false) -> void:
 	if restart:
 		mix = 1.0
 		old.stop()
-	mus.play()
+	mus.play(0.0 if restart or n == "title" else left_at.get(n, 0.0))
 
 func _vol() -> float:
 	return linear_to_db(maxf(.0001, G.settings.music * .62))
 
 func _process(dt: float) -> void:
-	mix = minf(1, mix + dt * 1.1)
+	mix = minf(1, mix + dt * .8)
+	if mus.playing:
+		var p := mus.get_playback_position()
+		if p < was_at - 5:
+			rounds[cur] = rounds.get(cur, 0) + 1
+			if cur == G.main.place_music() or Tunes.STREET.values().any(func(l): return cur in l):
+				music.call_deferred(G.main.place_music())
+		was_at = p
 	if mus.playing:
 		mus.volume_db = _vol() + linear_to_db(maxf(.001, mix))
 	if old.playing:

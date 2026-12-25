@@ -149,16 +149,7 @@ func enter_sector(id: String) -> void:
 func place_music() -> String:
 	if world == null:
 		return "title"
-	if world.id != "city":
-		return world.m.music
-	match City.sector(world.player.position):
-		"1", "3": return "plaza"
-		"2": return "chapel"
-		"7": return "heap"
-		"8", "6": return "ports"
-		"9": return "noir"
-		"5": return "tension"
-	return "plaza" if G.step > 2 else "noir"
+	return Tunes.here(world)
 
 func level_to(p: String, lv: int) -> void:
 	while G.party[p].lv < lv:
@@ -513,7 +504,7 @@ func ending(kind: String) -> void:
 	await fade(1, 1.5)
 	screens.visible = false
 	hud.visible = true
-	Snd.music("chapel")
+	Snd.music("morning")
 	moving = false
 	_swap("office", "@")
 	dlg.visible = true
