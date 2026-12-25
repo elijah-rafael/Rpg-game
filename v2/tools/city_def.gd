@@ -1,0 +1,254 @@
+class_name CityDef
+## The hand-laid part of the city: coast, streets, open ground, named buildings. Only tools/bake.gd reads this;
+## the game itself loads what the baker made of it (data/city.dat).
+
+const PX := 5400.0
+const PY := 4400.0
+
+const ROSE := Color("ff5f8f")
+const MAG := Color("d66bff")
+const CYAN := Color("4fe0e6")
+const ICE := Color("cfe6ff")
+const GREEN := Color("4fe39a")
+const TEAL := Color("36b8b0")
+const ORANGE := Color("ff944d")
+const VIOLET := Color("9a7bff")
+const ACID := Color("b9e04f")
+const GOLD := Color("ffcf6b")
+const BLUE := Color("4aa8ff")
+const WARM := Color("ffc98a")
+const RED := Color("ff5a4a")
+const SKY := Color("8fc4ff")
+
+static func P(a: Array) -> PackedVector2Array:
+	var p := PackedVector2Array()
+	for i in range(0, a.size(), 2):
+		p.append(Vector2(a[i], a[i + 1]))
+	return p
+
+## The mainland: a C, open to the east.
+static func land() -> PackedVector2Array:
+	return P([100, 100, 16000, 100, 16000, 1500, 15850, 2600, 16050, 3700, 15800, 4800, 15400, 5450, 14600, 5820, 13200, 5700, 12000, 5920, 11200, 5760, 10700, 5400, 10500, 4960,
+		9700, 4800, 8800, 4950, 7900, 4780, 7000, 4900, 6200, 4800, 5900, 4900, 5800, 5100, 5800, 8300, 5920, 8420, 10500, 8420, 10760, 8220,
+		11000, 7700, 11900, 7380, 13000, 7480, 14200, 7300, 15300, 7520, 15900, 8000, 16050, 9300, 15900, 10700, 16050, 12000, 15950, 13100, 100, 13100])
+
+const ISLE := Vector2(8200, 6500)
+
+## Things that stick out into the water: [x, y, w, h]
+const PIERS := [[6480, 7680, 250, 760], [7680, 7680, 250, 760], [8960, 7680, 250, 760], [9900, 7980, 120, 460],
+	[6500, 4780, 110, 480], [9000, 4850, 110, 420], [12500, 5700, 100, 480], [13700, 5650, 100, 420], [15900, 2050, 380, 100], [12350, 7060, 90, 380], [14800, 7100, 90, 320], [8145, 7180, 110, 200]]
+
+static func isle() -> PackedVector2Array:
+	var p := PackedVector2Array()
+	for i in 24:
+		p.append(ISLE + Vector2.from_angle(TAU * i / 24 + .1) * (770 + 26 * sin(i * 2.3)))
+	return p
+
+## id: [points, width, name painted on it]
+static func roads() -> Dictionary:
+	var loop := []
+	for i in 25:
+		var a := TAU * i / 24
+		loop.append_array([8200 + cos(a) * 1750, 2500 + sin(a) * 1080])
+	return {
+		# under the motorways, on the sector lines
+		"mod": [P([5400, 100, 5400, 13100]), 130.0, "MODULO AVENUE"],
+		"north": [P([10800, 100, 10800, 4400, 100, 4400]), 130.0, "NORTHBRIDGE"],
+		"south": [P([10800, 13100, 10800, 8800, 100, 8800]), 130.0, "SOUTHBRIDGE"],
+		# 4 USERLAND
+		"path": [P([2100, 4400, 2100, 5250, 2700, 5950, 2700, 8800]), 140.0, "$PATH"],
+		"shell": [P([100, 5500, 5400, 5500]), 110.0, "shell street"],
+		"bus": [P([100, 7400, 5640, 7400]), 150.0, "SYSTEM BUS"],
+		"stdin": [P([100, 8150, 5400, 8150]), 90.0, "stdin lane"],
+		"pipe": [P([100, 6600, 5640, 6600]), 110.0, "pipe row"],
+		"fork": [P([900, 4400, 900, 8800]), 90.0, "fork st"],
+		"thread": [P([1800, 5500, 1800, 8150]), 80.0, "thread st"],
+		"argv": [P([3300, 4400, 3300, 5000, 3700, 5450, 3700, 8150]), 100.0, "argv avenue"],
+		"env": [P([4600, 4400, 4600, 8150, 4500, 8300, 4500, 8800]), 90.0, "env st"],
+		"close": [P([100, 4950, 5400, 4950]), 70.0, "cron close"],
+		"bank": [P([5640, 4400, 5640, 8800]), 90.0, "the embankment"],
+		# 1 THE CLOUD
+		"elastic": [P([100, 2100, 5400, 2100]), 170.0, "ELASTIC AVENUE"],
+		"uptime": [P([2600, 100, 2600, 2900, 2100, 3500, 2100, 4400]), 150.0, "uptime boulevard"],
+		"saas": [P([100, 900, 3900, 900, 4500, 700, 5400, 700]), 110.0, "as-a-service street"],
+		"region": [P([900, 100, 900, 4400]), 90.0, "region st"],
+		"invoice": [P([100, 3300, 3400, 3300, 5400, 3500]), 110.0, "invoice row"],
+		"tenant": [P([4100, 100, 4100, 3370, 4600, 3900, 4600, 4400]), 100.0, "tenant st"],
+		"burst": [P([3300, 3300, 3300, 4400]), 80.0, "burst st"],
+		# 2 LAKESIDE
+		"branch": [P([5400, 700, 6600, 700, 7400, 1000, 8600, 950, 9600, 1100, 10800, 900]), 90.0, "branch road"],
+		"shore": [P([5400, 3500, 6300, 3750, 7600, 3950, 8900, 3930, 9900, 3750, 10800, 3700]), 100.0, "lakeshore drive"],
+		"loop": [P(loop), 64.0, "lake loop"],
+		"lakew": [P([5400, 2100, 6450, 2450]), 80.0, ""],
+		"lakee": [P([9950, 2500, 10800, 2400]), 80.0, ""],
+		"laken": [P([8200, 970, 8200, 1420]), 70.0, ""],
+		"lakes": [P([8200, 3580, 8200, 4400]), 80.0, ""],
+		"twig": [P([6900, 3840, 6900, 4400]), 60.0, ""],
+		"leaf": [P([9500, 3820, 9500, 4400]), 60.0, ""],
+		# 3 ROOT HILLS
+		"root": [P([10800, 900, 12000, 800, 13000, 1250, 14300, 1200, 15300, 1700]), 100.0, "root drive"],
+		"admin": [P([10800, 2400, 12200, 2500, 13300, 2300, 14500, 2700, 15400, 2600]), 110.0, "admin crescent"],
+		"keyring": [P([10800, 3700, 12000, 3900, 13300, 3700, 14600, 4000, 15300, 3900]), 90.0, "keyring road"],
+		"sudo": [P([12100, 100, 12000, 800, 12200, 2500, 12000, 3900, 12100, 5100]), 90.0, "sudo hill"],
+		"vault": [P([14300, 100, 14300, 1200, 14500, 2700, 14600, 4000, 14300, 5000]), 90.0, "vault lane"],
+		"half": [P([13300, 2300, 13300, 3700, 13200, 5000]), 80.0, "chmod close"],
+		"cliff": [P([15300, 1700, 15400, 2600, 15300, 3900]), 80.0, "cliff walk"],
+		"strait": [P([10800, 4400, 11050, 4850, 12100, 5100, 13200, 5000, 14300, 5000, 15100, 4650, 15300, 3900]), 80.0, "strait view"],
+		# 7 BUILD WORKS
+		"assembly": [P([100, 9700, 6500, 9700, 7000, 9900, 10800, 9900]), 140.0, "assembly road"],
+		"pipeline": [P([100, 11100, 5400, 11100, 8200, 11200, 10800, 11200]), 150.0, "THE PIPELINE"],
+		"artifact": [P([100, 12400, 9000, 12400, 10800, 12500]), 110.0, "artifact street"],
+		"stage1": [P([800, 8800, 800, 13100]), 90.0, "stage one"],
+		"stage2": [P([2700, 8800, 2700, 11100, 2400, 11600, 2400, 13100]), 120.0, "stage two"],
+		"stage3": [P([4500, 8800, 4500, 13100]), 100.0, "stage three"],
+		"lintl": [P([800, 10400, 2700, 10400]), 70.0, "lint lane"],
+		"cast": [P([3600, 9700, 3600, 12400]), 80.0, "cast street"],
+		# 8 THE DOCKS
+		"p22": [P([6400, 8800, 6400, 13100]), 90.0, "port 22 st"],
+		"p80": [P([8200, 8800, 8200, 13100]), 110.0, "port 80 st"],
+		"p443": [P([9700, 8800, 9700, 13100]), 90.0, "port 443 st"],
+		"bind": [P([7300, 9900, 7300, 11170]), 70.0, "bind st"],
+		# 9 /tmp
+		"null": [P([10800, 9900, 11700, 9800, 12500, 10200, 13500, 10100, 14600, 10500, 15650, 10300]), 90.0, "dev null road"],
+		"swap": [P([10800, 11200, 11900, 11300, 12900, 11100, 13900, 11500, 15000, 11300, 15650, 11500]), 90.0, "swap street"],
+		"scratch": [P([10800, 12500, 12000, 12400, 13300, 12600, 14500, 12400, 15650, 12550]), 70.0, "scratch lane"],
+		"wall": [P([10800, 8800, 11600, 8250, 12900, 8400, 14200, 8200, 15500, 8700]), 80.0, "old seawall"],
+		"rm": [P([11600, 8250, 11700, 9800, 11900, 11300, 12000, 12400, 11900, 13100]), 66.0, "rm st"],
+		"evict": [P([12900, 8400, 12500, 10200, 12900, 11100, 13300, 12600, 13300, 13100]), 62.0, "eviction row"],
+		"tmpfs": [P([14200, 8200, 14600, 10500, 13900, 11500, 14500, 12400, 14600, 13100]), 62.0, "tmpfs way"],
+		"last": [P([15500, 8700, 15650, 10300, 15650, 11500, 15650, 12550]), 66.0, "last street"],
+		"heapl": [P([13500, 10100, 13700, 8265]), 56.0, ""],
+		# the island
+		"moat": [P([8200, 7150, 8200, 6990]), 90.0, ""],
+	}
+
+## Streets nobody can walk: they carry on past the edge of the map. [points, width]
+static func outer_roads() -> Array:
+	var a := [[P([16000, 0, 0, 0, 0, 13200, 16000, 13200]), 84.0], [P([-640, -1400, -640, 14600]), 80.0], [P([-1400, -640, 16000, -640]), 80.0], [P([-1400, 13840, 16000, 13840]), 80.0]]
+	for y in [2100, 900, 3300, 4400, 4950, 5500, 6600, 7400, 8150, 8800, 9700, 11100, 12400]:
+		a.append([P([100, y, -1400, y]), 90.0])
+	for x in [900, 2600, 4100, 5400, 6900, 8200, 9500, 10800, 12100, 14300]:
+		a.append([P([x, 100, x, -1400]), 90.0])
+	for x in [800, 2400, 4500, 5400, 6400, 8200, 9700, 10800, 11900, 13300, 14600]:
+		a.append([P([x, 13100, x, 14600]), 90.0])
+	return a
+
+## The motorways: [points, height]. The corners are square.
+static func motorways() -> Array:
+	return [
+		[P([18600, 0, 0, 0, 0, 13200, 18600, 13200]), 130.0],
+		[P([10800, -1500, 10800, 4400, -1500, 4400]), 200.0],
+		[P([10800, 14700, 10800, 8800, -1500, 8800]), 200.0],
+		[P([5400, -1500, 5400, 14700]), 270.0],
+	]
+
+## The monorail goes round through these, and stops at the ones with a name.
+const RAIL := [
+	[2700, 6600, "4"], [2300, 5600], [1700, 4700], [1600, 3300], [2600, 2100, "1"], [3700, 1550], [5000, 1950], [6450, 2450, "2"], [7900, 2150], [9400, 2750], [11100, 1950],
+	[13300, 2300, "3"], [14450, 3300], [14050, 4900], [13250, 6550], [13800, 7950], [13000, 9100], [13500, 10100, "9"], [12950, 11650], [11300, 11850], [9750, 10900],
+	[8200, 11200, "8"], [6800, 10350], [5250, 10650], [4000, 11650], [2700, 11100, "7"], [1450, 10300], [1250, 8950], [1900, 7850]]
+
+## number: [name, under it, colour, low level, high level, its rough outline]
+static func sectors() -> Dictionary:
+	return {
+		"1": ["THE CLOUD", "somebody else's computer", SKY, 18, 22], "2": ["LAKESIDE", "a data lake, and every kind of tree", GREEN, 22, 25], "3": ["ROOT HILLS", "privileged accounts only", GOLD, 25, 28],
+		"4": ["USERLAND", "where every $PATH leads", CYAN, 1, 5], "7": ["BUILD WORKS", "build, test, ship, repeat", ORANGE, 5, 10], "8": ["THE DOCKS", "0 to 65535", TEAL, 10, 14],
+		"9": ["/tmp", "nothing here is permanent", ROSE, 14, 18], "5": ["THE KERNEL", "ring by ring", ICE, 28, 30], "6": ["THE BOTTLENECK", "everything has to go through here", BLUE, 1, 5],
+	}
+
+## Open ground. [kind, shape] shape: [x, y, w, h] a box, [x, y, r] round, or [x, y, rx, ry, "o"] oval
+const ZONES := [
+	["plaza", [2700, 6600, 400]], ["plaza", [2600, 2100, 400]], ["plaza", [6450, 2450, 190]], ["plaza", [13300, 2300, 230]], ["plaza", [13500, 10100, 170]], ["plaza", [8200, 11200, 230]], ["plaza", [2700, 11100, 240]],
+	# userland: the alley, the market, a small park, back yards
+	["alley", [1250, 5064, 176, 380]], ["market", [2830, 7480, 780, 300]], ["park", [3800, 5010, 720, 380]], ["yard", [160, 7560, 300, 300]], ["yard", [4760, 6980, 300, 260]],
+	# the cloud: forecourts and a reflecting pool
+	["plaza", [3200, 1000, 760, 520]], ["pool", [1200, 2330, 800, 300]], ["park", [1010, 1000, 520, 420]], ["plaza", [4300, 2300, 640, 420]],
+	# lakeside: nearly all of it is open
+	["park", [5480, 780, 5240, 2880]], ["lake", [8200, 2500, 1560, 900, "o"]], ["park", [5480, 3600, 1300, 720]], ["park", [9640, 3860, 1080, 440]],
+	# root hills
+	["park", [12400, 1500, 760, 620]], ["pool", [14700, 3000, 380, 240]], ["park", [12200, 5180, 2200, 420]], ["plaza", [14750, 1750, 420, 420]],
+	# build works
+	["yard", [980, 9860, 800, 440]], ["yard", [2880, 9860, 560, 560]], ["yard", [3760, 11300, 600, 420]], ["yard", [980, 11300, 560, 380]],
+	# docks
+	["stacks", [8380, 10040, 1180, 1020]], ["stacks", [6560, 11400, 700, 420]], ["yard", [5560, 9880, 660, 380]],
+	# /tmp: some of these had houses on them last week
+	["blank", [11980, 9200, 330, 260]], ["blank", [13950, 9400, 300, 240]], ["blank", [12200, 11700, 420, 300]], ["blank", [14700, 11700, 460, 330]], ["blank", [14900, 9200, 300, 420]], ["market", [12750, 10300, 640, 330]], ["yard", [11100, 10200, 420, 420]],
+]
+
+## Named buildings: [id, sign, near this point on a street, which side, width, depth, height, colour, shape]
+## side: "n" "s" "e" "w" is where the building lies, seen from the street.
+const BUILDINGS := [
+	# --- 4 USERLAND
+	["office", "TTY3", 1800, 6980, "e", 270, 210, 120, BLUE, ""], ["bar", "THE CORE DUMP", 1400, 5500, "s", 340, 230, 74, ORANGE, ""],
+	["init", "INIT HALL", 2085, 6600, "n", 380, 260, 170, ICE, "cut"], ["cron", "CLOCK TOWER", 3250, 6600, "s", 260, 260, 210, GOLD, "round"],
+	["archive", "/var/log", 4150, 7400, "n", 520, 330, 190, GREEN, "U"], ["agency", "SOFTMAX STAFFING", 4150, 6600, "n", 330, 240, 200, Color("f2f6ff"), ""],
+	["apt", "APT", 3700, 6050, "e", 300, 240, 130, GREEN, ""], ["grep", "GREP & SONS", 500, 5500, "n", 260, 220, 100, CYAN, ""],
+	["man", "MAN PAGES", 3100, 8150, "s", 340, 240, 130, TEAL, ""], ["vi", "VI", 1350, 8150, "n", 240, 220, 145, GREEN, ""],
+	["noodles", "NOODLES", 3300, 7400, "n", 220, 190, 80, ROSE, ""], ["pidhotel", "PID HOTEL", 500, 7400, "n", 300, 260, 190, MAG, ""],
+	["heights", "ASSERTION HEIGHTS", 500, 6600, "s", 420, 260, 170, VIOLET, ""], ["tokenizer", "TOKENIZER", 5000, 6600, "s", 280, 250, 160, GOLD, "J"],
+	["libc", "LIBC", 5000, 5500, "n", 270, 220, 110, TEAL, ""], ["login", "THE LOGIN SHELL", 4150, 8150, "s", 380, 260, 100, ROSE, "cut"],
+	["precinct", "AUDITD", 2250, 8150, "n", 330, 240, 120, Color("8fa6c8"), ""], ["port7", "PORT 7", 5400, 7750, "w", 220, 200, 90, MAG, ""],
+	# --- 7 BUILD WORKS
+	["gate7", "GATE 7", 2700, 9100, "w", 200, 180, 70, ORANGE, ""], ["make", "FOREMAN", 1750, 9700, "n", 280, 230, 110, GOLD, ""],
+	["canteen", "CANTEEN", 1300, 10400, "s", 380, 230, 60, WARM, ""], ["line", "ASSEMBLY LINE", 4000, 11100, "n", 660, 480, 110, ORANGE, ""],
+	["smelter", "THE SMELTER", 1700, 12400, "n", 560, 460, 140, RED, "cut"], ["linker", "THE LINKER", 3100, 11100, "s", 300, 260, 160, CYAN, "J"],
+	["lint", "LINT", 400, 9700, "s", 230, 200, 90, ACID, ""], ["gcc", "GCC", 3150, 9700, "n", 280, 220, 100, WARM, ""], ["clang", "CLANG", 4050, 9700, "n", 280, 220, 100, VIOLET, ""],
+	["union", "UNION HALL", 1700, 11100, "n", 380, 250, 100, ROSE, ""], ["artifacts", "ARTIFACT STORE", 3000, 12400, "s", 360, 240, 90, GREEN, ""],
+	["runners", "THE RUNNERS", 4950, 9700, "s", 340, 230, 70, TEAL, ""], ["testfloor", "TEST FLOOR", 4950, 12400, "n", 420, 320, 100, GREEN, ""],
+	["osco", "O.S. & CO", 400, 12400, "n", 150, 130, 40, Color("e8f0ff"), ""], ["power", "POWER HOUSE", 400, 11100, "s", 380, 300, 130, GOLD, "round"],
+	# --- 8 THE DOCKS
+	["harbour", "HARBOUR OFFICE", 7300, 8800, "s", 340, 220, 100, GOLD, ""], ["registry", "THE REGISTRY", 9000, 9900, "n", 420, 280, 130, BLUE, ""],
+	["customs", "CUSTOMS", 8200, 9350, "w", 340, 260, 100, ORANGE, ""], ["yard", "CONTAINER YARD", 8200, 10500, "w", 380, 300, 80, BLUE, ""],
+	["ssh", "22 SSH", 6400, 9300, "e", 260, 220, 80, TEAL, ""], ["http", "80 HTTP", 8200, 11900, "e", 300, 240, 90, ORANGE, ""], ["https", "443 HTTPS", 9700, 11900, "w", 300, 240, 100, GREEN, ""],
+	["smtp", "25 MAIL", 7000, 11160, "n", 320, 230, 90, ICE, ""], ["brokenpipe", "THE BROKEN PIPE", 6900, 8800, "s", 280, 210, 60, ROSE, ""],
+	["beacon", "BEACON", 10100, 8800, "s", 190, 190, 240, GOLD, "round"], ["cable", "CABLE LANDING", 5900, 8800, "s", 300, 220, 70, CYAN, ""],
+	["garage", "FAST & LOOSE", 5900, 12400, "n", 360, 260, 60, RED, ""], ["ftp", "21 FTP", 9000, 12430, "s", 260, 220, 70, VIOLET, ""], ["dns", "53 DNS", 9200, 11200, "s", 280, 230, 120, CYAN, ""],
+	["mission", "SAILORS' MISSION", 7300, 12400, "s", 320, 230, 80, WARM, ""], ["chandler", "CHANDLER", 7750, 9900, "n", 240, 200, 70, GREEN, ""],
+	# --- 9 /tmp
+	["gran", "GRAN'S", 11300, 9850, "n", 190, 160, 40, ROSE, ""], ["malloc", "MALLOC LETTINGS", 14000, 10300, "s", 280, 210, 90, VIOLET, ""],
+	["plant", "GARBAGE COLLECTION", 14980, 11310, "n", 520, 400, 130, ACID, "cut"], ["lost", "lost+found", 15300, 12500, "s", 300, 260, 96, GOLD, "round5"],
+	["flats", "TMPFS FLATS", 13500, 11350, "s", 420, 240, 92, ROSE, ""], ["swaph", "SWAP HOTEL", 11400, 11250, "s", 330, 240, 120, VIOLET, ""],
+	["soup", "/dev/zero SOUP", 12200, 10050, "n", 240, 180, 44, WARM, ""], ["school", "BOOTSTRAP SCHOOL", 12600, 12500, "n", 330, 230, 60, GREEN, ""],
+	["oomhq", "OOM", 15100, 10400, "s", 240, 220, 110, RED, ""], ["leaky", "THE LEAKY BUCKET", 12300, 8330, "s", 270, 190, 48, TEAL, ""],
+	["pawn", "PAWN", 12800, 9000, "e", 210, 180, 60, ROSE, ""], ["stash", "STASH", 11400, 12450, "n", 230, 190, 60, TEAL, ""], ["unlinked", "UNLINKED HOUSE", 14900, 8450, "s", 260, 210, 66, Color("8088a0"), ""], ["watch", "TMPWATCH", 14100, 12470, "s", 230, 190, 80, Color("d090a0"), ""],
+	# --- 1 THE CLOUD
+	["nines", "NINE NINES", 3350, 2100, "s", 500, 480, 330, ICE, "cut"], ["elastichq", "ELASTIC HQ", 1900, 2100, "n", 460, 420, 300, SKY, ""], ["balancer", "LOAD BALANCER", 4750, 2100, "n", 380, 320, 210, CYAN, ""],
+	["latent", "SOFTMAX LABS", 500, 2100, "n", 420, 380, 260, Color("f2f6ff"), "cut"], ["kpi", "KPI FITNESS", 500, 3300, "n", 330, 260, 140, GREEN, ""], ["java", "JAVA HOUSE", 2600, 1500, "w", 260, 220, 110, ORANGE, ""],
+	["sla", "SLA & PARTNERS", 1500, 3300, "n", 360, 300, 220, VIOLET, ""], ["standup", "THE STAND-UP", 3750, 3335, "n", 300, 230, 90, ROSE, ""], ["billing", "BILLING", 4950, 3450, "s", 360, 300, 240, GOLD, ""],
+	["stealth", "STEALTH STARTUP", 900, 500, "w", 280, 220, 100, Color("707890"), ""], ["chaos", "CHAOS", 3300, 3900, "e", 260, 240, 120, RED, ""], ["bluegreen", "BLUE/GREEN HOTEL", 4100, 1700, "e", 340, 300, 260, BLUE, ""],
+	["saasshop", "EVERYTHING AS A SERVICE", 1745, 900, "s", 380, 240, 130, MAG, ""], ["observe", "OBSERVABILITY DECK", 3300, 900, "n", 340, 300, 300, TEAL, "round"],
+	# --- 2 LAKESIDE
+	["museum", "LEGACY MUSEUM", 7000, 830, "n", 560, 340, 130, WARM, "U"], ["pool", "CONNECTION POOL", 6050, 3680, "n", 340, 220, 60, CYAN, ""], ["cabin", "O0'S CABIN", 9700, 1950, "e", 200, 160, 40, WARM, ""],
+	["forest", "RANDOM FOREST", 9900, 1050, "s", 360, 240, 60, GREEN, "cut"], ["nursery", "B-TREE NURSERY", 5900, 700, "s", 300, 220, 56, GREEN, ""], ["lakehouse", "THE LAKEHOUSE", 7400, 3920, "n", 340, 220, 64, BLUE, ""],
+	["ranger", "RANGER", 6000, 2300, "n", 220, 180, 50, ACID, ""], ["warehouse", "DATA WAREHOUSE", 8600, 3935, "s", 460, 260, 90, TEAL, ""], ["abtheatre", "A/B THEATRE", 9300, 3850, "n", 360, 260, 100, ROSE, ""], ["insects", "INSECT HOUSE", 9000, 1020, "n", 320, 240, 70, ACID, "round"],
+	# --- 3 ROOT HILLS
+	["gatehouse", "GATEHOUSE", 11200, 2430, "n", 220, 180, 60, GOLD, ""], ["manor", "MAINFRAME MANOR", 13700, 1220, "n", 620, 420, 130, GOLD, "U"], ["ines", "/home/ines", 14100, 5000, "s", 280, 230, 56, WARM, ""],
+	["pam", "PAM'S", 12700, 2400, "s", 240, 200, 60, ROSE, ""], ["ca", "CERTIFICATE AUTHORITY", 13000, 3750, "n", 400, 300, 120, GREEN, "cut"], ["bankvault", "THE VAULT", 14550, 3300, "w", 340, 300, 100, ICE, ""],
+	["allowlist", "THE ALLOW LIST", 11500, 850, "s", 340, 260, 80, MAG, ""], ["golden", "GOLDEN IMAGE", 12600, 1080, "n", 280, 220, 70, GOLD, ""], ["cold", "COLD STORAGE", 12600, 3800, "s", 300, 260, 70, SKY, ""],
+	["academy", "PRIVILEGE ESCALATION ACADEMY", 13900, 3850, "n", 380, 280, 90, VIOLET, ""], ["yacht", "YACHT CLUB", 14780, 4800, "n", 340, 220, 60, BLUE, ""], ["gallery", "RIGHT-CLICK GALLERY", 11500, 3800, "n", 340, 240, 80, ROSE, ""], ["spa", "IDLE SPA", 14950, 2650, "s", 320, 220, 56, TEAL, ""], ["uptimechurch", "CHURCH OF UPTIME", 12100, 1600, "w", 280, 260, 150, ICE, ""],
+]
+
+## How the nameless buildings of a sector look: lot size, longest wall before an alley, heights, colours, style
+static func style(s: String) -> Dictionary:
+	match s:
+		"1": return {"lot": 330.0, "run": 1000.0, "alley": 74.0, "z0": 150.0, "z1": 330.0, "pal": [ICE, SKY, BLUE, VIOLET, SKY], "k": "tower"}
+		"2": return {"lot": 220.0, "run": 520.0, "alley": 80.0, "z0": 36.0, "z1": 80.0, "pal": [GREEN, TEAL, WARM, CYAN], "k": "low"}
+		"3": return {"lot": 420.0, "run": 1300.0, "alley": 60.0, "z0": 44.0, "z1": 84.0, "pal": [GOLD, WARM, ROSE, ICE, MAG], "k": "villa"}
+		"7": return {"lot": 340.0, "run": 760.0, "alley": 80.0, "z0": 56.0, "z1": 120.0, "pal": [ORANGE, RED, GOLD, WARM, TEAL], "k": "works"}
+		"8": return {"lot": 280.0, "run": 760.0, "alley": 78.0, "z0": 48.0, "z1": 100.0, "pal": [TEAL, BLUE, ORANGE, CYAN], "k": "shed"}
+		"9": return {"lot": 145.0, "run": 420.0, "alley": 62.0, "z0": 26.0, "z1": 72.0, "pal": [ROSE, VIOLET, ORANGE, ACID, MAG, TEAL], "k": "shack"}
+		"5": return {"lot": 200.0, "run": 900.0, "alley": 70.0, "z0": 40.0, "z1": 60.0, "pal": [ICE], "k": "low"}
+	return {"lot": 235.0, "run": 760.0, "alley": 70.0, "z0": 76.0, "z1": 180.0, "pal": [CYAN, TEAL, ROSE, VIOLET, BLUE, MAG], "k": "block"}
+
+static func sector(p: Vector2) -> String:
+	if p.distance_to(ISLE) < 1000:
+		return "5"
+	var c := clampi(int(floor(p.x / PX)), 0, 2)
+	var r := clampi(int(floor(p.y / PY)), 0, 2)
+	if r == 1:
+		if c == 0 or p.x < 6400:
+			return "4"
+		if c == 1:
+			return "2" if p.y < 5400 else ("8" if p.y > 7500 else "6")
+		return "3" if p.y < 6100 else ("9" if p.y > 7000 else "6")
+	return ["123", "", "789"][r][c]

@@ -1,0 +1,11 @@
+@chapter 1 OUTLINE
+@main alley | Look over the scene | body tag auditd | Chalk on the ground.
+@main bar | Ask at the bar | bar.b | Asked.
+@script intro
+T: Hello.
+@obj city@1338,5160 body =body name:Outline
+T: An outline.
+@npc city@1390,5230 AUDITD
+"Hello."
+@obj city@1300,5200 tag =tag
+T: Tag.

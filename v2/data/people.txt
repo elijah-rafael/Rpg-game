@@ -1,0 +1,125 @@
+# What everybody looks like: shape, colour, what is inside
+@who TRACE square 4aa8ff radar
+@who TEMP tri ffb545 prompt
+@who ECHO circle ff6fd0 echo
+@who CHECKSUM hex 5fe08a hash
+@who CANARY tri 7a7440 z
+@who AUDITD shield 8fa6c8 eye
+@who CAT cat c9a0ff cat
+@who DUMP trap ff944d bars
+@who CRON circle ffcf6b clock
+@who STEWARD hex f2f6ff steward
+@who JOURNAL bar 36d0b0 lines
+@who INIT oct cfe6ff one
+@who TABLES wide ff944d chain
+@who SYMLINK chevron 7fe8ff arrow
+@who OOM_KILLER diamond e0364f skull
+@who SISTER_FSCK pent ffd98a cross
+@who SUDO shield e8c14a txt t:#
+@who LOGROTATE star 36d0b0 spin
+@who FIREWALL wide ff6a3d wall
+@who COLLECTOR trap b9e04f spin
+@who SCRUBBER wide e8eefc dots
+@who SUBAGENT hex d8e2f4 steward
+@who NICE circle a8d8a0 txt t:19 ts:.6
+@who RACE_A tri_down ff7f7f slash
+@who RACE_B tri_down 7fd0ff slash
+@who LEAK circle 9a7bff bars
+@who TODO square d8d070 txt t://
+@who FIXME square e09060 txt t:!
+@who SYSLOG wide 4fe0e6 lines
+@who MAN bar d8cba8 txt t:?
+@who LOREM pent ff9fd0 lines
+@who COBOL oct 8fe08f grid
+@who SMART circle ff7a5c bars
+@who NULL circle 404860 -
+@who URANDOM diamond ff5f8f q
+@who RANDOM diamond ff8f5f q
+@who GAMBLER trap b09070 dots
+@who CHILD square 9fe8ff one
+@who WAITING_CHILD tri 9fe8ff one
+@who DIJKSTRA hexv ff5f8f x
+@who PHILOSOPHER circle e0b0ff slash
+@who NEWBIE pent 8fff9f q
+@who REGEX star b98aff txt t:.*
+@who LIFEGUARD cross ff6060 -
+@who SWIMMER circle 60c0ff dots
+@who TCP chevron 60a0ff -
+@who UDP chevron ffa060 -
+@who POSTMASTER wide 7fe0a0 x
+@who PRINTER_OPERATOR square c8c8d8 lines
+@who PARITY diamond a0f0d0 txt t:±
+@who TEMPFILE tri ff9fb5 dots
+@who TMPWATCH oct d090a0 eye
+@who SOCKET circle d66bff dots
+@who PAWN trap ff5f8f arrow
+@who TEE cross ffb070 -
+@who GREP hexv 4fe0e6 eye
+@who APT square 4fe39a cross
+@who LIBFOO wide 70c090 dots
+@who DEPENDENCY bar f0e0a0 -
+@who PHISHER chevron 50b0a0 eye
+@who NAT trap c0a080 grid
+@who SSH shield 36b8b0 dots
+@who TELNET shield c0b090 bars
+@who DOCKER wide 4a90ff grid
+@who BEACON star ffcf6b echo
+@who TEAPOT trap ffb08a txt t:418 ts:.5
+@who MALLOC oct 9a7bff grid
+@who FREE_TWICE circle 8088a0 x
+@who SQUATTER trap 708060 z
+@who DOTFILE circle 707890 txt t:.
+@who BASHRC pent ffc98a lines
+@who HISTORY bar e0a878 lines
+@who README wide fff0d0 lines
+@who VENDOR oct a080ff x
+@who TTY square 80ff9f prompt
+@who CACHE hexv 36b8b0 grid
+@who PRESS wide ffcf6b clock
+@who LEDGER bar 5fd0a0 hash
+@who SWAPPINESS pent 9a7bff z
+@who PRINTF wide 4fe0e6 txt t:%s ts:.7
+@who STRCPY chevron ff9060 lines
+@who TOKENIZER oct ffcf6b slash
+@who TIME_WAIT circle a88fd0 clock
+@who SYN chevron e090ff q
+@who STALE square 8a80b0 dots
+@who HEIR pent ff9fb5 arrow
+@who WILSON circle ffb0c0 lines
+@who SWP square 7fa090 txt t:~
+@who KTHREAD shield d66bff grid
+@who GUEST circle 90a0c0 dots
+@who IMPOSTOR tri b8a040 x
+@who MANAGER trap d66bff slash
+@who CLONE square c0a0ff one
+@who FORKLING tri_down d66bff one
+@who YES circle ffe06b txt t:y
+@who XARGS hexv ff944d grid
+@who EGREP hexv 7fc8ff txt t:+
+@who FGREP hexv a0b8b8 txt t:.
+@who HEAD tri d8cba8 lines
+@who TAIL tri_down d8cba8 lines
+@who ROOT_CA shield ffd98a cross
+@who SELF-SIGNED shield c08080 q
+@who HEARTBEAT circle ff6f8f echo
+@who MAX-AGE hex 36b8b0 clock
+@who MAILER-DAEMON wide c0a0a0 x
+@who SPAM wide ff8fd0 x
+@who MERKLE diamond 5fd0a0 hash
+@who ANACRON circle ffe0a0 clock
+@who LICENSE bar b0a0e0 lines
+@who BAUD trap 80ff9f echo
+@who CDROM circle c0d8ff echo
+@who FLOPPY square 7090ff bars
+@who REFERER chevron ffb08a arrow
+@who CERT shield 4fe39a x
+@who BLEEDER diamond ff4060 echo
+@who HSTS shield 60d0ff one
+@who 10.0.0.7 square 7090b0 dots
+@who BGP oct ff944d arrow
+@who TTL circle ff9f7f txt t:3
+@who TRACEROUTE square 7fc0ff radar
+@who SLEEPER circle 7a70b0 z
+@who SLEEPER_D hex 706890 z
+@who RECEPTION hex e8f0ff steward
+@who PID circle 90a0c0 dots

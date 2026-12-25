@@ -1,0 +1,128 @@
+class_name Cases
+## The case log: the main case, side cases, and collections. What they say comes from the content files, and how far
+## they are is worked out from the story flags, so the log can't disagree with what happened.
+
+const TITLE := "Optimized out"
+const ABOUT := "People are missing, and nobody remembers them. The record only says <optimized out>."
+
+static func is_col(id: String) -> bool:
+	return id != "main" and Content.cases[id].col
+
+static func title(id: String) -> String:
+	return TITLE if id == "main" else Content.cases[id].title
+
+## "" not heard of yet, "open" or "closed".
+static func state(id: String) -> String:
+	if id == "main":
+		return "closed" if G.step >= Content.steps.size() else "open"
+	var c: Dictionary = Content.cases[id]
+	if not any(c.open) and step(id) == 0:
+		return ""
+	return "open" if step(id) < c.steps.size() else "closed"
+
+static func any(s: String) -> bool:
+	for x in s.split("/"):
+		if G.cond(x.strip_edges()):
+			return true
+	return false
+
+## How many steps are done, which is also the number of the one you are on.
+static func step(id: String) -> int:
+	if id == "main":
+		return mini(G.step, Content.steps.size())
+	var st: Array = Content.cases[id].steps
+	# a later step being done settles the ones before it
+	for i in range(st.size() - 1, -1, -1):
+		if any(st[i][1]):
+			return i + 1
+	return 0
+
+static func steps(id: String) -> int:
+	return Content.steps.size() if id == "main" else Content.cases[id].steps.size()
+
+static func now(id: String) -> String:
+	if id == "main":
+		return Content.steps[G.step].todo if G.step < Content.steps.size() else "Closed. The city stays open."
+	var c: Dictionary = Content.cases[id]
+	var k := step(id)
+	return c.end if k >= c.steps.size() else c.steps[k][0]
+
+## The small jobs inside the current step: [text, done].
+static func parts(id: String) -> Array:
+	if id == "main":
+		return Content.steps[G.step].parts.map(func(p): return [p[0], any(p[1])]) if G.step < Content.steps.size() else []
+	if is_col(id) and state(id) == "open":
+		return [["%d of %d found" % [G.n(id), Content.total(id)], G.n(id) >= Content.total(id)]]
+	return []
+
+## The people and things a case is waiting for, as entities.
+static func points(id: String) -> Array:
+	if state(id) != "open":
+		return []
+	var ids: Array
+	if id == "main":
+		ids = Array(Content.steps[G.step].find)
+	else:
+		ids = Array(Content.cases[id].steps[step(id)][2])
+	var out := []
+	for x in ids:
+		var c: String = x.get_slice("?", 1).replace(",", " ") if "?" in x else ""
+		if not G.cond(c):
+			continue
+		var e = Content.by_id.get(x.get_slice("?", 0))
+		if e != null and (G.cond(e.c) or e.t == "door"):
+			out.append(e)
+	return out
+
+## What the arrows point to: the main case unless it is switched off, and at most one other.
+static func followed() -> Array:
+	var a := []
+	if G.follow_main and state("main") == "open":
+		a.append("main")
+	if G.follow != "" and Content.cases.has(G.follow) and state(G.follow) == "open":
+		a.append(G.follow)
+	return a
+
+## Cases on one shelf ("main", "side", "col") in this state, whatever moved last at the top.
+static func list(shelf: String, st: String) -> Array:
+	if shelf == "main":
+		return ["main"] if state("main") == st else []
+	var a := []
+	for i in range(G.case_order.size() - 1, -1, -1):
+		var id: String = G.case_order[i]
+		if Content.cases.has(id) and is_col(id) == (shelf == "col") and state(id) == st:
+			a.append(id)
+	return a
+
+static func unheard(shelf: String) -> int:
+	return Content.case_ids.filter(func(i): return is_col(i) == (shelf == "col") and state(i) == "").size()
+
+static func mark(id: String) -> String:
+	return "%s %d" % [state(id), step(id)]
+
+static func is_new(id: String) -> bool:
+	return G.case_seen.get(id, "") != mark(id)
+
+## Notices cases that opened, moved or closed. Quiet when a save is being loaded.
+static func check(quiet := false) -> void:
+	for id in Content.case_ids:
+		var m := mark(id)
+		var was: String = G.case_at.get(id, " 0")
+		if m == was:
+			continue
+		G.case_at[id] = m
+		var st := state(id)
+		if st != "" and (not quiet or not G.case_order.has(id)):
+			G.case_order.erase(id)
+			G.case_order.append(id)
+		if quiet:
+			continue
+		if st == "closed":
+			G.main.toast(("Collection complete: " if is_col(id) else "Case closed: ") + title(id))
+			if G.follow == id:
+				G.follow = ""
+		elif st == "open" and not was.begins_with("open"):
+			G.main.toast(("New collection: " if is_col(id) else "New side case: ") + title(id))
+			Snd.play("clue", -5)
+		if G.follow == id:
+			G.main.hud.objective_pulse()
