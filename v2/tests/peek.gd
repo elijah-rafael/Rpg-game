@@ -23,6 +23,29 @@ func _ready() -> void:
 			main.open_menu()
 			main.menu.tab = "map" if q == "map" else "case"
 			await _wait(4)
+		elif q.begins_with("puz:"):
+			main.set_meta("look", true)
+			var z := Puzzle.new()
+			main._layer(9).add_child(z)
+			z.start(q.substr(4), [])
+			await _wait(4)
+			z.name = "shown"
+			_later(z)
+		elif q.begins_with("fight:"):
+			var n := q.substr(6).split(",")
+			G.has_temp = n.size() < 3
+			for f in ["m_patch", "m_fork", "m_tee", "m_race", "m_watch", "m_reason", "tut_solo", "tut_duo"] + Battle.STATES.keys().map(func(x): return "st_" + x):
+				G.flags[f] = true
+			main.level_to("trace", int(n[1]) if n.size() > 1 else 10)
+			main.level_to("temp", int(n[1]) if n.size() > 1 else 10)
+			G.heal_all()
+			var b := Battle.new()
+			main._layer(7).add_child(b)
+			b.tint = Art.BLUE
+			b.start(n[0], "", 0)
+			await get_tree().create_timer(3.0).timeout
+			await _wait(2)
+			_later(b)
 		elif q == "train":
 			main.screens.open("train", {"here": "4"})
 			await _wait(4)
@@ -51,10 +74,17 @@ func _ready() -> void:
 				main.world.view.follow(p)
 			await _wait(8)
 		get_viewport().get_texture().get_image().save_png("%s_%d.png" % [out, i])
+		if _shown:
+			_shown.queue_free()
+			_shown = null
 		if main.world:
 			main.world.set_process(true)
 		i += 1
 	get_tree().quit()
+
+var _shown = null
+func _later(n) -> void:
+	_shown = n
 
 func _wait(n: int) -> void:
 	for i in n:

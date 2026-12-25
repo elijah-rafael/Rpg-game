@@ -102,14 +102,23 @@ func stat(p: String, s: String) -> int:
 	match s:
 		"pow":
 			if gear("force"): v = int(ceil(v * 1.25))
+			if gear("noroot"): v = int(ceil(v * 1.45))
 		"def":
 			if gear("force"): v = int(v * .75)
-			if gear("strict"): v += 3
+			if gear("strict"): v += 3 + party[p].lv / 4
 		"spd":
 			if gear("async"): v += 5
 		"nice":
 			if gear("polite"): v += 8
 	return v
+
+## What one healing item is worth now.
+func heals(id: String) -> Array:
+	var h: Array = Data.HEALS[id].duplicate()
+	if gear("compress"):
+		h[0] = h[0] * 3 / 2
+		h[1] = h[1] * 3 / 2
+	return h
 
 func add_item(id: String, n := 1) -> void:
 	items[id] = int(items.get(id, 0)) + n
@@ -131,6 +140,12 @@ func price(p: int) -> int:
 
 func xp_next(lv: int) -> int:
 	return int(14 * pow(lv, 1.55)) + 6
+
+## The level somebody usually has at the end of each chapter.
+const EXPECT := [2, 4, 7, 9, 12, 14, 17, 20, 22, 24, 27, 29, 30]
+
+func pace(p: String) -> float:
+	return clampf(1.0 + (EXPECT[clampi(ch() - 1, 0, 12)] - int(party[p].lv)) * .3, .08, 1.9)
 
 ## The chapter we are in.
 func ch() -> int:

@@ -81,7 +81,7 @@ func _enemy(dt: float) -> void:
 	var pl: Vector2 = world.player.position
 	var to := pl - position
 	think -= dt
-	var see := 210.0
+	var see := 110.0 if G.gear("quiet") else 210.0
 	if world.safe_t > 0:
 		see = 0
 	if to.length() < see and home.distance_to(position) < 420:

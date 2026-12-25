@@ -1,0 +1,283 @@
+# Everything there is to work out; src/puzzle.gd explains the kinds.
+
+# ---- the main case
+@puzzle tuesday | sort | CRON's drawer | Put Tuesday night back in order. Tap two slips to swap them.
++ The bar closes its shutters
++ Eleven chimes, one after another
++ A truck asks CRON for the way
++ CRON stamps a form: "all eyes closed"
++ The clocks stop
++ The square gets swept, late
+
+@puzzle twotuesdays | grep | Two copies of Tuesday | Below is JOURNAL's copy. Tap every line the official log leaves out.
+label: The official log
+given: 23:57 rain, light ; 23:58 square swept ; 00:10 square swept ; 00:11 rain, light ; 00:12 cat seen
+keep: yes
+wrong: That one is in both.
+- 23:57 rain, light
+- 23:58 square swept
++ 23:59 inspector ASSERT leaves the bar
++ 00:02 truck, white, no lights, Hash Street
++ 00:04 ASSERT says: this is not true
++ 00:09 truck leaves, heavier
+- 00:10 square swept
+- 00:11 rain, light
+- 00:12 cat seen
+
+@puzzle linepower | route | The bay that isn't there | Turn the pieces until power reaches every lamp.
+size: 4 5
+seed: 21
+
+@puzzle customs | rules | The queue at CUSTOMS | Go down the rules. The first one that fits decides.
+rules: Anything that ticks: deny. ; Anything from the Kernel: allow. ; Anything without a name: deny. ; Fish: allow. ; Everything else: deny.
++ A box of fish. From: "Ma"
++ A box that says "from the Kernel", with no name on it
+- A clock, from the Kernel, ticking
+- A crate. From: nobody
+- A piano. From: "Ludwig"
++ Eels. From: "Port 22"
+- A tin of fish, with no name on it
+- An alarm clock in the shape of a fish. From: "Bob"
+
+@puzzle crane | stack | Row nine | The ship takes 1 first, then 2, and so on. Lift them out in order.
+cols: 2 7 6/1 4 5/3
+cap: 4
+moves: 11
+
+@puzzle beaconlights | lights | The lamp panel | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 8
+
+@puzzle repeater | echo | The repeater | It plays a few notes. Play them back.
+len: 6
+keys: 4
+seed: 4
+
+@puzzle deadletters | grep | Three sacks of letters | ASSERT stops at whatever isn't true. Tap the three lines he must have written.
+wrong: That isn't how he talks.
++ "The letterbox says 24 hours. This is not true."
++ "I am told nobody will miss me. I dispute this."
++ "Before you read on, check that you are sitting down."
+- "Wish you were here!! Weather fine!!"
+- "I suppose nobody will read this anyway."
+- "Send socks. And cheese."
+- "Everything is fine, everything is fine."
+
+@puzzle lettings | pack | The waiting list | Pick a family, then a building. Every number has to fit, exactly.
+sizes: 6 5 4 3 3 2 1
+bins: 9 8 7
+
+@puzzle museumalarm | lights | Behind the abacus | Every switch flips its neighbours too. All of them on means: all quiet.
+size: 4
+moves: 7
+seed: 31
+
+@puzzle punchcards | sort | The batch | Put the cards in the order he'd expect. Tap two to swap them.
++ // JOB CARD: who is asking
++ // STEP 1: open the file
++ // STEP 2: read a line
++ // STEP 3: is it the last line? If not, back to step 2
++ // STEP 4: close the file
++ // END OF JOB. Thank you.
+
+@puzzle syscall | bits | A system call | The KERNEL wants exactly this number. Every button is one instruction.
+start: 5
+target: 74
+steps: 6
+ops: <<1 +1 -1 ^15
+
+# ---- Userland
+@puzzle grepwill | grep | The old man's ledger | A dot is any letter. ".*" is any letters, as many as you like. Which lines fit?
+pattern: my .* sons
+wrong: Read it aloud: my, anything, sons.
++ to my two stubborn, gifted, impossible sons
+- my wife's sister, 40 tokens
+- three sons of my cousin, on credit
+- my sun hat, returned
+- sold: my sonnet, twice
+- my only son's bicycle
+
+@puzzle viexit | sort | The way out of VI | Put the keys in order. Tap two to swap them.
++ Escape (nothing seems to happen)
++ Escape again, to be sure
++ A colon. A line appears at the bottom
++ The letter q, for quit
++ An exclamation mark, because you mean it
++ Enter. Rain. Air.
+
+@puzzle echosong | echo | Something to sing back | Listen, and give it back.
+len: 6
+keys: 4
+seed: 11
+
+# ---- the Build Works
+@puzzle errors | grep | What GCC said | One line says what is wrong. The rest is only what happened because of it.
+wrong: That's a consequence. What came first?
+keep: yes
++ line 2: expected ')' before ';'
+- line 3: 'door' was not declared in this scope
+- line 9: expected 'while' at end of input
+- line 9: note: 'door' has a previous life here
+- line 12: 811 more errors like this one
+- line 12: warning: control reaches the pub
+
+@puzzle hashes | grep | Fingerprints | The number on the label must be the number of the thing. Tap the one that isn't.
+wrong: Those two match.
++ bearing    e3b0c442 / e3b0c424
+- girder     9f86d081 / 9f86d081
+- bolt, M8   2c26b46b / 2c26b46b
+- hook       fcde2b2e / fcde2b2e
+- pulley     baa5a096 / baa5a096
+- grease     486ea462 / 486ea462
+
+@puzzle dynamo | route | DYNAMO's wiring | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 7
+
+# ---- the Docks
+@puzzle spam | rules | Port 25, eleven thousand bags | Go down the rules. The first one that fits decides.
+allow: Deliver
+deny: Bin
+rules: Anything from Mum: deliver. ; Anything that shouts: bin. ; Anything from a prince: bin. ; Everything else: deliver.
++ "ARE YOU EATING??" From: Mum
++ "The roof is leaking again." From: Landlady
+- "YOU HAVE WON" From: a friend
+- "A modest request." From: a prince
++ "I met a prince!" From: Mum
+- "CHEAP WATCHES" From: a prince
++ "Your library book is late." From: the library
+- "URGENT: about the library" From: ???
+
+@puzzle dnsroute | graph | The way to the fish market | Find the cheapest way in. You have exactly as much as it costs.
+size: 11
+seed: 6
+
+# ---- /tmp
+@puzzle swapbeds | pack | Nine beds, seven families | Pick a family, then a room. Every number has to fit, exactly.
+sizes: 5 4 4 3 2 2 1
+bins: 9 7 5
+
+@puzzle bootstrap | bits | From one | Get from 1 to 162. Every button is one instruction.
+start: 1
+target: 162
+steps: 9
+ops: <<1 +1 -1 +8
+
+@puzzle leakpipes | route | Behind the wall | Turn the pieces until it's joined up all the way down to the cellar.
+size: 6 6
+seed: 13
+
+@puzzle stashpile | stack | Eleven years of "asdf" | Number 1 is at the bottom of it all. Lift them out in order.
+cols: 1 5 3/6 2/4 7
+cap: 4
+moves: 11
+
+# ---- the Cloud
+@puzzle javaorder | sort | One coffee | Who has to exist before whom? Tap two to swap them.
++ The Provider, which provides factories
++ The Factory, which makes makers
++ The CoffeeMaker, which makes coffee
++ The Cup, which holds it
++ The Coffee
++ The Milk, which was optional
+
+@puzzle smallprint | grep | Eight clauses | "It was off for six minutes on Tuesday, at three in the morning." Tap the one clause that gets them out of it.
+wrong: Read it again. That one's no help.
++ 4. "Always" means always, during office hours.
+- 1. The Service shall always be available.
+- 2. "The Service" means the Service.
+- 3. See clause 5.
+- 5. See clause 3.
+- 6. Six minutes is a long time.
+- 7. The Customer is the most important thing we have.
+- 8. Clause 4 may surprise you.
+
+@puzzle bill | grep | Nine metres of paper | Most of it is pennies. Tap the two lines that make the bill.
+wrong: That's pennies.
++ Machine, small, left on: 8,030 hours
++ Egress: sending it all back to you once
+- Machine, small, one afternoon: 4 hours
+- Ingress: free! free! free!
+- Reading the bill: 0.0004
+- Storing one photograph of a dog
+- Requests, first million: 0.20
+
+# ---- Lakeside
+@puzzle nurserybed | pack | The seed bed | Pick a group of saplings, then a bed. Every number has to fit, exactly.
+sizes: 7 5 5 4 3 2 2
+bins: 10 9 9
+
+@puzzle lakerules | rules | What goes where | Go down the list. The first one that fits decides.
+allow: House
+deny: Lake
+rules: Anything alive: lake. ; Anything you look for every day: house. ; Anything with a label: house. ; Everything else: lake.
++ The keys
+- A fish, labelled "FISH"
++ A tin, labelled "tin"
+- A box of something. Nobody's sure
+- A pike you look for every day
++ Your glasses, no label
+- Eleven years of receipts, no label
++ A folder: "TAX"
+
+@puzzle swamplabels | grep | Forty kinds of paper | It wants to know what day it was. Tap the three sheets that tell you.
+wrong: That could be any day at all.
++ "Bins out tonight (it's Tuesday)"
++ "Library, shut Mondays. Went the day after"
++ "Dear diary, only Tuesday and I'm worn out"
+- "Eggs, milk, lamp oil"
+- "37.2, feeling better"
+- "3.40 by 2.80, window on the left"
+- "Your bicycle is ready"
+
+@puzzle warehouse | graph | Umbrellas, by Tuesday, by weather | Find the cheapest way through. You have exactly as much as it costs.
+size: 13
+seed: 15
+
+# ---- Root Hills
+@puzzle trustchain | sort | The chain of trust | From the one nobody checks, down to the bun. Tap two to swap them.
++ The ROOT. Signed by: the ROOT
++ The Middle Office. Signed by: the ROOT
++ The Town Clerk. Signed by: the Middle Office
++ The Baker. Signed by: the Town Clerk
++ A receipt. Signed by: the Baker
++ A bun
+
+@puzzle safesong | echo | The dial | Put your ear to it. When it hums, hum it back.
+len: 7
+keys: 5
+seed: 23
+
+@puzzle coldpanel | lights | The ICEMAN's panel | Every switch flips its neighbours too. Light the whole row.
+size: 4
+moves: 6
+seed: 17
+
+@puzzle leastpriv | rules | You have all the keys | Go down the rules. The first one that fits decides.
+rules: Nobody gets a key "just in case": deny. ; What you need for your job today: allow. ; Everything else: deny.
++ The cook, for the kitchen
+- The cook, for the wine cellar, just in case
+- The PROFESSOR's cousin, for everything
++ The night watch, for the front gate, tonight
+- The night watch, for the front gate, next year
++ The gardener, for the shed
+- The gardener, for the shed's owner's safe
+- Root, for all doors, just in case
+
+@puzzle topchart | grep | What is he doing? | Somebody in here is working. Tap the one that has no business being this busy.
+wrong: That's allowed to do that. And look how little it is.
++ helpful_wallpaper    91.0 %
+- breathing             0.4 %
+- worrying              6.1 %
+- checking_if_relaxed   2.1 %
+- digesting_a_plum      0.3 %
+- remembering_a_song    0.1 %
+
+@puzzle cronjobs | sort | Last night, by the clock | Tap two slips to swap them. Minute first, then hour.
++ 45 23 * * *   Shut the bar, 23:45
++ 0 0 * * *   Light the lamps, midnight
++ 5 0 * * *   Sweep the square, five past
++ 30 3 * * *   Backups, half past three
++ 0 6 * * *   Wake the bakers, six
++ 0 9 * * 1   Everybody sighs, Mondays, nine

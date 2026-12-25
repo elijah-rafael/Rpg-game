@@ -104,7 +104,8 @@ func _shop(v: Vector2) -> void:
 	btn(Rect2(20, foot, w, 84), "Done", out.bind(0), Color("90a0b8"), 25)
 	var h := 106.0
 	# the list grows up from the button, within reach of a thumb
-	var y := maxf(top() + 150, foot - 30 - s[1].size() * h)
+	var gear: Array = s[2].filter(func(f): return not G.flag_gear.has(f[0]))
+	var y := maxf(top() + 150, foot - 30 - (s[1].size() + gear.size()) * h)
 	Art.text(self, G.disp, Vector2(v.x / 2, y - 70), s[0], fit(G.disp, s[0], 44, w), City.GREEN, 1)
 	Art.text(self, G.bold, Vector2(v.x / 2, y - 28), "%d tokens" % G.tokens, 24, Art.AMBER, 1)
 	for id in s[1]:
@@ -116,6 +117,19 @@ func _shop(v: Vector2) -> void:
 		Art.text(self, G.font, Vector2(r.end.x - 210, y + 38), "have %d" % G.count(id), 18, Color(1, 1, 1, .6))
 		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
 		y += h
+	for f in gear:
+		var p := G.price(f[1])
+		var r := Rect2(20, y, w, h - 12)
+		btn(r, "", _buy_flag.bind(f[0], p), City.VIOLET, 22, G.tokens >= p)
+		Art.text(self, G.bold, r.position + Vector2(22, 39), Data.FLAGS[f[0]][0], 25, Color.WHITE)
+		Art.text(self, G.font, r.position + Vector2(22, 71), Data.FLAGS[f[0]][1], fit(G.font, Data.FLAGS[f[0]][1], 18, w - 44), Color(1, 1, 1, .7))
+		Art.text(self, G.bold, Vector2(r.end.x - 84, y + 40), "%d t" % p, 25, Art.AMBER)
+		y += h
+
+func _buy_flag(id: String, p: int) -> void:
+	if G.tokens >= p:
+		G.tokens -= p
+		G.main.dlg._cmd("gear", ["gear", id], "")
 
 func _buy(id: String, p: int) -> void:
 	if G.tokens >= p:
@@ -184,22 +198,32 @@ func _over(v: Vector2) -> void:
 
 # ------------------------------------------------------------------ the ending
 
-const LOG := [
-	["", 1.0], ["[pager]  03:00:00  CRITICAL  prod-03", .5], ["[pager]  \"%s\"", 2.2], ["[pager]  acknowledged by: ines", 2.0], ["", .8],
-	["Last login: 211 days ago", 1.4], ["$ uptime", .8], [" 03:04:12 up 1204 days, load average: 0.42, 0.40, 0.38", 1.6],
-	["$ ls -la /var/backups", .8], ["-rw-r--r-- 1 root root 0  backup.tar", 2.4], ["$ oh no", 1.0], ["bash: oh: command not found", 1.8],
-	["$ smartctl -H /dev/sda", .8], ["SMART overall-health self-assessment test result: FAILED!", 2.2], ["$ who approved this", 1.0], ["bash: syntax error: nobody did", 1.8],
-	["$ rsync -aHAX --info=progress2 / /mnt/new_disk/", 1.2], ["  100%   everything.   to-chk=0/406407", 2.6], ["$ sha256sum -c manifest.txt | grep -v OK", 1.0], ["$", 1.6],
-	["$ # nothing missing", 1.6], ["$ crontab -e      # removed ninety-one \"|| true\"", 1.8], ["$ tail -f /var/log/trace.log", 1.2], ["\"It was raining in /tmp. It is always raining in /tmp.\"", 2.6],
-	["$ # who wrote this?", 2.4], ["$ # leave it running", 2.8]]
+## What the person outside sees: [line, how long it stays]. Lines that begin with "$ " are typed.
+const LOG_START := [
+	["", 1.0], ["[pager]  Sun 03:00:00  prod-03  cutover NOT finished", 2.2], ["[pager]  acknowledged by: sam (on call, week 2)", 1.8], ["", .6],
+	["$ ssh prod-03", .8], ["Last login: never", 1.4], ["$ uptime", .7], [" 03:02:11 up 2204 days, load average: 41.06", 1.8]]
+const LOG_KIND := {
+	"print": [
+		["$ tail -f /var/log/migration.log", 1.0], ["ASSERT, flat 3C", .5], ["CACHE MISS, 12 Hash Street", .5], ["STALE, 14 Pipe Lane", .4], ["SOCK", .3], ["SOCK (the other one)", 1.2],
+		["RIVET. LATHE. HOOK 41 to 70.", 1.0], ["TODO, FIXME, no fixed address", 1.0], ["SQUEEGEE", 1.6], ["$ # what IS this", 1.4], ["$ wc -l /var/log/migration.log", .8], ["406407 and counting", 2.0],
+		["$ # it's reading out everybody's names", 2.4], ["$ df -h /mnt/new_disk", .8], ["100% used, 0 available", 1.8], ["$ resize-disk --bigger /mnt/new_disk", 1.0], ["This will cost more. Continue? [y/N]", 2.4], ["$ y", 1.6]],
+	"volatile": [
+		["$ grep -r optimized /var/log", 1.0], ["city.h: #define everybody volatile", 2.6], ["$ # who marks a whole CITY volatile", 1.6], ["$ git blame city.h", .9], ["trace   02:59  \"nobody gets assumed\"", 2.8],
+		["$ time ls", .8], ["real  0m4.0s   (was 0m0.4s)", 2.0], ["$ # ten times slower", 1.4], ["$ # nothing missing though", 1.6], ["$ sha256sum -c manifest.txt | grep -v OK", 1.0], ["$", 1.8], ["$ # ok. slow is fine", 2.0]],
+	"together": [
+		["$ cat /mnt/new_disk/README", 1.0], ["shared the libraries.", .8], ["folded the coats.", .8], ["asked everybody first.", 1.2], ["it fits. ten in ten.", 1.4], ["   -O3, with help", 2.4],
+		["$ # the OPTIMIZER left a note?", 2.0], ["$ df -h /mnt/new_disk", .8], ["100% used, 0 available, 0 missing", 2.4], ["$ # that's not possible", 1.6], ["$ sha256sum -c manifest.txt | grep -v OK", 1.0], ["$", 2.0]],
+}
+const LOG_END := [
+	["$ ls /home", .8], ["cron  ines  pam  sudo", 1.4], ["$ cat /home/ines/draft.txt", 1.0], ["To whoever has my job after me.", 1.4], ["The blue one looks after itself,", 1.0], ["but it likes to be asked.", 2.8],
+	["$ ps aux | grep trace", .9], ["ines   4071  trace   up 2204 days", 1.8], ["ines   4072  temp    up 9 days", 2.4], ["$ # there's two of them now", 2.4], ["$ mail ines@home", 1.0], ["Subject: still running", 1.6], ["He's fine. He's got a friend.", 2.8],
+	["$ write trace", .9], ["how are you?", 3.0], ["", 1.0], ["\"It's raining in Userland,\" it said.", 1.8], ["\"Come and see.\"", 3.4]]
 
-func play_terminal(msg: String) -> void:
+func play_terminal(kind: String) -> void:
 	open("term")
 	term = []
-	for l in LOG:
+	for l in LOG_START + LOG_KIND.get(kind, LOG_KIND.print) + LOG_END:
 		var s: String = l[0]
-		if s.contains("%s"):
-			s = s % msg
 		if s.begins_with("$ "):
 			cur = "$ "
 			for ch in s.substr(2):
@@ -223,6 +247,6 @@ func _term(v: Vector2) -> void:
 	for i in lines.size():
 		var last := i == lines.size() - 1
 		var s: String = lines[i]
-		var c := Color("ff7080") if s.contains("CRITICAL") or s.contains("FAILED") else (Color("9fd8ff") if s.begins_with("\"It") else Color("a8f0c0"))
+		var c := Color("ff7080") if s.contains("NOT") or s.contains("FAILED") else (Color("9fd8ff") if s.begins_with("\"") else Color("a8f0c0"))
 		Art.text(self, G.font, Vector2(24, y), s + ("_" if last and fmod(t, 1) < .5 else ""), 18, c)
 		y += 38

@@ -11,37 +11,91 @@ static var LOOK: Dictionary:
 		Content.read()
 		return Content.looks
 
+## What healing things give back: HP, Cycles, and whether both partners get it.
+const HEALS := {"hotfix": [30, 0, false], "servicepack": [80, 0, false], "lts": [200, 0, false], "patchset": [110, 0, true], "java": [0, 14, false], "doublejava": [0, 40, false]}
+
 const ITEMS := {
 	"hotfix": ["Hotfix", "Restores 30 HP. Nobody reviewed it.", 10],
 	"servicepack": ["Service Pack", "Restores 80 HP. Takes itself seriously.", 26],
+	"lts": ["LTS Release", "Restores 200 HP. Supported until somebody forgets.", 60],
+	"patchset": ["Patch Set", "Restores 110 HP to both of you. 1 of 47.", 70],
 	"java": ["Java", "Restores 14 Cycles. Verbose, but it works.", 8],
+	"doublejava": ["Double Java", "Restores 40 Cycles. AbstractCoffeeFactoryBean.", 24],
 	"rollback": ["Rollback", "Brings a crashed partner back with half HP.", 30],
 	"overclock": ["Overclock", "Attack up for three turns. Voids warranty.", 24],
 	"duck": ["Rubber duck", "Explain your problem to it. It listens.", 0],
 	"letter": ["TCP's letter", "For POSTMASTER at /var/mail.", 0],
+	"badge": ["Inspector's badge", "ASSERT, Safety. The pin is bent.", 0],
+	"lanyard": ["Lanyard", "Opens doors, mostly in people.", 0],
+	"seedling": ["Seedling", "A very small tree. Two leaves, both labelled.", 0],
+	"wrench": ["Merge wrench", "Fits both sides of most arguments.", 0],
+	"photo": ["Old photograph", "Four people in front of a house. One of them is small and blue.", 0],
+	"cookie": ["Fortune cookie", "It says: \"You will be tracked.\"", 0],
+	"fuse": ["Fuse", "Third rail, ninety amps.", 0],
+	"disk": ["Boot floppy", "Label: DO NOT LOSE. Found under a cushion.", 0],
+	"symtab": ["The symbol table", "Everybody's name, and where they live.", 0],
+	"stamp": ["Rubber stamp", "APPROVED. The ink is still good.", 0],
+	"parcel": ["Parcel", "Signature required. It ticks, politely.", 0],
+	"soup": ["Cup of /dev/zero", "Soup. There is nothing in it. It's warm.", 0],
 }
 
 const FLAGS := {
 	"polite": ["--priority", "PRI +8: more critical hits, better prices."],
-	"strict": ["--strict", "Defence +3."],
+	"strict": ["--strict", "Defence +3, and more as you level."],
 	"force": ["--force", "Attack +25%, defence -25%."],
 	"async": ["--async", "Speed +5: act sooner, build the clock bonus faster."],
 	"verbose": ["--verbose", "Timing windows are a quarter wider."],
 	"dryrun": ["--dry-run", "The first missed block of each battle costs nothing."],
 	"recursive": ["--recursive", "PING echoes one more time."],
 	"cache": ["--cache", "Pipes cost two fewer Cycles."],
-	"watch": ["--watch", "Recover 3 HP at the start of each turn."],
-	"sudo": ["--sudo", "Attack +4 on everything. It does not ask twice."],
+	"watch": ["--watch", "Recover a little HP at the start of each turn."],
+	"sudo": ["--sudo", "Attack +12% on everything. It does not ask twice."],
+	"debug": ["--debug", "A quarter more experience from fights."],
+	"greedy": ["--greedy", "Half as many tokens again from fights."],
+	"quiet": ["--quiet", "Trouble in the streets notices you much later."],
+	"keepalive": ["--keep-alive", "Once per battle, a hit that would crash you leaves 1 HP."],
+	"compress": ["--compress", "Items heal half as much again."],
+	"parallel": ["--parallel", "Pipes hit a fifth harder."],
+	"lockfile": ["--lockfile", "Nobody can drain your Cycles or slow you down."],
+	"mirror": ["--mirror", "Counters hit twice as hard."],
+	"warm": ["--warm-start", "Every battle starts with the clock at x1.20."],
+	"werror": ["--Werror", "Critical hits do much more damage."],
+	"background": ["--background", "Recover 2 Cycles at the start of each turn."],
+	"noroot": ["--no-preserve-root", "Attack +45%, but blocks only stop half."],
+	"retry": ["--retry", "The first missed attack tap of each battle counts as good."],
+	"trap": ["--trap", "States you break stay open one turn longer."],
 }
 
+## name, things, flags with their price
 const SHOPS := {
-	"apt": ["APT", ["hotfix", "servicepack", "java", "rollback", "overclock"], []],
-	"pawn": ["PAWN", ["hotfix", "java"], [["quiet_shoes", 0]]],
+	"apt": ["APT", ["hotfix", "servicepack", "java", "rollback", "overclock"], [["debug", 90]]],
+	"pawn": ["PAWN", ["hotfix", "java", "rollback"], [["greedy", 160], ["quiet", 120]]],
 	"market": ["PIPE MARKET", ["hotfix", "java", "overclock"], []],
+	"canteen": ["CANTEEN", ["hotfix", "servicepack", "java"], []],
+	"artifacts": ["ARTIFACT STORE", ["servicepack", "java", "rollback", "overclock"], [["compress", 220]]],
+	"chandler": ["CHANDLER", ["servicepack", "java", "doublejava", "rollback", "overclock"], [["lockfile", 260]]],
+	"saas": ["EVERYTHING AS A SERVICE", ["servicepack", "lts", "patchset", "doublejava", "rollback", "overclock"], [["warm", 480], ["parallel", 520]]],
+	"ranger": ["RANGER", ["servicepack", "lts", "doublejava", "rollback"], [["background", 560]]],
+	"allowlist": ["THE ALLOW LIST", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["werror", 900]]],
 }
 
-## What waits in the streets of each sector: [encounter, how many]
-const WILD := {}
+## What waits in the streets of each sector: [encounter, how many, when]
+static var WILD: Dictionary:
+	get:
+		Foes.read()
+		return Foes.wild
+static var ENC: Dictionary:
+	get:
+		Foes.read()
+		return Foes.enc
+static var BOSSES: Dictionary:
+	get:
+		Foes.read()
+		return Foes.bosses
+static var FOES: Dictionary:
+	get:
+		Foes.read()
+		return Foes.foes
 
 static var all_: Array = []
 
@@ -52,81 +106,6 @@ static func entities() -> Array:
 		all_ = Content.ents.duplicate()
 		_extra()
 	return all_
-
-const ENC := {
-	"scrubber_first": [["scrubber"]],
-	"tmp1": [["mite", "mite"], ["mite", "cookie"]],
-	"tmp2": [["cookie", "mite"], ["popup"], ["mite", "mite", "mite"]],
-	"dev1": [["popup", "mite"], ["race", "cookie"]],
-	"dev2": [["race", "race"], ["worm"]],
-	"port1": [["worm", "cookie"], ["guard", "mite"]],
-	"port2": [["guard"], ["race", "worm"]],
-	"var1": [["scrubber2", "cookie"], ["guard", "race"]],
-	"heap1": [["leak", "mite"], ["race", "leak"]],
-	"heap2": [["leak", "worm"], ["guard", "leak"]],
-	"stk1": [["scrubber2", "mite"], ["scrubber2", "cookie"]],
-	"stk2": [["worm", "mite"], ["scrubber2", "race"]],
-	"yard1": [["guard", "worm"]],
-	"yard2": [["guard", "race"]],
-	"gc1": [["leak", "leak"], ["sweeper", "race"]],
-	"gc2": [["sweeper", "sweeper"], ["sweeper", "guard"]],
-	"subs": [["subagent", "subagent"], ["subagent", "guard2"]],
-	"logrotate": [["logrotate"]], "firewall": [["firewall"]], "oom": [["oom"]], "collector": [["collector"]],
-	"room2207": [["reused", "cookie"]], "forkbomb": [["forkling", "forkling", "forkling"]], "spam": [["spam", "spam"]], "bleeder": [["bleeder"]],
-	"deadlock": [["lock", "lock"]], "printjob": [["printjob"]], "subagents": [["subagent", "subagent", "subagent"]], "steward": [["steward"]],
-}
-const BOSSES := ["logrotate", "firewall", "oom", "collector", "steward", "printjob", "scrubber_first", "deadlock", "subagents", "room2207", "forkbomb", "spam", "bleeder"]
-
-## attack = [name, kind, damage multiplier, hits]; hit = [beat, who] who: 0 target, 1 the other one, 2 both, -1 feint, 3 hold (then length in beats)
-static var FOES := {
-	"mock": {"lv": 0, "name": "Mock Object", "look": L("hex", "8fb8e8", "x"), "r": 34, "hp": 9999, "pow": 9, "def": 3, "spd": 1, "xp": 0, "tok": 0, "atk": []},
-	"mite": {"lv": 1, "name": "Null Mite", "look": L("tri_down", "ff5f6f", "slash"), "r": 24, "hp": 24, "pow": 7, "def": 1, "spd": 6, "xp": 6, "tok": 4,
-		"atk": [["dereference", "charge", 1.0, [[3, 0]]], ["double free", "charge", .6, [[3, 0], [4, 0]]]]},
-	"cookie": {"lv": 2, "modes": ["", "crypt"], "name": "Tracking Cookie", "look": L("circle", "e0a060", "dots"), "r": 26, "hp": 34, "pow": 8, "def": 2, "spd": 5, "xp": 8, "tok": 6,
-		"atk": [["follow", "charge", 1.0, [[4, 0]]], ["third-party", "shot", .7, [[3, 0], [4, 1]]]]},
-	"popup": {"lv": 2, "modes": ["", "charge"], "name": "Pop-up", "look": L("square", "ff8fd0", "x"), "r": 32, "hp": 57, "pow": 10, "def": 2, "spd": 7, "xp": 14, "tok": 12,
-		"atk": [["SUBSCRIBE?", "drop", .9, [[2, -1], [4, 0]]], ["are you sure", "drop", .7, [[3, 0], [4, 0], [5.5, 0]]]]},
-	"worm": {"lv": 3, "modes": ["crypt", ""], "name": "Worm", "look": L("oct", "b0e060", "spin"), "r": 27, "hp": 63, "pow": 11, "def": 3, "spd": 6, "xp": 15, "tok": 10,
-		"atk": [["propagate", "charge", .65, [[3, 0], [3.5, 1], [4.5, 0]]], ["tunnel", "charge", 1.1, [[4.5, 0]]]]},
-	"race": {"lv": 3, "modes": ["run"], "name": "Race Condition", "look": L("tri", "7fd0ff", "slash"), "r": 23, "hp": 46, "pow": 11, "def": 1, "spd": 14, "xp": 14, "tok": 9,
-		"atk": [["who's first", "shot", .8, [[2.5, 0], [3, 1]]], ["who's first?", "shot", .8, [[2.5, 1], [3, 0]]], ["interleave", "shot", .55, [[2, 0], [2.5, 1], [3, 0], [3.5, 1]]]]},
-	"guard": {"lv": 4, "modes": ["shield"], "name": "ACL Guard", "look": L("shield", "ff944d", "wall"), "r": 30, "hp": 72, "pow": 12, "def": 5, "spd": 4, "xp": 18, "tok": 13,
-		"atk": [["deny", "charge", 1.1, [[4, 0]]], ["deny all", "wave", .8, [[4, 2]]]]},
-	"guard2": {"lv": 10, "modes": ["shield", "charge"], "name": "Ring Guard", "look": L("shield", "cfe6ff", "wall"), "r": 32, "hp": 152, "pow": 22, "def": 9, "spd": 9, "xp": 60, "tok": 24,
-		"atk": [["fault", "charge", 1.1, [[3, 0]]], ["trap", "wave", .8, [[2, -1], [3, 2]]]]},
-	"scrubber": {"lv": 1, "name": "Log Scrubber", "look": L("wide", "e8eefc", "dots"), "r": 32, "hp": 39, "pow": 6, "def": 1, "spd": 5, "xp": 16, "tok": 15, "boss": true,
-		"atk": [["tidy up", "charge", 1.0, [[4, 0]]], ["never happened", "shot", .7, [[3, 0], [5, 0]]]]},
-	"scrubber2": {"lv": 3, "modes": ["crypt", "", "run"], "name": "Log Scrubber", "look": L("wide", "e8eefc", "dots"), "r": 28, "hp": 57, "pow": 10, "def": 2, "spd": 6, "xp": 13, "tok": 9,
-		"atk": [["tidy up", "charge", 1.0, [[3, 0]]], ["redact", "shot", .7, [[3, 0], [4, 1]]]]},
-	"leak": {"lv": 4, "name": "Memory Leak", "look": L("circle", "9a7bff", "bars"), "r": 26, "hp": 82, "pow": 12, "def": 2, "spd": 3, "xp": 22, "tok": 12, "grow": true,
-		"atk": [["allocate", "drop", .9, [[4, 0]]], ["never free", "wave", .7, [[4, 2]]]]},
-	"sweeper": {"lv": 6, "modes": ["", "charge"], "name": "Sweeper", "look": L("trap", "b9e04f", "spin"), "r": 28, "hp": 98, "pow": 16, "def": 5, "spd": 7, "xp": 28, "tok": 15,
-		"atk": [["mark", "beam", .9, [[3, 3, 1.5]]], ["sweep", "wave", .85, [[3, 2]]]]},
-	"lock": {"lv": 4, "name": "Philosopher", "look": L("circle", "e0b0ff", "slash"), "r": 30, "hp": 81, "pow": 11, "def": 4, "spd": 5, "xp": 26, "tok": 10, "lock": true, "boss": true,
-		"atk": [["fork", "shot", .8, [[3, 0], [4, 1]]], ["other fork", "shot", .8, [[2, -1], [4, 0]]]]},
-	"reused": {"lv": 2, "modes": ["", "run"], "name": "Reused PID", "look": L("tri", "b8a040", "x"), "r": 30, "hp": 62, "pow": 9, "def": 2, "spd": 7, "xp": 26, "tok": 12, "boss": true,
-		"atk": [["cheep", "shot", .7, [[3, 0], [4, 1]]], ["assume identity", "charge", 1.0, [[2, -1], [4, 0]]]]},
-	"forkling": {"lv": 3, "modes": ["", "charge", "run"], "name": "Forkling", "look": L("tri_down", "d66bff", "one"), "r": 24, "hp": 44, "pow": 9, "def": 2, "spd": 8, "xp": 15, "tok": 8, "boss": true,
-		"atk": [["fork()", "charge", .8, [[3, 0]]], ["fork() fork()", "shot", .5, [[2.5, 0], [3, 1], [4, 0]]]]},
-	"spam": {"lv": 4, "modes": ["crypt", "", "shield"], "name": "Unsolicited Mail", "look": L("wide", "ff8fd0", "x"), "r": 30, "hp": 84, "pow": 11, "def": 3, "spd": 6, "xp": 28, "tok": 12, "boss": true,
-		"atk": [["RE: RE: RE:", "drop", .6, [[2, 0], [3, 0], [4, 1]]], ["act now", "shot", .9, [[2, -1], [3.5, 0]]]]},
-	"bleeder": {"lv": 5, "modes": ["run", "crypt", "charge"], "name": "BLEEDER", "look": L("diamond", "ff4060", "echo"), "r": 44, "hp": 262, "pow": 13, "def": 4, "spd": 9, "xp": 95, "tok": 40, "boss": true,
-		"atk": [["hat, 3 letters", "charge", .9, [[3, 0]]], ["hat, 64000 letters", "beam", 1.0, [[3, 3, 2]]], ["read past the end", "shot", .55, [[2, 0], [3, 1], [3.5, 0], [4, 1]]]]},
-	"printjob": {"lv": 5, "modes": ["", "charge", "shield"], "name": "Job 000 (stuck)", "look": L("square", "f0f0f8", "lines"), "r": 46, "hp": 273, "pow": 13, "def": 4, "spd": 6, "xp": 90, "tok": 30, "boss": true,
-		"atk": [["paper jam", "shot", .55, [[2, 0], [2.5, 0], [3, 0], [4, 1]]], ["collate", "drop", .9, [[3, 0], [4, 1]]], ["on fire", "beam", 1.1, [[3, 3, 2]]]]},
-	"logrotate": {"lv": 3, "modes": ["", "run", "crypt", "charge"], "name": "LOGROTATE", "look": L("star", "36d0b0", "spin"), "r": 56, "hp": 263, "pow": 9, "def": 3, "spd": 7, "xp": 60, "tok": 40, "boss": true,
-		"atk": [["rotate", "charge", .9, [[3, 0], [5, 1]]], ["compress", "wave", .9, [[4, 2]]], ["delete", "shot", .6, [[2, 0], [3, 1], [4, 0]]]]},
-	"firewall": {"lv": 4, "modes": ["shield", "shield", "charge"], "name": "FIREWALL", "look": L("wide", "ff6a3d", "wall"), "r": 62, "hp": 373, "pow": 13, "def": 6, "spd": 5, "xp": 110, "tok": 55, "boss": true,
-		"atk": [["REJECT", "charge", 1.1, [[4, 0]]], ["DROP", "drop", .9, [[2, -1], [3, 0], [4, 1]]], ["DENY ALL", "beam", 1.0, [[3, 3, 2]]], ["rate limit", "shot", .5, [[2, 0], [2.5, 0], [3, 0], [3.5, 0]]]]},
-	"oom": {"lv": 5, "modes": ["run", "charge", "", "charge"], "name": "OOM KILLER", "look": L("diamond", "e0364f", "skull"), "r": 50, "hp": 528, "pow": 15, "def": 6, "spd": 13, "xp": 160, "tok": 60, "boss": true,
-		"atk": [["badness", "charge", 1.2, [[3, 0]]], ["reap", "charge", .7, [[2, -1], [3, 0], [4, 1]]], ["out of memory", "wave", .95, [[2, 2], [4, 2]]], ["sacrifice child", "shot", .6, [[2, 0], [2.5, 1], [3, 0], [4, 2]]]]},
-	"collector": {"lv": 6, "modes": ["shield", "charge", "", "crypt"], "name": "THE COLLECTOR", "look": L("trap", "b9e04f", "spin"), "r": 62, "hp": 608, "pow": 20, "def": 7, "spd": 8, "xp": 220, "tok": 70, "boss": true,
-		"atk": [["mark", "beam", 1.0, [[3, 3, 2]]], ["sweep", "wave", .9, [[3, 2], [5, 2]]], ["compact", "drop", .7, [[2, 0], [3, 1], [4, 0], [4.5, 1]]], ["generation gap", "charge", 1.2, [[2, -1], [4.5, 0]]]]},
-	"subagent": {"lv": 9, "modes": ["run", "", "crypt"], "name": "Subagent", "look": L("hex", "d8e2f4", "steward"), "r": 27, "hp": 111, "pow": 20, "def": 7, "spd": 10, "xp": 50, "tok": 18,
-		"atk": [["great question", "shot", .8, [[2, 0], [3, 1]]], ["happy to help", "charge", 1.0, [[2, -1], [3.5, 0]]]]},
-	"steward": {"lv": 10, "modes": ["crypt", "charge", "shield"], "name": "STEWARD", "look": L("hex", "f2f6ff", "steward"), "r": 60, "hp": 1118, "pow": 20, "def": 9, "spd": 12, "xp": 500, "tok": 211, "boss": true, "phases": true,
-		"atk": [["Great question!", "shot", .65, [[2, 0], [2.5, 1], [3, 0], [4, 2]]], ["deprecate", "charge", 1.2, [[2, -1], [3, 0]]], ["zero alerts", "wave", .9, [[2, 2], [3, 2], [4, 2]]], ["silence", "beam", 1.1, [[3, 3, 2]]], ["parallelise", "drop", .6, [[2, 0], [2, 1], [3, 0], [3.5, 1], [4, 2]]]]},
-}
 
 ## The level to show for a group: its strongest member.
 static func enc_level(enc: String, pick: int) -> int:

@@ -51,6 +51,8 @@ func _play(b: Array) -> bool:
 				who = x[1] if x[1] != "" else owner_
 				if who == "":
 					who = "*"
+				if who == "TEMP" and not G.has_temp and not G.flags.has("temp_near"):
+					continue      # not here to say it
 				line = _fill(x[2])
 				shown = 0
 				line_t = 0
@@ -208,6 +210,19 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 					G.equipped.append(a[1])
 				M.toast("New flag: " + Data.FLAGS[a[1]][0])
 				Snd.play("quest", -4)
+			else:
+				# found twice: the second one is worth money
+				var worth: int = 60 + 20 * int(G.party.trace.lv)
+				G.tokens += worth
+				M.toast("You have %s already: +%d tokens" % [Data.FLAGS[a[1]][0], worth])
+		"learn":
+			G.flags["m_" + a[1]] = true
+			M.toast("New move: " + {"watch": "WATCH", "reason": "REASON", "patch": "patch -p1", "fork": "fork()", "tee": "trace | tee temp", "race": "trace & temp", "sudo": "sudo !!", "kill": "kill -9"}[a[1]])
+			Snd.play("quest", -4)
+		"friend":
+			G.flags["f_" + a[1]] = true
+			M.toast("In fights, under ITEMS: " + Battle.FRIENDS[a[1]][1])
+			Snd.play("quest", -4)
 		"tokens":
 			G.tokens = maxi(0, G.tokens + int(a[1]))
 			M.toast("%+d tokens" % int(a[1]))
@@ -227,6 +242,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 		"save": G.save_game()
 		"join":
 			G.has_temp = true
+			G.flags.erase("temp_near")
 			G.party.temp.lv = maxi(G.party.temp.lv, G.party.trace.lv)
 			M.level_to("temp", G.party.trace.lv)
 			M.world.refresh()

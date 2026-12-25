@@ -147,4 +147,74 @@ static func _dungeon(id: String, o: Dictionary) -> Array:
 							p += q
 							break
 		g[p.y][p.x] = marks[i]
+	_furnish(g, kind, rng)
 	return g.map(func(r): return "".join(r))
+
+## What stands about in each kind of place: [how it looks from above, how often].
+const PIECES := {
+	"works": [["CC/CC", 3], ["O", 2], ["===", 2], ["C", 2], ["S.S", 1], ["CCC", 1]],
+	"belt": [["CC", 3], ["C/C", 2], ["===", 2], ["O", 1]],
+	"stairs": [["O...O", 3], ["TT", 1], ["hh", 2], ["O", 1], ["P", 1]],
+	"latent": [["**/**", 4], ["***", 3], ["P", 3], ["*", 5], ["O", 1], ["*P*", 2]],
+	"wood": [["P", 8], ["PP", 3], ["P/P", 3], ["P.P", 3], ["**", 1], ["PP/.P", 2]],
+	"gallery": [["O", 3], ["===", 3], ["T", 2], ["==/==", 1], ["B", 1], ["h/h", 1]],
+	"server": [["SSS", 4], ["SS/SS", 3], ["hhh", 2], ["C", 1], ["SSSS", 2]],
+	"ring": [["O", 3], ["O.O", 3], ["**/**", 2], ["*O*", 2], ["SS", 1]],
+}
+
+## Fills the empty floor. A piece is only put where whoever walks round it can still get everywhere they could before.
+static func _furnish(g: Array, kind: String, rng: RandomNumberGenerator) -> void:
+	var bag := []
+	for x in PIECES.get(kind, PIECES.works):
+		for i in x[1]:
+			bag.append(x[0].split("/"))
+	var W: int = g[0].size()
+	var floor_ := ".*"
+	for tries in g.size() * 7:
+		var pc: PackedStringArray = bag[rng.randi() % bag.size()]
+		var w := pc[0].length()
+		var h := pc.size()
+		var x := rng.randi_range(1, W - 1 - w)
+		var y := rng.randi_range(1, g.size() - 5 - h)
+		var ok := true
+		for dy in h:
+			for dx in w:
+				ok = ok and g[y + dy][x + dx] == "."
+		# nobody gets boxed in: keep off people, things and doorways
+		for dy in range(-2, h + 2):
+			for dx in range(-2, w + 2):
+				var c := Vector2i(x + dx, y + dy)
+				if ok and c.y >= 0 and c.y < g.size() and c.x >= 0 and c.x < W:
+					var ch: String = g[c.y][c.x]
+					ok = not (ch >= "a" and ch <= "z" and ch != "h" and ch != "v") and ch != "@"
+		if not ok:
+			continue
+		# walk once round it: floor and wall may take turns only once
+		var ring := []
+		for dx in range(-1, w + 1): ring.append(g[y - 1][x + dx])
+		for dy in range(0, h): ring.append(g[y + dy][x + w])
+		for dx in range(w, -2, -1): ring.append(g[y + h][x + dx])
+		for dy in range(h - 1, -1, -1): ring.append(g[y + dy][x - 1])
+		var turns := 0
+		var free := 0
+		for i in ring.size():
+			var a: bool = ring[i] in floor_
+			free += 1 if a else 0
+			if a != (ring[(i + 1) % ring.size()] in floor_):
+				turns += 1
+		if turns > 2 or free < 4:
+			continue
+		# doorways are three wide and stay that way
+		var door := false
+		for yy in range(y - 2, y + h + 2):
+			if yy < 0 or yy >= g.size(): continue
+			var walls: int = g[yy].count("#")
+			if walls > 4:
+				for dx in range(-1, w + 1):
+					door = door or g[yy][x + dx] in floor_
+		if door:
+			continue
+		for dy in h:
+			for dx in w:
+				if pc[dy][dx] != ".":
+					g[y + dy][x + dx] = pc[dy][dx]

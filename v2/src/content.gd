@@ -121,7 +121,7 @@ static func _file(f: String, txt: String) -> void:
 				rooms[room] = {"name": q[1], "col": q[2], "floor": q[3], "music": q[4], "door": q[5] if q.size() > 5 else "", "map": []}
 				if q.size() > 6:
 					for x in q[6].split(" ", false):
-						rooms[room][x.get_slice(":", 0)] = x.get_slice(":", 1) if ":" in x else "1"
+						rooms[room][x.get_slice(":", 0)] = x.substr(x.find(":") + 1) if ":" in x else "1"
 				order.append(room)
 			"npc", "obj", "gate", "foe", "col", "door":
 				var a := rest.split(" ", false)
@@ -224,7 +224,7 @@ static func _place(e: Dictionary, s: String, at: String) -> void:
 	elif "@" in s:
 		e.m = "city"
 		var q := s.get_slice("@", 1)
-		e.p = Vector2(float(q.get_slice(",", 0)), float(q.get_slice(",", 1)))
+		e.p = _free(Vector2(float(q.get_slice(",", 0)), float(q.get_slice(",", 1))))
 	elif "+" in s:
 		e.m = "city"
 		var q := s.get_slice("+", 1)
@@ -245,6 +245,15 @@ static func _place(e: Dictionary, s: String, at: String) -> void:
 			e.p = Vector2(float(q.get_slice(",", 0)) + .5, float(q.get_slice(",", 1)) + .5)
 		else:
 			e.p = q
+
+## The nearest spot to p where somebody can stand.
+static func _free(p: Vector2) -> Vector2:
+	for ring in 14:
+		for k in maxi(1, ring * 6):
+			var q := p + Vector2.from_angle(TAU * k / maxi(1, ring * 6)) * ring * 24
+			if City.roomy(q, 24):
+				return q
+	return p
 
 static var _alleys := {}
 
@@ -269,8 +278,15 @@ static func _room_done(id: String) -> void:
 	var d: String = r.door
 	if d == "":
 		return
-	if "." in d:
-		ents.append({"t": "door", "id": "to_" + id, "m": d.get_slice(".", 0), "p": d.get_slice(".", 1), "to": id, "at": "@", "name": r.name, "c": r.get("when", "").replace(",", " "), "look": "", "s": ""})
+	if "+" in d:
+		# not a building: a boat at the quay
+		var e := {"t": "door", "id": "to_" + id, "to": id, "at": "@", "name": r.get("sign", r.name).replace("_", " "), "c": r.get("when", "").replace(",", " "), "look": "", "s": ""}
+		_place(e, d, "room " + id)
+		ents.append(e)
+	elif "." in d:
+		var at := {}
+		_place(at, d, "room " + id)
+		ents.append({"t": "door", "id": "to_" + id, "m": at.m, "p": at.p, "to": id, "at": "@", "name": r.name, "c": r.get("when", "").replace(",", " "), "look": "", "s": ""})
 	else:
 		var q := City.door(d)
 		if q.is_empty():

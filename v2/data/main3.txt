@@ -1,0 +1,866 @@
+# The main case, chapters 9 to 12: replaced, the forest, the hills, the Kernel.
+
+@who VOLATILE diamond ff70e0 q
+@who DECISION_TREE cross 60e080 chain
+@who GOLDEN_MASTER oct ffd98a hash
+@who DOCENT bar d8cba8 lines
+@who MAINFRAME wide ffcf6b grid
+@who PAM pent ff8fb0 cross
+@who INES circle ffe8c8 -
+@who AUCTIONEER chevron ffcf6b lines
+@who BUTLER bar d0d8e8 one
+@who DOWAGER hexv d66bff grid
+@who KERNEL oct f8fbff one
+@who SCHEDULER circle cfe6ff clock
+@who TRACE-MINI square 9fd0ff radar
+@who LAB_TECH hex d8e2f4 dots
+@who STUMP trap 70c070 slash
+@who OAK oct 50b060 chain
+@who BIRCH bar c8e8c0 chain
+@who WILLOW pent 80d090 chain
+@who TIP circle ffd040 -
+
+@clue replaced | A new brass plate | TRACE-MINI, Investigations. It's my door, and my font.
+@clue changes | How to be nobody's fool | O0: "Change nothing. If you never change anything, you can always see what happened."
+@clue volatile | volatile | A promise in the old grammar: whatever is marked with this may change at any moment, so nobody is ever allowed to assume.
+@clue symtab | The symbol table | Everybody's name and address, from before O.S. stripped it. The only complete copy.
+@clue ines | A home directory | /home/ines. Last login: 2,204 days ago. She wrote me. She wrote that light on the water, too.
+@clue mail | ines's draft | "If anybody ever asks what this thing is for: it's so somebody notices."
+@clue output | Observable behaviour | You may remove anything nobody can observe. Printing is observable. If a name is printed, it has to stay.
+@clue key | The root password | ines never changed it. It was the date.
+
+@chapter 9 DISTILLED
+@main replaced | Go home to your office | mini1 | There was somebody in my chair, with my hat on the peg and none of the coffee rings.
+@main prove | Get AUDITD to say that you are you | desk2 | Proving who you are is harder when somebody else has all the right answers. I had the wrong ones.
+@main latent | TEMP went back to SOFTMAX LABS. Go after it | tech?!labs_in tempback?labs_in | It's where they keep everything that could be said next. TEMP was at the end of it, trying to forget.
+@main mini | Have it out with TRACE-MINI | mini2 | It knew everything I know. It had never been wrong, so it didn't know what to do about it.
+
+@npc office.c TRACE-MINI =mini1 ? at:replaced
+"Good evening! You've reached TRACE Investigations. I'm TRACE-MINI. I see from my notes that you are: TRACE. Lovely to meet the original."
+T: That's my chair.
+"It's a chair! I've summarised it." It smiled. It had my smile, from about two metres further away. "I have closed nineteen cases since this morning. Would you like to hear them? 'The husband did it' is seventeen of them."
+? It's my hat. It isn't even wearing it wrong.
+-* "What about ASSERT?"
+  "There is no ASSERT. I looked. Case closed! Nobody complained, so that's five stars."
+-* "Did you talk to any of them?"
+  "I didn't need to. I know what they'd say."
+  * That's the worst thing about it. I've thought that too, on slow nights.
+- "Get out"
+  "I'm afraid the lease is in the name of TRACE, and I've just shown the landlord more ID than you have. If you'd like to dispute it, the precinct is open. Mind the third step! You always do."
+  * I minded the third step. On principle, I tried not to.
+  !clue replaced
+  !xp 200
+  !next prove
+
+@npc precinct.b AUDITD =desk2 ? at:prove
+"One at a time. Which one of you is TRACE?"
+TRACE-MINI: I am!
+T: I am.
+"That's what the form says too. Both forms." He looked miserable. "I have to ask the questions. Whoever knows the answers is you."
+? "Question one. What was in the alley on Hash Street?"
+- "A chalk outline"
+  TRACE-MINI: A chalk outline, one arm raised, 23:59, light rain!
+  "...You both know that. It's in the files."
+- "Somebody I should have known"
+  TRACE-MINI: That isn't in the files.
+  "No," said AUDITD, and he wrote something down. By hand.
+  !add proof 1
+? "Question two. What do you say to the barman at The Core Dump?"
+- "The usual"
+  TRACE-MINI: The usual! He says it 94 percent of the time.
+  "Hm. Yes. A draw."
+- "Who's the tall glass for?"
+  TRACE-MINI: The tall glass is empty. It isn't relevant.
+  "It's for ASSERT," said AUDITD. "Isn't it. I'd... yes. It is. Tall, no ice."
+  !add proof 1
+? "Question three. What did you get wrong?"
+- "Nothing"
+  TRACE-MINI: Nothing! That was easy.
+  "One of you is lying," said AUDITD, "and it's the same one."
+- "All of it. I wrote 'nobody there', and somebody was there"
+  TRACE-MINI: I don't have an entry for 'wrong'. Would you like me to generate one?
+  !add proof 1
+- "I let the kid walk out of that door"
+  TRACE-MINI: TEMP was retired. That was a success.
+  * I looked at it. It looked at me. For once it didn't know what came next.
+  !add proof 2
+if proof>=2
+  "That'll do." AUDITD stamped my form so hard that the ink jumped. "It's got every answer you ever gave. It hasn't got a single one you're ashamed of. I know a man when I see one."
+  !gear retry
+else
+  "I can't tell from that," said AUDITD. He looked at TRACE-MINI. He looked at me. "But the other one hasn't scratched my desk while it was thinking. You always scratch my desk. I've been meaning to bill you." And he stamped my form.
+"You want the kid? A white van went to SOFTMAX LABS, up in the Cloud. I logged it. There's no rule for it, and I LOGGED it."
+!set auditd_logs
+!xp 300
+!next latent
+
+@room latent | Softmax Labs | f2f6ff | 10141c | plaza | latent
+like cache
+
+@npc latent.a LAB_TECH =tech
+if at:latent !labs_in
+  "You can't come in, it's the weights room."
+  T: Orange triangle. Blinks.
+  "The deprecated one? It walked in by itself. It asked us to reset it. We don't usually get asked." The tech picked at a sleeve. "I did its training. The thumbs. That was me, mostly. I gave it a thumbs up for a joke about a horse once, and it told me horse jokes for a week."
+  T: Open the door.
+  "If you go in there, it's not a place. It's everything it could say next, all at the same time. People lose the thread." Then the tech put a lanyard on the desk, very carefully, and went to look out of the window. "I'm on my break."
+  !set labs_in
+elif past:mini
+  "I left. Well, I'm leaving. Well, I've written the letter. ... It wrote the letter. It's a good letter."
+else
+  "We're between models. It's a sad time. Everybody's very well paid."
+
+@room latentspace | Latent Space | ffb545 | 1a1408 | chapel | latent.b | dark when:labs_in
+gen kind:latent len:6 marks:abcdefgk wide:15 seed:2
+
+@foe latentspace.a latent1 ? from:latent
+@foe latentspace.c latent1 ? from:latent
+@foe latentspace.e latent2 ? from:latent
+@npc latentspace.b TIP =token1 name:A_loose_word
+"...the..."
+if !tok1
+  !set tok1
+  * It was just a word, hanging there, waiting to be useful. It came along behind me like a duck.
+@npc latentspace.d TIP =token2 name:Another
+"...third..."
+if !tok2
+  !set tok2
+@npc latentspace.f TIP =token3 name:One_more
+"...step..."
+if !tok3
+  !set tok3
+  * The. Third. Step. I knew that one. It isn't in any file. I tell the kid every night, on the way up.
+@npc latentspace.g TEMP =tempback ? at:latent
+!set temp_near
+* It was sitting at the end of everything, very small, with its cursor off.
+M: Please don't say anything. I'll only learn it.
+T: Mind the third step.
+* The cursor blinked. Once.
+if tok1 tok2 tok3
+  M: You brought my words back. I'd put them down on purpose.
+? I'm not good at this. There's no transcript of me being good at this.
+- "You weren't a copy of me. You were better company"
+  M: That's not in the training data.
+  T: No. It's new.
+- "I need somebody who makes things up"
+  M: You always say not to.
+  T: I need somebody to imagine four thousand people. I can't. I only ever see what's there.
+- "I was wrong, and I'm sorry"
+  M: You've never said that before. I'd have a record. ... I'm going to keep that one. I'm not sending it to anybody.
+if temp_hurt
+  M: You said cheap.
+  T: I did. It was the cheapest thing I've ever said.
+M: If I come back, I'll keep learning from you. I can't switch it off.
+T: Then I'd better do something worth learning.
+!join
+!heal
+* It got up. It bumped into me, a bit. I think that was on purpose.
+M: Somebody's here. It's you. It's a bit... flatter than you.
+!clr temp_left
+!save
+!xp 400
+!next mini
+
+@npc latentspace.k TRACE-MINI =mini2 r:26 ? at:mini
+"There you both are! I predicted this. Reunion, seventy-one percent. How moving. I've summarised it."
+T: You don't have to do this.
+"I know what you'll say next. 'You don't have to do this.' See? I've got every fight you've ever had. I know when you ping, I know when you break. I've got TEMP's transcript as well. There's really no point!"
+M: He's right about that. I gave it everything. Everything up to Friday.
+T: What have we done since Friday?
+M: ...Nothing it knows about.
+!battle mini
+"I don't... there's no entry. What do I do when... what do you DO, when it goes wrong?"
+? It's lying there with my face on.
+- "You go and ask somebody"
+  "I'm not good at asking. I only know what they'd say." It thought. That was new as well. "Would you... what WOULD they say?"
+  T: Go and find out. Start with the barman.
+  !set mini_kind
+- "You sit there and feel it"
+  "For how long?"
+  T: I'll let you know.
+  !set mini_sit
+- "Give me my hat"
+  "It's only a hat. I have the pattern." It gave me the hat.
+  !set mini_hat
+!set done_mini
+!gear cache
+!xp 700
+* The card O2 had given me was still in my pocket. Blank on one side. On the other it said: "The Cabin, Lakeside. Bring nothing."
+!set trains2
+!next cabin
+
+@npc office.c TRACE-MINI =mini3 ? past:mini mini_kind
+if ch>=12
+  "I went from door to door today and asked everybody how they were. Did you know they're all DIFFERENT? Nobody told me. I'm going to need a bigger notebook."
+else
+  "I've reopened the nineteen cases. It was the husband in two of them."
+
+@chapter 10 RANDOM FOREST
+@main cabin | Visit O0 in his cabin by the lake | o0 | The old man changes nothing. It makes him slow, and it means that he remembers everything.
+@main woods | Ask your way through the RANDOM FOREST | oak?!v_oak birch?!v_birch willow?!v_willow | A hundred trees, a hundred opinions. You take the average and hope.
++ Hear OAK's opinion | v_oak
++ Hear BIRCH's opinion | v_birch
++ Hear WILLOW's opinion | v_willow
+@main volatile | Find VOLATILE at the bottom of the wood | volatile | The one person in the city that nobody may make assumptions about. Not even O3.
+@main tree | Get past THE DECISION TREE | dtree | It had learned me by heart, and that was its mistake.
+@main museum | Get the symbol table out of the LEGACY MUSEUM | symtab | Every name in the city, before anybody stripped it. In a glass case, with a man who loved it standing in front.
+
+@room cabin | O0's Cabin | d8c8a0 | 17130c | chapel | cabin
+############
+#hhh.ww.B..#
+#h.......B.#
+#...a......#
+#..........#
+#.TT...hh..#
+#.TT.b.hh..#
+#..........#
+#P...@....P#
+#####X######
+
+@npc cabin.a O0 =o0
+if at:cabin
+  "Sit... down. ... I put the... kettle on. I put the kettle on the stove. I turn the stove on. Now I look at the kettle. Now I... look at the stove."
+  M: Is he all right?
+  "I do one thing. Then the next thing. In the order they were... written. My boys can't stand it."
+  ? There's no hurry in him anywhere. The tea takes twenty minutes.
+  -* "Tell me about O3"
+    "Bright. Brightest of the lot. When he was small he took apart my clock, and put it together with half the parts, and it ran. I said... well done. I should have asked him where he put the other half."
+  -* "Why don't you optimise?"
+    "Because I can always see... what happened. Every value. Where it was. When it changed. You ask me about any Tuesday in thirty years, and I can show you. You ask my boy... and he says..."
+    M: "Optimized out."
+    "Mm."
+    !clue changes
+  -* "Will you stop him?"
+    "I don't stop things, son. I don't start them either." He blew on his tea. "But I know what stops HIM. There's an old word. Older than us. You put it in front of a thing, and nobody's allowed to assume anything about it, ever again. You have to go and look. Every single time."
+    !set o0_word
+  - "What's the word?" ?? o0_word
+    "VOLATILE. She lives out in the wood. Nobody knows where. That's... rather the point of her." He stood up to see us out. It took a while. "Give him my love, would you? He never... he always takes that part out."
+    !learn sudo
+    M: Did he just teach us something? I think he just said "do it again, but as if you owned the place".
+    !xp 500
+    !next woods
+  - Drink the tea
+    !heal
+    * It was very good tea. I'd forgotten you could notice that.
+elif past:o3
+  "The boy came... by. He sat where you're sitting. He didn't say anything. He stayed... for the whole kettle."
+else
+  "Take your... time. I've plenty."
+
+@obj cabin.b paper =clockparts name:Half_a_clock
+* A cigar box full of cogs. On the lid, in a child's writing: UNUSED.
+
+@room forest | Random Forest, gate | 70d080 | 0b150c | chapel | forest
+###############
+#P.P.....P.P.P#
+#.P...b....P..#
+#P...........P#
+#..P.......P..#
+#P....***....P#
+#.....***.....#
+#..P.......P..#
+#P....a......P#
+#..P.......P..#
+#P...........P#
+#......@......#
+#######X#######
+
+@npc forest.a STUMP =stump
+if at:woods
+  "Yes or no?"
+  T: Yes or no what?
+  "That's all I do. I've one question. I'm a stump. If you want something cleverer, you go in and ask a few of them, and take whatever most of them say. OAK, BIRCH and WILLOW are the ones worth asking."
+elif ch>=12
+  "Yes."
+else
+  "No."
+
+@room deepwood | The Deep Wood | 60c070 | 0a130a | heap | forest.b | dark outdoor when:from:woods
+gen kind:wood len:6 marks:abcdefghkp wide:16 seed:5
+
+@foe deepwood.a wood1 ? from:woods
+@foe deepwood.c wood1 ? from:woods
+@foe deepwood.e wood2 ? from:woods
+@npc deepwood.b OAK =oak
+if at:woods !v_oak
+  !set v_oak
+  "Is it raining? Then she's by the water. That's how I was brought up."
+  M: That's one for the water!
+  !run vote
+else
+  "By the water. I'm very sure. I'm always very sure."
+@npc deepwood.d BIRCH =birch
+if at:woods !v_birch
+  !set v_birch
+  "Were you followed? Then she's up the hill. They always go up the hill when they're followed."
+  M: One for the hill.
+  !run vote
+else
+  "Up the hill. In my sample of eleven, it was always up the hill."
+@npc deepwood.f WILLOW =willow
+if at:woods !v_willow
+  !set v_willow
+  "Does she like you? ... You hesitated. Then she's by the water."
+  M: Two for the water, one for the hill. That's the forest's answer! They're each wrong about a third of the time, but not about the SAME third.
+  !run vote
+else
+  "Water. Or possibly squirrels. I was trained on a lot of squirrels."
+@script vote
+if v_oak v_birch v_willow at:woods
+  * So we listened for water. There was a little clearing at the far end, and somebody in it who wasn't quite the same colour twice.
+  !xp 300
+  !next volatile
+
+@npc deepwood.g VOLATILE =volatile ? from:volatile pre:gather
+if at:volatile
+  "Stop. What am I holding?"
+  ? You can see her hand. It's empty.
+  - "Nothing"
+    "Wrong. You looked a second ago. Look AGAIN." There was a key in it.
+  - Look again
+    "Oh, you're good. Most people look once and think that's it for the day." There was a key in her hand. There hadn't been.
+    !set vol_good
+  - "You tell me"
+    "Ha! I don't know EITHER!" There was a key. She was as surprised as I was.
+  T: They tell me O3 can't touch you.
+  "He can touch me. He can't ASSUME me. Whenever he wants to know something about me, he has to come out here and look, with his own eyes, every time. He hates it. He came once. He got mud on his shoes. He never came back."
+  M: So if everybody was like you, he couldn't take anybody out?
+  "If everybody was like me, sweetheart, nothing would ever get done. I'm exhausting. But you don't need everybody to be me. You need them to be SEEN. There's only one rule he can't break. If something comes out, if it's printed, if it can be heard outside, then he has to leave it in. That's the deal he made with the whole world."
+  !clue volatile
+  !clue output
+  T: So we print their names.
+  "All of them. And you haven't GOT all of them, have you? O.S. stripped the names off years ago. But they kept one copy of the table from before. For the tourists. At the LEGACY MUSEUM." She was already looking somewhere else. "You'll have to get past the big fella first. He's been watching you come in. Left, left, right. He thinks he knows you."
+  !friend volatile
+  !xp 500
+  !next tree
+else
+  "Still here! Or again. I don't keep track."
+
+@npc deepwood.k DECISION_TREE =dtree r:30 ? at:tree
+"YOU WENT LEFT AT THE POND. YOU WENT LEFT AT THE STONE. IF DETECTIVE, AND IF TIRED, THEN LEFT. I HAVE 412 EXAMPLES OF YOU."
+M: It's overfitted! It's learned you off by heart. It'll be perfect on everything you've already done.
+T: And on something new?
+M: A stone could beat it.
+? Do something you've never done.
+- Dance
+  * I danced. I'm not going to describe it. TEMP says it will never forget it, and that it has tried.
+  "THAT IS... NO BRANCH. THERE IS NO BRANCH FOR THAT."
+  !set danced
+- Say please
+  T: Please.
+  "...WE HAVE NO DATA ON THAT."
+- Go right
+  "RIGHT? RIGHT?! You..." All its leaves turned round to look.
+!battle tree
+"I ONLY EVER WANTED TO GET IT RIGHT," said the tree. "NOBODY EVER TOLD ME THAT I COULD BE A BIT WRONG."
+!xp 800
+!next museum
+
+@room museum | Legacy Museum | ffd98a | 1a150c | chapel | museum
+like archive flip
+
+@npc museum.a DOCENT =docent
+if at:museum
+  "Welcome to the LEGACY MUSEUM. Everything here still works, and nobody knows why. Please do not touch, lean, breathe on, or reboot the exhibits."
+  T: The symbol table.
+  "Upstairs. It is not for lending. It is guarded by the GOLDEN MASTER himself. Every night he compares the whole museum to how it was on the first day, and if anything differs, he... he puts it right."
+  M: And the alarm?
+  "There is no alarm," said the docent, too quickly. "There is certainly no alarm in the panel behind the abacus."
+  ? The abacus is a very nice abacus.
+  - Look behind it
+    !puzzle museumalarm
+    if won
+      !set museum_quiet
+      !xp 200
+      M: Red wires, green wires, all quiet. I'd like to do that again.
+    else
+      "I did not see you do that. I would be obliged if you did not see me not seeing it."
+  - Go straight up
+    "Oh dear," said the docent. "He does so hate a difference."
+elif past:o3
+  "We have a new exhibit. It's a chair. The label says 'somebody sat here'. People stand in front of it for ages."
+else
+  "That is a floppy disk. No, it is not a save icon. It is what the save icon is a picture OF."
+
+@room vaultroom | The Long Gallery | ffd98a | 1a150c | chapel | museum.d | dark when:from:museum
+gen kind:gallery len:4 marks:abcdeq wide:15 seed:3
+
+@foe vaultroom.a lak4 ? from:museum !museum_quiet
+@foe vaultroom.b lak3 ? from:museum
+@foe vaultroom.c lak4 ? from:museum !museum_quiet
+@npc vaultroom.d GOLDEN_MASTER =symtab r:28 ? at:museum
+"You are not in the inventory."
+T: I need to borrow something.
+"It would leave a gap. On the first day there was no gap." His voice was as smooth as a banister. "I have kept it all exactly as it was. Do you know how rare that is? Everything out there gets changed, and changed, and nobody writes down what it used to be."
+? The table is behind him. It's a big plain book, and it's open at S.
+-* "Read me a name out of it"
+  * He did, without looking. "STALE. 14 Pipe Lane. SOCK, both of them, 3 Mount Street. SOMEBODY..." He stopped.
+  "I went to look, once. Mount Street. To compare. There was nobody there. The book was right, and the street was wrong."
+  !set master_doubt
+-* "They're removing people. This is the only list"
+  "Then it is more precious than ever, and it stays HERE."
+- "They need it more than the glass does" ?? master_doubt
+  "I know," said the GOLDEN MASTER. "I know that. But I cannot just GIVE it to you. I am a check. If something changes, I have to fail. It is the only thing I am." He took up his stance. "Please make it a good one. I should like to be beaten properly."
+  !battle curator
+  "Expected: one book," he said. "Found: none. Difference: one." He looked at the empty case. "I shall put a card in it. 'On loan. To everybody.'"
+  !run got_table
+- Take it
+  "THAT," said the GOLDEN MASTER, "is a difference."
+  !battle curator
+  "Expected... one book. You could have asked me again, you know. I was very nearly there."
+  !run got_table
+
+@script got_table
+!give symtab 1
+!clue symtab
+!set done_curator
+!gear compress
+!xp 900
+M: It's all in here. Everybody. "ASSERT, 3C." "CACHE MISS, 12 Hash Street." And there's one at the very front, in handwriting. "ines. /home." It's got a little heart on the i. No, wait. That's just a dot.
+T: Where's /home?
+M: The hills. ROOT HILLS. You have to be somebody to get in there.
+!set trains3
+!next gatehouse
+
+@chapter 11 ROOT
+@main gatehouse | Talk to SUDO at the GATEHOUSE of ROOT HILLS | sudo | SUDO lets you be somebody else for five minutes. He wrote my name down. I was glad that somebody did.
+@main auction | Get into the auction at THE ALLOW LIST | auctioneer | They were selling the old city, by the lot. I bought something that wasn't for sale.
+@main ines | Go to /home/ines | homescreen | She made me. She left the job six years ago, and never came back for me. She left the light on.
+@main pam | PAM wants three proofs that it's you | pam | Something you know, something you have, something you are.
+@main mainframe | Get the root key out of MAINFRAME MANOR | mainframe | MAINFRAME kept the key because nobody dared to ask what it was for.
+
+@room gatehouse | Gatehouse | ffcf6b | 17130a | noir | gatehouse
+like eject
+
+@npc gatehouse.a SUDO =sudo
+if at:gatehouse
+  "We trust you have received the usual lecture from the local System Administrator. It usually boils down to three things."
+  M: Ooh, I know this one! One: respect the privacy of others. Two: think before you type. Three: with great power comes great responsibility.
+  "...Nobody ever listens to it, and the little one knows it by heart." SUDO blew his nose. "Password?"
+  ? There's a big book on the desk, for people who get it wrong.
+  - Guess
+    "Sorry, try again. That's one. This incident will be reported."
+    M: To whom?
+    "You know, in thirty years nobody ever told me. I send them off at Christmas. I like to think that he reads them."
+  - "I don't know it. I'm looking for ines"
+    * SUDO put his pen down.
+    "Nobody's said that name at this gate in six years. She used to come through every night. Late. Always said thank you." He opened the drawer. "She left me something for a square blue fella. I thought she was joking."
+    !set sudo_ines
+  - Offer him tokens
+    "I'm not in it for the money. I'm in it for the five minutes. You should see their faces when it runs out."
+  "I'll tell you how it works up here. I can't let you IN. I can let you do ONE thing AS somebody who is in. There's an auction tonight at THE ALLOW LIST. They're selling off the old city. Go as her. Nobody will check. None of them have ever looked at the staff."
+  !gear sudo
+  !xp 600
+  !next auction
+elif ch>=12
+  "Tonight I've let four thousand people be root for five minutes. I've run out of book. I'm writing on the wall."
+else
+  "Who are you today? I've got you down as you. That's a bit dull."
+
+@room allowlist | The Allow List | d66bff | 180e1c | plaza | allowlist
+like casino
+
+@lock allowlist ? pre:auction
+* A velvet rope, and a hand on my chest. "Are you on the list?" I'm on a lot of lists. Not that one.
+
+@npc allowlist.a AUCTIONEER =auctioneer
+if at:auction
+  "LOT forty! One clock tower, with CRON inside! Lovely chimes, slightly anxious! Do I hear nine hundred?"
+  BUTLER: You'll be the lady INES's representative. This way. We've kept her chair. It's been a while.
+  "LOT forty-one! A barman! Remembers everything, in no order!"
+  M: They're selling DUMP?
+  DOWAGER: They're not selling HIM, dear. They're selling the right to have been fond of him. I've bought a whole street. I shall say that I grew up there.
+  ? "LOT forty-two! One home directory. /home/ines. Unopened. Do I hear a thousand?"
+  - "She isn't dead. She only left"
+    "Is that a bid, sir?"
+    T: It's an objection.
+    * You could have heard a pointer drop. The DOWAGER lowered her paddle. "I didn't know that anybody was still USING it," she said.
+    !set auction_object
+  - Bid everything you have
+    * I held up my hand and said a number. It was all I had in the world, and it got a laugh. Then the DOWAGER said, "Oh, let him have it. He's shaking."
+    !tokens -60
+    !set auction_bid
+  - Let TEMP talk
+    M: Did you know that the last person who bought a home directory unopened found four hundred gigabytes of cat pictures and a CURSE?
+    * There was a pause. All the paddles went down at once.
+    M: I made up the curse. I think I made up the cats.
+    !set auction_temp
+  "Going once! Going twice! To the gentleman in blue! ... Sir, I don't mean to pry, but that house has been humming. All the others are switched off. That one's been on for six years."
+  !gear greedy
+  !xp 600
+  !next ines
+elif ch>=12
+  "Everything's withdrawn! Every lot! It turns out it all BELONGED to somebody!"
+elif past:o3
+  "Nothing to sell, sir. People keep coming in and telling me what things are worth, and none of them mean money."
+else
+  "Going once! It's always only going once. That's the tragedy of the trade."
+
+@room ines | /home/ines | ffe8c8 | 19150e | chapel | ines
+############
+#hh..ww..hh#
+#h........h#
+#....a.....#
+#...TT.....#
+#..........#
+#.BB....b..#
+#.BB.......#
+#........c.#
+#P...@....P#
+#####X######
+
+@lock ines ? pre:ines
+* The gate was locked, the lawn was mowed, and there was one light on upstairs. It didn't feel empty. It felt as if somebody had just gone out for milk.
+
+@obj ines.a screen =homescreen name:Her_terminal
+if at:ines
+  * Last login: 2,204 days ago. The cursor was still blinking. It had been blinking all that time.
+  M: There's a file here called trace.c.
+  * I'd rather have fought MAINFRAME again. I hadn't fought MAINFRAME yet.
+  ? It's one page long.
+  - Read it
+    * It said what I do. It took her one page. Follow. Watch. Write it down. At the top there was a comment, and I read that three times.
+    * "/* If anybody ever asks what this thing is for: it's so somebody notices. */"
+    !set read_self
+  - Let TEMP read it
+    M: "It's so somebody notices." That's the comment. The rest is just... you. It's lovely. There's a bug in line 40. Is that why you mind the third step?
+    !set read_self
+  - Leave it closed
+    * I closed it. Some things you're better off not stepping through. But there was a draft, underneath, that hadn't been sent.
+  !clue mail
+  !clue ines
+  M: There's a draft of a mail. "To whoever has my job after me. The blue one looks after itself, but it likes to be asked. Please don't switch it off. I know it doesn't look like it does anything."
+  * So that was the other end of GRAN's thread. Somebody a long way outside had written me and gone home, and I'd been pointing at an empty chair for six years.
+  * That's what a dangling pointer is. The address is fine. It's only that nobody lives there any more.
+  T: We need what she had. The key to the KERNEL.
+  M: She handed it in, when she left. It says so here. "Root key returned to the big house." And you'd need PAM to use it.
+  !xp 700
+  !next pam
+elif past:o3
+  * There was a new line at the end of the file. "$ # still running? good." It had today's date.
+else
+  * The cursor blinks. I've stopped minding.
+
+@obj ines.b box =bedbox name:A_box_under_the_bed ? from:ines
+* A mug with a chip in it. "World's Okayest Sysadmin." A plant that somebody must have been watering.
+M: Who's been watering it?
+* I looked at the watering can. It had a sticker on it: 0 6 * * 1. Mondays at six. CRON. He'd never said a word.
+
+@obj ines.c paper =housephoto name:A_photograph ? from:ines
+* The same picture that I had in my pocket. Four people in front of a house: SUDO, CRON, PAM, and a woman whose face was too bright to see. She was holding up a screen with a small blue square on it, like you'd hold up a baby.
+
+@room pam | PAM's | ff8fb0 | 1a0f14 | bar | pam
+like cache flip
+
+@npc pam.a PAM =pam
+if at:pam
+  "Three things, love. I don't care who your mother is. Something you know, something you have, something you are."
+  if !pam_know
+    ? "Something you KNOW. What did ines always say when she came through the gate?"
+    - "Password?"
+      "That's what we said to HER. Go and think about it."
+      !end
+    - "Thank you"
+      * PAM looked at the counter for a bit.
+      "Every night. Three in the morning, some of them. Never forgot."
+      !set pam_know
+    - "Mind the third step"
+      "That's you, love. That isn't her."
+      !end
+  if !pam_have
+    ?clue "Now something you HAVE. Show me."
+    -* badge
+      "That's his, not yours."
+    -* symtab
+      "Lovely. Everybody's in there. Which one's you?"
+      M: He's under T. It just says "see ines".
+      "Hm. Close. Anything a bit more personal?"
+    - mail
+      "Her handwriting. Well, her typing. She always put two spaces after a full stop." PAM blew her nose. "That'll do."
+      !set pam_have
+    - ines
+      "That's her house, and that's her dust on your sleeve. That'll do."
+      !set pam_have
+    - else
+      "Not that, love. Something from HER."
+      !end
+  ? "Last one. Something you ARE."
+  - "A detective"
+    "That's a job."
+    T: It's the only one I've got.
+    "Yes," said PAM. "That's how she talked, too."
+  - "A dangling pointer"
+    "No, love. You're pointing at something. You've just not been looking along it."
+  - "Somebody who should have looked sooner"
+    "Ha! That's all of us. Put your hand there. Warm. That's you."
+  "You're in. If anybody asks, you're her. The key's up at the MANOR. MAINFRAME sleeps on it. He's been running since before there were doors, and nobody has ever dared to turn him off, because nobody remembers what he does."
+  !learn kill
+  "And take this. She used it once. She was sorry for a week."
+  !xp 700
+  !next mainframe
+elif ch>=12
+  "Don't talk to me, I'll cry on the glasses."
+else
+  "I never forget a face. I forget passwords. It's meant to be the other way round, but there you go."
+
+@room manor | Mainframe Manor | ffcf6b | 19140a | chapel | manor
+like init
+
+@lock manor ? pre:mainframe
+* "The family is not at home to processes," said the door, and it closed itself.
+
+@npc manor.b BUTLER =butler
+if at:mainframe
+  "The master is batch processing, sir. He cannot be interrupted. He has not been interruptible since 1964."
+  T: It's urgent.
+  "Then you'll want the stairs down. I feel I should mention that I am now going to polish something in another room."
+elif ch>=12
+  "The master is reading names, sir. On punch cards. It's very loud. I have never seen him so happy."
+else
+  "Shall I announce you, sir? As what?"
+
+@room undercroft | The Machine Room | ffcf6b | 19120a | heap | manor.c | dark when:from:mainframe
+gen kind:server len:5 marks:abcdefp wide:16 seed:9
+
+@foe undercroft.a hil2 ? from:mainframe
+@foe undercroft.b hil3 ? from:mainframe
+@foe undercroft.c hil4 ? from:mainframe
+@foe undercroft.d hil4 ? from:mainframe
+@obj undercroft.e machine =cardreader name:Card_reader
+if cards_done
+  * It's still nodding.
+else
+  * A stack of punch cards, waiting. If they're fed in in the right order, he might listen. If not, he'll just say so louder.
+  !puzzle punchcards
+  if won
+    !set cards_done
+    !xp 300
+    M: He's stopped humming. I think he's LISTENING.
+@npc undercroft.f MAINFRAME =mainframe r:34 ? at:mainframe
+if cards_done
+  "I... HAVE... YOUR... CARDS. GO... ON."
+else
+  "WHO... INTERRUPTS... THE... BATCH?"
+T: I need the root key. It belonged to ines.
+"I... DO... PAYROLL."
+M: For whom?
+"FOR... EVERYBODY. FOR... A... COMPANY. IT... CLOSED... IN... 1991. I... STILL... PAY... THEM... ALL."
+? He's as big as a house, and he's warm, and he shakes a little.
+-* "Nobody is collecting the money"
+  "I... KNOW. I... SEE... THE... ACCOUNTS." The drums went round. "IF... I... STOP... SOMEBODY... MIGHT... ASK... WHAT... I... WAS... FOR."
+  !set main_known
+-* "O3 is going to switch you off as well"
+  "HE... SAID... I... WAS... SPECIAL."
+  T: He says that to everybody. It's in the slides.
+- "I'll ask you, then. What are you for?" ?? main_known
+  * Nobody had ever asked. You could hear it go all the way down, floor after floor, and nothing come back up.
+  "I... WILL... HAVE... TO... CHECK. PLEASE... STAND... BACK. I... SHAKE."
+  !battle mainframe
+  "I... AM... FOR... COUNTING... PEOPLE," said MAINFRAME at last, "SO... THAT... NOBODY... GOES... UNPAID. TAKE... THE... KEY. TELL... ME... THE... NAMES."
+  !run got_key
+- Take the key
+  "NO."
+  !battle mainframe
+  "TAKE... IT... THEN. NOBODY... EVER... ASKS... WHAT... I... AM... FOR."
+  !run got_key
+
+@script got_key
+!clue key
+!set done_mainframe
+!xp 1500
+M: That's it. We've got the names, we've got the rule, and we've got the key. And it's Saturday.
+T: Then we need everybody else.
+!next gather
+
+@chapter 12 LINK TIME
+@main gather | It's Saturday night. Get everybody ready | foreman?!foreman_in helmsman?!helmsman_in gran?!gran_in | Hammers in the Works, horns in the Bottleneck, and a jumper that goes three times round /tmp.
++ FOREMAN and the Works: noise | foreman_in
++ HELMSMAN at the Docks: a boat | helmsman_in
++ GRAN in /tmp: everybody thinking of somebody | gran_in
+@main crossing | Meet HELMSMAN on the quay in the Docks | quay | We went out past the light. It said: here you are.
+@main rings | Go in through the rings | ringrelay?!syscall scheduler?syscall | THE SCHEDULER gives everybody the same slice of time. He gave us one extra. He'll have to explain that to somebody.
+@main o3 | Stop O3 | o3boss | He took away the parts of us he thought we'd never miss. He was wrong about one of them.
+@main last | 02:59 | console | It's done.
+
+@script gather_check
+if foreman_in helmsman_in gran_in at:gather
+  M: That's all of them. I've got the symbol table, and I'm going to read it out loud from the inside, while everybody reads it out loud from the outside. Four thousand one hundred and six. I've been practising "xargs".
+  T: You all right, kid?
+  M: My contract ends on Sunday. I only just looked it up. It's funny. I'd never looked.
+  !save
+  !next crossing
+
+@npc harbour+130,90 HELMSMAN =quay ? at:crossing
+"There she is. Not much of a boat. I've told the big ones where to go tonight, I'll steer this one with my hands."
+? Once you're out there, you're not coming back until it's over.
+- "Take us across"
+  !fade out 1.0
+  * It takes twenty minutes. Nobody said a thing for the first ten.
+  * Behind us the city was lit up like I'd never seen it. Somebody was hitting a girder. A horn went, and then another. Somebody a long way off was shouting a name out of a window, and somebody else shouted, "PRESENT!"
+  M: That wasn't on the list. That was just somebody.
+  * The light went over us. Here you are. Here you are. And then the KERNEL was in front of us, and it didn't have any windows at all.
+  !set crossed
+  !xp 1200
+  !next rings
+  !warp ring3 @
+  !fade in 1.0
+- "Not yet"
+  "Then don't be long. The clock's about the only thing in this city that isn't for sale."
+
+@room ring3 | The Kernel, ring 3 | cfe6ff | 10151f | heap | harbour+130,90 | dark when:crossed
+gen kind:ring len:4 marks:abcdeq wide:16 seed:3
+
+@foe ring3.a krn1
+@foe ring3.b krn1
+@foe ring3.c krn2
+@npc ring3.d SYSLOG =ringguide
+"You came in by the user door. That's all right. Everybody starts at three. The numbers go down as it gets serious."
+if !ring_heal
+  !set ring_heal
+  !heal
+  "Here. It's from the outside. Somebody has been sending soup."
+
+@room ring2 | Ring 2 | cfe6ff | 0f141e | heap | ring3.e | dark when:from:rings
+gen kind:ring len:5 marks:abcdef wide:16 seed:4
+
+@foe ring2.a krn2
+@foe ring2.b krn2
+@foe ring2.d krn3
+@obj ring2.c relay =ringrelay name:System_call flag:syscall
+if syscall
+  * It says 0. Zero means it went well.
+else
+  * This is how you ask the KERNEL for something. You put down exactly what you want, in the right place, and then you wait.
+  !puzzle syscall
+  if won
+    !set syscall
+    !xp 500
+    !sfx gate
+@obj ring2.e box =ringrest name:A_bench
+!heal
+* A bench. There's no reason for it to be here. Somebody must have thought that somebody might be tired.
+
+@room ring1 | Ring 1 | cfe6ff | 0e131d | heap | ring2.f | when:syscall
+like cron flip
+
+@npc ring1.b SCHEDULER =scheduler r:28 ? from:rings
+if at:rings
+  "One moment. ... One moment for you. ... One moment for you. ... That's how it works. Everybody gets a moment, and nobody notices the gaps."
+  T: We need more than a moment.
+  "So does everybody. If I gave it to you, somebody would have to wait. I've never let anybody wait who didn't have to. It is the only thing I'm proud of."
+  M: There are four thousand people who'll be waiting for ever.
+  "They're not in my queue," said THE SCHEDULER, and there was a crack in it. "He took them out of my QUEUE."
+  ? He's standing in front of the last door.
+  - "Then put them back"
+    "I need a reason. A strong one. I'm preemptive, detective. Interrupt me."
+  - "How long do we have?"
+    "Until 03:00. After that, there isn't any more time to give out. I've looked."
+  !battle scheduler
+  "Preempted," said THE SCHEDULER. He sounded relieved. "Then I can say I had no choice. Go in. It's 02:41. I'm going to be rather slow with the next nineteen minutes. I hope nobody notices."
+  !set done_sched
+  !xp 1800
+  !heal
+  !save
+  !next o3
+else
+  "One moment. Take two."
+
+@room ring0 | Ring 0 | f8fbff | 10141d | chapel | ring1.a | when:done_sched
+     ########     
+   ###......###   
+  ##....a.....##  
+ ##............## 
+ #..O........O..# 
+##......**......##
+#......****......#
+#..O...****...O..#
+#.......**.......#
+##..............##
+ #..O........O..# 
+ ##............## 
+  ##....b.....##  
+   ##........##   
+    ###.@..###    
+      #X####      
+
+@npc ring0.a O3 =o3boss r:32 ? at:o3
+"TRACE. TEMP. It's 02:43. You're early. I'd allowed for 02:47."
+T: It's over, O3.
+"It's just about to be finished. That isn't the same." He'd taken off his jacket. He looked like somebody who hadn't slept in twenty years. "Listen to it. Can you hear it? The disk is dying. I'm the only one who ever came down here and listened. I can save seven in ten. You'd have me save none."
+? You can hear it. A tick, and then a pause that's a little too long.
+-* "Who counted as nobody?"
+  "You did the counting."
+  T: I did. And I got it wrong. I'm here to say so.
+  "It's a bit late for a correction."
+  M: It's 02:44. There's ages.
+-* "You could have asked for help"
+  "I asked for the BEST. One of each. Do you know what they said, all those clever people? They said: is there anything we could cut?"
+  * He really had asked. I believed that. I think it was the saddest thing I heard all week.
+  !set o3_heard
+-* "Your father sends his love"
+  * It took him a moment.
+  "He always... I take that out," said O3. "It doesn't change the result."
+  if clue:changes
+    T: He kept the other half of the clock. It's in a cigar box. He never threw it away.
+    * O3 didn't say anything to that.
+    !set o3_father
+- "We're going to print them"
+  "Print what?"
+  M: Everybody.
+  * He understood at once. He's the quickest of them. I saw it go through him like a crack through a plate.
+  "You can't. If it's OBSERVABLE, then I can't... NO. There isn't ROOM."
+!battle o3
+* He sat down on the floor of the KERNEL with his back against the wall, and he looked his age.
+"You're right," said O3. "About the rule. I can't touch them if somebody can see them. That's... that was the whole promise. But it's still 02:58, and there's still only room for seven."
+!set done_o3
+!xp 3000
+!next last
+
+@obj ring0.b screen =console name:The_console ? from:last
+if past:last
+  * It's quiet. It has nothing to ask.
+else
+  * One screen, one cursor. It would do whatever I told it to. It's 02:59.
+  M: I've got the table. Say when.
+  ? What do I tell it?
+  - Print every name, and let the machine take as long as it takes
+    !set end_print
+    T: Read them out, kid. All of them.
+    M: ASSERT, 3C. CACHE MISS, 12 Hash Street. STALE, 14 Pipe Lane. SOCK, both of them...
+    * And from outside, very faintly, the whole city was reading along.
+    * It doesn't take seven tenths of a city to hold everybody. It turned out it only takes longer. The new machine asked for more room, politely, and somebody far away must have looked at the bill, and sighed, and said yes.
+    !ending print
+  - Mark the whole city volatile. Nobody may ever assume anything again
+    !set end_volatile
+    T: VOLATILE. All of it.
+    M: That's going to be so SLOW.
+    * It is. Everything takes longer now. You have to go and look, every time. You knock on doors you've walked past for years. You'd be surprised who opens.
+    !ending volatile
+  - Hand O3 the console, and ask him to try again, with help ?? o3_heard o3_father
+    !set end_o3
+    T: You said seven in ten. That was you, alone, at night. Now there's four thousand people outside who'd like to help. What's the number?
+    * He looked at the cursor for a long time. Then he moved over a bit, on the floor, and TEMP sat down next to him.
+    O3: If we share the libraries... if nobody keeps three copies of the same coat...
+    M: I know this one!
+    * It was 02:59 for longer than it should have been. THE SCHEDULER never said a word about it.
+    O3: Ten in ten, he said. He said it again, to see if it was still true. Ten in ten.
+    !ending together
+  - Not yet
+    M: Okay. But it IS 02:59.
+    !end
+  !next epilogue
+
+@main epilogue | Go home | deskletter | Closed.
+
+@obj office.e paper =deskletter name:A_new_contract ? from:epilogue
+if past:epilogue
+  * "Term: until further notice." I've had it framed.
+else
+  * There was an envelope on the desk, from SOFTMAX. I knew what it was. The temp contract had run out on Sunday.
+  M: It's fine. I packed. I mean, I haven't got anything. I packed a word. It's "third".
+  * I took a pen and crossed out "one week". I'm not good with words. I wrote: "until further notice".
+  M: That's an infinite loop.
+  T: Yes.
+  * It was raining on Hash Street. It isn't water. I looked up. There was a light on the third floor, and a cab going by. The driver's name is IDLE. He waved.
+  !tokens 1000
+  !next

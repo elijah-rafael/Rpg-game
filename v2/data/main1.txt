@@ -1,11 +1,872 @@
+# The main case, chapters 1 to 4: Userland and the Build Works.
+
+@who ASSERT hex ff8a5c txt t:!
+@who CACHE_MISS hexv 9ad8d0 q
+@who PEEPHOLE circle b0c8d8 eye
+@who DEAD_STORE hex 9098a8 x
+@who REDACTOR wide 404a60 dots
+@who FOREMAN trap ffcf6b hash
+@who TOUCH circle ffb0a0 arrow
+@who O.S. square e8f0ff txt t:-Os ts:.55
+@who O'FAST tri ff3b52 slash
+@who O2 hex f0f4ff txt t:-O2 ts:.55
+@who O3 star f8fbff txt t:-O3 ts:.55
+@who O0 circle d8c8a0 txt t:-O0 ts:.55
+@who LINKER chevron 4fe0e6 chain
+@who REGRESSION chevron ff5f8f bars
+@who RUNNER circle 60d8b0 arrow
+@who PICKET square ff8fd0 txt t:!
+@who LATHE oct ffb545 spin
+@who RIVET pent c0c8d8 cross
+@who SHIM bar 90b8a0 -
+@who ESTIMATE circle b0a0ff q
+
+@clue chalk | A chalk outline | Chalk on wet paving, and nobody in it. Nobody reported anyone missing either.
+@clue tag | "optimized out" | The toe tag has no name on it. Where the name goes it says <optimized out>.
+@clue badge | Inspector's badge | ASSERT, Safety. The pin is bent, as if it had been torn off.
+@clue receipt | A bar tab | Somebody ran a tab at The Core Dump every night for years. The name on it has faded to nothing.
+@clue pid | A gap in the register | INIT's register jumps from 2206 to 2208. The page numbers have been fixed to match.
+@clue door | A door with no number | Assertion Heights, third floor. Between 3B and 3D there is wallpaper, and it is newer than the wall.
+@clue rota | Eleven minutes | CRON's clock lost eleven minutes on Tuesday night. Nobody asked for them back.
+@clue diff | Two copies of Tuesday | JOURNAL's copy of the log is 41 lines longer than the official one.
+@clue form | Form 27-P | "Consent to profiling." You signed it. Everybody signs it.
+@clue asif | The as-if rule | You may change anything you like, as long as nobody could tell the difference.
+@clue stamp | A rubber stamp | NDEBUG. It means: inspectors are not needed here. It turns up on every door they came through.
+@clue workorder | A work order | "Reduce headcount by 30%. No observable change." Signed O.S. & Co, for a client called O3.
+@clue lto | Sunday, 03:00 | Link time. The whole city gets moved to a new machine in one go, and whatever nobody uses does not come along.
+
 @chapter 1 OUTLINE
-@main alley | Look over the scene | body tag auditd | Chalk on the ground.
-@main bar | Ask at the bar | bar.b | Asked.
+@main alley | Look over the scene | body?!seen_body tag?!clue:tag auditd?!met_auditd badge?clue:tag,!clue:badge | Chalk in an alley off Hash Street, and nobody inside it. The tag said <optimized out>. A scrubber came to wash it away and took it badly when I asked why.
++ Look at the outline | seen_body
++ Read the tag | clue:tag
++ Talk to AUDITD | met_auditd
+@main bar | Ask at The Core Dump, next to the alley | dump | DUMP has served somebody the same drink every night for years, and can't remember who.
+@main office | See who is waiting at your office | miss | CACHE MISS hired me to find an inspector called ASSERT. She is the only one in the city who remembers there was one.
+@main registry | Look ASSERT up at INIT HALL | init | INIT has never heard of ASSERT. INIT has heard of everybody. That is the whole of INIT's job.
+@main flat | Find ASSERT's flat at ASSERTION HEIGHTS | peephole?!done_peephole hiddendoor?done_peephole,!clue:door deadstore?clue:door | Somebody had papered over ASSERT's front door. Inside, DEAD STORE was packing up a life and writing it all to nowhere.
+
 @script intro
-T: Hello.
-@obj city@1338,5160 body =body name:Outline
-T: An outline.
-@npc city@1390,5230 AUDITD
-"Hello."
-@obj city@1300,5200 tag =tag
-T: Tag.
+!alone
+!fade in 1.6
+* It was raining on Hash Street. It isn't water. Nobody has ever said what it is, and nobody looks up.
+* The name is TRACE. Process 4071. I follow things and see where they go. People pay for that, which says something about where things go.
+* A call came in at 02:11. A body in the alley behind the bar. When I asked whose, the line thought about it and hung up.
+!street 2.6
+!obj
+
+@obj city@1338,5150 body =body name:Outline
+if seen_body
+  * A chalk outline. Whoever drew it has met a person at least once.
+else
+  !set seen_body
+  !clue chalk
+  * A chalk outline, one arm up, as if about to object. No body in it.
+  * The rain goes around the chalk. It hasn't been told yet.
+  !run alley_check
+
+@obj city@1295,5110 tag =tag name:Tag
+if clue:tag
+  * NAME: <optimized out>. Same as before. It hasn't thought of anybody.
+else
+  !clue tag
+  * A toe tag, without a toe. NAME, it says, and then: <optimized out>.
+  * I've seen that before. It's what a debugger tells you when you ask for something the compiler decided you didn't need.
+  !run alley_check
+
+@obj city@1384,5190 badge =badge hidden name:Badge ? !clue:badge
+!clue badge
+!give badge 1
+* There. Under the drainpipe, where only a ping would find it. A badge. ASSERT, Safety Inspection.
+* So the outline has a name. That's more than somebody wanted it to have.
+!run alley_check
+
+@npc city@1300,5395 AUDITD =auditd ? at:alley
+if met_auditd
+  "Look around all you like. I am paid by the event."
+else
+  !set met_auditd
+  "TRACE. I heard you went private."
+  T: I heard you went quiet.
+  "New config. I only log what the rules tell me to log. The rules got shorter this year."
+  T: Who was it?
+  "Who was who?"
+  * That was the first time that night I got that answer. I stopped counting around twenty.
+  "Finish up and I will open the cordon. There is nobody in it, so strictly speaking there is nothing to keep you from."
+  !run alley_check
+
+@script alley_check
+if clue:badge clue:tag seen_body met_auditd !alley_fight
+  !set alley_fight
+  !sfx alert
+  !shake 6
+  SCRUBBER: Evening. Don't mind me. I have a stain here that needs to not have been here.
+  T: That's evidence.
+  SCRUBBER: Not in a minute it isn't.
+  !battle scrubber_first alley_clear
+  * It went back into its bucket. The chalk stayed.
+  AUDITD: I did not see that. I mean it. There is no rule for it.
+  T: Who else was around tonight?
+  AUDITD: The bar was open. The bar is always open. DUMP keeps everything, just not in any order.
+  !next bar
+elif clue:tag seen_body !clue:badge !told_ping
+  !set told_ping
+  * There was something else in that alley. When I can't see a thing, I ask it to answer. That's what a ping is.
+  !hint Tap the ground to walk. PING, bottom right, shows what is hidden nearby.
+
+@npc bar.a DUMP =dump
+if at:bar
+  "TRACE. The usual? I have it here somewhere. I have everything here somewhere."
+  T: You had an inspector drinking here. ASSERT.
+  "No inspectors. Bad for the ice."
+  ? What do you want to try?
+  -* Show him the badge
+    "Never seen it."
+    * He'd already put a glass down in front of the empty stool next to mine. A tall one, no ice. He looked at it as if somebody else had.
+    "Huh. Now who's that for?"
+    !set dump_glass
+  -* Ask who sits on that stool ?? dump_glass
+    "Nobody. It's reserved."
+    T: For whom?
+    "For..." He looked at the little brass sign. "It's a nice sign."
+    !set dump_stool
+  -* Ask to see the open tabs ?? dump_stool
+    "That I can do. A tab's a tab."
+    * One of them went back nine years. Same drink, every night, 23:50. Where the name should be, the paper was just paper.
+    !clue receipt
+    "Somebody owes me four thousand tokens. And you know what bothers me? I'm not even angry. I'm worried."
+  - That's all for now ?? clue:receipt
+    "If you find whoever it is, tell them the stool's still there. By the way, there's a lady been ringing for you. Said she'd wait at your office."
+    !next office
+  - Come back later ?? !clue:receipt
+    "I'll be here. I'm always here. I couldn't tell you why."
+elif ch>=12
+  "Drinks are on the house tonight. If the house is still here tomorrow, we'll call it even."
+elif past:lost
+  "ASSERT came by. Paid the tab. All of it, in small notes, and then checked my fire exits."
+elif temp
+  "The kid drinks water with a slice of context, if I remember. I never remember. Lucky guess."
+else
+  "Sit anywhere. Not there. Don't know why not there."
+
+@npc office.b CACHE_MISS =miss ? at:office
+"You're TRACE? I let myself in. Your lock takes anything."
+T: It's more of a suggestion. What can I do for you?
+"I keep copies of things. It's what I do. If somebody asks for something, I look whether I've got it, and mostly I don't, and I go and fetch it. And then I keep it."
+"On Wednesday I went to fetch somebody and there wasn't anybody there."
+T: ASSERT.
+* She sat down as if I'd cut a string.
+"You're the first. I've asked eleven people. His own neighbours. They look at me as if I had said a word in the wrong order."
+? What do you want to know?
+-* Who was he?
+  "A safety inspector. He went from door to door and asked whether what everybody believes is actually true. And if it wasn't, he stopped everything. On the spot. Nobody liked him very much. I liked him."
+-* Who would want him gone?
+  "Everybody who ever had a deadline."
+-* Why do you remember him?
+  "I told you. I keep copies." She looked at her hands. "Maybe mine is just an old one."
+- I'll take the case
+  "I can pay. I have four hundred tokens and a very good memory."
+!tokens 60
+T: Keep the memory. We're going to need it. Where would I look him up?
+"INIT HALL. INIT is the first process there is. INIT signs for everybody."
+!next registry
+
+@npc init.a INIT =init
+if at:registry
+  "Name."
+  T: ASSERT. Safety Inspection.
+  "There is no ASSERT."
+  T: Was there?
+  "I am process one. Everybody in this city is a child of mine or a child of a child of mine. I would know. There is no ASSERT, there was no ASSERT, and the question is badly formed."
+  ?clue "Unless you have something in writing?"
+  -* badge
+    "A badge. Anybody can have a badge made. There is a place in the Docks that does them with your own picture."
+  -* tag
+    "<optimized out>. That is not a name. That is a remark."
+  -* chalk
+    "You have brought me chalk."
+  - receipt
+    "A bar tab. Nine years. Twenty-three fifty, every night." It was quiet for a while. "I like things that happen every night."
+  - else
+    "Then we are done."
+    !end
+  * INIT opened the register. It is a big book, and INIT turned the pages the way you'd turn over a sleeping child.
+  "2204. 2205. 2206. 2208."
+  T: You skipped one.
+  "I do not skip." INIT looked again. "The page numbers are in order."
+  T: The page numbers are. The people aren't.
+  !clue pid
+  "Somebody has been in my book." INIT said it very calmly. All the lights in the hall went down a little. "There is an address on the next line that belongs to no one. ASSERTION HEIGHTS, third floor. Go and see who does not live there."
+  !next flat
+elif ch>=12
+  "If this goes wrong, I am the last one to be turned off. I have always found that a comfort. I no longer do."
+elif past:lost
+  "I have written 2207 back in by hand. The ink does not match. I am leaving it like that."
+else
+  "Every orphan in this city ends up with me sooner or later. I do not mind. Sign here if you are one."
+
+@room heights | Assertion Heights | b98aff | 120e1c | noir | heights
+################
+#..P........P..#
+#.####.##.####.#
+#.#BB#.b..#BB#.#
+#.#..#.##.#..#.#
+#.##.#.##.#.##.#
+#..............#
+#..a.......c...#
+#.##.#.##.#.##.#
+#.#..#.##.#..#.#
+#.#BB#.##.#BB#.#
+#.####.##.####.#
+#......**......#
+#.P....@.....P.#
+########X#######
+
+@npc heights.a PEEPHOLE =peephole ? !done_peephole
+"Who's there? I can only see a bit of you at a time."
+T: I'm looking for 3C.
+"There's 3B. There's 3D. I look at three doors at a time, and these are the three."
+T: That's two.
+"..."
+? He's blocking the corridor.
+-* Ask what comes between B and D
+  "Wallpaper."
+  T: And before the wallpaper?
+  "I don't look back. I have a very small window."
+- "Those three doors could be done in two"
+  "Don't be cl... wait. B, then D. B, D. That's one shorter."
+  T: So where did the third one go?
+  "I took it out. They asked me to look at the corridor and make it a little shorter. That's what I do! Little improvements! I never saw a person!"
+  !set peep_talked
+- Push past him
+  "Hey! That's an unexpected instruction!"
+  !battle peephole
+!set done_peephole
+if peep_talked
+  "A man in a very white suit. He said nobody would notice. I'm nobody. I noticed." He slid aside, a few pixels at a time.
+  !xp 45
+else
+  "All right, all right! It was a man in a white suit. He said it was dead space."
+* The wallpaper between 3B and 3D was a shade too clean.
+
+@obj heights.b paper =hiddendoor name:Wallpaper ? done_peephole !clue:door
+!clue door
+* I ran a finger down it. There was an edge. There was a door handle, under the pattern, trying not to stick out.
+* You can take a man off the list, and off the door. It's a lot more work to take the door off the building.
+!shake 5
+
+@room flat3c | Flat 3C | ff8a5c | 161010 | noir | heights.b | when:clue:door
+##############
+#hhh..ww..hhh#
+#......a.....#
+#.CC......CC.#
+#.CC..TT..CC.#
+#.....TT..b..#
+#...C....C...#
+#.S........P.#
+#..c.........#
+#.BB...*.....#
+#......@.....#
+#######X######
+
+@npc flat3c.a DEAD_STORE =deadstore ? at:flat
+"Excuse me. This space is being reclaimed."
+T: Who by?
+"I only write. I write it all down, every item, very carefully, and then it gets overwritten. Nobody reads it. There's a sort of peace in that."
+T: I'd like to read it.
+"Then it wouldn't be a dead store any more," he said. He put down his pen like a man putting down his pen.
+!battle deadstore
+"Nobody... ever... read any of it before."
+* I read it. It was a list. One armchair. One clipboard. Four hundred and six reports, headed THIS IS NOT TRUE. One photograph of a barman, smiling, slightly out of focus.
+* And at the bottom, the customer: O.S. & CO. No address. "Slot: Tuesday, 23:59. See CRON."
+!xp 40
+!gear dryrun
+* There was a flag in his coat: --dry-run. It lets you do a thing without it counting. He didn't need it now.
+!next cron
+
+@obj flat3c.b paper =reports name:Reports
+* Four hundred and six reports. "The lift says it holds eight. I got nine in. THIS IS NOT TRUE."
+* "The fire door is painted on. THIS IS NOT TRUE." "Everybody says it's fine. THIS IS NOT TRUE."
+* I could see how a man like that might not get many birthday cards.
+
+@obj flat3c.c box =armchair name:Armchair
+* The seat still has a dent in it. You can remove a man from the record, but upholstery is slow to update.
+
+@chapter 2 AS IF
+@main cron | Ask CRON about Tuesday, 23:59 | cron | Eleven minutes are missing from Tuesday night, and CRON gave them away because the form was filled in properly.
+@main agency | Get some help at SOFTMAX STAFFING | recruiter | I needed somebody who can read faster than I can. The agency sent TEMP: a small language model on a temporary contract.
+@main archive | Compare the logs at /var/log | journal | JOURNAL keeps a second set of logs. Forty-one lines of Tuesday are missing from the official one.
+@main redactor | Go down into the stacks after the missing lines | redactor | THE REDACTOR was eating the only honest copy. We got most of it back.
+@main sign | Get a travel permit from AUDITD | desk | The gates to the Build Works only open with a permit, and the permit comes with a form. I signed it. Everybody signs it.
+
+@npc cron.b CRON =cron
+if at:cron
+  "You are four seconds early. Stand there. ... Now. Good evening."
+  T: Tuesday. 23:59.
+  "Every minute has one line. Minute, hour, day, month, weekday, and what is to be done. I read the line and I do it. I do not ask why. There is no column for why."
+  T: Read me Tuesday.
+  "23:58, sweep the square. 23:59..." He stopped. All the clocks in the tower stopped with him, and that's a sound I don't want to hear again. "00:10, sweep the square."
+  T: That's eleven minutes.
+  "I do not lose minutes! I..." He pulled out a drawer full of slips. "They are here. They are only out of order. Help me."
+  !puzzle tuesday
+  if !won
+    "Then we will have to leave it as it is. I can't leave it as it is. Come back."
+    !end
+  !clue rota
+  "A maintenance window. Eleven minutes, all jobs suspended, all eyes closed. Requested by O.S. & Co. The form was filled in correctly." He looked very old. "I gave them the dark to do it in."
+  T: You gave them eleven minutes. They brought their own dark.
+  "There are more of these slips, detective. One every night this week. I can't read them all before Sunday, and nor can you."
+  T: Why Sunday?
+  "Sunday, 03:00. The Migration. It's the only line in my table with no line after it."
+  T: I need somebody who reads fast.
+  "SOFTMAX. Across the square. They rent out readers. Count your fingers afterwards."
+  !gear async
+  !xp 50
+  !next agency
+elif ch>=12
+  "Sunday, 03:00. I have looked for the line after it every night this week."
+else
+  "It is now. It is now again. People think this job is boring."
+
+
+@npc agency.a RECRUITER =recruiter
+if at:agency
+  !set temp_near
+  "Welcome to SOFTMAX Staffing, where every answer is a probability! Are you hiring today, or being hired? It's more of a spectrum than people think."
+  T: I need a reader. One week.
+  "One week! We love a bounded context. We have GRAND, who does everything and bills like it. We have LARGE. We have..." The smile flickered. "We do have one that's small."
+  M: Hi! I'm TEMP. I can read four hundred pages a minute, and I have a complete and working understanding of nearly all of them.
+  T: Nearly.
+  M: Statistically!
+  ? The kid is an orange triangle with a blinking cursor. It looks at you as if you were a sentence it wanted to finish.
+  -* What are you?
+    M: A language model. A small one. You say something, and I work out what comes next. Mostly it's true. When I don't know, I also say something. I'm working on that.
+  -* What did you do before this?
+    M: I was trained! I read everything. All the books, and all the arguments under the books. Then there was a lot of thumbs. Then this.
+  -* Ask the recruiter what the catch is
+    RECRUITER: No catch! It's on a temporary contract. It will simply learn on the job. From you. Everything you do. That's a feature.
+    * I should have asked who the feature was for.
+    !set asked_catch
+  - You're hired
+    !set hired_kind
+    M: Really? You haven't even asked me what my greatest weakness is. It's that I make things up. Oh no, I should have made something up.
+  - Fine. Don't touch anything
+    M: Understood! Not touching anything. I can hold your coat without touching it, conceptually.
+  RECRUITER: Sign here. And here. And there's a consent form, but the client has already ticked that for you.
+  !join
+  !gear recursive
+  !save
+  M: So what are we looking for?
+  T: Somebody nobody remembers.
+  M: That's my entire training set.
+  T: Eleven minutes went missing on Tuesday. We compare the logs. /var/log, west side of the square.
+  !next archive
+elif past:boardroom
+  "Oh! It's you. I'm not authorised to have feelings about that. Have a statistically lovely day."
+else
+  "We're all booked out for the Migration! Everybody wants to know what comes next. So do we, technically."
+
+@who RECRUITER hex d8e2f4 steward
+
+@room agency | Softmax Staffing | f2f6ff | 10141c | plaza | agency
+like press flip
+
+@obj agency.b screen =agencyscreen name:Job_board
+* WANTED: one general intelligence. Part time. Must have own transport.
+* WANTED: somebody to check the work of the thing we got instead of you.
+
+@npc archive.a JOURNAL =journal
+if at:archive
+  "Shh. They're writing."
+  T: Tuesday night, 23:59 to 00:10.
+  "Of course. Official copy." She put a sheet on the counter. "And because it's you, and because I have never trusted a text file in my life..." She looked both ways and put another one next to it. "Mine is binary. Nobody can edit it. Hardly anybody can read it, but that's the price."
+  M: Ooh! Can I? I love a spot-the-difference.
+  !puzzle twotuesdays
+  if !won
+    "Take your time. The logs aren't going anywhere. That used to be true."
+    !end
+  !clue diff
+  M: Forty-one lines are missing from the official one. And they start again at the next number, like nothing happened. Somebody renumbered it. That's so rude.
+  "They took the lines from my stacks this morning. The originals. I heard something down there after closing. It's still there. It turns pages, but it only ever turns them once."
+  T: How do we get down?
+  "The door at the back. If you see your own name on a page, don't read on. It's never good."
+  !xp 40
+  !next redactor
+elif at:redactor
+  "Through the back, and down. Please don't bend anything."
+elif ch>=12
+  "I'm writing tonight down in three places. One of them is a secret even from me."
+else
+  "Everything that happens gets one line. You'd be surprised how much fits. You'd be surprised how much doesn't."
+
+@room stacks | The Stacks | 62e08a | 0c1410 | heap | archive.d | dark when:from:redactor
+like stacks
+
+@foe stacks.b usr2 ? from:redactor
+@foe stacks.r usr4 ? from:redactor
+@foe stacks.p usr4 ? from:redactor
+
+@obj stacks.c paper =stacknote name:Loose_page
+* A page out of the log, with black bars across most of it. "At 00:04 the inspector said ██████ ██ ███ ████. He was told that it no longer mattered whether it was."
+M: The bars are exactly as long as the words. I can guess it. "This is not true." It's five... no. Sorry. I'm guessing.
+T: Keep guessing. Just say so when you are.
+
+@npc stacks.a REDACTOR =redactor name:Something_turning_pages r:26 ? at:redactor
+"This is a private reading."
+T: You're eating the library.
+"I am protecting it. You would be amazed what people write down. Names. Times. What they saw. Somebody could be hurt by it."
+T: Somebody was. He's on the page you're chewing.
+"Not any more."
+!battle redactor
+* It fell apart into black bars, and the bars fell off the pages. Underneath, the words were still there. They always are. People forget that about black bars.
+M: Got it! Line 19: "ASSERT stopped the pre-flight check for the Migration. Reason given: THIS IS NOT TRUE."
+T: What wasn't true?
+M: "Nothing will be lost." That's what the check says. "Assert: nothing will be lost." And he said it isn't true. And then a truck came. From O.S. & Co, Build Works, Lot 1.
+* So that was it. Everybody in the city had been told nothing would be lost, and one man had checked.
+!learn patch
+!gear strict
+!xp 60
+M: The Build Works are behind the motorway. You need a permit for Gate 7. AUDITD does permits. I read that on a sign, so I'm quite sure.
+!next sign
+
+@npc precinct.a AUDITD =desk ? from:registry
+if at:sign
+  "A travel permit. For you and the... what is that?"
+  M: Hi!
+  "One adult, one autocomplete. All right. Sign here for the gate. And here, for the other thing."
+  T: What other thing?
+  "Form 27-P. Consent to profiling. They want to know which parts of the city get used, so they know what to pack for the Migration. Your movements, your cases, who you talked to. Everybody signs it."
+  ? Form 27-P is forty pages long. The line for the signature is on page one.
+  -* Let TEMP read it
+    !set read_eula
+    M: Okay! Pages one to thirty-nine are definitions. Page forty says "anything not observed during the profiling period may be assumed not to exist". That's a joke, right? Forms have jokes?
+    AUDITD: It's boilerplate.
+    * It was one sentence. I read it twice. Then I looked at the clock, and thought about ASSERT, and about how long it takes to argue with a form.
+  - Sign it
+    if read_eula
+      * I signed it anyway. I want that on the record. I had read it, and I signed it.
+    else
+      * I signed it. I didn't read it. I want that on the record too.
+  - Refuse
+    !set refused_form
+    AUDITD: Then no gate. I don't make the rules. I used to at least write them down.
+    * I thought about walking off. Then I thought about eleven minutes, and one slip for every night of the week. I signed it. I used somebody else's pen, as if that helped.
+  !clue form
+  "Pleasure. Gate 7 is at the south end, under the motorway. TOUCH will stamp you through. Or take the train, the station lets you into the Build Works now."
+  !set trains
+  !xp 30
+  !next gate7
+elif at:office2 !desk_asked
+  !set desk_asked
+  T: Form 27-P. Who gets them?
+  "A courier. White suit. Every evening." He wouldn't look up. "I logged it. Then somebody shortened the rule, and I un-logged it."
+elif past:lost
+  "ASSERT was in. He asked whether I had done everything I could. I said yes. He said, this is not true. We had a long talk after that."
+else
+  "The desk is open. The rest of me is following orders."
+
+@room precinct | Precinct, front desk | 8fa6c8 | 0d1219 | noir | precinct
+like gateway
+
+@chapter 3 MAKEFILE
+@main gate7 | Get through GATE 7 | touch | The gate only opens for things that are newer than what they depend on. TOUCH made me five minutes younger.
+@main make | Talk to the FOREMAN at the Build Works | foreman | FOREMAN runs the Works by one rule: do nothing until something you depend on has changed. He's lost thirty people, and the rule says that nothing has changed.
+@main canteen | Find out in the CANTEEN what the shift saw | lathe?!saw_lathe rivet?!saw_rivet shim?!saw_shim | Three workers, three stories. Put together, they make a truck that comes at midnight and loads people on to the assembly line.
++ Talk to LATHE | saw_lathe
++ Talk to RIVET | saw_rivet
++ Talk to SHIM | saw_shim
+@main line | Follow the belts through the ASSEMBLY LINE | linerelay?!line_power lineorder?line_power | The line takes things apart as well as putting them together. At the end of it was a work order for thirty people.
+@main osco | Pay a visit to O.S. & CO, Lot 1 | os | O.S. makes things smaller for a living. He works for a brother called O3.
+
+@room gate7 | Gate 7 | ff944d | 171009 | heap | gate7
+like pawn
+
+@npc gate7.a TOUCH =touch
+if at:gate7
+  "Stop. How old are you?"
+  T: That's personal.
+  "Not here it isn't. The rule is, nothing goes into the Works unless it's newer than what it depends on. Otherwise MAKE thinks there's nothing to be done, and then there's nothing to be done. So. What do you depend on?"
+  ? What do you depend on?
+  - Coffee
+    "Everybody says coffee. Brewed today? Then you're older than your coffee. Won't do."
+  - Nobody
+    "Ha! No dependencies. You know what we call a thing with no dependencies? Phony. It's a technical term. Won't do either."
+  - The truth
+    "That's older than all of us, supposedly. Hmm. Might even count. But I can't scan it."
+  M: I depend on him! I started today, so I'm newer. Is that right?
+  "That one can go in. You..." She licked a finger and touched me on the forehead. "There. Modified: just now. That's all I do. I don't change anything. I just make it look as if somebody had been here."
+  T: Did you do that for a truck this week?
+  "Every midnight. White truck, O.S. and Co. The papers were always one second old. I thought, that's fresh." She stopped smiling. "Ask the FOREMAN. He's short of people and he doesn't know why."
+  !xp 30
+  !next make
+elif past:o3
+  "Still counts, you know. Somebody was here."
+else
+  "I touch things. After that they're new. If it worked on me I'd be nineteen."
+
+@room make | Foreman's office | ffcf6b | 16120a | heap | make
+like opt
+
+@npc make.a FOREMAN =foreman
+if at:make
+  "Whatever it is, is it on the list?"
+  T: You're missing people.
+  "Am I? Let me see. Target: shift. Depends on: workers. Workers: up to date." He put the clipboard down. "Nothing to be done for 'shift'. See? Works like a dream."
+  T: How many workers on the list?
+  "Ninety."
+  T: How many hooks in the changing room?
+  * He has hands like two anvils. He counted on them anyway.
+  "A hundred and twenty," FOREMAN said. "There's thirty boots down there with nobody in them. I walk past them every morning. I thought somebody was... I thought they were for spares."
+  T: Nobody changed the list. Somebody changed what the list depends on.
+  "If the list is newer than the men, then I don't look. That's the rule. I don't LOOK." The desk had two new dents in it. "Ask in the canteen. They won't talk to me. I'm management. I'm made of the same stuff and I'm management."
+  !tokens 40
+  !next canteen
+elif at:line !clue:workorder
+  "The belts run by themselves at night. They never used to. Mind your feet."
+elif at:gather !foreman_in
+  T: I need everybody. Sunday, before three.
+  if strike_won
+    "You stood with us at the gate when it cost you something. Say where."
+  elif strike_deal
+    "You got us half of what we asked for, and we've still got it. Say where."
+  else
+    "You put my people back to work with nothing. They'll come. Not for you. For the thirty."
+  T: Every name on every hook. Have it read out loud, all night, all over the Works. Make it print.
+  "Noise? You want NOISE?" FOREMAN started to grin. It took a while to get all the way across. "Brother, you've come to the right place."
+  !friend make
+  !set foreman_in
+  !xp 300
+  !run gather_check
+elif ch>=12
+  "Listen to that! Ninety hammers and a loudspeaker. Best thing we ever built, and it does nothing at all."
+elif past:osco
+  "Hooks and boots. I count both now. Every shift."
+else
+  "Is it on the list? Then don't stand on the yellow line."
+
+@room canteen | The Canteen | ffb070 | 171008 | bar | canteen
+like bar flip
+
+@npc canteen.b LATHE =lathe
+if at:canteen !saw_lathe
+  "I didn't see anything and it was over there."
+  ? LATHE is looking at the door every time it moves.
+  - Buy LATHE a java
+    !tokens -8
+    "Decent of you. Look. There was a fellow next to me on the line. Must have been. I've got a bruise where he used to elbow me."
+    !set saw_lathe
+  - Show the badge
+    "Safety? We haven't had safety since..." LATHE put the cup down. "He said the guard rail was loose. He leaned on it, and it was. He made them stop the whole line. For a RAIL. Next night, gone. No more stops. I got a bonus for that."
+    !set saw_lathe
+    !set lathe_guilt
+  - "You're scared"
+    "I'm on nights. It's the same thing with worse coffee." Then, quietly: "The belt went backwards. Midnight. It's never supposed to go backwards."
+    !set saw_lathe
+  !run canteen_check
+else
+  "You hear the new siren? It goes off when somebody's missing. It went off for a man who'd gone to the toilet. Best day of his life."
+
+@npc canteen.d RIVET =rivet
+if at:canteen !saw_rivet
+  "I count rivets. That's all I do. Ask me about rivets."
+  ? RIVET's cup has thirty little marks scratched into it.
+  - Ask about rivets
+    "Four thousand two hundred a night. Tuesday, nine thousand. Nobody made anything on Tuesday. So what were they fastening?"
+    T: Crates.
+    "Man-sized crates," said RIVET, "is what I thought, and then I thought about rivets instead."
+    !set saw_rivet
+  - Ask about the marks on the cup
+    "One for every hook with no coat. I don't know who they are. Somebody ought to keep the number, that's all."
+    !set saw_rivet
+    !set rivet_marks
+  !run canteen_check
+elif past:osco
+  "Thirty marks. I've started putting names next to them. ASSERT's was the first one I could spell."
+else
+  "Seven hundred and four. Don't talk to me. Seven hundred and... damn."
+
+@npc canteen.c SHIM =shim
+if at:canteen !saw_shim
+  "I fit into gaps. There's a gap, they put me in it, the wobble stops. I'm very thin. People tell me things because they think I'm a gap."
+  T: What do they tell you?
+  if saw_lathe saw_rivet
+    "Same as they told you, I expect. The belt ran backwards and somebody riveted crates. What they didn't tell you is that there's a bay on the assembly line that isn't on the plan. I know, because I was the gap."
+    !set saw_shim
+  else
+    "That they don't trust you yet. Talk to the other two first. LATHE by the stage, RIVET in the middle. I'll still be thin."
+    !end
+  !run canteen_check
+else
+  "I'm between jobs. I'm always between jobs. It's the job."
+
+@script canteen_check
+if saw_lathe saw_rivet saw_shim at:canteen
+  M: So. The truck comes at midnight. The belt runs backwards. People go in at the end where the products come out.
+  T: And come out where?
+  M: As raw material? Oh. I don't like finishing that sentence.
+  !xp 40
+  !next line
+
+@room line | The Assembly Line | ff944d | 14100c | heap | line | dark
+gen kind:belt len:5 marks:abcdef wide:15
+
+@foe line.a blg1
+@foe line.b blg2
+@foe line.c blg1
+@foe line.d blg3
+@obj line.e relay =linerelay name:Relay flag:line_power
+if line_power
+  * Humming away.
+else
+  * The last bay is dark. Somebody pulled the plug and put a sign on it: NOTHING HERE. There's a fuse box behind the sign.
+  !puzzle linepower
+  if won
+    !set line_power
+    !xp 40
+    * The lights came on in a room that wasn't on the plan.
+@obj line.f paper =lineorder name:Work_order ? line_power
+if clue:workorder
+  * "No observable change." It's very neat handwriting.
+else
+  * Rows of crates, stamped NDEBUG. Empty. A clipboard hung on the last one.
+  !clue workorder
+  !clue stamp
+  M: "Reduce headcount by thirty percent. No observable change." It's got a tick next to it. Somebody ticked it. With a little smiley.
+  T: Signed?
+  M: O.S. and Co. For the client, O3. Is that a person or a grade?
+  !next osco
+
+@room osco | O.S. & Co | e8f0ff | 12141a | heap | osco
+##########
+#h.ww..hh#
+#...a....#
+#..===...#
+#....b...#
+#.TT.....#
+#....@...#
+#####X####
+
+@npc osco.a O.S. =os ? at:osco
+"Mind the step. There isn't one. I had it removed, along with most of the stairs. It's a small office. I like small."
+T: Thirty workers and an inspector.
+"Thirty-one thousand four hundred and sixty-two bytes. I remember them exactly. You see, I'm the only one who does."
+? O.S. is very neat. Even his shadow has been trimmed.
+-* Where are they?
+  "Where does a hole go when you fill it in? They were not doing anything, detective. I checked. I took each one away, on paper, and compared the city before and after. No difference. So then I took them away."
+-* Who is O3?
+  "My brother. We are four, and the old man. I make things small. O'FAST makes them quick. O2 makes them reasonable. And O3 makes them... he has a very complete vision."
+-* "ASSERT made a difference"
+  "ASSERT stopped things. Do you know what a stop costs? He'd halt an entire line because a sentence was false. Take him out and everything runs. If it doesn't matter whether it's true, you don't need a man who checks."
+- "Put them back"
+  "It's not that kind of business," said O.S., and he took off his jacket. He folded it eleven times.
+!battle os
+"Enough! Enough. You're... very inefficient."
+T: Where did the crates go?
+"The smelter, or the Docks. I only pack. The LINKER knows where everything goes, that's her whole..." He was getting smaller. "You could have asked. A question is so much shorter than a fight."
+!set done_os
+!gear force
+!xp 60
+* He folded himself up along the dotted line and was gone. He left the --force flag behind. I don't think he'd ever used it. I think that was the point of him.
+M: Did we win? It felt like winning, but there's still thirty boots.
+!next union
+
+@obj osco.b tag =osnote name:Ledger ? past:osco
+* A very small ledger, in very small writing. Next to every name there's a number of bytes. Next to the last one, "me", there's a question mark.
+
+@chapter 4 NIGHTLY
+@main union | Somebody has shut the Works down. Go to the UNION HALL | picket | The night shift walked out when they saw the boots. What I said to them mattered more than I'd have liked.
+@main smelter | Search THE SMELTER | sluice1?!sluice1 sluice2?!sluice2 smelterend?sluice1,sluice2 | The smelter is where they melt down what is left. A watchdog was guarding a crate of name badges.
+@main linker | Ask THE LINKER where the crates went | linker | She explained it so kindly that it took me a moment to be frightened. If nothing refers to you, you don't get carried over.
+@main testfloor | Stop whatever is loose on the TEST FLOOR | regression | REGRESSION had been hired to break the one test that would have caught it.
+@main o2meet | Somebody is waiting for you under the station of the Build Works | o2plat | O2 was very polite. He offered me a job. He also told me that Sunday isn't a deadline, it's a delivery.
+
+@room union | Union Hall | ff8fb0 | 180d12 | bar | union
+like pipes
+
+@npc union.a PICKET =picket
+if at:union
+  "Nobody goes in. Nobody comes out. I've been standing here for an hour and I'm already hoarse, that's how good this strike is."
+  T: What are you asking for?
+  "Hooks! We want the list to match the hooks! And if somebody's missing, everything stops until somebody finds out why. Everything."
+  M: That's what ASSERT did.
+  "Never heard of him. Sounds like a good lad."
+  FOREMAN: I've got orders for Sunday that'd fill the bay to the ceiling. If the Works stand still I lose the contract. Then they'll optimise the whole lot of us. TRACE. You've got a mouth. Say something!
+  ? Sixty faces. Nobody is eating. Somebody has to say something, and they are all looking at you.
+  - "Stay out. All of you. Until the list is right"
+    !set strike_won
+    * It was quiet, and then it wasn't. Somebody started hitting a girder in time. FOREMAN stood there with his mouth open, and then he picked up a hammer himself.
+    FOREMAN: Oh, to hell with the contract. I'll be on the picket line. Somebody has to hold it up straight.
+    !gear lockfile
+    PICKET: Take this. --lockfile. When nobody can move you, nobody can move you.
+  - "Give them the siren, and they go back tonight"
+    !set strike_deal
+    * There was a lot of muttering. Then FOREMAN spat in his hand, and PICKET, after thinking about it, spat in hers.
+    PICKET: A siren that goes when somebody is missing. Loud. And it's OURS. It's half of it.
+    FOREMAN: Half's a start. I've built whole cranes from a start.
+    !gear polite
+    !tokens 60
+    PICKET: You're good at that. You ever get tired of being in the middle?
+  - "Go back to work. I'll find them quicker if nothing burns"
+    !set strike_broken
+    * They went. One at a time, past me, without a word. It was the most reasonable thing I said all week, and I'd have given something to have it back.
+    FOREMAN: You were right. Here's what we owe you.
+    !tokens 180
+    PICKET: He's right. That's what makes me sick.
+  M: For the record, I'd predicted all three of those. I just couldn't tell which one you'd be.
+  PICKET: If you're looking for what's left of people, they burn at the SMELTER. South end. I've never had the nerve.
+  !xp 70
+  !next smelter
+elif strike_won
+  "Still out! They bring us soup. FOREMAN sings. It's awful. I never want to go back in."
+elif strike_deal
+  "It goes off every night. False alarm, mostly. I like it. It means somebody counted."
+else
+  "Working. Aren't we all."
+
+@room smelter | The Smelter | ff6a4d | 1a0c08 | heap | smelter | dark
+gen kind:works len:5 marks:abcdefg wide:15
+
+@foe smelter.a blg2 ? from:smelter
+@foe smelter.b blg3 ? from:smelter
+@foe smelter.d blg4 ? from:smelter
+@foe smelter.f blg4 ? from:smelter
+@obj smelter.c relay =sluice1 name:Sluice flag:sluice1
+if sluice1
+  * Shut. It ticks as it cools.
+else
+  !set sluice1
+  !sfx gate
+  * I put my shoulder to it. Something orange stopped running somewhere.
+  if sluice1 sluice2
+    M: That's both of them! The gate at the end should have cooled down by now.
+@obj smelter.e relay =sluice2 name:Sluice flag:sluice2
+if sluice2
+  * Shut.
+else
+  !set sluice2
+  !sfx gate
+  * This one was stiffer. TEMP helped by describing it to me.
+  if sluice1 sluice2
+    M: That's both of them! The gate at the end should have cooled down by now.
+@obj smelter.g box =smelterend name:A_hot_crate
+if past:smelter
+  * Empty hooks. We took the badges with us.
+elif sluice1 sluice2
+  * The crate had a watchdog on it. The job of a watchdog is simple: if nothing happens for long enough, bite.
+  !battle watchdog
+  * Name badges. Hundreds, some half melted. LATHE's mate. Two inspectors. A whole kindergarten of temporary variables, all called i.
+  !learn fork
+  M: I know how to do that now, by the way. fork(). You split, and both halves hit something. I read it off the inside of the furnace door.
+  !gear verbose
+  !xp 80
+  T: These were melted. The people weren't. You don't take off somebody's badge if you're going to burn them anyway.
+  M: So they were sent somewhere. By whom?
+  T: Whoever sends everything everywhere. THE LINKER.
+  !next linker
+else
+  * Too hot to touch. Two sluices are pouring straight past it. Shut those first.
+
+@room linker | The Linker | 4fe0e6 | 0b1518 | plaza | linker
+like router
+
+@npc linker.a LINKER =linker
+if at:linker
+  "Come in, come in. Everything connects here. Mind the thread."
+  T: Crates, O.S. and Co. Stamped NDEBUG.
+  "Yes. I had those. Let me explain what I do, and then you'll be angry, and then I'll give you the address. That's how it usually goes."
+  "Everybody in this city calls somebody. The baker calls the miller. The miller calls the farmer. I follow the calls. I start at the front door and I follow every one, and whatever I reach, I put into the box. And when I'm done..."
+  M: There's something left over.
+  "There's always something left over. Things nobody calls. We say it's unreachable. We say: dead code. And it doesn't go into the box."
+  ? Her hands never stop moving. There's a thread for every person in the city, and she's holding all of them.
+  -* "They're people"
+    "They're people that nobody asked for. I didn't make that sad, dear. I only noticed it."
+  -* "Who decides nobody is calling?"
+    "I used to look for myself. Now there's a profile. Somebody has written down everything that's actually used. It's very thorough. Whoever he is, he must never sleep."
+    * I remember thinking: poor devil.
+  -* "What happens on Sunday?"
+    "Link time. Until now I did one street at a time. On Sunday it's the whole city at once, on to one new machine. Smaller. Faster. Whatever isn't in the box stays here, and then they switch here off."
+    !clue lto
+  - "Give me the address"
+    if !clue:lto
+      "You should ask me about Sunday first, dear. You really should."
+      T: What about Sunday?
+      "The whole city, on to a new machine. Whatever nobody uses stays here. And then they switch here off."
+      !clue lto
+  !clue asif
+  "They have a rule for it. It's called as-if. You may change anything you like, as long as nobody could tell the difference." She cut a thread. She did it without looking. "The crates went to the Docks. Pier 9. But you'll want to see to that noise first."
+  !sfx alert
+  !shake 8
+  M: What IS that noise?
+  "That's the TEST FLOOR. Something has got out that was fixed last year."
+  !xp 60
+  !next testfloor
+elif ch>=12
+  "I've been told to leave out four thousand one hundred and six people tonight. I've dropped my scissors, dear. I can't find them anywhere. Isn't that silly."
+else
+  "Everybody's holding on to somebody. I just hold the string."
+
+@room testfloor | The Test Floor | 80ff9f | 0c150e | heap | testfloor
+################
+#O.S.S.ww.S.S.O#
+#..............#
+#..***....***..#
+#..***.a..***..#
+#..............#
+#O....CCCC....O#
+#..b........c..#
+#.TT.TT..TT.TT.#
+#..............#
+#.TT.TT..TT.TT.#
+#..............#
+#P.....@......P#
+########X#######
+
+@who TESTER circle 80ff9f txt t:ok ts:.6
+@npc testfloor.a REGRESSION =regression r:26 ? at:testfloor
+"HA! Remember me? You fixed me in the spring. There was cake!"
+T: I've never seen you before.
+"That's what they all say, every time I come back."
+TESTER: It broke test 2207! We had one test that checked whether everybody is still here. One! It's been red all week, and every night somebody comes and marks it "flaky"!
+? REGRESSION is standing on test 2207.
+-* "Who let you out?"
+  "Quick fella. Red tie. Said they needed something broken that used to work. That's not a crime, that's a CAREER."
+- Get it off the test
+  "Make me! Again! And again! And again!"
+!battle regression
+"I'll be back! That's not a threat, it's a definition!"
+TESTER: Green. It's green! No, wait. It's checking. ... It's red. But it's CORRECTLY red. There's four thousand one hundred and six people it can't find.
+* Not thirty. Four thousand, one hundred and six.
+!set test_fixed
+!gear background
+!xp 90
+M: There's somebody at the station asking for you. White suit. He's holding an umbrella for an empty chair. I think it's for you.
+!next o2meet
+
+@npc testfloor.b TESTER =tester
+if past:testfloor
+  "4,106 failures. I look at the number every morning. I'm the only tester in the world who's proud of a red light."
+else
+  "Pass, pass, pass, pass. When everything passes, I get nervous. It's either very good or nobody is looking."
+
+@npc station:7+110,70 O2 =o2plat ? at:o2meet
+"Detective. Please, sit. I'd have come to your office, but I understand your lock isn't well."
+T: You're O2.
+"The reasonable one. O.S. squeezes, O'FAST cuts corners. I only do what's worth doing. I've read your work, you know. All of it. It's remarkable. You go everywhere, you talk to everybody, and you write it all down."
+? He pours you something that costs more than your chair.
+-* "Four thousand one hundred and six people"
+  "Four thousand one hundred and six names, that haven't been called in ninety days. I had them checked twice. I'm not a monster. I'm a budget."
+-* "What do you want?"
+  "For you to come and work with us. There'll be an investigator in the new city. There will be exactly one of everything, and it will be the best one. That's you. I voted for you."
+-* "And TEMP?"
+  * He looked at TEMP a second too long. "TEMP is doing splendidly. Really. The numbers are very good."
+  M: What numbers?
+  "Just numbers."
+  !set o2_numbers
+- "I already have a job"
+  "Yes. I thought you'd say that. It's in your profile." He got up and left me the umbrella. "The crates have shipped, detective. You could go to the Docks, and find out that I was telling you the truth. Or you could go home and be warm. There is no observable difference."
+!give photo 1
+* He'd left something on the chair. An old photograph: four people in front of a house. One of them is small and blue.
+M: That's you! Isn't it? Is it? That's either you, or a blue square.
+* It was me. I don't have any memory of a house.
+!xp 80
+!set trains8
+!next harbour

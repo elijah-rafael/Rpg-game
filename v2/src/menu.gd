@@ -371,11 +371,15 @@ func _flags(b: Rect2) -> void:
 	Art.text(self, G.font, b.position + Vector2(0, 52), "Flags change how you both fight. Tap one to switch it.", 18, Color(1, 1, 1, .7))
 	if G.flag_gear.is_empty():
 		Art.text(self, G.font, b.get_center(), "None yet. People give them to you when you help.", 19, Color(1, 1, 1, .5), 1)
-	var fh := minf(94, (b.size.y - 70) / 10)
+	var fh := 88.0
+	scroll_max = maxf(0, G.flag_gear.size() * fh + 78 - b.size.y)
+	scroll = clampf(scroll, 0, scroll_max)
 	for i in G.flag_gear.size():
 		var id: String = G.flag_gear[i]
 		var on := G.equipped.has(id)
-		var r := Rect2(b.position.x, b.position.y + 70 + i * fh, b.size.x, fh - 10)
+		var r := Rect2(b.position.x, b.position.y + 70 + i * fh - scroll, b.size.x, fh - 10)
+		if r.position.y < b.position.y + 60 or r.end.y > b.end.y + 8:
+			continue
 		btn(r, "", _toggle.bind(id), Color("80e0a0") if on else Color("5a6a88"))
 		Art.text(self, G.bold, r.position + Vector2(20, fh * .36), Data.FLAGS[id][0], 23, Color.WHITE)
 		Art.text(self, G.font, r.position + Vector2(20, fh * .69), Data.FLAGS[id][1], fit(G.font, Data.FLAGS[id][1], 18, r.size.x - 140), Color(1, 1, 1, .7))
@@ -392,9 +396,14 @@ func _toggle(id: String) -> void:
 func _items(b: Rect2) -> void:
 	Art.text(self, G.bold, b.position + Vector2(0, 24), "%d tokens" % G.tokens, 22, Art.AMBER)
 	var i := 0
+	scroll_max = maxf(0, G.items.size() * 92 + 54 - b.size.y)
+	scroll = clampf(scroll, 0, scroll_max)
 	for id in G.items:
-		var r := Rect2(b.position.x, b.position.y + 46 + i * 92, b.size.x, 80)
-		var use: bool = id in ["hotfix", "servicepack", "java"]
+		var r := Rect2(b.position.x, b.position.y + 46 + i * 92 - scroll, b.size.x, 80)
+		if r.position.y < b.position.y + 36 or r.end.y > b.end.y + 8:
+			i += 1
+			continue
+		var use: bool = Data.HEALS.has(id)
 		btn(r, "", _use.bind(id) if use else func(): say(Data.ITEMS[id][1]), Color("80e0a0") if use else Color("5a6a88"))
 		Art.text(self, G.bold, r.position + Vector2(20, 33), "%s  x%d" % [Data.ITEMS[id][0], G.items[id]], 23, Color.WHITE)
 		Art.text(self, G.font, r.position + Vector2(20, 62), Data.ITEMS[id][1], 18, Color(1, 1, 1, .7))
@@ -405,8 +414,9 @@ func _items(b: Rect2) -> void:
 		Art.text(self, G.font, b.get_center(), "Empty pockets.", 20, Color(1, 1, 1, .5), 1)
 
 func _use(id: String) -> void:
-	var stat := "cyc" if id == "java" else "hp"
-	var n: int = {"hotfix": 30, "servicepack": 80, "java": 14}[id]
+	var h := G.heals(id)
+	var stat := "hp" if h[0] > 0 else "cyc"
+	var n: int = maxi(h[0], h[1])
 	var best := ""
 	for p in G.who():
 		if G.party[p][stat] < G.party[p]["m" + stat] and (best == "" or G.party[p]["m" + stat] - G.party[p][stat] > G.party[best]["m" + stat] - G.party[best][stat]):
@@ -414,7 +424,8 @@ func _use(id: String) -> void:
 	if best == "":
 		say("Nobody needs that right now.")
 		return
-	G.party[best][stat] = mini(G.party[best]["m" + stat], G.party[best][stat] + n)
+	for p in G.who() if h[2] else [best]:
+		G.party[p][stat] = mini(G.party[p]["m" + stat], G.party[p][stat] + n)
 	G.add_item(id, -1)
 	Snd.play("heal", -4)
 	say("%s feels better." % G.party[best].name)

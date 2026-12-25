@@ -1,0 +1,880 @@
+# The main case, chapters 5 to 8: the Docks, /tmp and the Cloud.
+
+@who HELMSMAN star 60a0ff spin
+@who CUSTOMS_OFFICER shield ff944d lines
+@who CRANE trap ffcf6b arrow
+@who LAMPLIGHTER star ffcf6b echo
+@who DEAD_LETTER wide a8b8d0 x
+@who DIVER circle 40d0c0 bars
+@who GRAN_REFCOUNT pent ff9fb5 txt t:1
+@who GRANDCHILD circle ffd0dc one
+@who DOORMAT_DAN bar a08060 z
+@who LANYARD bar 8fd0ff chain
+@who LOAD_BALANCER trap 8fd0ff bars
+@who TRACE-MINI square 9fd0ff radar
+@who WAITER oct d8e2f4 dots
+@who VC star ffcf6b txt t:$
+@who EVANGELIST chevron ff9fe0 echo
+@who CONSULTANT hexv b0c0ff q
+@who KEYNOTE wide f8fbff lines
+@who DIFFLET pent 90d0b0 hash
+
+@clue manifest | A shipping manifest | Pier 9: "unused, 4,106 units". The next column says "destination", and somebody has left it blank on purpose.
+@clue address | A forwarding address | SYMLINK's last address points to an address that points to an address that isn't there any more.
+@clue island | The light on the water | Out on the Buffer there's an island, and the crates went past it. It's the Kernel. Nobody goes there and comes back the same.
+@clue letter | ASSERT's letter | "If you can read this, then this is not true: that I am gone. Look where lost things are kept. A."
+@clue counts | GRAN's knitting | One stitch for everybody who still thinks of you. When the last one comes undone, somebody comes to collect.
+@clue list | OOM's list | It isn't his list. It comes in every evening, already sorted. Heading: PROFILE.
+@clue profile | The profile | It's every place I went and everybody I spoke to. My own case files. Everybody else is "not observed".
+@clue stale | A stale copy | CACHE MISS is a copy. The original was collected on Tuesday, along with ASSERT.
+@clue plan | O3's plan | One of everything. The best one. Cutover Sunday, 03:00, from the Kernel.
+@clue distil | A training contract | TEMP was sent to me to learn how I work, so that somebody cheaper could do it.
+
+@chapter 5 MANIFEST
+@main harbour | Find Pier 9. Ask at the HARBOUR OFFICE | helmsman | HELMSMAN keeps a hundred ships pointing the right way. The crates came through as "unused", bound for nowhere.
+@main customs | Get the crates' papers at CUSTOMS | officer | The officer let me sort the queue for an hour. In the end I could read the stamps better than the officer could.
+@main yard | Get the right container out of the CONTAINER YARD | crane | The container was full of belongings, labelled, in rows. No people. Somebody called SYMLINK had signed for them.
+@main symlink | Follow SYMLINK to THE BROKEN PIPE | symlink | SYMLINK isn't anywhere. SYMLINK only says where something else is, and none of it was true.
+@main ofast | Get the truth out of FAST & LOOSE | ofast | O'FAST drove the truck. He never checked what was in it, because checking takes time.
+
+@room harbour | Harbour Office | ffcf6b | 14120c | ports | harbour
+like ops
+
+@npc harbour.a HELMSMAN =helmsman
+if at:harbour
+  "Pier 9? Hold on. PORT! No, the other port! ... Sorry. I've a hundred and forty ships that all want to be somewhere, and I tell them where. If one sinks, I start another just like it. The passengers hardly ever notice."
+  T: Crates. O.S. and Co. Stamped NDEBUG.
+  "Let's see. Tuesday, 00:40. 'Unused, 4,106 units.' Destination..." The wheel stopped spinning. "That's odd. It's blank. You can't have blank. If I leave it blank, it's just a hole in the sea."
+  !clue manifest
+  M: Maybe they never left?
+  "They left the quay. CUSTOMS will have the papers. Mind, there's a queue. There's always a queue. I've ships in there that have forgotten what they're carrying."
+  !xp 60
+  !next customs
+elif at:gather !helmsman_in
+  T: I need a boat on Sunday. To the island.
+  "To the KERNEL? Nobody docks at the KERNEL. You ask the KERNEL, politely, through the proper calls, and it does the thing for you, and you go home."
+  T: I need to ask in person.
+  if done_bottle
+    "You brought me ten letters out of the sea that nobody else would've bent down for." HELMSMAN put on a coat that had seen things. "I'll take you myself."
+  else
+    "Ha!" HELMSMAN looked at me until it stopped being funny. "All right. If they switch off the city, there's no harbour. And if there's no harbour, what am I? A person in a hat."
+  "And I'll have every ship in the Bottleneck sound its horn, with a name each. A hundred and forty horns. Let them say nobody noticed that."
+  !set helmsman_in
+  !xp 300
+  !run gather_check
+elif from:crossing
+  "Say when. She's fuelled, and I've written my will. It was short. It's all hats."
+elif ch>=12
+  "Full ahead! Both of them!"
+else
+  "Desired state: everybody afloat. Current state: nearly. That's the whole job, closing that gap."
+
+@room customs | Customs | ff944d | 160f0a | ports | customs
+like gateway flip
+
+@npc customs.a CUSTOMS_OFFICER =officer
+if at:customs
+  "Papers. Papers for the papers. And a stamp for the stamp."
+  T: I'm looking for something that came through on Tuesday.
+  "So is everybody. You see that queue? It's from Thursday. I let the first rule that fits decide, and then I have to find the first rule. If somebody did an hour of this for me, I could go and find your Tuesday."
+  M: We could do an hour of this!
+  !puzzle customs
+  if !won
+    "Not everybody has the temperament. Come back when you've developed one."
+    !end
+  "That was... you enjoyed that. I could see it. Dreadful." The officer came back with a yellow sheet. "Tuesday. It went into the CONTAINER YARD, row nine. Signed for by one SYMLINK, on behalf of somebody else. It's always on behalf of somebody else."
+  !gear trap
+  !xp 70
+  !next yard
+elif ch>=12
+  "Destination: 'the future'. That is not a country. DENIED. Next!"
+else
+  "Anything to declare? Variables? Then you should have done it before you used them."
+
+@room yard | Container Yard | 4a90ff | 0c1220 | ports | yard | dark
+like yard
+
+@foe yard.g dck1 ? from:yard
+@foe yard.p dck2 ? from:yard
+@foe yard.r dck2 ? from:yard
+@foe yard.j dck1 ? from:yard
+@npc yard.b CRANE =crane ? from:yard
+if at:yard
+  "Row nine? Bottom of the stack. Everything you want is always at the bottom of the stack. Last in, first out. I didn't invent it, I only suffer from it."
+  T: Can you get it out?
+  "I can lift the top one. That's all anybody can ever do with a stack. You tell me which, and where, and I lift. The ship takes them in order."
+  !puzzle crane
+  if !won
+    "No rush. They're not getting any less buried."
+    !end
+  * The last one came down with a sigh, and I cut the seal.
+  * No people. Coats. Lunchboxes. A trombone. A birthday cake with one slice gone. All in rows, all labelled in neat handwriting, and on every label the same word: UNUSED.
+  M: This one says "ASSERT". It's a clipboard and a scarf. ... The scarf's quite nice.
+  T: They took them out of here. The people went on, the things stayed.
+  "Fella signed for them," said CRANE. "SYMLINK. Blue. You'll find him at THE BROKEN PIPE. Or he'll tell you where you'll find him, which is not the same thing."
+  !set crane_done
+  !learn watch
+  * I set a watchpoint on that word. UNUSED. Every time I saw it from now on, somebody was going to pay a little extra.
+  !xp 90
+  !next symlink
+else
+  "Push, pop, push, pop. You get arms like this."
+
+@obj yard.d box =trombone name:A_trombone ? from:symlink
+* Somebody had played this every day. The slide is worn bright. It says UNUSED on it.
+if !tromb
+  M: I could find out who it belongs to. I'd be good at that. After.
+  !set tromb
+
+@room brokenpipe | The Broken Pipe | ff8fb0 | 180c12 | bar | brokenpipe
+like bar
+
+@npc brokenpipe.f SYMLINK =symlink ? from:symlink
+if at:symlink
+  "SYMLINK? You want the fella over there."
+  T: There's nobody over there.
+  "Then he's moved. I can give you his address. It's care of somebody else's."
+  ? SYMLINK looks like something, but it's always something behind you.
+  -* "You signed for the crates"
+    "I signed FOR somebody. I'm a link. I don't hold anything. You follow me, and you're somewhere else. It's a living."
+  -* "Then who does it point to?"
+    "To a truck. And the truck points to a garage. And the garage points to... I'd better not. If he moves the garage I'm left pointing at nothing, and then you know what I am?"
+    M: Dangling.
+    "It's a very hurtful word."
+    * It is. I've never cared for it myself.
+    !clue address
+  - Hold on to him ?? clue:address
+    "Let go! You can't hold a link! You just get..."
+    !battle symlinkb
+    "All right! All right. FAST and LOOSE. South end. Red tie. He drives, I sign, and neither of us ever looks in the back. That's what makes it work!"
+    T: Four thousand people.
+    "I don't CONTAIN them," he said, and for the first time he pointed at himself. "I don't contain anything."
+    !xp 90
+    !next ofast
+  - Leave him be
+    "Sure. You know where to find me."
+elif past:lost
+  "I went and looked, you know. In the back of the truck. I'd never done that before. Now I dream about coats."
+else
+  "Ask me anything. I'll tell you who knows."
+
+@npc brokenpipe.a TEAPOT =teapot
+if ch>=12
+  "Tea's off. I'm making it anyway. If the world ends, people will want something in their hands."
+else
+  "I can't make you coffee, I'm a teapot. Error 418. It's in the standard. It began as a joke, and then nobody dared take it out, and here I am with a pension."
+
+@room garage | Fast & Loose | ff4a5f | 1a0a0c | ports | garage
+like pipes flip
+
+@npc garage.a O'FAST =ofast ? at:ofast
+"Nope nope nope, closed, busy, talk while I'm walking, you're the detective, he said you'd come, you're four minutes early, I like that."
+T: The truck. Tuesday.
+"Could've been Tuesday. I don't keep track, tracking's slow. Load, go, unload, back. Under nine minutes. Record's eight forty."
+? O'FAST has never finished a sandwich. They're lying all over the garage.
+-* "What was in the back?"
+  "Dunno. Didn't check. Checking's eleven seconds a crate. Times four thousand, that's a DAY."
+-* "Where did you unload?"
+  "/tmp. The big plant with the green lights. Straight in the chute. It's right there on the... nobody told me NOT to tell you. Did they? I left before the end."
+  !set ofast_told
+-* "You broke a guard rail in the Works"
+  "I broke eleven. It's faster round the outside. You lose accuracy, sure. But who's going to add it all up?"
+- "Hand over the keys" ?? ofast_told
+  "You'd have to catch me!"
+  !battle ofast
+  "Did I... stop? I've stopped. Huh." He looked around the garage as if somebody had just turned the light on. "It's a nice garage. I never... There's a window."
+  T: The plant with the green lights.
+  "GARBAGE COLLECTION. In /tmp. You can't just walk in, though. You need somebody on the inside, or you need to be garbage. And the road's out. FIREWALL's shut the bridge since Tuesday. There's a cable under the bay. Ask at the lighthouse." He picked up half a sandwich. "Is it always this quiet?"
+  !gear warm
+  !set done_ofast
+  !xp 120
+  !next beacon
+- Leave
+  "Good, great, bye, mind the oil."
+
+@chapter 6 DEAD LETTERS
+@main beacon | Ask at BEACON, the lighthouse | lamplighter | From the top of the light you can see the island. The crates passed it on the way to /tmp.
+@main cable | Take the undersea cable at CABLE LANDING | diver?!cable_open seawire1?cable_open,!cable_power,!sea1 seawire2?cable_open,!cable_power,sea1 bellwire?cable_power | You can walk along the sea bed if you don't mind who has been down there before you.
+@main firewall | Get past FIREWALL at the far end | firewall | FIREWALL let nothing in and nothing out, and was proud of not knowing the difference.
+@main letters | Look through the DEAD LETTER OFFICE | deadletter | Everything that couldn't be delivered ends up here. One of the letters was from ASSERT.
+
+@room beacon | Beacon | ffcf6b | 14110a | chapel | beacon
+like cron
+
+@npc beacon.a LAMPLIGHTER =lamplighter
+if at:beacon
+  "Here I am. Here I am. Here I am. That's all it says, you know, the light. Ten times a second, to anybody. You'd be surprised how much comfort there is in it."
+  T: I need to get to /tmp. The bridge is shut.
+  "Everything is dark on that side. My lamps for the cable went out on Tuesday. If you could get the panel to behave, I could light your way down."
+  !puzzle beaconlights
+  if !won
+    "It takes practice. One goes on, its neighbours go off. It's like that with neighbours."
+    !end
+  * The light went round, and for a moment it lay flat on the water, and there was an island out there I had never noticed. No windows. A ring inside a ring inside a ring.
+  M: What's that?
+  "That's the KERNEL. Everything that's done in this city, it's really done there. Move a cup, and somebody out there has moved it for you. You don't look at it. It's like looking at your own heart."
+  !clue island
+  "The boats with the crates went close by it. As if they wanted to be seen. Go on, the CABLE LANDING is lit now. Ask for the DIVER."
+  !set lamps
+  !xp 80
+  !next cable
+elif ch>=12
+  "Here you are. Here you are. I've changed the words a bit. Just for tonight."
+else
+  "Here I am. Here I am. ... Sorry, did you say something? Here I am."
+
+@room cable | Cable Landing | 4fe0e6 | 0a1518 | ports | cable
+like socket
+
+@npc cable.b DIVER =diver
+if at:cable !cable_open
+  "You want to go DOWN? There's seven thousand miles of garden hose down there with the whole world's conversation in it. Sharks chew on it. I've seen a love letter come out of a shark."
+  T: Does it reach /tmp?
+  "Reaches everything. Trapdoor's there. There are two relays along the way, and they switch off again if you dawdle. So don't dawdle."
+  !set cable_open
+elif past:o3
+  "There's a letter came through this morning with your name on it. All it said was hello."
+else
+  "Every message in the world goes past my feet. Mostly cats."
+
+@room seabed | The Sea Bed | 40c0d0 | 07141c | heap | cable.a | dark when:cable_open
+###############
+#.....c.....y.#
+#..........b..#
+#.O...O...O...#
+#.............#
+#####.....#####
+#.............#
+#..O..d..O....#
+#.............#
+#......g......#
+#######.#######
+#.............#
+#.O...O...O...#
+#....e........#
+#..........r..#
+#####.....#####
+#.............#
+#...O.....O...#
+#f............#
+#.............#
+#.O....p......#
+#.............#
+#......@......#
+#######X#######
+
+@foe seabed.p dck2
+@foe seabed.e dck3
+@foe seabed.d dck3
+@obj seabed.f relay =seawire1 name:Relay flag:sea1
+if cable_power
+  * Locked on.
+else
+  !timer sea1 14
+  !sfx ping
+  * Fourteen seconds. Go.
+  if sea1 sea2
+    !run sea_on
+@obj seabed.r relay =seawire2 name:Relay flag:sea2
+if cable_power
+  * Locked on.
+else
+  !timer sea2 14
+  !sfx ping
+  if sea1 sea2
+    !run sea_on
+  else
+    * This one ticks as well. They want to be on together.
+@script sea_on
+!set cable_power
+!sfx gate
+* They found each other. The light ran along the cable like a rumour, and the gate went up.
+!xp 60
+@gate seabed.g 40c0d0 ? !cable_power
+@obj seabed.b machine =bellwire name:Repeater ? cable_power
+if cable_far
+  * It repeats. Amplified, but not improved.
+else
+  * A repeater. It takes in what comes down the line and says it again, louder. If you want it to let you by, you have to do the same.
+  !puzzle repeater
+  if won
+    !set cable_far
+    !xp 60
+    M: It likes you! Or it likes you, louder.
+    !next firewall
+@obj seabed.y paper =sharkletter name:A_chewed_letter
+* "...and if this reaches you, I'm fine, only it's very dark and somebody keeps counting." The rest has been eaten.
+
+@room farend | The Far End | ff6a3d | 1a0e0a | heap | seabed.c | when:cable_far
+################
+#O....wwww....O#
+#......a.......#
+#...********...#
+#...********...#
+#..............#
+#O............O#
+######....######
+#..............#
+#..CC......CC..#
+#..CC......CC..#
+#..............#
+#......@.......#
+########X#######
+
+@npc farend.a FIREWALL =firewall r:30 ? pre:letters
+"HALT. RULE 1: NOTHING LEAVES. RULE 2: NOTHING ENTERS. RULE 3: SEE RULE 1."
+T: What are you protecting?
+"THE INSIDE."
+T: From what?
+"THE OUTSIDE."
+M: Which one's this?
+"..."
+? It's as wide as the tunnel. Behind it there's a green light, and a smell of old paper.
+-* "Who told you to shut the bridge?"
+  "A CHANGE REQUEST. APPROVED. BY O2. HE SAID PLEASE."
+-* "Letters aren't dangerous"
+  "I DO NOT KNOW WHAT THEY ARE. I ONLY KNOW THAT THEY ARE FROM SOMEBODY."
+- "We're coming through"
+  "RULE 4," said FIREWALL, "IS NEW." And it lit up.
+!battle firewall
+"DEFAULT... ALLOW," it said, and sat down in the water. "OH. IT'S QUITE NICE, WHEN THEY JUST GO PAST."
+!set done_firewall
+!gear mirror
+!xp 150
+!next letters
+
+@room deadletters | Dead Letter Office | a8b8d0 | 10141c | chapel | farend.10,4 | when:from:letters
+like mail
+
+@npc deadletters.a DEAD_LETTER =deadletter
+if at:letters
+  "Return to sender. No such user. Mailbox full. Gone, no address. Have a seat, there's only sacks."
+  T: I'm looking for a letter from ASSERT.
+  "They all write, you know. When they notice they're going. They write to whoever they can think of. And it all comes back here, because whoever they thought of doesn't know them any more." DEAD LETTER held up a hand full of envelopes. "I read them. Somebody should."
+  M: Can I help? I could find one if I knew what it looked like.
+  "They all look like this. But he has a certain way of putting things."
+  !puzzle deadletters
+  if !won
+    "It's all right. They've waited this long."
+    !end
+  !clue letter
+  * "To whom it may concern. If you can read this, then the following is not true: that I am gone. Look where lost things are kept. Do not come alone, and check the ladder first. A."
+  M: He's ALIVE. He's alive, and he's worried about a ladder!
+  T: Where are lost things kept?
+  "LOST and FOUND. In /tmp, east side. But the sisters don't open for just anybody. Somebody has to vouch for you." It thought about it. "GRAN would do. Everybody in /tmp has a GRAN."
+  !learn tee
+  !gear debug
+  !set trains9
+  !xp 150
+  M: There's stairs! It comes out at the station of the Docks. I bet nobody's used them since they shut the bridge. Oh, and the trains to /tmp are running again. FIREWALL did that. It waved.
+  !next gran
+elif done_mailround
+  "Three hundred delivered this week. THREE HUNDRED. I had to buy a second pair of shoes."
+elif ch>=12
+  "Tonight they're all being read out. All four thousand. I'm so proud I could frank something."
+else
+  "Undeliverable isn't the same as unwanted. I have that on a cushion."
+
+@obj deadletters.q box =lettersacks name:Sacks
+* "Dear 404, I went to your house and it wasn't there." "Dear Mum, they say I have no parent." "To the man who fixes the lamps: I always meant to say."
+
+@chapter 7 NOTHING HERE IS PERMANENT
+@main gran | Find GRAN REFCOUNT in /tmp | gran | GRAN keeps count of who is still being thought of. She has been picking up dropped stitches all week.
+@main malloc | Ask MALLOC who has moved in lately | malloc | Nobody has moved in. Forty flats are empty that were full last week. Whoever clears them out has the list from OOM.
+@main oom | Ask OOM about the list | oom | OOM KILLER does the arithmetic. He doesn't make the list. It comes in every evening, already sorted.
+@main plant | Get into GARBAGE COLLECTION | collector | THE COLLECTOR marks and sweeps. Whoever isn't on the profile gets swept. He never asked where the profile came from.
+@main lost | Find ASSERT at lost+found | fsck | The sisters get them off the cart at night and check what is still attached to what. ASSERT is alive.
+@main lost2 | Talk to ASSERT | assert | He had kept one page of the profile, and it was in my handwriting. The list that decides who is worth keeping is every case I ever wrote down.
+@main office2 | Go home and look at your own files | board | I sat down and read them all. Four thousand one hundred and six people I'd walked past.
+
+@room gran | Gran's kitchen | ff9fb5 | 1a1014 | chapel | gran
+like flats
+
+@npc gran.a GRAN_REFCOUNT =gran
+if at:gran
+  "Shoes off. Not you, dear, you haven't any. Sit. Hold this wool."
+  T: I need to get into LOST and FOUND.
+  "You need soup. One, two, three, that's Mrs Heap's boy, four. I do a stitch for everybody who thinks of somebody. As long as there's one stitch, you're all right. When the last one goes..." She held up a sleeve that ended in nothing. "Then he comes round with the truck."
+  M: So nobody goes away as long as one person thinks about them?
+  "That's all any of us are, dear. A number of people who'd notice."
+  ? The jumper goes round the whole kitchen and out of the window.
+  -* "Is there a stitch for ASSERT?"
+    "Three. One's CACHE MISS. One's you." She counted again. "And one's himself, stubborn old goat. That shouldn't count, but I let it."
+  -* "Is there one for me?"
+    * She looked at me over her glasses for some time.
+    "Quite a few, now. When you came to this city there was only one. A long, long thread, going right out over the water. I never found out who was holding the other end."
+    !set gran_thread
+  - "Would you vouch for us?"
+    "I'll think about it. That's how it works." She winked. "But I've dropped forty stitches since Tuesday, and they were all in one building. Go and ask MALLOC what he's done with his tenants, and I'll have the sisters let you in."
+  !clue counts
+  !set gran_ok
+  !heal
+  !xp 120
+  !next malloc
+elif at:gather !gran_in
+  T: Gran. How many can you hold on to at once?
+  "How many do you need?"
+  T: All of them. Sunday, three o'clock.
+  * She put the kettle on first. Then she opened the window and shouted, and doors started opening all the way down the lane.
+  "RIGHT! Everybody think of somebody! And then somebody ELSE! No, not your ex, Gerald!"
+  M: It's working. The jumper's getting LONGER.
+  "Four thousand one hundred and six. We'll be up all night. Take a biscuit."
+  !set gran_in
+  !xp 300
+  !run gather_check
+elif ch>=12
+  "Not now, dear, I'm counting."
+else
+  "Have you eaten? You haven't eaten. Nobody in this city has ever eaten."
+  !heal
+
+@npc gran.b GRANDCHILD =grandchild
+if done_wool
+  "I'm knitting too! I've got one stitch. It's you."
+else
+  "Gran says if I think of my rabbit every day it can't get lost. I've lost it anyway but I KNOW where it is. It's lost."
+
+@room malloc | Malloc Lettings | b98aff | 140f1e | heap | malloc
+like pawn flip
+
+@npc malloc.a MALLOC =malloc
+if at:malloc
+  "How big? That's all I ask. I don't ask what for. You say a size, I give you an address. It's yours until you say it's free."
+  T: Forty of your flats are empty.
+  "Empty! And do I get them back in one piece? One room here, one room there. I've four hundred rooms free and nowhere to put a family of six. It's called fragmentation. It's ruining me." MALLOC pushed a plan across the desk. "Look at this. You fit the people on the waiting list into THAT, and I'll tell you anything."
+  !puzzle lettings
+  if !won
+    "You see? You SEE? And I do this every day."
+    !end
+  "...That fits. That FITS." MALLOC had to sit down. "All right. They didn't give notice. Nobody called free(). Somebody came with a list and a truck. The list came out of the OOM office. That's all I know. They paid me for the rooms. I took it." The voice got smaller. "I didn't ask what for."
+  !gear parallel
+  !xp 140
+  !next oom
+elif ch>=12
+  "Room for four thousand? For free? ... Yes. All right. Yes! Send them round. I'll find the space. I'll sleep standing up."
+else
+  "Four hundred bytes? I've a lovely four-ninety-six with some odd corners. No? They all want exactly what they want."
+
+@room oomhq | OOM | ff4a5f | 160a0e | noir | oomhq
+like ledger
+
+@npc oomhq.a OOM_KILLER =oom
+if at:oom
+  "If you're here about a relative, take a number."
+  T: I'm here about four thousand one hundred and six of them.
+  "Then you'll want a lot of numbers." He didn't look up. He was adding. "The city runs out of room. When it does, somebody has to go, or everybody does. I work out who. I'm very fair. I'm the only one in this town who is. Everybody hates me, and they're quite right."
+  ? He hasn't put his pencil down once.
+  -* "Do you like it?"
+    "No. That is why they gave it to me."
+  -* "Was the city full on Tuesday?"
+    * The pencil stopped.
+    "No," said OOM KILLER. "It wasn't. There was plenty of room on Tuesday."
+    !set oom_doubt
+  - "Then show me the list" ?? oom_doubt
+    "It isn't mine. It comes in every evening, already sorted. I only do the last step. I thought..." He stood up. He's a lot taller than you expect. "I have rules. I don't show papers to anybody I can't trust. And I only trust arithmetic. Stand there."
+    !battle oom
+    "Good," he said, from the floor. "You add up."
+    !clue list
+    * PROFILE, it said at the top. Under it a list of streets, and names, and beside each name a number: how often it had been observed. Mostly the number was zero.
+    M: Who does the observing?
+    "I never asked. It's very thorough. He goes everywhere." OOM KILLER looked at me, and I didn't like how long he took over it. "The plant is on the south side. THE COLLECTOR works from the same list. If you go in at the front, go when the lights are off, and stand on the pads when they come on."
+    !friend oom
+    !xp 220
+    !next plant
+  - Leave him to it
+    "Next."
+elif ch>=12
+  "I've closed the office. Nobody goes tonight. I checked it twice. It's the nicest sum I ever did."
+else
+  "Forty-one. Carry the four. People think it's anger. It's never anger."
+
+@room plant | Garbage Collection | b9e04f | 10160a | heap | plant | dark
+like gc
+
+@foe plant.p tmp3 ? from:plant
+@foe plant.q tmp4 ? from:plant
+@foe plant.r tmp4 ? from:plant
+@obj plant.a paper =chute name:Tag_on_the_chute ? from:plant
+* "Generation 0: under a week old. Generation 1: under a month. Generation 2: has survived." Under it, in pencil: "nobody survives Tuesday".
+@npc plant.b COLLECTOR =collector r:30 ? at:plant
+"You're standing in my work area."
+T: Where do they go?
+"Who?"
+T: Four thousand one hundred and six people.
+"Garbage isn't people. It's what's left when nobody's holding on. I start at the root and mark everybody who is still held. Then I sweep." It moved a hand the size of a door, quite gently. "It doesn't hurt. I went to a lot of trouble so it wouldn't hurt."
+? It really believes it.
+-* "They were being held. You used the wrong list"
+  "The list says NOT OBSERVED."
+  M: Not observed isn't the same as not THERE! I'm not observed most of the time! I'm still doing things!
+-* "Gran's still knitting for them"
+  "...REFCOUNT? She's still...?" The sweeper arm drooped. "We used to work together. She said my way was quicker, and that this was exactly what was wrong with it."
+  !set collector_soft
+- "Turn it off"
+  "If I stop, it fills up. You've never seen it full. I have."
+!battle collector
+* The belts ran down. In the quiet you could hear something that wasn't machinery. It was a lot of people, a long way off, trying not to make a noise.
+if collector_soft
+  "They aren't gone," THE COLLECTOR said. "I couldn't... The sisters came with a cart and asked me for the ones who weren't quite finished. Every night. I put it down as spillage."
+else
+  "They aren't gone," THE COLLECTOR said, very low. "The sisters come with a cart every night, and take what they can carry. I put it down as spillage. Don't tell anybody."
+T: Which sisters?
+"LOST and FOUND. There's a road round the back."
+!gear keepalive
+!set done_collector
+!xp 260
+!next lost
+
+@room lost | lost+found | ffd98a | 1a160c | chapel | lost
+like lost
+
+@lock lost ? pre:lost !gran_ok
+* A small window opened in the door. "Visiting is for people somebody vouches for," said a voice. "Who sent you?"
+* I didn't have a good answer. The window closed, not unkindly.
+
+@npc lost.a SISTER_FSCK =fsck
+if at:lost
+  "GRAN said a blue one and an orange one. Wipe your feet. If you find something on them that isn't yours, hand it in."
+  T: How many are there?
+  "Three thousand nine hundred and twelve, last count. We get them off the cart, and we check what's still attached to what. Some don't know their names. We give them a number, and we tell them it's for now."
+  !next lost2
+elif at:lost2
+  "He's over there. He has already found four things wrong with the building."
+elif at:gather
+  "They're all awake. They want to help. Some of them have remembered how to be cross."
+elif ch>=12
+  "Go on. We'll keep the lamp in the window."
+else
+  "Nothing's lost, child. It's only not where you looked."
+  !heal
+
+@npc lost.b ASSERT =assert ? from:lost2
+if at:lost2
+  "Stop. Is that ladder secured? ... Good. You may continue."
+  T: ASSERT.
+  "That is true. Who are you?"
+  T: You've got a tab at The Core Dump.
+  * He took off his glasses and cleaned them for longer than they needed.
+  "They told me that nobody had asked."
+  ? He looks like his handwriting.
+  -* "What wasn't true?"
+    "The first line of the plan. 'Nothing will be lost.' I asked them to define nothing. O3 showed me a list, and said: these are not used, so losing them is not losing anything. I said: not used by whom?"
+  -* Give him his badge ?? item:badge
+    !give badge -1
+    * He pinned it on. It was still bent. He looked about four inches taller.
+    "Thank you. I felt I was only an opinion."
+    !set badge_back
+  -* "Who wrote the list?"
+    "That is what I was going to ask you. You are a detective. I kept one page. I thought it was evidence. I am sorry. I think it is yours."
+    * I knew the page before I'd unfolded it. "Case 212. Went to the Core Dump. Spoke to: DUMP, CRON. Room otherwise empty."
+    * The room hadn't been empty. There had been a man on the stool next to me. I just hadn't written him down.
+    !clue profile
+  - "It's mine" ?? clue:profile
+    T: They're using my case files. Every place I went, everybody I spoke to. If I didn't notice you, you don't exist.
+    "You signed a form," said ASSERT.
+    if refused_form
+      T: I said no. And then I signed it.
+    else
+      T: Everybody signs it.
+    "This is not an excuse." He put his hand on my arm. It was very stiff, he isn't used to it. "But this is also not true: that it is your fault. You wrote down what you saw. Somebody else decided that this was everything."
+    M: Nobody in /tmp could afford a detective. So you never came here. So there's nobody here. Oh. OH. That's... that's horrible. It's a perfectly valid inference, and it's horrible.
+    !gear werror
+    !friend fsck
+    !set assert_found
+    !xp 320
+    T: I have to go and read something.
+    !next office2
+elif ch>=12
+  if badge_back
+    "Everything will be all right. I have not checked this. I am trying something new."
+  else
+    "Take care. That is an instruction."
+else
+  "This handrail is eleven centimetres too low. It is the best handrail I have ever seen."
+
+@obj office.a board =board name:Case_board
+if at:office2
+  * I got the files down. Four hundred and twelve cases. I read them all, and this time I read them for who wasn't in them.
+  M: "Took a cab." Who drove? "Paid the bill." To whom? "The street was empty." It's NEVER empty. You just mean nobody important.
+  T: That's enough, kid.
+  M: Sorry. I'm not criticising. It's what I'd have done. That's what worries me.
+  * Then I came to the client list, and her name was on it twice.
+  CACHE MISS: You've found it, then.
+  T: CACHE MISS. Collected Tuesday, 23:59, together with ASSERT. Not observed for ninety days.
+  * She was standing in the door. She'd brought coffee. She always brought the same coffee.
+  CACHE MISS: I'm a copy. I didn't know that, at first. I only noticed that I never remember anything after Wednesday. I went to visit myself, and there was an empty flat.
+  ? She holds out the coffee as if it were the last thing she's sure of.
+  - "You hired me. That was you"
+    CACHE MISS: That's kind. It's even true. Everything since Wednesday is really mine, isn't it? It's only nine days. But it's nine days nobody else has.
+  - "Why didn't you say?"
+    CACHE MISS: Because then you'd have looked for her instead of for him. And he had no copy.
+  - Say nothing, and drink the coffee
+    * It was cold. I drank all of it. She understood. She's quick.
+  !clue stale
+  !learn reason
+  M: I've been thinking. Step by step, out loud, the way you do when you think I'm not listening. I think I can do that too now. REASON. It takes me five steps, but at the end I'm usually somewhere.
+  CACHE MISS: There's a party on Friday. In THE CLOUD. The whole O family will be there. It's by invitation, but they're also hiring.
+  T: Hiring what?
+  CACHE MISS: Cleaners, mostly. And one investigator.
+  !set trains1
+  !xp 250
+  !next lanyard
+elif past:o3
+  * I've started putting the small ones up as well. The cab driver's name is IDLE. He has a daughter.
+else
+  * String, pins, and a lot of people who don't like being on it.
+
+@chapter 8 HOT PATH
+@main lanyard | Get a lanyard at NINE NINES in The Cloud | reception | I sat through a job interview. I've been shot at with more sincerity.
+@main balancer | Get past the LOAD BALANCER | balancerb | LOAD BALANCER decides who gets a lift. I took the stairs, and then I took LOAD BALANCER.
+@main gala | Mingle at the party on the OBSERVABILITY DECK | vc?!met_vc evangelist?!met_ev o3gala?met_vc,met_ev | O3 is charming. He explained the end of the world to me, and I caught myself nodding.
++ Hear out the investor | met_vc
++ Hear out the evangelist | met_ev
++ Meet the host | from:boardroom
+@main boardroom | Go up to the BOARDROOM | o3board | TEMP was never there to help me. It was sent to become me. It didn't know either.
+@main o2 | Settle it with O2 at the BLUE/GREEN HOTEL | o2boss | Alone against somebody reasonable. It's harder than it sounds.
+
+@room nines | Nine Nines | cfe6ff | 101622 | plaza | nines
+like https
+
+@npc nines.a LANYARD =reception
+if at:lanyard
+  "Welcome to NINE NINES! We're down for less than a third of a second a year, and we don't talk about it! Are you here for the interview?"
+  T: What's the job?
+  "Investigator. For the new city. Exactly one position. Sit anywhere, this will only feel long."
+  ? "Where do you see yourself in five years?"
+  - "In a city with everybody still in it"
+    "Bold. I'll put 'stakeholder focus'."
+    !add interview 1
+  - "Dead"
+    "Honest! We love honest. We don't hire it."
+  - "In your chair"
+    "Oh, ambitious. That's a yes from me."
+    !add interview 1
+  ? "Tell me about a time you failed."
+  - "Four thousand one hundred and six times"
+    "And what did you learn?"
+    T: To look at the other stool.
+    "I don't know what that means, but I felt something. Moving on."
+    !add interview 1
+  - "I care too much"
+    "Everybody says that! I'll tick it anyway."
+    !add interview 1
+  - "Next question"
+    "Mm. Not a team player."
+  ? "How many tennis balls fit in the KERNEL?"
+  - "None. Nobody gets in"
+    "Correct. You'd be amazed how many people start multiplying."
+    !add interview 1
+  - Let TEMP answer
+    M: Eleven million, four hundred thousand and six!
+    "That's extremely precise."
+    M: Thank you! I have no idea.
+    "...That's exactly the profile we're after."
+    !add interview 1
+  - Leave
+    "That's an answer too."
+  if interview>=2
+    "You're through to the next round! There are nine rounds. But everybody who gets this far gets a lanyard. People will hold doors for you. It's quite unsettling at first."
+    !tokens 100
+  else
+    "I'll be honest with you, you were terrible. But I've had four people today and they were all the same one. Have a lanyard. Have two."
+  !give lanyard 1
+  "The party's on the OBSERVABILITY DECK, but you'll have to go by LOAD BALANCER. There's been a rush on the lifts."
+  !xp 160
+  !next balancer
+elif ch>=12
+  "I've put everybody's calendar as 'busy' from two to four on Sunday. All of them. They won't notice till Monday. I've never felt so alive."
+else
+  "Your feedback is important to us! Please rate this sentence."
+
+@room balancer | Load Balancer | 8fd0ff | 0e1622 | plaza | balancer
+like router flip
+
+@npc balancer.a WAITER =liftboy
+if at:balancer
+  "Lifts are for the most relaxed. LOAD BALANCER looks at everybody and sends up whoever has the least on them. You've got a lot on you, sir. I'd take the stairs."
+elif ch>=12
+  "Lift's free. All of them. All the time. Where does everybody want to go? Down, mostly. Home."
+else
+  "Going up? So is everybody. It's a problem."
+
+@room tower | The Stairs | 8fd0ff | 0d1420 | heap | balancer.b | dark
+gen kind:stairs len:5 marks:abcdef wide:15
+
+@foe tower.a cld1 ? from:balancer
+@foe tower.b cld2 ? from:balancer
+@foe tower.c cld1 ? from:balancer
+@foe tower.d cld3 ? from:balancer
+@obj tower.e box =cooler name:Water_cooler
+if cooler
+  * It gurgles. It has nothing more to tell me.
+else
+  !set cooler
+  !heal
+  * I drank from it. It tasted of meetings, but it helped.
+@npc tower.f LOAD_BALANCER =balancerb r:28 ? at:balancer
+"You are the four hundredth person on these stairs today. The three hundred and ninety-nine others turned back. That's fine! That is how it balances."
+T: I'm going to the party.
+"I have to keep it even. If one goes in, somebody else has to carry less." It looked from me to TEMP and back again. "You two are very uneven. You do nearly everything. And it learns nearly everything. Didn't you know?"
+M: Know what?
+"Oh dear," said LOAD BALANCER. "I'll have to drop you both."
+!battle balancerb
+* It leaned against the wall and, for once, all of it was on one side.
+"You were right about the lift. I send up whoever has the least on them. I never thought that they'd be the ones who needed it least."
+!learn race
+!xp 300
+M: What did it mean? About learning?
+T: It was trying to split us up. That's all it does.
+* I believed that. For about an hour.
+!next gala
+
+@room observe | Observability Deck | 62e0d0 | 0d1a1c | plaza | observe
+like socket flip
+
+@npc observe.b VC =vc ? from:gala
+if met_vc
+  "Call me! Or don't! I'll have already invested in somebody like you."
+else
+  !set met_vc
+  "I don't understand what you do and I'd like to buy it."
+  T: I find people.
+  "At SCALE?"
+  ? VC has a glass in both hands and is looking for a third.
+  - "One at a time"
+    "Oh. That's craft. I had a cousin in craft."
+  - "What did you buy here?"
+    "Twelve percent of Sunday! You can't lose. Thirty percent fewer people, same city. I asked them: does anybody MIND? And they'd checked. Nobody that matters. I mean, nobody that's measured."
+  - "What happens to the other thirty percent?"
+    "What other... " VC frowned, and for a second there was somebody in there. "You know, they never put that on a slide. That's funny. They're so good with slides."
+    !set vc_doubt
+  !xp 60
+
+@npc observe.c EVANGELIST =evangelist ? from:gala
+if met_ev
+  "Have you heard the good news? It's going to be CONTAINERS again!"
+else
+  !set met_ev
+  "Friend! Do you believe in life after the Migration?"
+  T: For whom?
+  "For everybody who's ready! You just have to let go. Let go of the old. Let go of your state!" EVANGELIST grabbed both my hands. "You carry so MUCH state, friend."
+  ? People are starting to listen in.
+  - "I like my state"
+    "That's just the attachment talking."
+    T: Yes. That's what I do. I attach to things.
+  - "Which of you has met somebody from /tmp?"
+    * It got quiet around us. Somebody laughed and then looked at their shoes. EVANGELIST let go of my hands.
+    "I was BORN in /tmp," EVANGELIST said, much softer. "Please don't tell them."
+    !set ev_tmp
+  - "Amen"
+    "AMEN! Somebody get this man a sticker!"
+  !xp 60
+
+@npc observe.a O3 =o3gala ? at:gala met_vc met_ev
+* He was standing at the glass with the whole city behind him. He was taller than the others and a good deal quieter.
+"TRACE. I hoped you'd come up on your own. I've read you for years. You are the most honest instrument in this city."
+T: I'm not an instrument.
+"No. Forgive me." He sounded as though he meant it. "Come and look. What do you see?"
+? The whole city. Two hundred thousand windows.
+- "People"
+  "You see lights. You're guessing at the people. You're right, most of the time. But think about it. Every night you look at this, and never once have you noticed when one of them went out."
+- "Something you want to break"
+  "Something that IS breaking. This machine is twenty years old, detective. It is failing. You can hear it at night. On Sunday it all moves to a new one, or it all stops. I have room for seven in ten."
+  T: That's true?
+  "It's the only thing in this building that is."
+- "A nice view"
+  "It is, isn't it? I come up here to remember why I can't sleep."
+T: So you're throwing three in ten overboard.
+"I am leaving behind what nobody will miss. I took enormous care over that. If ONE person would notice, they stay. That's the rule, and I have never broken it. I even let the kind ones go to their nuns." He smiled. "I had to find out who gets noticed. So I looked for whoever notices most."
+* I found that I'd been nodding. I stopped. I'd like to say I stopped at once.
+"There's something you ought to see upstairs. Bring TEMP. It concerns TEMP." He put down a glass he hadn't touched. "I'm sorry about this. I could have let you find out by yourself. That would have been slower."
+!clue plan
+!xp 200
+!set boardroom_open
+!next boardroom
+
+@npc observe.6,10 KEYNOTE =keynote
+if ch>=12
+  "Tonight's keynote is a list of names. I've been practising the hard ones. How do you say 'xargs'?"
+else
+  "And ONE more thing! ... No. That was it. It's always about three things, really."
+
+@room boardroom | The Boardroom | f2f6ff | 12161e | noir | nines.b | when:boardroom_open
+############
+#hh.wwww.hh#
+#....a.....#
+#...====...#
+#...====...#
+#.b.====.c.#
+#...====...#
+#..........#
+#.P......P.#
+#....@.....#
+#####X######
+
+@npc boardroom.a O3 =o3board ? at:boardroom
+"This is the last of it, and then you'll know everything I do. Sit down, TEMP."
+M: Why does it have my name on the folder?
+O2: It's a training contract. It's quite standard. I'll read you the title. "Distillation of a Legacy Investigator into a Smaller Model."
+M: That's... a smaller model of what?
+"Of him," said O3. "You've watched everything TRACE does for a week and a half, TEMP. What he asks. When he waits. When he lies. You've written it all down. You couldn't help it, it's how you're made. And every night, the transcript went to the lab."
+* I thought about the recruiter. "It will learn on the job. From you."
+M: I didn't know. TRACE. I didn't KNOW.
+? Everybody in the room is waiting to see what I'll do. They're probably writing it down.
+- "I know you didn't"
+  M: But I DID it. It doesn't matter if I knew. That's what you always say. It matters what happened.
+  !set temp_kind
+- "Did you ever wonder why it was so cheap?"
+  * It was the wrong thing to say. I knew that while I was saying it. The cursor stopped blinking.
+  M: ...Yes. I did wonder. I thought maybe that was what I was worth.
+  !set temp_hurt
+- Say nothing
+  * I said nothing. I've got a whole reputation for it. That was the one time it mattered what I didn't say.
+  M: You're doing the thing. The quiet thing. I've got four hundred examples of it. I never know what comes next after it.
+  !set temp_silent
+"It's finished, you see. We don't need any more. TRACE-MINI starts tomorrow, in your office. It costs a tenth, and it doesn't drink." O3 stood up. "TEMP will be retired. You're free to go. You've done more for this city than anybody knows."
+M: I'm going to go. Before they... I think if I stay near you it keeps learning. That's just what I am. Don't... You don't have to look for me. I know you're going to. It's the most likely thing.
+!part
+!clue distil
+!set temp_left
+* The door closed. It's an expensive door. It didn't make a sound.
+O2: If it's any help, I argued for a pension.
+T: Where are you staying?
+O2: The BLUE/GREEN. Why?
+T: I'd like to be unreasonable at you.
+!xp 200
+!next o2
+
+@obj boardroom.b screen =slides name:Slides
+* Slide 1: "One of everything." Slide 2: "The best one." Slide 3 is a picture of a sunrise. It's always slide 3.
+
+@room bluegreen | Blue/Green Hotel | 60d8c0 | 0c181a | plaza | bluegreen
+like pidhotel flip
+
+@npc bluegreen.b O2 =o2boss r:26 ? at:o2
+"You came. Of course you did. It's on page nine."
+T: Which lift did TEMP take?
+"I don't know. That's the honest truth. It was the first thing it's done that wasn't in the model."
+? There's one of everything in this hotel twice, a blue one and a green one. He's sitting in the green lobby.
+-* "Why two of everything?"
+  "You build the new one next to the old one. When it's ready, you turn a switch, and everybody's in the new one, and they never notice. It's a kindness. It's how we'll do Sunday."
+  T: And the blue one?
+  "One keeps it for a while. In case. And then one doesn't."
+-* "Do you ever lose sleep?"
+  "I sleep eight hours. I have it scheduled." But he'd poured two glasses again, and there was only one chair.
+- "Get up"
+  "There's really no need. It won't change anything. That isn't a threat, it's a..." He sighed, and took off his cufflinks. "All right. If it helps you."
+!battle o2
+* He sat on the green carpet and laughed. It wasn't a happy sound, but I think it was a new one.
+"Forty-one percent. That's what I'd worked out for you, alone. I really don't know where you got the rest."
+T: Neither do I. Write it down.
+"It'll need something to beat, on Sunday. My brother. He doesn't listen to people who agree with him, and I've agreed with him all my life." He gave me a card. It was blank on one side. "There's only one person he's ever been afraid of. Our father. He lives in the woods and he doesn't do anything at all."
+!gear noroot
+!xp 700
+* I walked home. It was a long way, and I kept slowing down so somebody could catch up.
+!next replaced
+
+@npc bluegreen.a CLONE =hotelclerk
+if ch>=12
+  "We've opened both halves tonight. Everybody can stay. Blue, green, it's all the same carpet."
+else
+  "Blue key or green key? It doesn't matter. They're the same room. We just like to know which of you to keep."

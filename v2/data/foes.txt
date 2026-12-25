@@ -1,0 +1,413 @@
+# Everybody you can fight. Numbers follow from the level (src/foes.gd); this file only says how they differ.
+# @foe id | level | Name | shape colour inner | size | how many turns they last | states, one a turn, - for none | extras
+#   attack | kind | strength | when and who: 3:a the target, 4:b the other one, 5:ab both, 2:x a fake, 3:h:2 hold for two beats | effect
+#   extras: grow lock pow:1.1 def:1.3 spd:+4 solo xp:2     effects: drain (takes Cycles) heal (feeds on it) lag (you act later)
+# phase below-health | what they say | new states | extras: pow:1.1 add:foe,foe heal:.2 gone
+# @enc id foe,foe / foe,foe     ("boss" after the id: no running away)      @wild sector enc how-many condition
+
+# ---------------------------------------------------------------- 4 Userland
+@foe scrubber | 1 | Log Scrubber | wide e8eefc dots | 32 | 4.2 | - | solo pow:.8 xp:1.6
+  tidy up | charge | 1 | 4:a
+  never happened | shot | .7 | 3:a 5:a
+@foe mite | 1 | Null Mite | tri_down ff5f6f slash | 24 | 1.7 | - |
+  dereference | charge | 1 | 3:a
+  double free | charge | .6 | 3:a 4:a
+@foe cookie | 2 | Tracking Cookie | circle e0a060 dots | 26 | 1.9 | -,crypt |
+  follow | charge | 1 | 4:a
+  third-party | shot | .7 | 3:a 4:b
+@foe popup | 2 | Pop-up | square ff8fd0 x | 32 | 2.6 | -,charge |
+  SUBSCRIBE? | drop | .9 | 2:x 4:a
+  are you sure | drop | .7 | 3:a 4:a 5.5:a
+@foe script | 3 | Script Kiddie | pent c0ff60 q | 26 | 2.2 | -,loop |
+  copy, paste | shot | .6 | 3:a 4:a
+  i am in | charge | 1 | 2:x 3.5:a
+@foe race | 4 | Race Condition | tri 7fd0ff slash | 23 | 2 | run | spd:+7
+  who's first | shot | .8 | 2.5:a 3:b
+  who's first? | shot | .8 | 2.5:b 3:a
+  interleave | shot | .55 | 2:a 2.5:b 3:a 3.5:b
+@foe scrubber2 | 4 | Log Scrubber | wide e8eefc dots | 28 | 2.4 | crypt,-,run |
+  tidy up | charge | 1 | 3:a
+  redact | shot | .7 | 3:a 4:b
+@foe peephole | 3 | PEEPHOLE | circle b0c8d8 eye | 40 | 7 | -,run,charge | xp:1.6
+  look away | shot | .8 | 3:a 4:a
+  tiny window | charge | 1 | 2:x 3.5:a
+  strength reduction | beam | 1 | 3:h:1.5
+phase .5 | I only ever see three lines at a time. | charge,run |
+@foe deadstore | 4 | DEAD STORE | hex 9098a8 x | 46 | 9 | shield,-,charge | xp:1.8 solo
+  write, never read | shot | .7 | 3:a 4:a
+  overwrite | drop | 1 | 2:x 4:a
+  no observers | wave | .9 | 4:a
+phase .45 | Nothing I write is ever read. So nobody will read about this. | charge,crypt | pow:1.1
+@foe redactor | 5 | THE REDACTOR | wide 303848 dots | 52 | 15 | crypt,-,charge,shield | xp:1.6
+  [REDACTED] | drop | .8 | 3:a 4:b
+  black bar | wave | .9 | 3:x 4.5:ab
+  for your own good | shot | .55 | 2:a 3:b 3.5:a 4:b
+  sealed | beam | 1 | 3:h:2
+phase .5 | This fight did not take place. | crypt,run,charge | add:cookie
+@foe lock | 4 | Philosopher | circle e0b0ff slash | 30 | 5 | - | lock
+  fork | shot | .8 | 3:a 4:b
+  other fork | shot | .8 | 2:x 4:a
+@foe reused | 3 | Reused PID | tri b8a040 x | 30 | 4.5 | -,run |
+  cheep | shot | .7 | 3:a 4:b
+  assume identity | charge | 1 | 2:x 4:a
+@foe forkling | 4 | Forkling | tri_down d66bff one | 24 | 2.4 | -,charge,run |
+  fork() | charge | .8 | 3:a
+  fork() fork() | shot | .5 | 2.5:a 3:b 4:a
+
+# ---------------------------------------------------------------- 7 Build Works
+@foe warning | 6 | Compiler Warning | tri ffcf6b txt:! | 26 | 2 | -,loop |
+  unused variable | shot | .8 | 3:a 4:b
+  did you mean | charge | 1 | 2:x 3.5:a
+@foe flaky | 7 | Flaky Test | circle 9fe88f q | 27 | 2.2 | run,- | spd:+3
+  pass, fail, pass | shot | .6 | 2:a 2.5:x 3:b 4:a
+  works on my machine | charge | 1.1 | 2:x 3:x 4:a
+@foe scab | 8 | Scab Bot | trap b0b8c8 arrow | 29 | 2.5 | shield,- |
+  overtime | charge | .7 | 3:a 4:a
+  replace | shot | .9 | 3:a 4:b
+@foe zombie | 7 | Zombie Process | oct 80a080 z | 28 | 2.4 | -,-,charge |
+  defunct | charge | 1.1 | 4.5:a
+  wait() | drop | .9 | 2:x 5:a
+@foe worm | 8 | Worm | oct b0e060 spin | 27 | 2.3 | crypt,- |
+  propagate | charge | .65 | 3:a 3.5:b 4.5:a
+  tunnel | charge | 1.1 | 4.5:a
+@foe macro | 9 | Macro Hygienist | hexv ff9fe0 hash | 28 | 2.4 | loop,crypt |
+  expand | shot | .5 | 2:a 2.5:a 3:b 3.5:b
+  side effect | wave | .9 | 3:ab
+@foe os | 7 | O.S. & Co | square e8f0ff txt:-Os | 46 | 16 | mutex,-,run,charge | xp:1.6
+  shrink | charge | .9 | 3:a 4:b
+  strip symbols | shot | .55 | 2:a 2.5:b 3:a 4:b
+  smaller | drop | .8 | 2:x 3:a 3.5:b
+  smallest | beam | 1 | 3:h:2
+phase .6 | Every byte of you costs somebody money. | mutex,charge,run | pow:1.05
+phase .3 | I could make this fight much shorter. | charge,run,charge |
+@foe slag | 8 | Slag | pent ff6a3d bars | 30 | 2.6 | charge,- | def:1.3
+  pour | wave | .85 | 4:ab
+  splash | drop | .7 | 3:a 3.5:b
+@foe regression | 9 | REGRESSION | chevron ff5f8f bars | 54 | 18 | loop,run,charge,- | xp:1.6
+  it worked yesterday | charge | 1 | 2:x 4:a
+  bisect | shot | .6 | 2:a 3:b 3.5:a 3.75:b
+  again | drop | .8 | 3:a 4:a 5:b
+  broke main | wave | .95 | 2:x 4:ab
+phase .5 | You fixed this last week. And the week before. | loop,charge,loop | heal:.2
+@foe watchdog | 9 | WATCHDOG | shield ffb545 clock | 42 | 9 | charge,shield | xp:1.6
+  bark | shot | .8 | 2:a 3:b
+  reset | charge | 1.2 | 4:a
+
+# ---------------------------------------------------------------- 8 The Docks
+@foe synflood | 10 | SYN Flood | chevron 60a0ff q | 24 | 1.7 | run | spd:+4
+  SYN | shot | .5 | 2:a 2.5:a 3:a
+  SYN SYN SYN | wave | .8 | 3:ab
+@foe smuggler | 11 | Request Smuggler | trap 50b0a0 dots | 28 | 2.4 | crypt,run |
+  two lengths | shot | .8 | 3:a 3.5:b
+  hidden cargo | drop | 1 | 2:x 4:a
+@foe guard | 11 | ACL Guard | shield ff944d wall | 30 | 2.7 | shield | def:1.3
+  deny | charge | 1.1 | 4:a
+  deny all | wave | .8 | 4:ab
+@foe mitm | 12 | Man in the Middle | bar e0c0a0 eye | 28 | 2.5 | mutex,crypt |
+  relay | shot | .7 | 3:a 4:b
+  listen in | beam | .9 | 3:h:1.5 | drain
+@foe botnet | 12 | Bot | hex 90ff90 one | 23 | 1.7 | loop,run |
+  zombie traffic | shot | .6 | 2:a 3:b
+  all at once | charge | 1 | 3:a
+@foe barnacle | 13 | Technical Barnacle | star 90b0a0 grid | 30 | 3.2 | shield,-,charge | def:1.4 spd:-3
+  cling | charge | 1 | 4.5:a
+  weigh down | drop | .8 | 3:a 4:b | lag
+@foe symlinkb | 11 | SYMLINK | chevron 7fe8ff arrow | 42 | 14 | run,-,crypt | xp:1.5
+  redirect | shot | .7 | 2:x 3:a 4:b
+  dangling | charge | 1 | 2:x 3:x 4.5:a
+  link, link, link | shot | .5 | 2:a 2.5:b 3:a 3.5:b
+@foe ofast | 12 | O'FAST | tri ff3b52 slash | 48 | 20 | run,run,charge,mutex | spd:+8 xp:1.7
+  skip the safety checks | shot | .5 | 2:a 2.25:b 2.5:a 3:b
+  approximately right | charge | 1.1 | 2:x 3:a
+  -ffast-math | wave | .85 | 2:ab 3.5:ab
+  floor it | beam | 1.1 | 2:h:2
+phase .6 | Rules are for people with time. | run,charge,run | pow:1.05
+phase .3 | I don't brake. I have never needed to brake. | charge,run,charge,run | pow:1.1
+@foe firewall | 14 | FIREWALL | wide ff6a3d wall | 62 | 22 | shield,mutex,charge | def:1.3 xp:1.7
+  REJECT | charge | 1.1 | 4:a
+  DROP | drop | .9 | 2:x 3:a 4:b
+  DENY ALL | beam | 1 | 3:h:2
+  rate limit | shot | .5 | 2:a 2.5:a 3:a 3.5:a
+phase .5 | RULE 1: nothing leaves. RULE 2: see rule 1. | shield,charge,shield,charge | add:guard
+@foe kraken | 13 | KRAKEN | star 40d0c0 eye | 58 | 20 | -,mutex,charge | xp:1.7
+  many arms | shot | .45 | 2:a 2.5:b 3:a 3.5:b 4:a
+  drag under | drop | 1 | 2:x 4:a
+  ink | wave | .9 | 3:ab | lag
+@foe bleeder | 13 | BLEEDER | diamond ff4060 echo | 44 | 13 | run,crypt,charge | xp:1.5
+  hat, 3 letters | charge | .9 | 3:a
+  hat, 64000 letters | beam | 1 | 3:h:2
+  read past the end | shot | .55 | 2:a 3:b 3.5:a 4:b
+@foe spam | 11 | Unsolicited Mail | wide ff8fd0 x | 30 | 3.6 | crypt,-,shield |
+  RE: RE: RE: | drop | .6 | 2:a 3:a 4:b
+  act now | shot | .9 | 2:x 3.5:a
+
+# ---------------------------------------------------------------- 9 /tmp
+@foe leak | 14 | Memory Leak | circle 9a7bff bars | 26 | 2.8 | - | grow
+  allocate | drop | .9 | 4:a
+  never free | wave | .7 | 4:ab
+@foe squatter | 15 | Squatter's Dog | cat 90a070 x | 26 | 2.2 | charge,run |
+  bite | charge | 1 | 2.5:a
+  worry | charge | .6 | 3:a 3.5:a 4:b
+@foe sweeper | 16 | Sweeper | trap b9e04f spin | 28 | 2.6 | -,charge,shield |
+  mark | beam | .9 | 3:h:1.5
+  sweep | wave | .85 | 3:ab
+@foe wildptr | 16 | Wild Pointer | chevron ff5fd0 q | 26 | 2.2 | run,crypt | spd:+4
+  anywhere at all | shot | .7 | 2:x 2.5:b 3.5:a
+  off by one | charge | 1.1 | 3.25:a
+@foe defrag | 17 | Defragger | square b0ffd0 grid | 30 | 2.6 | mutex,shield |
+  compact | drop | .7 | 2:a 3:b 4:a
+  move along | wave | .9 | 4:ab | lag
+@foe ghost | 17 | Use After Free | circle c8d0ff q | 28 | 2.4 | crypt,-,run |
+  still here | charge | 1 | 2:x 4:a | heal
+  somebody else's memory | shot | .7 | 3:a 4:b
+@foe oom | 16 | OOM KILLER | diamond e0364f skull | 50 | 22 | run,charge,-,charge | spd:+4 xp:1.7
+  badness | charge | 1.2 | 3:a
+  reap | charge | .7 | 2:x 3:a 4:b
+  out of memory | wave | .95 | 2:ab 4:ab
+  sacrifice child | shot | .6 | 2:a 2.5:b 3:a 4:ab
+phase .4 | Nothing personal. It is only ever arithmetic. | charge,run,charge |
+@foe collector | 17 | THE COLLECTOR | trap b9e04f spin | 62 | 24 | shield,charge,mutex,crypt | xp:1.7
+  mark | beam | 1 | 3:h:2
+  sweep | wave | .9 | 3:ab 5:ab
+  compact | drop | .7 | 2:a 3:b 4:a 4.5:b
+  generation gap | charge | 1.2 | 2:x 4.5:a
+phase .5 | It is not killing. It is collecting. Nobody was using them. | charge,mutex,charge | add:sweeper pow:1.05
+@foe landlord | 16 | LANDLORD | trap ffcf6b hash | 44 | 14 | shield,-,charge | xp:1.5
+  eviction | charge | 1.1 | 3:a
+  deposit | shot | .7 | 2:a 3:b 4:a | drain
+  rent | drop | .9 | 2:x 3.5:ab
+@foe copypasta | 15 | COPYPASTA | wide d8e8a0 lines | 40 | 13 | loop,loop,- | xp:1.5
+  and another thing | shot | .5 | 2:a 2.5:a 3:b 3.5:b
+  forward this | drop | .8 | 3:a 4:b
+
+# ---------------------------------------------------------------- 1 The Cloud
+@foe subagent | 18 | Subagent | hex d8e2f4 steward | 27 | 2.3 | run,-,crypt |
+  great question | shot | .8 | 2:a 3:b
+  happy to help | charge | 1 | 2:x 3.5:a
+@foe autoscaler | 19 | Autoscaler | hexv 8fe0ff bars | 29 | 2.8 | charge,shield | grow
+  scale up | wave | .8 | 3:ab
+  spin up | shot | .6 | 2:a 3:b 3.5:a
+@foe microservice | 19 | Microservice | circle ffd0a0 dots | 20 | 1.5 | loop,run |
+  tiny and offended | charge | .9 | 3:a
+  call another one | shot | .6 | 2:a 2.5:b
+@foe upsell | 20 | Upsell | star ff9fe0 txt:+ | 28 | 2.4 | crypt,mutex |
+  premium tier | drop | .9 | 2:x 3:a 4:b
+  limited offer | shot | .7 | 2.5:a 3.5:a | drain
+@foe sre | 21 | On-call Engineer | pent ff7070 clock | 29 | 2.8 | -,charge,run |
+  paged | shot | .6 | 2:a 2.5:a 3:b
+  03:00 | charge | 1.1 | 2:x 3:x 4:a
+@foe balancerb | 19 | LOAD BALANCER | trap 8fd0ff bars | 54 | 22 | shield,run,mutex,charge | xp:1.7
+  round robin | shot | .6 | 2:a 2.5:b 3:a 3.5:b
+  least connections | charge | 1.1 | 2:x 3:a
+  health check | beam | 1 | 3:h:2
+  drain the pool | wave | .9 | 3:ab 4:ab | drain
+phase .5 | One of you is being over-used. Let me even that out. | charge,mutex,shield,charge | add:microservice,microservice
+@foe o2 | 20 | O2 | hex f0f4ff txt:-O2 | 54 | 10 | crypt,charge,shield,run | solo xp:3 pow:.62
+  inline | charge | 1 | 2:x 3:a
+  unroll | shot | .5 | 2:a 2.5:a 3:a 3.5:a
+  reorder | shot | .7 | 2:x 2.5:a 3.5:x 4:a
+  hoist | drop | 1 | 3:a 4.5:a
+phase .5 | You are alone, and you are still taking two turns to say one thing. | charge,run,charge,shield | pow:1.08
+@foe chaosmonkey | 20 | CHAOS | cat ff5050 q | 46 | 16 | run,loop,charge,mutex | xp:1.6
+  pull a plug | charge | 1 | 2:a
+  pull another | shot | .6 | 2:a 2.25:x 3:b 3.75:a
+  game day | wave | .9 | 2.5:ab 4:ab
+@foe mini | 22 | TRACE-MINI | square 9fd0ff radar | 50 | 24 | run,charge,crypt,mutex | xp:1.8
+  ping, but shorter | shot | .6 | 2:a 2.5:b 3:a
+  break, but cheaper | charge | 1.1 | 2:x 4:a
+  summary | drop | .8 | 2:a 3:b 3.5:a
+  confident silence | beam | 1 | 3:h:2 | drain
+phase .66 | Based on 412 of your cases, you feint left here. | charge,run,mutex |
+phase .33 | I have everything you know. Why doesn't it help? | loop,charge,crypt,charge | pow:1.05
+@foe overlap | 21 | Residual | tri ffd890 prompt | 26 | 2.4 | loop,crypt |
+  almost a sentence | shot | .7 | 2.5:a 3.5:b
+  lost in the middle | wave | .85 | 2:x 4:ab
+
+# ---------------------------------------------------------------- 2 Lakeside
+@foe bug | 22 | Heisenbug | circle b9e04f q | 26 | 2.4 | run,crypt | spd:+3
+  not when you look | charge | 1 | 2:x 3:x 4:a
+  only in release | shot | .7 | 2.5:a 3:b
+@foe hornet | 22 | Swarm | star ffd040 dots | 24 | 1.9 | -,run |
+  sting | shot | .5 | 2:a 2.5:b 3:a 3.5:b
+  consensus | charge | 1.1 | 3:a
+@foe sapling | 23 | Decision Stump | trap 70c070 slash | 30 | 2.8 | mutex,shield |
+  yes or no | charge | 1 | 2.5:x 3.5:a
+  if, else | shot | .8 | 3:a 4:b
+@foe swamp | 23 | Swamp Thing | oct 608068 bars | 32 | 3.2 | -,charge | grow
+  unstructured | wave | .8 | 4:ab | lag
+  schema on read | drop | .9 | 3:a 4:b
+@foe bias | 24 | Overfitted Ranger | shield a0d070 eye | 29 | 2.7 | shield,charge |
+  seen this before | charge | .7 | 2:a 3:a
+  exactly this | shot | .9 | 2:x 3.5:b
+@foe tree | 23 | THE DECISION TREE | cross 60e080 chain | 58 | 25 | mutex,shield,charge,loop | xp:1.7
+  left branch | charge | 1.1 | 2:x 3:a
+  right branch | charge | 1.1 | 2:x 3:b
+  prune | wave | .9 | 2:ab 3:ab
+  leaf node | drop | .6 | 2:a 2.5:b 3:a 3.5:b
+phase .6 | You always go left when you are cornered. I have it written down. | shield,charge,mutex |
+phase .3 | I have memorised you perfectly. Do something I have seen before. | charge,loop,charge | pow:1.08
+@foe curator | 24 | THE GOLDEN MASTER | oct ffd98a hash | 52 | 23 | shield,crypt,charge,mutex | def:1.2 xp:1.7
+  expected output | shot | .6 | 2:a 3:b 4:a
+  does not match | drop | .9 | 2:x 3:a 4:b
+  please do not touch | wave | 1 | 3:ab
+  byte for byte | beam | 1.1 | 3:h:2
+phase .5 | You differ. Line one, column one. | charge,shield,charge | pow:1.05
+@foe sirena | 23 | VENUS FLYTRAP | star ff70a0 spin | 46 | 15 | -,charge,mutex | xp:1.5
+  try | drop | .8 | 2:x 3:a
+  catch | beam | 1.1 | 3:h:2 | heal
+  finally | charge | 1.2 | 4:a
+
+# ---------------------------------------------------------------- 3 Root Hills
+@foe butler | 25 | Butler Daemon | bar d0d8e8 one | 28 | 2.6 | shield,- |
+  shall I show you out | charge | 1 | 2:x 3:a
+  the silver | shot | .7 | 2:a 3:b 3.5:a
+@foe escalator | 26 | Privilege Escalator | tri_down ffcf6b arrow | 28 | 2.6 | charge,run |
+  step up | charge | .8 | 2.5:a 3.5:a
+  root, please | drop | 1 | 3:a 4:b
+@foe hound | 26 | Honeypot Hound | cat ffc040 eye | 28 | 2.4 | crypt,charge | spd:+3
+  sweet | shot | .8 | 2:x 3:x 4:a
+  trap | charge | 1.1 | 2.5:a
+@foe auditor | 27 | Private Auditor | hexv c0b0ff lines | 29 | 2.9 | mutex,crypt |
+  findings | shot | .6 | 2:a 2.5:b 3.5:a
+  material weakness | drop | 1 | 2:x 4:a | drain
+@foe mainframe | 27 | MAINFRAME | wide ffcf6b grid | 66 | 27 | shield,mutex,charge,loop | def:1.3 xp:1.8
+  batch job | shot | .55 | 2:a 3:b 4:a 5:b
+  punch card | drop | .8 | 2:a 2.5:a 3:b
+  JCL | beam | 1.1 | 3:h:2.5
+  since 1964 | wave | 1 | 3:ab 5:ab
+phase .6 | I have been running since before you had a colour. | mutex,charge,shield,charge |
+phase .25 | Nobody dares to switch me off. Nobody knows what I do! | charge,charge,loop | pow:1.08
+@foe bear | 26 | THE HONEYPOT | oct ffc040 dots | 50 | 17 | crypt,charge,mutex | xp:1.6
+  so sweet | drop | .8 | 2:x 3:a 4:b
+  logged | shot | .6 | 2:a 3:b 3.5:a | drain
+  stuck | beam | 1 | 3:h:2.5 | lag
+
+# ---------------------------------------------------------------- 5 The Kernel
+@foe ringguard | 28 | Ring Guard | shield cfe6ff wall | 32 | 2.7 | shield,charge | def:1.2
+  fault | charge | 1.1 | 3:a
+  trap | wave | .8 | 2:x 3:ab
+@foe interrupt | 28 | Interrupt | tri ff6060 one | 25 | 2 | run | spd:+9
+  IRQ | charge | .9 | 2:a
+  IRQ, IRQ | shot | .6 | 2:a 2.5:b 3:a
+@foe panic | 29 | Kernel Panic | star ff3050 x | 32 | 3 | charge,loop |
+  not syncing | wave | .9 | 2:ab 4:ab
+  attempted to kill init | charge | 1.2 | 2:x 3.5:a
+@foe watcher | 29 | Watchpoint | hexv b0e0ff eye | 28 | 2.6 | crypt,mutex |
+  on every write | shot | .6 | 2:a 2.5:a 3:b 4:b
+  halt | beam | 1.1 | 3:h:2 | lag
+@foe scheduler | 29 | THE SCHEDULER | circle cfe6ff clock | 54 | 24 | run,mutex,charge,shield | spd:+6 xp:1.6
+  your time is up | charge | 1.1 | 2:x 3:a
+  context switch | shot | .6 | 2:a 2.5:b 3:b 3.5:a
+  preempt | wave | .9 | 2:ab 3:ab | lag
+phase .4 | One more slice each. Then you are both done. | charge,mutex,charge |
+@foe o3 | 30 | O3 | star f8fbff txt:-O3 | 62 | 34 | crypt,charge,mutex,shield | xp:1
+  vectorise | shot | .5 | 2:a 2:b 3:a 3.5:b 4:ab
+  dead code elimination | charge | 1.2 | 2:x 3:a
+  loop fusion | wave | .85 | 2:ab 3:ab 4:ab
+  constant propagation | beam | 1 | 3:h:2
+  speculative | drop | .6 | 2:x 2.5:a 3:b 3.5:a 4:b
+phase .7 | You repeat yourselves. Let me take out the part nobody would miss. | run,charge,mutex,charge | gone
+phase .35 | There is no difference between a city with them and a city without them. Show me the difference! | charge,loop,shield,charge | gone pow:1.06
+@foe mock | 0 | Mock Object | hex 8fb8e8 x | 34 | 0 | - |
+
+# ---------------------------------------------------------------- who comes together
+@enc scrubber_first scrubber
+@enc usr1 mite / mite,mite / cookie
+@enc usr2 cookie,mite / popup / script / mite,mite,mite
+@enc usr3 script,cookie / race / popup,mite
+@enc usr4 scrubber2,mite / race,race / script,script
+@enc blg1 warning / warning,mite / zombie
+@enc blg2 flaky,warning / zombie,zombie / flaky
+@enc blg3 scab,warning / worm / scab,scab
+@enc blg4 macro / worm,zombie / slag,slag / macro,flaky
+@enc dck1 synflood,synflood / smuggler / guard
+@enc dck2 smuggler,synflood / botnet,botnet / guard,synflood
+@enc dck3 mitm / botnet,botnet,botnet / guard,smuggler
+@enc dck4 barnacle,botnet / mitm,guard / barnacle
+@enc tmp1 leak / squatter / squatter,squatter
+@enc tmp2 leak,squatter / sweeper / wildptr
+@enc tmp3 sweeper,sweeper / wildptr,ghost / leak,leak
+@enc tmp4 defrag / ghost,ghost / defrag,wildptr
+@enc cld1 subagent / subagent,subagent / microservice,microservice,microservice
+@enc cld2 autoscaler / microservice,microservice,subagent / upsell
+@enc cld3 upsell,subagent / sre / autoscaler,microservice
+@enc cld4 sre,upsell / subagent,subagent,subagent / autoscaler,sre
+@enc lak1 hornet,hornet / bug / sapling
+@enc lak2 bug,bug / swamp / hornet,hornet,hornet
+@enc lak3 sapling,hornet / bias / swamp,bug
+@enc lak4 bias,bias / swamp,sapling / bias,bug
+@enc hil1 butler / butler,butler / escalator
+@enc hil2 hound,butler / escalator,escalator / hound
+@enc hil3 auditor / hound,hound / auditor,butler
+@enc hil4 auditor,escalator / auditor,hound / butler,butler,butler
+@enc krn1 ringguard / interrupt,interrupt / ringguard,interrupt
+@enc krn2 panic / watcher,interrupt / ringguard,ringguard
+@enc krn3 watcher,watcher / panic,interrupt / panic,ringguard
+@enc latent1 overlap / overlap,overlap
+@enc latent2 overlap,overlap,overlap / overlap,subagent
+@enc wood1 sapling,sapling / hornet,sapling
+@enc wood2 bias,sapling / sapling,sapling,hornet
+@enc peephole boss peephole
+@enc deadstore boss deadstore
+@enc redactor boss redactor
+@enc deadlock boss lock,lock
+@enc room2207 boss reused,cookie
+@enc forkbomb boss forkling,forkling,forkling
+@enc os boss os
+@enc regression boss regression
+@enc watchdog boss watchdog
+@enc scabs boss scab,scab,scab
+@enc symlinkb boss symlinkb
+@enc ofast boss ofast
+@enc firewall boss firewall
+@enc kraken boss kraken
+@enc bleeder boss bleeder
+@enc spam boss spam,spam
+@enc oom boss oom
+@enc collector boss collector
+@enc landlord boss landlord
+@enc copypasta boss copypasta
+@enc balancerb boss balancerb
+@enc o2 boss o2
+@enc chaosmonkey boss chaosmonkey
+@enc subagents boss subagent,subagent,subagent
+@enc mini boss mini
+@enc tree boss tree
+@enc curator boss curator
+@enc sirena boss sirena
+@enc mainframe boss mainframe
+@enc bear boss bear
+@enc butlers boss butler,butler,butler
+@enc scheduler boss scheduler
+@enc panics boss panic,panic
+@enc o3 boss o3
+
+# ---------------------------------------------------------------- loose in the streets
+@wild 4 usr1 5 past:alley
+@wild 4 usr2 7 past:bar
+@wild 4 usr3 6 past:registry
+@wild 4 usr4 5 past:flat
+@wild 7 blg1 6
+@wild 7 blg2 7
+@wild 7 blg3 6
+@wild 7 blg4 5
+@wild 8 dck1 7
+@wild 8 dck2 7
+@wild 8 dck3 6
+@wild 8 dck4 4
+@wild 9 tmp1 7
+@wild 9 tmp2 7
+@wild 9 tmp3 6
+@wild 9 tmp4 5
+@wild 1 cld1 7
+@wild 1 cld2 7
+@wild 1 cld3 6
+@wild 1 cld4 4
+@wild 2 lak1 7
+@wild 2 lak2 7
+@wild 2 lak3 6
+@wild 2 lak4 5
+@wild 3 hil1 7
+@wild 3 hil2 7
+@wild 3 hil3 6
+@wild 3 hil4 5

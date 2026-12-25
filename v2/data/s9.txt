@@ -1,0 +1,429 @@
+# 9 /tmp
+
+@who SWAP_PORTER trap 9a7bff arrow
+@who PAGE circle d0c8ff lines
+@who SOUP_LADY pent ffb070 echo
+@who TEACHER bar 80e0a0 lines
+@who PUPIL circle b0ffd0 one
+@who BUCKET trap 36b8b0 dots
+@who STASH_KEEPER oct 50c0b8 hash
+@who NOBODY circle 8088a0 -
+@who WATCHWOMAN square d090a0 clock
+@who LANDLORD trap ffcf6b hash
+@who COPYPASTA wide d8e8a0 lines
+@who SQUEEGEE bar 90b0d0 slash
+@who MRS_HEAP pent c0a0ff dots
+
+@room flats | Tmpfs Flats | ff8fb0 | 190e13 | noir | flats
+like flats flip
+@room swaph | Swap Hotel | b98aff | 130e1c | noir | swaph
+like swap
+@room soup | /dev/zero Soup | ffb070 | 171008 | bar | soup
+like noodles flip
+@room school | Bootstrap School | 80e0a0 | 0d160f | plaza | school
+like press
+@room leaky | The Leaky Bucket | 50c8c0 | 0b1615 | bar | leaky
+like dotcache flip
+@room pawn | Pawn | ff8fb0 | 180d12 | noir | pawn
+like pawn
+@room stash | Stash | 50c8c0 | 0b1615 | heap | stash
+like cache
+@room unlinked | Unlinked House | 8088a0 | 0f1016 | chapel | unlinked
+like tty
+@room watch | Tmpwatch | d090a0 | 160f12 | noir | watch
+like ledger
+
+# ---------------------------------------------------------------- family pictures
+@collect thumbs | Family pictures | WILSON | 9 | met_wilson | The truck came through on Thursday, and ten families lost the only picture they had. WILSON has kept the frames. | picture | pictures
++ Find the family pictures of /tmp | thumbs>=10 | wilson
++ Take them to WILSON | done_thumbs | wilson
+= Ten frames, ten pictures. They're a bit blurry. So are families. | --cache, 520 tokens
+@npc pawn.a WILSON =wilson
+if done_thumbs
+  "I'll never sell those frames. People come in only to look."
+elif thumbs>=10
+  !set done_thumbs
+  "That's Mrs Heap's boy. That's the Tmpnams, all nine of them. That's..." WILSON polished the glass with a sleeve. "I'm a pawnbroker. I give people money for the thing they can't do without. I'm not a good man. But I can hang ten pictures."
+  !gear cache
+  !tokens 520
+  !xp 700
+elif met_wilson
+  "{thumbs} of {of:thumbs}. The wind takes them. Look in the lanes, and look where the truck went."
+else
+  !set met_wilson
+  "Ten empty frames. Whole street brought them in on Friday. Said, what's it worth without the picture? I said, the frame's worth four tokens. Then I saw their faces."
+  "They're only thumbnails. Tiny. They blew away when the truck came. If you find them... I'd make it worth your while."
+!shop pawn
+@col thumbs alley:9:1
+@col thumbs alley:9:6
+@col thumbs alley:9:11
+@col thumbs alley:9:16
+@col thumbs alley:9:21
+@col thumbs alley:9:26
+@col thumbs alley:9:31
+@col thumbs alley:9:37
+@col thumbs plant.r
+@col thumbs plant.15,9
+@npc pawn.b HEIR =heir
+"My aunt left me a semaphore. Nobody will tell me what it's worth. They keep waving."
+
+# ---------------------------------------------------------------- side: the wool
+@case wool | Forty dropped stitches | GRANDCHILD | 9 | gran_ok | GRAN's grandchild has lost a rabbit. It's knitted. It's also the only one who remembers the rabbit's name.
++ Follow the thread from GRAN'S | wool1 wool2 | woolA?!wool1 woolB?!wool2
++ Get the rabbit back | done_wool | rabbitman
+= As long as one person is holding the other end, it's not lost. | 460 tokens, a service pack
+@obj 9@11700,9700 paper =woolA name:Pink_wool ? gran_ok !wool1
+!set wool1
+* A pink thread, tied to a drainpipe. It goes round the corner and up the lane, at about the height of somebody very small.
+M: Somebody was being CLEVER. They tied it on so they could find their way back!
+@obj 9@12500,10700 paper =woolB name:Pink_wool ? wool1 !wool2
+!set wool2
+* The thread goes three times round a lamp-post, as though somebody had stopped there to think, and then in at the back of the soup kitchen.
+@npc soup.d SQUEEGEE =rabbitman ? wool2 !done_wool
+"The rabbit? I found it. On the step. I haven't got..." SQUEEGEE looked at the floor. "I haven't got anybody that thinks of me. GRAN told me it takes one stitch. I thought, if I had something that belonged to somebody."
+? The rabbit has one ear and a great deal of dignity.
+- "Come and give it back yourself"
+  * It took him all the way to the door of the kitchen to say hello. GRAN looked at him, picked up her needles, and made one stitch. She didn't say anything about it.
+  !set squeegee_ok
+- "I'll take it. And I'll remember you"
+  "You don't know my name."
+  T: What is it?
+  "SQUEEGEE." I wrote it down. He watched me do it, letter by letter.
+  !set squeegee_ok
+- "Give it here"
+  * He gave it here. He went on mopping. I've thought about it since.
+!set done_wool
+!tokens 460
+!give servicepack 1
+!xp 560
+
+# ---------------------------------------------------------------- side: rent day
+@case rent | Rent day | MRS HEAP | 9 | met_heap | Everybody in TMPFS FLATS got the same letter this morning. The rent has doubled. Yesterday it had doubled as well.
++ Find out who is behind the letters | met_landlord | landlord
++ Settle the rent | done_rent | landlord
+= He'd been charging them for the air. Nobody had read page nine, because nobody had thought there'd be a page nine. | 640 tokens
+@npc flats.b MRS_HEAP =heap
+if done_rent
+  "We've bought a kettle. For the landing. It belongs to EVERYBODY. I keep going out to look at it."
+elif met_heap
+  "He's at the back. He doesn't knock, he just expands."
+else
+  !set met_heap
+  "Doubled! And yesterday it doubled as well! I don't mind paying for the room, but he says I've been using more of the ceiling than I'm entitled to."
+  M: That's not a thing!
+  "It's on page nine, dear."
+@npc flats.a LANDLORD =landlord ? met_heap !done_rent
+if !met_landlord
+  !set met_landlord
+  "Ah. More tenants. You're standing in my hallway. That's four tokens. Each. You were talking, too. That's acoustics."
+T: I'd like to see the contract.
+"All forty pages?"
+? He has laid it out on the table, upside down.
+- Read every page of it
+  * It took an hour. TEMP read the footnotes. Page nine said that he could charge for air. Page thirty-one said that the house didn't belong to him.
+  T: It says here you're a tenant.
+  "WHAT? Where?"
+  M: Page thirty-one! You've been paying MALLOC! And he's been charging you for the AIR!
+  * He read it. He read it again. He sat down on the stairs, next to MRS HEAP, who moved up a bit.
+  "Four tokens," he said faintly. "For acoustics."
+  !set landlord_tenant
+  !set done_rent
+  !tokens 640
+  !xp 620
+- "They're not paying"
+  "Then," said LANDLORD, and he got wider, "I shall have to ask you all to LEAVE."
+  !battle landlord done_rent
+  !tokens 640
+  !xp 620
+  * When he'd finished falling down the stairs, the whole house was on the landing. Nobody clapped. MRS HEAP held the door for him.
+@npc flats.c PAGE =flatspage
+"I'm only here while I'm needed. That's true of everybody, isn't it? But it says so on my door."
+@npc flats.d TEMPFILE =tempfile
+"tmp dot x-seven-K-two-Q. It's not a name, I know. It just had to be different from everybody else's."
+
+# ---------------------------------------------------------------- side: the hotel that moves you
+@case swapin | Which room was I in? | PAGE | 9 | met_page | The SWAP HOTEL is always full, so it moves its guests to the cellar whenever they fall asleep. PAGE has woken up as somebody else.
++ Sort out the rooms with the PORTER | swap_sorted | porter
++ Tell PAGE where home is | done_swap | page
+= Everybody is in their own bed. It's a big thing, when you've been in the cellar. | 480 tokens, two double javas
+@npc swaph.c PAGE =page
+if done_swap
+  "Room 0x2F. MY room 0x2F. I put a sock on the handle."
+elif swap_sorted
+  !set done_swap
+  T: 0x2F. Second door on the left. It was you all along.
+  "I thought so! I could smell my own pillow! But there was somebody else's toothbrush, and I thought, well, perhaps I'm wrong about ME."
+  !tokens 480
+  !give doublejava 2
+  !xp 560
+else
+  !set met_page
+  "Excuse me. Am I in the right room? I went to sleep upstairs. I woke up in the CELLAR. Then I went to sleep there and woke up in a room, and it's got my name on it, but it isn't my wallpaper."
+@npc swaph.a SWAP_PORTER =porter
+if swap_sorted
+  "Everybody's where they ought to be. I give it until about nine o'clock."
+elif met_page
+  "We've got nine beds and forty guests! If you've not turned over for an hour, I take you down to the cellar. If you wake up, I bring you back. It's a SYSTEM."
+  T: Do you write down who goes where?
+  "I do NOW," he said, very fast.
+  !puzzle swapbeds
+  if won
+    !set swap_sorted
+    !xp 160
+    "That's them. Oh, that's lovely, that is. I can sit down."
+else
+  "Shh! Page fault in 12! Page fault in 30! I've been up and down those stairs since the war."
+@npc swaph.d SLEEPER_D =sleeperd
+"..."
+* You can't wake this one. The PORTER says it isn't allowed, and that he's tried.
+@npc swaph.g SWAPPINESS =swappiness
+"Sixty. I'm at sixty. It means I start moving people out well before it's necessary. I like to be prepared."
+
+# ---------------------------------------------------------------- side: soup of nothing
+@case soupline | Bottomless | SOUP LADY | 9 | met_soup | Soup out of /dev/zero never runs out. Then again, there isn't anything in it.
++ Put something in the pot | done_soup | souplady
+= It still never runs out. Now you can tell. | 420 tokens
+@npc soup.a SOUP_LADY =souplady
+if done_soup
+  "There's a queue all the way to the bridge! Have a bowl. No, sit. SIT."
+  !heal
+elif met_soup
+  !run soup_try
+else
+  !set met_soup
+  "One ladle? Two? Have as much as you like, my love. It comes straight out of /dev/zero. There's no end to it."
+  M: What's in it?
+  "Nothing," she said. "Nothing at all. It's very regular." She put down the ladle. "They thank me for it. That's the worst part."
+  !run soup_try
+@script soup_try SOUP_LADY
+? The pot's as big as a car. Four people are waiting, with bowls.
+- "Ask everybody to bring one thing"
+  * One of them had an onion. One of them had a bone. One of them had half a joke. A child put in a button, and wouldn't be told.
+  "That's not a recipe," she said.
+  T: Taste it.
+  * She tasted it. She had to turn round for a bit.
+  !set done_soup
+  !tokens 420
+  !xp 520
+- "Use this" ?? item:java
+  !give java -1
+  * I poured in my java. The whole pot sat up.
+  "What's THAT?" said the man at the front, with both eyes open for the first time. "What day is it? I had a SHOP!"
+  !set done_soup
+  !set soup_java
+  !tokens 420
+  !xp 520
+- "I'll come back"
+  "It'll still be here," she said. "That's the trouble with it."
+@npc soup.b SLEEPER =souper
+if soup_java
+  "I had a shop! I've been awake for NINE HOURS! I've sold two hats!"
+elif done_soup
+  "There's an onion in it. A real one. I found it myself."
+else
+  "It's warm. You wouldn't think nothing could be warm."
+@npc soup.c FREE_TWICE =soupfree
+"I've had mine. I think. I might've had it twice."
+
+# ---------------------------------------------------------------- side: school
+@case school | How do you begin? | TEACHER | 9 | met_teacher | BOOTSTRAP SCHOOL teaches people who have nothing how to start from nothing. Today the first lesson is missing.
++ Help the class with the sum | done_school | teacher
+= You start with one very small thing that works. Then you stand on it. | 440 tokens, --noroot
+@npc school.a TEACHER =teacher
+if done_school
+  "They've gone on without me. They're on fractions. I'm just standing here being PROUD."
+elif met_teacher
+  !run school_try
+else
+  !set met_teacher
+  "To start a program you need a program to load it. To load THAT program, you need another one. So how does anybody ever begin?"
+  PUPIL: MISS! You pull yourself up by your BOOTS!
+  "Very good. And if you've no boots?"
+  * Nobody said anything. Half of them were looking at their feet.
+  !run school_try
+@script school_try TEACHER
+"We've got a one. That's all there is in the cupboard. One, and four little instructions. I need to get them to a hundred and sixty-two. They'll believe me if they SEE it."
+!puzzle bootstrap
+if won
+  !set done_school
+  * One. Two, four, eight. You could see it go along the benches: that you can get there. From one.
+  PUPIL: So it doesn't matter what you START with!
+  "It matters a bit," said TEACHER. "But not as much as people tell you."
+  !tokens 440
+  !gear noroot
+  !xp 600
+@npc school.b PUPIL =pupil
+if ch>=12
+  "I did a register! Everybody has to shout! I did the whole STREET!"
+else
+  "When I grow up I'm going to be permanent."
+
+# ---------------------------------------------------------------- side: the bucket
+@case leakycase | It goes somewhere | BUCKET | 9 | met_bucket | The LEAKY BUCKET loses a little of everything, all day. LEAK has been blamed for it for years. LEAK says it's somebody else this time.
++ Find where it goes | leak_solved | leakpipes
++ Tell the landlady | done_leaky | bucket
+= A leak isn't something you lose. It's something you've forgotten you're still holding. | 520 tokens
+@npc leaky.a BUCKET =bucket
+if done_leaky
+  "Not a drop! I don't know what to do with the mop. I've put a hat on it."
+elif leak_solved
+  !set done_leaky
+  T: It's your own cellar. You reserve a barrel for every customer and never give one back.
+  "In case they come BACK!"
+  T: Some of them came in once. In 2009.
+  "Exactly! What if TONIGHT'S the night!" She looked along the shelf of glasses, each one with a name on it. "...I could let some of them go, I suppose. I'd keep the glass."
+  !tokens 520
+  !xp 580
+else
+  !set met_bucket
+  "Mind the puddle. It's LEAK, that is. It's always LEAK. We start full in the morning, and by midnight we've run out of everything, and nobody's drunk a thing."
+@npc leaky.b LEAK =leak
+if done_leaky
+  "She said SORRY. To ME. I nearly evaporated."
+elif met_bucket
+  "It isn't ME! I only drip! I've been measuring! There's something behind that wall."
+else
+  "Everybody thinks I lose things. I don't lose them. I just can't let go."
+@obj leaky.q machine =leakpipes name:Pipes ? met_bucket !leak_solved
+* Behind the wall there's more pipe than there's pub.
+!puzzle leakpipes
+if won
+  !set leak_solved
+  * It all runs down to the cellar. Four hundred barrels, each with a little label. "Reserved."
+  !xp 160
+@npc leaky.r TRACEROUTE =traceroute
+"I left home this morning, and I stopped at every single corner and asked where I was. Nineteen corners. It was a lovely day out."
+
+# ---------------------------------------------------------------- side: git stash
+@case stashed | Put away for later | STASH KEEPER | 9 | met_stash | People leave things at STASH when they have to do something else in a hurry. Hardly anybody comes back.
++ Look at what's on top of the pile | stash_seen | stashkeeper
++ Give one thing back | done_stash | todo2
+= Last in, first out. The oldest things are at the bottom, and nobody ever gets that far. | 420 tokens
+@npc stash.a STASH_KEEPER =stashkeeper
+if done_stash
+  "One went OUT! I've had to buy an 'OUT' tray!"
+elif met_stash
+  !run stash_try
+else
+  !set met_stash
+  "Leaving or fetching? Leaving. It's always leaving. They say, I'll be right back. 'WIP.' 'WIP 2.' 'asdf.' I've eleven years of 'asdf'."
+  !run stash_try
+@script stash_try STASH_KEEPER
+!puzzle stashpile
+if won
+  !set stash_seen
+  !xp 150
+  * At the very bottom there was a cardboard box: "do this first. TODO."
+  "That's been here since before me," said the keeper. "It's quite light."
+@npc 9@12050,12100 TODO =todo2 name:TODO ? stash_seen
+if done_stash
+  "I did it. I DID it. It took eleven minutes. I've been putting it off for nine years. I don't know who I am any more."
+else
+  T: This was at the bottom of STASH. It says "do this first".
+  "Oh, NO." TODO took the box as though it might go off. "I was going to do that."
+  ? He hasn't opened it.
+  - "Let's do it now. All three of us"
+    M: What is it?
+    * It was a postcard to his mother, with the stamp already on it. He wrote it on my back. It was four lines.
+    "That's IT?" said TODO. "That's what I've been afraid of?"
+  - "Do it whenever you like"
+    "That's what I've been doing," he said. Then he sat down on the kerb and opened the box. "Has anybody got a pen?"
+  !set done_stash
+  !tokens 420
+  !xp 560
+@npc stash.b COPYPASTA =copypasta name:A_loud_man r:22 ? !done_copy
+!set met_copy
+"SEND THIS TO TEN FRIENDS OR YOUR HARD DRIVE WILL"
+? He has a queue of eleven people behind him, all of them writing it down.
+- "Who told you that?"
+  "A FRIEND! It's TRUE! His cousin DIDN'T send it and his FAN fell off!"
+  * The eleven people started to write that down as well.
+  !battle copypasta done_copy
+- "Has it ever happened to you?"
+  "What?"
+  T: Your hard drive.
+  "I..." He stopped. The eleven people stopped. "I've never not sent it. How would I KNOW?"
+  T: Don't send it. Then you'll know.
+  * He stood there with his fists closed for a whole minute. Nothing fell off. "It's very QUIET," he said, "not telling anybody."
+  !set done_copy
+  !set copy_quiet
+!tokens 300
+!xp 420
+@case copycase | Forward this to ten friends | COPYPASTA | 9 | met_copy | There's a man in STASH who says something terrible will happen if you don't pass it on.
++ Make him stop | done_copy | copypasta
+= Nothing happened. Nothing went on happening. It was wonderful. | 300 tokens
+
+# ---------------------------------------------------------------- side: unlinked
+@case unlinked | A house with no address | NOBODY | 9 | met_nobody | Somebody lives in UNLINKED HOUSE. The register says there's no such house. There's a light on.
++ Ask at TMPWATCH | asked_watch | watchwoman
++ Decide what to tell NOBODY | done_unlinked | nobody
+= The name is gone, but the door's open. As long as somebody holds the door, there's a house. | 500 tokens
+@npc unlinked.a NOBODY =nobody
+if done_unlinked
+  if unl_name
+    "It says 'The house with the light on'. The postman found it FIRST TIME."
+  else
+    "People drop in. They don't know why. They say, I saw a light."
+elif asked_watch
+  T: The house was struck off nine years ago. It should have gone when you closed the door.
+  "I thought that might be it. So I've never closed it." There was a chair in the doorway. It had been there so long that the floor had grown round it. "I haven't been out since. If I let go of the handle, that's it, isn't it?"
+  ? The draught comes straight through from the street.
+  - "We'll get you a new name for it"
+    T: What do you call it?
+    "The house with the light on."
+    * TMPWATCH wrote it in the book, in ink. NOBODY moved the chair. The door swung to, and clicked. The house was still there. NOBODY put a hand on the wall, all the same.
+    !set unl_name
+  - "Leave it open. We'll send people round"
+    "Would they come?"
+    M: I'll tell EVERYBODY!
+    * By the evening there were nine people in the kitchen, and one of them had brought a cake.
+  !set done_unlinked
+  !tokens 500
+  !xp 600
+else
+  !set met_nobody
+  "You found it? Nobody finds it. It isn't on anything. I was having a cup of tea, and somebody took the sign off the front, and since then nobody's ever knocked."
+  T: Who lives here?
+  "Nobody," said NOBODY. "It's just my name. It got to be a bit of a joke."
+@npc watch.a WATCHWOMAN =watchwoman
+if met_nobody !asked_watch
+  !set asked_watch
+  "Ten days," said the woman with the clock. "If nobody's touched it for ten days, I strike it off. It isn't personal. I'm the calendar."
+  T: Number 44, Hash Street.
+  "Struck off nine years ago." She looked again. "It's still taking up room, though. That happens. Somebody's still inside, holding on to it. You can delete the name, but you can't delete the house until they let go."
+  "I never liked to check," she said.
+elif past:office2
+  "I've put my clock in the drawer. Let somebody else count the days."
+else
+  "Ten days. That's all anybody gets. Unless you're touched. Then it starts again."
+@npc watch.b TMPWATCH =tmpwatch
+"tick. That's nine for you, madam. I'd dust something, if I were you."
+
+# ---------------------------------------------------------------- others
+@npc malloc.b TENANT =tenant
+"I asked for sixteen feet. He gave me thirty-two, and said the rest was for alignment. I'm not complaining. I keep a bicycle in it."
+@who TENANT circle b0a0e0 dots
+@npc oomhq.b NEWBIE =oomclerk name:TRAINEE
+"I just do the photocopying. They all come in alive, and I think, well, he'll look them in the eye. He does, you know. Every one."
+@npc lost.c CHILD =lostchild
+if past:office2
+  "I'm FOUND! I've been found for ages! I just like the dogs."
+else
+  "I'm number eleven. I had a name, but it was in my other coat."
+@npc lost.d COBOL =lostcobol
+"I'm not lost, young man. I'm legacy. I've just come to see how the others are getting on."
+
+@bark 9 | Nice day for it. While it lasts.
+@bark 9 | I'm just stopping here. Since the spring.
+@bark 9 | That house was over there yesterday.
+@bark 9 | Mind the wool!
+@bark 9 | Ten days, they say. I touch the wall every morning.
+@bark 9 | Got a spare inode?
+@bark 9 | We don't lock our doors. We haven't all got doors.
+@bark 9 | Is that a real detective? We can't afford a real detective.
+@bark 9 ? !past:plant | The truck! Get in! Get IN!
+@bark 9 ? past:office2 | You came BACK.
+@bark 9 ? past:office2 | He knows my name. TRACE. He said it.
+@bark 9 ? done_soup | There's an ONION in it.
+@bark 9 ? copy_quiet | He hasn't shouted all day. I'm worried about him.
+@bark 9 ? ch>=12 | Somebody's thinking of me RIGHT NOW. I can feel it. It tickles.

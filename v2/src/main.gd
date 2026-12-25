@@ -26,6 +26,7 @@ func _layer(n: int) -> CanvasLayer:
 
 func _ready() -> void:
 	G.main = self
+	Content.read()
 	get_tree().set_auto_accept_quit(true)
 	weather = ColorRect.new()
 	weather.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -162,13 +163,15 @@ func level_to(p: String, lv: int) -> void:
 		level_up(p)
 
 ## Experience from anything but a fight. Everybody gets it.
+## Whoever is ahead of the story learns less from it, and whoever is behind learns more, so that side cases help
+## without making the rest of the game a walk.
 func gain_xp(n: int) -> void:
-	toast("+%d XP" % n)
+	toast("+%d XP" % int(n * G.pace("trace")))
 	for p in G.who():
 		var d: Dictionary = G.party[p]
 		if d.lv >= G.TOP:
 			continue
-		d.xp += n
+		d.xp += int(n * G.pace(p))
 		while d.lv < G.TOP and d.xp >= G.xp_next(d.lv):
 			d.xp -= G.xp_next(d.lv)
 			level_up(p)

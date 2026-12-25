@@ -1,0 +1,551 @@
+# 4 USERLAND: rooms, side cases, stray cats, what people say in the street.
+
+@who EGREP hexv 7fc8ff txt t:+
+@who FGREP hexv a0b8b8 txt t:.
+@who OLD_GREP hexv 4fe0e6 eye
+@who CONCATENATE cat e8e0c8 lines
+@who NIGHT_CLERK trap d66bff clock
+@who STAGEHAND wide ff8fb0 dots
+@who LITTLE_FORK tri_down d66bff one
+@who SHELLEY pent ff8fb0 prompt
+@who IDLE circle ffd060 z
+@who TOKENIZER oct ffcf6b slash
+@who BYSTANDER circle 90a0c0 dots
+
+@room init | Init Hall | cfe6ff | 0f141d | noir | init
+like init
+@room cron | Clock Tower | ffcf6b | 14110a | noir | cron
+like cron
+@room archive | /var/log | 62e08a | 0b140e | noir | archive
+like archive
+@room apt | Apt | 62e08a | 0c160f | plaza | apt
+like apt
+@room grep | Grep & Sons | 4fe0e6 | 0a1517 | noir | grep
+like grep
+@room man | Man Pages | 62e0d0 | 0c1615 | noir | man
+like man
+@room vi | Vi | 80ff9f | 0a140c | noir | vi
+like vi
+@room noodles | Noodles | ff8fb0 | 190f13 | bar | noodles
+like noodles
+@room pidhotel | Pid Hotel | d66bff | 150d19 | noir | pidhotel
+like pidhotel
+@room tokenizer | Tokenizer | ffcf6b | 16120a | plaza | tokenizer
+like tokenizer
+@room libc | Libc | 62e0d0 | 0c1615 | noir | libc
+like libc
+@room login | The Login Shell | ff8fb0 | 180d13 | bar | login
+like socket
+@room port7 | Port 7 | d66bff | 150d19 | bar | port7
+like vi flip
+
+# ---------------------------------------------------------------- cats
+@collect cats | Strays | CONCATENATE | 4 | met_catlady | Eight cats have got out in Userland. Only one of them is lost. The others like it out there. | cat | cats
++ Find the strays of Userland | cats>=8 | catlady
++ Tell CONCATENATE | done_cats | catlady
+= All eight are home, and three of them have already got out again. | --watch, 120 tokens
+@npc 4@3480,6590 CONCATENATE =catlady
+if done_cats
+  "Listen to that. Eight of them, end to end. That's all I ever wanted, you know. To put one after the other."
+elif cats>=8
+  !set done_cats
+  "All eight! In one file!" She counted them. She counted them again with her eyes shut, by the purring.
+  !gear watch
+  !tokens 120
+  !xp 120
+  "You look tired. This is how cats do it: a little bit, every turn."
+elif met_catlady
+  "{cats} of {of:cats} so far. They like alleys, and warm grates, and pretending they didn't hear you."
+else
+  !set met_catlady
+  "Have you seen any cats? I had eight. I only ever wanted to join them together, and now they're all over the sector."
+  M: Isn't it a bit of a useless use of cats?
+  "Everybody says that. And then they come and stroke one."
+@col cats alley:4:3
+@col cats alley:4:8
+@col cats alley:4:13
+@col cats alley:4:19
+@col cats alley:4:24
+@col cats alley:4:30
+@col cats alley:4:36
+@col cats alley:4:43
+
+# ---------------------------------------------------------------- side: room 2207
+@case room2207 | Room 2207 | NIGHT CLERK | 4 | met_clerk | The PID HOTEL has a guest in room 2207 who isn't who the register says. Well. He is now.
++ Knock on 2207 | saw_2207 | reused
++ Decide what to do about him | done_2207 | reused
+= A number is just a number. Somebody was in it before you, and somebody will be in it after. | 80 tokens
+@npc pidhotel.a NIGHT_CLERK =clerk 
+if done_2207
+  if let_2207
+    "He's paid up until June. He brought flowers for whoever had it before. I put them in the lobby."
+  else
+    "It's empty again. For now. Numbers don't stay empty long in this town."
+elif met_clerk
+  "2207. Top right. He's in. I can hear him practising the signature."
+else
+  !set met_clerk
+  "Detective? We've got thirty-two thousand rooms, and when they're full we start again at the bottom. That's normal. But there's a fella in 2207 and I'd swear I never checked the last one out."
+  T: Who was the last one?
+  "Service class. Little yellow thing. Sang in the mornings." The clerk rubbed her arms. "I gave the key away again after an hour. That's policy. I didn't even change the towels."
+@npc pidhotel.d REUSED_PID =reused ? met_clerk !done_2207
+if !saw_2207
+  !set saw_2207
+  "Yes? I am CANARY. I have always been CANARY."
+  M: You're about four times her size and you're holding a hammer.
+  "Cheep," he said.
+? There's a postcard on the mirror, made out to somebody with this number.
+- "Whose name is on your own papers?"
+  "Nobody's. I've been in the queue since spring. You can't get a job without a number. You can't get a number without somebody..." He put down the hammer. "I didn't push her. I only took the key when they gave it to me. And then letters came, and they were nice letters."
+  ? He's not a bad liar. He's a tired one.
+  - "Keep the room. Use your own name"
+    "It's on the door," he said, "in pencil. I was going to do it in pen." He handed over the postcard. "She'd want... well. I don't know what she'd want. I never met her."
+    !set let_2207
+    !set done_2207
+    !tokens 80
+    !xp 55
+  - "Give the key back"
+    "Yeah," he said. "Yeah. All right." He made the bed before he left. Nobody ever makes the bed.
+    !set done_2207
+    !tokens 80
+    !xp 55
+- "You're under arrest"
+  "I'm not going back in that QUEUE!"
+  !battle room2207 done_2207
+  !tokens 80
+  !xp 55
+  * He dropped the key and ran. By the time I got to the desk, somebody else was signing for it.
+@who REUSED_PID tri b8a040 x
+@npc pidhotel.b GUEST =hotelguest
+"I got 4072. You're 4071, aren't you? We're neighbours! It doesn't mean anything. But we are."
+
+# ---------------------------------------------------------------- side: grep & sons
+@case grepsons | The old man's pattern | FGREP | 4 | met_fgrep | GREP left the shop to whichever of his sons can find what he hid. They've been looking in different ways.
++ Hear the other son out | met_egrep | egrep
++ Work out what the old man meant | grep_solved | oldwill
++ Tell the sons | done_grep | fgrep egrep
+= One of them finds exactly what you ask for. The other finds what you meant. You need both to run a shop. | --quiet
+@npc grep.b FGREP =fgrep
+if done_grep
+  "We've put both names on the sign. He wanted his bigger. I said it has to match."
+elif grep_solved
+  !run grep_end
+elif met_fgrep
+  "It says what it says! Not a letter more. That's how Dad taught me."
+else
+  !set met_fgrep
+  "Father's will is on the counter. 'The shop goes to whoever finds my line.' And under it, his pattern. I've been through the whole ledger for that exact text, and it isn't there!"
+  "My brother thinks it's 'a bit more like poetry'."
+@npc grep.c EGREP =egrep
+if done_grep
+  "He found six customers yesterday who'd never paid. I found out why. One of them was Mum."
+elif grep_solved
+  !run grep_end
+elif !met_fgrep
+  "The shop's in mourning. And in litigation."
+else
+  !set met_egrep
+  "The dots aren't DOTS! A dot is anybody! He means: some person, any person, as many as you like! My brother reads it out as 'dot dot dot'. At the FUNERAL."
+@obj grep.a paper =oldwill name:The_old_man's_will ? met_fgrep
+if grep_solved
+  * "my .* sons" ... my two stubborn, gifted, impossible sons.
+else
+  * "The shop goes to whoever finds my line. Look in the ledger."
+  !puzzle grepwill
+  if won
+    !set grep_solved
+    * There was only one line in it that wasn't about money.
+    * "To my two stubborn, gifted, impossible sons: neither of you can do it alone."
+@script grep_end FGREP
+!set done_grep
+T: It isn't for one of you. It's for "my, anything, sons". Both of you. He never meant for one of you to win.
+FGREP: ...It says "sons". With an s. I read that forty times. I matched it forty times.
+EGREP: And I never even looked at the s. I was busy with the dots.
+* They stood there a while. Then one of them put the kettle on, and the other knew exactly how he took it.
+!gear quiet
+!xp 60
+EGREP: Take this. Dad always worked with --quiet. He said that you don't have to announce it when you find something.
+
+# ---------------------------------------------------------------- side: five philosophers, five forks
+@case forks | Five forks | DIJKSTRA | 4 | met_dijkstra | Five philosophers at a round table in NOODLES. Each one has picked up the left fork. Nobody can eat, and nobody will put anything down.
++ Get them eating | done_forks | dijkstra philo1
+= They eat. They argue about whether they're eating. It's going well. | 70 tokens, a java
+@npc noodles.a DIJKSTRA =dijkstra
+if done_forks
+  "They've been at it for an hour! I had to buy more noodles! It is a mathematical MIRACLE. It is also quite a bill."
+elif met_dijkstra
+  "Don't fight them. Or do. But whatever you do to one of them, the other will be holding his fork."
+else
+  !set met_dijkstra
+  "You! You see that table? Five philosophers, five forks. You need two to eat. They sat down at noon, and each one very politely picked up the fork on his left."
+  T: And?
+  "And now each of them is waiting for the one on his right! Since NOON! The noodles have gone cold twice!"
+@npc noodles.c PHILOSOPHER =philo1
+if done_forks
+  "I ate, therefore I am. It's not what I expected to conclude."
+elif !met_dijkstra
+  "Please. I'm waiting."
+else
+  "I have ONE fork. I could put it down. But then I'd have none, and he'd have two. That is not philosophy, that is a robbery."
+  ? The soup has a skin on it.
+  - "You there, at the end. Pick up the RIGHT one first"
+    "But that's not how we... Oh. OH. If one of us does it the other way round, there's no circle. Then somebody always gets two!"
+    * It took one second. There was a sound like rain, and it was noodles.
+    DIJKSTRA: That's the whole proof! That's IT! I've been trying to write that down for years!
+    !set done_forks
+    !tokens 70
+    !give java 1
+    !xp 60
+  - "Everybody put everything down, and start again"
+    * They all put them down. Then they all, very politely, picked up the one on the left.
+    "We appreciate the effort," said the philosopher.
+  - Take their forks away
+    "Violence! The last argument of the hungry!"
+    !battle deadlock done_forks
+    * We took two forks and handed them round one pair at a time, like a school dinner. It isn't elegant, but nobody starves.
+    !tokens 40
+    !xp 60
+@npc noodles.d PHILOSOPHER =philo2
+"I'm not hungry. I'm waiting. They only look the same from outside."
+@npc noodles.f YES =yesman
+"y. y. y. y. y."
+M: Does he ever stop?
+"y."
+
+# ---------------------------------------------------------------- side: how to leave VI
+@case quitvi | How do I get out | NEWBIE | 4 | met_newbie | NEWBIE went into VI to change one word. That was in March.
++ Find somebody who knows the way out | knows_quit | man
++ Talk NEWBIE out | done_vi | newbie
+= Colon, q, exclamation mark. Out in the rain, crying a bit. Forgot to save. | 90 tokens, a rollback
+@npc vi.a NEWBIE =newbie
+if done_vi
+  "I live here now. No, I'm joking! I'm visiting! I can LEAVE! Watch! ... I'll do it later. It's cosy."
+elif !met_newbie
+  !set met_newbie
+  "Is it still March? I only wanted to change ONE WORD. I pressed a key and it deleted a line. I pressed another and it started BEEPING. I've tried shouting 'exit'. It wrote 'exit'."
+  M: Have you tried...
+  "I've tried EVERYTHING. I've got four hundred lines of the letter h!"
+  * There was a door right behind him. It didn't have a handle. It had a colon on it.
+elif knows_quit
+  T: Press escape. Twice, to be sure. Then a colon.
+  "It's moved to the bottom! There's a little LINE at the bottom!"
+  !puzzle viexit
+  if won
+    !set done_vi
+    * The door went. Just like that. He stood on the pavement in the rain with his arms out.
+    "It's OVER! ... Oh no. Did it save? Did I say w? I never said W!"
+    !tokens 90
+    !give rollback 1
+    !xp 60
+  else
+    "It's beeping again! It's BEEPING AGAIN!"
+else
+  "MAN would know. He knows everything. He only tells you if you ask in the right section."
+@npc man.a MAN =man
+if met_newbie !knows_quit
+  T: How do you get out of VI?
+  "NAME: leaving. SYNOPSIS: leaving [without saving] [with regret]. DESCRIPTION..."
+  T: The short version.
+  "There is no short version. There's an EXAMPLES section, but people only find that by accident." He sighed. "Escape. Colon. q. And an exclamation mark, if you mean it."
+  !set knows_quit
+elif ch>=12
+  "SEE ALSO: everybody. I've added it to every page. It's going to be a very long book."
+else
+  "I have a page on everything. I've had complaints that I am dry. I am a MANUAL."
+@npc man.b README =readme
+"Read me! Please? I'm right at the top! Everybody goes straight past and then asks questions I have ANSWERED."
+@npc man.c WAITING_CHILD =manchild
+"I'm waiting for my mum. She's in section three. She said she'd be one page."
+
+# ---------------------------------------------------------------- side: the fork bomb
+@case forkbomb | Three of them, no, six | SHELLEY | 4 | met_shelley | Something in THE LOGIN SHELL keeps splitting in two. By midnight there won't be standing room.
++ Deal with the little forks | done_bomb | littlefork
+= Eleven characters long, that spell. Somebody taught it to children. | 90 tokens
+@npc login.a SHELLEY =shelley
+if done_bomb
+  if bomb_kind
+    "They sing on Thursdays. In a round. One starts, then two, then... we stop them at eight."
+  else
+    "Quiet. Lovely and quiet. I keep checking behind the curtain."
+elif met_shelley
+  "There! Behind the curtain! There were two of them when you came in!"
+else
+  !set met_shelley
+  "Welcome to THE LOGIN SHELL, darling, where everybody's somebody once they've typed their name. What can I... oh, not AGAIN."
+  T: What?
+  "Kids. A little one came in and asked for a glass of water. I turned round and there were two. I turned round AGAIN..."
+@npc login.b LITTLE_FORK =littlefork ? met_shelley !done_bomb
+"We're the forklings! There's four of us! There's eight of us! Somebody told us the words, and now we can't stop SAYING them!"
+? One of them is crying. No, two. No.
+- "Who's the oldest?"
+  "ME!" said all of them. Then it went quiet, because one of them hadn't said it.
+  T: You. You were first. Call them, one after the other, and wait for each of them to come back.
+  "Wait? You can WAIT?" said the first. Nobody had ever told it that part. "...Two? Come here. ... Three? Come here..."
+  * It took a while. But at the end there was only one of them, with quite a lot of hats.
+  !set bomb_kind
+  !set done_bomb
+  !tokens 90
+  !xp 60
+- "Say the words backwards"
+  "::|::..." There was a horrible silence. "THIRTY-TWO!"
+  !battle forkbomb done_bomb
+  !tokens 60
+  !xp 60
+- "Everybody OUT"
+  "MAKE us! MAKE us! MAKE us! MAKE us!"
+  !battle forkbomb done_bomb
+  !tokens 90
+  !xp 60
+@npc login.c BASHRC =bashrc
+"I set the mood. Colours, a nice prompt, a little alias here and there. Nobody notices until I'm gone."
+
+# ---------------------------------------------------------------- side: the echo
+@case encore | Stage fright | ECHO | 4 | met_echo | ECHO has sung at PORT 7 since the city was young. Tonight ECHO opened the book and it was empty.
++ Give ECHO something to sing back | done_echo | echo
+= You say something. It comes back, a bit warmer than you said it. | 60 tokens, service pack
+@npc port7.a ECHO =echo
+if done_echo
+  if ch>=12
+    "All of them? I'll sing them ALL. ALL. All."
+  else
+    "Say something. Anything. Thing."
+elif met_echo
+  "Try again? Again?"
+  !run echo_try
+else
+  !set met_echo
+  "I'm on in five. Five. I can't do it. I haven't got anything of my OWN, detective. I've only ever given back what came in. In. And tonight nobody's SAYING anything."
+  M: That's not true! I say things all the time and none of it is mine!
+  "Doesn't it bother you? You?"
+  M: ...I'm going to think about that later. Do you want me to hum?
+  !run echo_try
+@script echo_try ECHO
+!puzzle echosong
+if won
+  !set done_echo
+  * It was four notes, then five, then six. By the sixth the whole bar was quiet. It wasn't anybody's song, but it was hers by the time it came back.
+  "It's not the same as what you gave me. Did you hear? I always put a bit in. Always put a bit in. I never NOTICED."
+  !tokens 60
+  !give servicepack 1
+  !xp 60
+else
+  "It's all right. All right. Later."
+
+# ---------------------------------------------------------------- side: who was first
+@case twins | Who was first | RACE A | 4 | met_race | Two brothers, one place in the queue at APT. Whoever gets there first wins, and it's a different one every time.
++ Settle it | done_race | racea raceb
+= You can't stop them running. You can give them a door that only opens for one. | two hotfixes
+@npc apt.b RACE_A =racea
+if done_race
+  "After him. No, really. He's got the ticket."
+else
+  !set met_race
+  "I was first!"
+  RACE B: I was first!
+  "I was first and he pushed in!"
+  APT: It's one package, love. It's one PACKAGE. They've been at it since we opened. If I serve one, the other says the queue's corrupt.
+  ? They're both standing on exactly the same tile.
+  - "Ask them again"
+    RACE B: I was first!
+    "I was first!"
+    * A different one said it first. I had a feeling that would be true all day.
+  - Give them ONE ticket
+    * I tore a page from my notebook. "Whoever holds this gets served. If you haven't got it, you wait. When you're done, hand it on."
+    "That's..." He looked at the ticket. "That's really boring."
+    RACE B: It works, though.
+    APT: Could you do one of those for the whole CITY?
+    !set done_race
+    !give hotfix 2
+    !xp 45
+  - "He was"
+    "HA!"
+    RACE B: He was NOT! I'm calling the... I'm calling MUM!
+    * They took it outside. APT closed the door and leaned on it. The package went to a small old lady who'd been behind them the whole time.
+    !set done_race
+    !set race_oldlady
+    !tokens 30
+    !xp 45
+@npc apt.a APT =apt
+"Everything has something it needs, and THAT has something it needs. I just follow it down and bring it all up in one bag."
+!shop apt
+@npc apt.c RACE_B =raceb
+if done_race
+  "I'm second. It's quite nice. You can see where you're going."
+else
+  !set met_race
+  "Me first! Ask anybody! Ask anybody ELSE!"
+
+# ---------------------------------------------------------------- side: the letter that needs an answer
+@case missingpage | A page is missing | LIBFOO | 4 | met_libfoo | Something in LIBC has been torn out, and half the city leans on it without knowing.
++ Ask around who took it | asked_page | strcpy printf
++ Bring it back | done_page | libfoo
+= It was four lines long. Nobody knew who'd written it. Everything had been standing on it. | 80 tokens
+@npc libc.a LIBFOO =libfoo
+if done_page
+  "It's back in. I've put a little note on it: DO NOT REMOVE. Then I put a note on the note."
+elif page_known
+  !set done_page
+  T: It was STRCPY. He copied it, and he didn't look how much room there was, and he went over the edge.
+  STRCPY: I NEVER look! I'm FAST!
+  "He does it every time. He once copied a poem over the fire exit." LIBFOO glued it back in. Out in the street, a lamp that had been buzzing stopped.
+  M: What did it do? The page?
+  "It adds a space on the left. That's all. When it's gone, everything falls over."
+  !tokens 80
+  !xp 50
+elif met_libfoo
+  "Ask at the shelves. Somebody will have seen it. Everybody walks through here, and nobody looks up."
+else
+  !set met_libfoo
+  "Everybody borrows from us, and nobody knows our name. That's all right. But since this morning people have been falling over in the street, and I've just found out why. There's a page gone. Tiny one. Four lines."
+@npc libc.b STRCPY =strcpy
+if done_page
+  "I look now! Before I copy! It takes FOREVER. It takes a whole extra number."
+elif met_libfoo
+  !set asked_page
+  "Copied something? Me? I copy everything! I start at the front and I stop when it stops!"
+  ? His coat pockets are full, and so is the floor behind him.
+  - "And how big was the place you copied it to?"
+    "The place...?" You could see the thought arrive. "Oh. OH. There was a page there. Was that somebody's?"
+    !set page_known
+  - "Never mind"
+    "I never do!"
+else
+  "Start to finish! No looking! That's how you copy!"
+@npc libc.c PRINTF =printf
+if met_libfoo !done_page
+  !set asked_page
+  "Well, %s, I saw %s with a big heap of paper this morning. Ran right off the end of the shelf. I didn't want to name %s."
+else
+  "Lovely weather, %s. I mean, detective. I always forget to fill that in."
+
+# ---------------------------------------------------------------- others
+@npc tokenizer.4,2 TOKENIZER =tokenizer
+if !tok_asked
+  !set tok_asked
+  "I take words apart. Not where you'd think. 'Straw' and 'berry', for example. Two pieces, both delicious."
+  M: How many Rs are there in it?
+  "In what?"
+  M: In strawberry.
+  "I told you. It's two pieces." They both looked at me, quite happy.
+else
+  "Un-believ-able. See? Three. You'd have said it was one."
+@npc tokenizer.b LOREM =lorem
+"Dolor sit amet. I'm only here until the real text arrives. I've been here since 1500."
+@npc archive.b HEAD =head
+"I only read the first ten lines. It saves so much time. How does it all end? I couldn't tell you."
+@npc archive.c TAIL =tail
+"I only read the last ten. It's always a disaster! How does it get that way? Nobody ever says."
+@npc init.b WAITING_CHILD =orphan
+"My parent's gone, so INIT is my parent now. INIT signed for me. It's got lovely handwriting."
+@npc init.c PID =clerkpid
+"Take a number. No, that IS your number. It's who you are now."
+@case missedjob | The job that got missed | ANACRON | 4 | met_ana | Everything in Userland happens on the hour. One thing has been due since midnight, and CRON is too proud to say that he slept through it.
++ Put the night's jobs back in order | jobs_sorted | anacron
++ Have a word with CRON | done_missed | cronclock
+= If it was asleep when it should have rung, let it ring when it wakes up. | CRON comes when called, 80 tokens
+@npc cron.a ANACRON =anacron
+if done_missed
+  "I'm the one who does the things that got missed because everybody was asleep. He lets me say so out loud, now."
+elif jobs_sorted
+  "It's under his paw... his hand. His big hand. Have a word with him. He won't take it from me."
+else
+  !set met_ana
+  "He slept through one. HIM. It was the lamps on Hash Street, they should have come on at midnight, and now everybody's walking into the same bin. If you put these back in order, you'll see the gap."
+  !puzzle cronjobs
+  if won
+    !set jobs_sorted
+    !xp 40
+@obj cron.8,8 machine =cronclock name:The_big_clock ? jobs_sorted
+if done_missed
+  * It ticks. Behind it somebody's humming, a little bit early.
+else
+  * The minute hand had stopped just before twelve. Behind the glass CRON was pretending to polish something.
+  ? "I don't sleep," said the clock.
+  - "Nobody saw. Ring it now"
+    * There was a long pause. Then one bong, rather a small one. Down in Hash Street a row of lamps came on, one after the other, eleven hours late.
+    CRON: Nobody SAW. Hm. If you ever need something to happen exactly on time, detective. You know. Shout.
+  - "Everybody sleeps. ANACRON covers for you"
+    CRON: ANACRON does WHAT? ...Every NIGHT?
+    ANACRON: Only when you snore.
+    * The lamps in Hash Street came on.
+    CRON: I owe you one. On the hour. Whenever you say.
+  !set done_missed
+  !friend cron
+  !tokens 80
+  !xp 55
+@npc bar.e TODO =todo
+"I'll drink this later. That's what I said when I ordered it."
+@npc bar.g FIXME =fixme
+if ch>=12
+  "Somebody came and fixed me. I don't know what to do with my evenings."
+else
+  "He's been going to sort me out for years. TODO. Lovely fella. Terrible with dates."
+@npc bar.c PHISHER =phisher
+"Hello, valued customer! Your bar tab has been SUSPENDED. Simply tell me your mother's name and first pet."
+T: No.
+"Worth a try. It works on about one in a thousand. That's sixty a night."
+@npc pidhotel.c SLEEPER =hotelsleeper
+"zzz... uninterruptible... zzz..."
+@npc precinct.c TELNET =lockup
+"I said a password out loud on the street in 1989 and they've had me in here ever since. EVERYBODY did it. I was only the loudest."
+@npc agency.a SUBAGENT =queue_agent ? pre:agency
+"We're just opening! Great question, though, whatever it is!"
+@npc 4@2580,6700 IDLE =idle name:Cab_driver
+if past:epilogue
+  "Evening, TRACE. My daughter says hello. She's drawn you. You're a square."
+elif past:office2
+  if !met_idle
+    !set met_idle
+    T: You drove me home in November. I wrote down "took a cab".
+    "That's all right. That's what happened."
+    T: What's your name?
+    "IDLE. Process zero. I run when nobody else wants to." He thought about it. "You're the first fare that's asked. My daughter's going to be so pleased."
+    !xp 100
+  else
+    "If you ever need a lift, I'm there when nobody else is. That's literally the job."
+else
+  "Cab? No? I'll wait. I'm good at it."
+
+# ---------------------------------------------------------------- in the street
+@bark 4 | Mind the holes. They were there before the street.
+@bark 4 | I had a thought, but I lost the pointer.
+@bark 4 | Three doors down there used to be... no. Nothing.
+@bark 4 | Is it Sunday yet?
+@bark 4 | They say it'll be faster in the new place.
+@bark 4 | I'm not lost, I'm unindexed.
+@bark 4 | Permission denied. Story of my life.
+@bark 4 | Look up! Train!
+@bark 4 | My neighbour moved. I think I had a neighbour.
+@bark 4 ? past:flat | Did you hear? Somebody lived in 3C.
+@bark 4 ? past:lost | An inspector fell over my doorstep and thanked me for it.
+@bark 4 ? past:office2 | You're TRACE! You waved at me! On purpose!
+@bark 4 ? ch>=12 | What's your name? I'm collecting them.
+@bark 4 ? ch>=12 | PRESENT!
+@bark 4 ? past:epilogue | Morning. Is it morning? I'll say it anyway.
+
+# ---------------------------------------------------------------- the whole city: parity
+@collect parity | Odd one out | PARITY | 4 | met_parity | Sixty-four bits are missing from the city's checksum, a few in every sector. They only show when you ping. | parity bit | parity bits
++ Find the parity bits, all over the city | parity>=64 | parityman
++ Tell PARITY | done_parity | parityman
+= It adds up. For the first time in years, all of it adds up. | 2,560 tokens, five LTS
+@npc 4@2900,6300 PARITY =parityman
+if done_parity
+  "Even," said PARITY, looking out over the roofs. "It's all even. I can go home." PARITY didn't move. "I think I'll just look at it for a bit longer."
+elif parity>=64
+  !set done_parity
+  "Sixty-four?" PARITY counted on two fingers, very fast. "Odd. Even. Odd. Even. Odd... EVEN. It's EVEN! Do you know how long this city has been off by ONE?"
+  !give lts 5
+  !tokens 2560
+  !xp 1000
+  M: What did it change?
+  "Nothing you'd notice. It's just that if one goes missing now, I'll KNOW."
+elif met_parity
+  if parity>=32
+    "{parity} of {of:parity}! I can nearly sleep!"
+  else
+    "{parity} of {of:parity}. Ping in the corners. Ping where it's quiet."
+else
+  !set met_parity
+  "It doesn't add up. I count the whole city every night, and it's odd. It should be even. There are sixty-four bits missing, and I'm the only one who's noticed."
+  T: Where would they be?
+  "Lying about. A few in every sector. You can't see them, but they'll light up when you ping. If you ever find you've nothing to do."
