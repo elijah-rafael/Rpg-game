@@ -46,7 +46,7 @@ func _draw() -> void:
 
 func _title(v: Vector2) -> void:
 	if art.size != v:
-		art.start(v, data.get("pair", false))
+		art.fit(v)
 	var on := smoothstep(0, 1, (art.t - TitleArt.HOLD - .7) / .5)
 	if on <= 0:
 		return

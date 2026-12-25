@@ -4,7 +4,19 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
-## Not built yet: goes into the next version
+## 1.0.11 (code 13), 2026-12-25
+From Mislav: the title screen. The lights on the street look unlike the game's and all point one way, the monorail leans left
+above and right below, and the picture visibly starts over.
+
+- **Lights.** Same as in the city now: a small bright head and a tail that fades out behind it. The tail was always drawn on the
+  far side, so those driving away went backwards. Left lanes lead away from you, right lanes towards you.
+- **Monorail.** The lean was a mistake: the train on top was drawn in front of the rail and the hanging one behind it, the wrong
+  way round when seen from below, so they stuck out on opposite sides. Now one train at a time sits astride the rail, evenly on
+  both sides. One comes in with white lamps, the next leaves with red ones.
+- **Loop.** Trains and lights used to appear and vanish in view. They now start and end behind you or too far off to see, each
+  in its own time, so there is no common restart. The radar rings fade in and the loose R dims softly instead of blinking.
+  A change of screen size no longer starts the scene again. `tests/title_loop.tscn` compares a minute of pictures, one after the
+  other: nothing jumps.
 - All 39 sound effects measured against the new songs. Sixteen that play stood up to 18 dB above the music (the ping, tokens,
   a finished quest, perfect hits, the last blow); they are 1.5 to 7 dB quieter now (`TRIM` in `src/snd.gd`), about 10 dB above it at most.
 

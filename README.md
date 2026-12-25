@@ -46,6 +46,7 @@ godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 quick   
 godot --headless --fixed-fps 60 --path . res://tests/balance.tscn -- 3 .08   # every encounter with three habits
 xvfb-run godot --path . --resolution 720x1600 res://tests/touch.tscn         # the opening, by touch only
 xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn -- 0/16   # do buildings pop in or jump
+xvfb-run godot --path . --resolution 720x1600 res://tests/title_loop.tscn -- 60   # does anything on the title screen jump
 xvfb-run godot --path . --resolution 720x1600 res://tests/perf.tscn          # work per frame in every sector
 ```
 

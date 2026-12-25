@@ -22,11 +22,15 @@ func _ready() -> void:
 
 func start(v: Vector2, p: bool) -> void:
 	pair = p
+	fit(v)
+	t = HOLD + .5 if seen else 0.0
+	seen = true
+
+## A phone may change the size of the view while the title is up. That is no reason to start again.
+func fit(v: Vector2) -> void:
 	if size != v:
 		size = v
 		still.queue_redraw()
-	t = HOLD + .5 if seen else 0.0
-	seen = true
 
 func _process(dt: float) -> void:
 	if visible:
@@ -138,15 +142,7 @@ func _live() -> void:
 	if v == Vector2.ZERO:
 		return
 	var on := clampf((t - HOLD) / .7, 0, 1)
-	# pulses in the paving
-	for i in 12:
-		var k := -1 if i % 2 else 1
-		var u := fposmod(t * (.10 + .025 * (i % 4)) + i * .37, 1.0)
-		var z := 130 * pow(26.0, 1 - u if k > 0 else u)
-		var x: float = k * [60, 105, 150][i % 3]
-		var c: Color = [City.CYAN, City.ROSE, City.GOLD][i % 3]
-		over.draw_line(at(x, 0, z), at(x, 0, z * 1.16), Color(c, .75), maxf(1, 1100 / z), true)
-		over.draw_circle(at(x, 0, z), maxf(1, 1300 / z), Color.WHITE)
+	_lights()
 	_rail()
 	_hero()
 	_rain()
@@ -158,43 +154,107 @@ func _live() -> void:
 		var box := Vector2(720, 1280) * s
 		over.draw_texture_rect(emblem, Rect2(v / 2 - box / 2, box), false, Color(1, 1, 1, 1 - smoothstep(0, .8, on)))
 
+## Everything that travels along the street comes out of the distance and leaves behind you, or the other way round, and
+## starts again only where it can't be seen: closer than this, or so far off that it is smaller than a dot.
+const CLOSE := 42.0
+
+## How far away something is after so many seconds. It slows down as it comes near, so that it can be seen going by.
+static func way(secs: float, from: float, ease_: float, k: float) -> float:
+	return (from + ease_) * exp(k * secs) - ease_
+
+## Light running along the paving, as in the city: a small bright head, and a tail that fades out behind it. The lanes on
+## the left lead away from you, those on the right towards you.
+func _lights() -> void:
+	const EASE := 420.0
+	const K := .24
+	const FAR := 14000.0
+	var secs := log((FAR + EASE) / (CLOSE - 10 + EASE)) / K
+	for i in 14:
+		var k := -1 if i % 2 else 1
+		var lane := i / 2 % 3
+		var u := fposmod(t + i * secs * .381966, secs)
+		var z := way(u if k < 0 else secs - u, CLOSE - 10, EASE, K)
+		var x: float = k * [62, 112, 162][lane]
+		var c: Color = [City.CYAN, City.ROSE, City.GOLD, City.TEAL][i * 3 % 4]
+		var dim := 1 - smoothstep(2500, 9000, z)
+		# the tail is behind it, whichever way it goes
+		for j in 10:
+			var a := maxf(CLOSE, z + k * 14.0 * j)
+			var b := maxf(CLOSE, z + k * 14.0 * (j + 1))
+			if a != b:
+				var w := 2.4 - .12 * j
+				var ca := Color(c, .8 * dim * (1 - j / 10.0))
+				var cb := Color(c, .8 * dim * (1 - (j + 1) / 10.0))
+				over.draw_primitive(PackedVector2Array([at(x - w, 0, a), at(x + w, 0, a), at(x + w, 0, b), at(x - w, 0, b)]), PackedColorArray([ca, ca, cb, cb]), PackedVector2Array())
+		if z > CLOSE:
+			var f := 520 / z
+			over.draw_set_transform(at(x, 0, z), 0, Vector2(1, .55))
+			over.draw_circle(Vector2.ZERO, 2.9 * f, Color(c.lerp(Color.WHITE, .6), dim))
+			over.draw_set_transform(Vector2.ZERO)
+
+## The line over the street, with one train at a time: one comes in over your head, and when it is gone another leaves.
+## From down here the rail is in front of the train that rides on it, so it is drawn last.
 func _rail() -> void:
 	const X := -92.0
 	const Y := 470.0
+	const EASE := 1500.0
+	const K := .16
+	const FAR := 20000.0
+	const LONG := CARS * 122.0
+	const REST := 2.5
 	for z: float in [2600.0, 1500.0, 860.0, 480.0]:
 		var a := at(X, Y, z)
 		var f := 520 / z
 		over.draw_line(a, at(-232, Y, z), Color(.09, .08, .17), 13 * f)
 		over.draw_line(at(-232, Y, z), at(-232, 0, z), Color(.09, .08, .17), 17 * f)
 		over.draw_line(at(-226, Y, z), at(-226, 0, z), Color(City.CYAN, .35), maxf(1, 1.6 * f))
-	var under := fposmod(t * .11 + .3, 1.0)
-	_train(6000 * pow(.018, under), -1, City.GOLD, X, Y)
-	over.draw_colored_polygon(PackedVector2Array([at(X - 11, Y, 150), at(X + 11, Y, 150), at(X + 11, Y, 9000), at(X - 11, Y, 9000)]), Color(.08, .075, .16))
-	over.draw_colored_polygon(PackedVector2Array([at(X + 11, Y, 150), at(X + 11, Y + 20, 150), at(X + 11, Y + 20, 9000), at(X + 11, Y, 9000)]), Color(.12, .11, .23))
-	over.draw_line(at(X + 11, Y, 150), at(X + 11, Y, 9000), Color(City.CYAN, .9), 2, true)
-	_train(130 * pow(50.0, fposmod(t * .09 + .55, 1.0)), 1, City.ROSE, X, Y)
+	var secs := log((FAR + EASE) / (CLOSE - LONG + EASE)) / K
+	var now := t + secs * .62
+	var n := int(now / (secs + REST))
+	var u := fmod(now, secs + REST)
+	if u < secs:
+		_train(way(u if n % 2 else secs - u, CLOSE - LONG, EASE, K), n % 2 == 0, [City.ROSE, City.GOLD, City.CYAN][n % 3], X, Y)
+	const END := 60000.0
+	over.draw_colored_polygon(PackedVector2Array([at(X - 10, Y, CLOSE), at(X + 10, Y, CLOSE), at(X + 10, Y, END), at(X - 10, Y, END)]), Color(.08, .075, .16))
+	over.draw_colored_polygon(PackedVector2Array([at(X + 10, Y, CLOSE), at(X + 10, Y + 18, CLOSE), at(X + 10, Y + 18, END), at(X + 10, Y, END)]), Color(.12, .11, .23))
+	over.draw_line(at(X + 10, Y, CLOSE), at(X + 10, Y, END), Color(City.CYAN, .9), 2, true)
+	over.draw_line(at(X - 10, Y, CLOSE), at(X - 10, Y, END), Color(City.CYAN, .35), 1.5, true)
 
-## Four cars, above the rail (1) or hanging from it (-1).
-func _train(z: float, side: int, c: Color, x: float, y: float) -> void:
-	for i: int in [3, 2, 1, 0]:
-		var z0 := z + i * 122
-		var z1 := z0 + 110
-		if z0 < 105:
+const CARS := 4
+
+## A train astride the rail, its nearest end at z. Coming, it shows its lamps; leaving, its tail lights.
+func _train(z: float, coming: bool, c: Color, x: float, y: float) -> void:
+	const W := 34.0
+	var y0 := y + 5
+	var y1 := y0 + 66
+	for i in range(CARS - 1, -1, -1):
+		var z1 := z + i * 122 + 112
+		if z1 <= CLOSE:
 			continue
-		var y0 := y + 24 if side > 0 else y - 62
-		var y1 := y0 + 56
+		var z0 := maxf(CLOSE, z + i * 122)
 		var f := 520 / z0
+		var thin := minf(1, 3 * f) * (1 - smoothstep(14000, 20000, z0))          # a line can't be thinner than a dot, so far off it gets fainter instead
 		var body := Color(.10, .10, .19)
-		over.draw_colored_polygon(PackedVector2Array([at(x + 26, y0, z0), at(x + 26, y0, z1), at(x + 26, y1, z1), at(x + 26, y1, z0)]), body)
-		over.draw_colored_polygon(PackedVector2Array([at(x - 26, y0, z0), at(x + 26, y0, z0), at(x + 26, y0, z1), at(x - 26, y0, z1)]), Color(.05, .05, .11))
-		over.draw_colored_polygon(PackedVector2Array([at(x + 26, y0 + 20, z0 + 8), at(x + 26, y0 + 20, z1 - 8), at(x + 26, y1 - 10, z1 - 8), at(x + 26, y1 - 10, z0 + 8)]), Color(1, .84, .56, .9))
-		over.draw_colored_polygon(PackedVector2Array([at(x - 26, y0, z0), at(x + 26, y0, z0), at(x + 26, y1, z0), at(x - 26, y1, z0)]), body.lightened(.05))
-		over.draw_polyline(PackedVector2Array([at(x - 26, y1, z0), at(x + 26, y1, z0), at(x + 26, y0, z0), at(x - 26, y0, z0), at(x - 26, y1, z0)]), c, maxf(1, 2 * f), true)
-		over.draw_line(at(x + 26, y0, z0), at(x + 26, y0, z1), c, maxf(1, 2.4 * f), true)
-		if i == 0:
-			for s in [-15, 15]:
-				Art.halo(over, at(x + s, y0 + 14, z0), 34 * f, Color(1, .95, .8, .8))
-				over.draw_circle(at(x + s, y0 + 14, z0), 4 * f, Color.WHITE)
+		_quad([at(x + W, y0, z0), at(x + W, y0, z1), at(x + W, y1, z1), at(x + W, y1, z0)], body)
+		_quad([at(x - W, y0, z0), at(x + W, y0, z0), at(x + W, y0, z1), at(x - W, y0, z1)], Color(.05, .05, .11))
+		var g0 := z0 + minf(8, (z1 - z0) * .2)
+		var g1 := z1 - minf(8, (z1 - z0) * .2)
+		_quad([at(x + W, y0 + 24, g0), at(x + W, y0 + 24, g1), at(x + W, y1 - 12, g1), at(x + W, y1 - 12, g0)], Color(1, .84, .56, .9 * thin))
+		_quad([at(x - W, y0, z0), at(x + W, y0, z0), at(x + W, y1, z0), at(x - W, y1, z0)], body.lightened(.05))
+		var edge := Color(c, thin)
+		over.draw_polyline(PackedVector2Array([at(x - W, y1, z0), at(x + W, y1, z0), at(x + W, y0, z0), at(x - W, y0, z0), at(x - W, y1, z0)]), edge, clampf(2 * f, 1, 7), true)
+		for k in [-W, W]:
+			over.draw_line(at(x + k, y0, z0), at(x + k, y0, z1), edge, clampf(2.4 * f, 1, 8), true)
+		if i == 0 and z > CLOSE:
+			_quad([at(x - W + 7, y0 + 32, z0), at(x + W - 7, y0 + 32, z0), at(x + W - 7, y1 - 9, z0), at(x - W + 7, y1 - 9, z0)], Color(1, .84, .56, .55 * thin))
+			var lamp := Color(1, .95, .8) if coming else Color(1, .22, .30)
+			for k in [-23, 23]:
+				Art.halo(over, at(x + k, y0 + 15, z0), 34 * f, Color(lamp, .8 * thin))
+				over.draw_circle(at(x + k, y0 + 15, z0), 4.5 * f, lamp.lerp(Color.WHITE, .7 if coming else .15))
+
+## Four corners filled in. Unlike a polygon, it does not mind being too small to see.
+func _quad(q: Array, c: Color) -> void:
+	over.draw_primitive(PackedVector2Array(q), PackedColorArray([c, c, c, c]), PackedVector2Array())
 
 func _hero() -> void:
 	var p := Vector2(size.x / 2, size.y * .725)
@@ -202,7 +262,7 @@ func _hero() -> void:
 	for i in 2:
 		var k := fmod(t * .28 + i * .5, 1.0)
 		over.draw_set_transform(p + Vector2(0, 40), 0, Vector2(1, .30))
-		over.draw_arc(Vector2.ZERO, 50 + k * 420, 0, TAU, 80, Color(Art.BLUE, (1 - k) * .55), 3, true)
+		over.draw_arc(Vector2.ZERO, 50 + k * 420, 0, TAU, 80, Color(Art.BLUE, (1 - k) * .55 * smoothstep(0, .12, k)), 3, true)
 	over.draw_set_transform(Vector2.ZERO)
 	var who := [["TRACE", p, 50.0]]
 	if pair:
@@ -243,7 +303,7 @@ func _name() -> void:
 				var a := 0.0 if u <= 0 else .21 - cos(u * 3.1) * (.17 * exp(-u * .5) + .04)
 				x += 14
 				var pin := Vector2(x + 9, y - 80)
-				_letter(word[i], pin, Vector2(-9, 80), a * minf(1, u * 6), s, c, on * (1.0 if fmod(t, 5.3) > .16 else .35))
+				_letter(word[i], pin, Vector2(-9, 80), a * minf(1, u * 6), s, c, on * (1 - .35 * maxf(0, sin(t * 1.7) * sin(t * 2.9))))
 				over.draw_circle(pin, 4.5, Color(.75, .8, .95, on))
 				over.draw_circle(pin, 2, Color(.2, .2, .3, on))
 			else:
