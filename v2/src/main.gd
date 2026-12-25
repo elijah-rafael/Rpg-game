@@ -261,6 +261,7 @@ func _swap(id: String, at) -> void:
 				city.build("city")
 			world = city
 		else:
+			G.flags["been_" + id] = true
 			world = World.new()
 			world.build(id)
 		add_child(world)

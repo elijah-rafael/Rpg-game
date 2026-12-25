@@ -639,3 +639,54 @@ else
 "It's an eight-lane road, and we all use the same one, because it's the default."
 @folk 1 INTERN Woman_with_a_road_plan
 "We're adding a lane. Then there'll be more cars, so we'll add a lane. I've got a job for life."
+@folk 3 PERFECT Lady_with_a_parasol
+"One walks down, one walks up. It isn't exercise, dear. It's an interface."
+@folk 3 SELF-SIGNED Man_with_an_ice_cream
+"It says 'artisanal vanilla'. It's the default. They've just renamed it."
+@folk 3 SKIPPER Retired_captain
+"I sailed round the whole address space, once. Four thousand million places, and I'd run out in a week. Now they've got the big one, and you never meet anybody."
+@folk 3 PAGE Girl_feeding_the_packets
+"You throw one in, and you count to three. If it doesn't say thank you, you throw it in AGAIN."
+@folk 3 HISTORY Couple_on_their_anniversary
+once
+  "Thirty-two years! We were joined on a common key." They held it up. It was a small brass one. "Here, have a drink on us. We've had a bit more than two."
+  !tokens 40
+else
+  "Inner join, he says. My mother says it was a cross one."
+@folk 9 SQUATTER Woman_by_the_shore
+"Sit down, it's nobody's rock. That's the good thing about it."
+@folk 9 COLLECTOR Beachcomber
+once
+  "Everything washes up in the end. Bottles. Letters. A whole address book, on Wednesday. All of them crossed out, very neat." The BEACHCOMBER gave us something shiny. "I only keep the shiny ones. The other kind keeps me awake."
+  !tokens 15
+  !xp 60
+else
+  "Tide's coming in. You hear it? It's mostly adverts."
+@folk 9 FREE_TWICE Man_with_a_guitar_with_two_strings
+"I've got C, and I've got the other one. You can do most of punk."
+@folk 9 CHILD Boy_on_a_rock
+"I'm king of the heap! ...Somebody else keeps getting allocated on it when I go for a wee."
+@folk 3 VALET BUTLER_ON_FOOT
+"I'm carrying a message to the house next door. By hand. They've got telephones, but it isn't the same."
+@folk 4 GUEST WOMAN_WITH_SIX_BAGS
+"There's a new shop in every wall! I came out for milk. I've got a hat, two locks and a goose."
+@folk 4 STUDENT LAD_WITH_A_LIST
+"I'm going into every door in Userland, one after the other. I've been told that there are nice people behind most of them. There's also a boxing club."
+@folk 4 LOADER ROAD_SWEEPER
+"They've put a kerb at the end of every street down by the motorway. Good. Last week I nearly swept my way to the next town."
+@folk 9 CHILD GIRL_ON_A_BUCKET
+"I can see over the wall from here. They've got a well! And flowers! Why do THEY get flowers?"
+@folk 9 TENANT MAN_WITH_A_LADDER
+"It's not for the wall. Why does everybody ask me if it's for the wall?"
+@folk 9 GUEST WOMAN_WITH_A_LETTER
+"Do you go in there? Would you take a letter? It only says that the cat's fine."
+@folk 9 SQUATTER NEW_NEIGHBOUR
+"I moved in this morning. Or I've already moved out. It's that sort of street."
+@folk 9 LOADER WRECKER_ON_A_BREAK
+"I put the yellow boards up myself. It's the only thing on the plan that says 'careful'."
+@folk 9 WIDOW QUIET_NEIGHBOUR
+"On Wednesday there were houses there. Now there's a wall round them. Nobody's ever gone to such trouble for us before. That's how I knew it was bad."
+@folk 9 CHILD BOY_WITH_ONE_SHOE
+"I threw it at the scanner. It said I was CLEAN."
+@folk 9 GUEST MAN_IN_A_TIN_HAT
+"I'm not saying anything about the inspector. I'm only saying that I'm not saying it."

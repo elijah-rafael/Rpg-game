@@ -63,13 +63,13 @@ else
 @npc insects.c STUCK_MAN =beetleman
 "It was between the contacts of a relay, the very first one. A moth. She taped it into the logbook. I think about that moth a lot."
 @col bugs alley:2:1
+@col bugs alley:2:2
+@col bugs alley:2:3
 @col bugs alley:2:4
+@col bugs alley:2:5
+@col bugs alley:2:6
 @col bugs alley:2:7
-@col bugs alley:2:10
-@col bugs alley:2:13
-@col bugs alley:2:16
-@col bugs alley:2:19
-@col bugs alley:2:22
+@col bugs alley:2:8
 @col bugs deepwood.p
 @col bugs vaultroom.q
 

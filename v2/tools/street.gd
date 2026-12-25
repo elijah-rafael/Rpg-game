@@ -40,26 +40,71 @@ func _count(d: Dictionary) -> Dictionary:
 		o[k] = d[k].size()
 	return o
 
+## Walks into everything there is to walk into, in steps half as long as the bitmap keeps, because the slanted alleys of
+## /tmp are hardly wider than the hero.
 func _flood() -> void:
 	reach.resize(City.WIDE * 480 / 8)
-	var q := [Vector2i((Vector2(1338, 5290) / City.STEP).round()), Vector2i((City.ISLE + Vector2(0, 700)) / City.STEP)]
-	var seen := {q[0]: true, q[1]: true}
+	const H := City.STEP / 2
+	var wide := City.WIDE * 2
+	var q := PackedInt32Array()
+	var seen := PackedByteArray()
+	seen.resize(wide * 960)
+	for p in [Vector2(1338, 5290), City.ISLE + Vector2(0, 700)]:
+		var c := Vector2i((p / H).round())
+		q.append(c.y * wide + c.x)
+		seen[q[-1]] = 1
 	var i := 0
 	while i < q.size():
-		var c: Vector2i = q[i]
+		var c := Vector2i(q[i] % wide, q[i] / wide)
 		i += 1
-		var k := c.y * City.WIDE + c.x
+		var o := Vector2i((Vector2(c) / 2).round())
+		var k := o.y * City.WIDE + o.x
 		reach[k >> 3] |= 1 << (k & 7)
-		if c.x % 3 == 0 and c.y % 3 == 0:
-			open.append(Vector2(c) * City.STEP)
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n: Vector2i = c + d
-			if not seen.has(n) and n.x > 0 and n.y > 0 and n.x < City.WIDE and n.y < 479:
-				seen[n] = true
-				# both cells, and the way between them
-				if City.roomy(Vector2(n) * City.STEP, 20) and City.roomy((Vector2(n) + Vector2(c)) / 2 * City.STEP, 20):
+		if c.x % 6 == 0 and c.y % 6 == 0:
+			open.append(Vector2(c) * H)
+		for d in [1, -1, wide, -wide]:
+			var n: int = q[i - 1] + d
+			if n > wide and n < seen.size() - wide and not seen[n]:
+				seen[n] = 1
+				if City.roomy(Vector2(n % wide, n / wide) * H, 17.5):
 					q.append(n)
 	print("%d places to stand" % q.size())
+	_closed(seen, wide, H)
+
+## Says where there is open ground that looks as if you could walk there, and you can't.
+func _closed(seen: PackedByteArray, wide: int, H: float) -> void:
+	var walked := {}
+	for k in seen.size():
+		if seen[k] and City.roomy(Vector2(k % wide, k / wide) * H, 17.5):
+			walked[k] = true
+	var left := {}
+	for y in range(int(110 / H), int(13090 / H)):
+		for x in range(int(110 / H), int(16100 / H)):
+			var k := y * wide + x
+			if walked.has(k) or not City.roomy(Vector2(x, y) * H, 11):
+				continue
+			var by := false
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					by = by or walked.has(k + dx + dy * wide)
+			if not by:
+				left[k] = true
+	var n := 0
+	while not left.is_empty():
+		var q := [left.keys()[0]]
+		left.erase(q[0])
+		var i := 0
+		var r := Rect2(Vector2(q[0] % wide, q[0] / wide) * H, Vector2.ZERO)
+		while i < q.size():
+			for d in [1, -1, wide, -wide]:
+				if left.erase(q[i] + d):
+					q.append(q[i] + d)
+					r = r.expand(Vector2((q[i] + d) % wide, (q[i] + d) / wide) * H)
+			i += 1
+		if q.size() >= 6:
+			n += 1
+			print("  closed off: %d cells at %s, %s" % [q.size(), r.position, r.size])
+	print("%d places look open and are closed off" % n)
 
 func _far(p: Vector2, a: Array, d: float) -> bool:
 	return a.all(func(q): return q.distance_squared_to(p) > d * d)
@@ -70,7 +115,7 @@ func _hole(p: Vector2, r: float) -> bool:
 ## Places at the edge of the pavement with a wall behind them, or out in the open: never in the mouth of an alley.
 func _spots() -> Array:
 	var out := []
-	for r in City.d.roads:
+	for r in City.d.roads + City.d.walks.map(func(w): return ["", w[0], 10.0]):
 		var l := Crowd._len(r[1])
 		var s := 90.0
 		while s < l - 80:

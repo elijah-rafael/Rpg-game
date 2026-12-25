@@ -173,6 +173,15 @@ cols: 1 5 3/6 2/4 7
 cap: 4
 moves: 7
 
+@puzzle wardlist | grep | The scanner's list | Twenty-three hits. Tap every line that has nothing to do with being ill.
+wrong: That one really would be a symptom.
++ Hit 1: said his name in the soup queue
++ Hit 4: kept a letter with "this is true" on it
+- Hit 9: copies itself, bites
++ Hit 12: asked where inspector ASSERT was
++ Hit 17: lit a candle on Tuesday
+- Hit 23: found in crate, marked "sample"
+
 # ---- the Cloud
 @puzzle javaorder | sort | One coffee | Who has to exist before whom? Tap two to swap them.
 + The Provider, which provides factories
@@ -505,3 +514,991 @@ start: 1
 target: 18
 steps: 5
 ops: <<1 +1 -1
+
+# ================================================================ in every block (2.0.3)
+@puzzle q_doubleknot | sort | Eleven years of shirts | Put them in the right order. Tap two to swap them.
++ He puts his shirt in
++ I put mine in
++ The tickets get swapped
++ We're both too polite
++ Eleven years go by
+
+@puzzle xlintroller | rules | The rail of coats | Go down the rules. The first one that fits decides.
+rules: Anything with a tab in it: Send back. ; Anything unused for a year: Throw out. ; Anything stained: Clean. ; Everything else: Hand over.
+allow: Clean
+deny: Leave
++ Raincoat, one coffee stain
+- Raincoat with a tab in the lining, stained
++ Best suit, gravy, worn yesterday
+- Bow tie, spotless
+- Wedding dress, stained, not worn since the wedding
++ Apron, soup
+
+@puzzle xheaplockers | pack | Everything must fit | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 4 3 3 3 3 2 2
+bins: 8 8 9
+
+@puzzle xstackexchan | stack | The clerk's crates | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 4 6/1 3/2 5
+cap: 4
+moves: 12
+
+@puzzle xoverflowgym | bits | The machine in the corner | Reach exactly this number. Every button is one instruction.
+start: 7
+target: 112
+steps: 5
+ops: <<1 +3 -1
+
+@puzzle xsplace | grep | Who's on the tab | Only regulars whose name fits  .o.o  drink for nothing. A dot is any one letter.
++ dodo
++ jojo
++ hobo
+- toto the second
+- bob
+- cocoa
+- otto
+
+@puzzle xhelloworldp | echo | The morning song | It plays a few notes. Play them back.
+len: 4
+keys: 4
+seed: 534
+
+@puzzle xlittleendia | sort | The recipe, little end first | Put them in the right order. Tap two to swap them.
++ Serve it
++ Put the egg on top
++ Boil the egg
++ Break the egg
++ Buy an egg
+
+@puzzle xrootpasswor | bits | A lock with eight pins | Reach exactly this number. Every button is one instruction.
+start: 3
+target: 238
+steps: 5
+ops: <<1 +1 ~
+
+@puzzle xgardenforks | graph | The way through the hedges | Find the cheapest way in. You have exactly as much as it costs.
+size: 8
+seed: 332
+
+@puzzle xspritesons | lights | The colour cabinet | Every switch flips its neighbours too. Light them all.
+size: 3
+moves: 4
+seed: 243
+
+@puzzle xcommentsect | rules | Who may stay | Go down the rules. The first one that fits decides.
+rules: Anyone who writes in capitals: Out. ; Anyone who explains why: Stay. ; Anyone who says what the code already says: Out. ; Everyone else: Stay.
+allow: Stay
+deny: Out
++ "This looks wrong. It is because of the printer."
+- "add one to i"
+- "THIS IS BECAUSE OF THE PRINTER"
++ "Do not remove. We tried."
+- "returns the return value"
++ "Sorry."
+
+@puzzle xpointerkenn | graph | Walk the dog | Find the cheapest way in. You have exactly as much as it costs.
+size: 8
+seed: 478
+
+@puzzle xdailybuild | grep | Tonight's front page | Tap the headlines that are true. In this town you can tell by whether they could be tested.
++ Clock tower strikes eleven at midnight
++ Lift in PID HOTEL has 32,768 floors, says sign
+- Everything will be better soon
+- Best soup in the world
++ Rain on 365 of 365 days
+- People feel something is wrong
+
+@puzzle xfuzz | echo | The face machine | It plays a few notes. Play them back.
+len: 4
+keys: 4
+seed: 642
+
+@puzzle xcountinghou | bits | The big counter | Reach exactly this number. Every button is one instruction.
+start: 7
+target: 104
+steps: 5
+ops: <<1 -1 ^10
+
+@puzzle xonescomplem | lights | Turn everything round | Every switch flips its neighbours too. Light them all.
+size: 3
+moves: 4
+seed: 22
+
+@puzzle xcorevalues | sort | Four values and a coffee | Put them in the right order. Tap two to swap them.
++ Listen to the customer
++ Say "interesting"
++ Draw a circle
++ Draw an arrow round the circle
++ Send the invoice
+
+@puzzle xmidnightcom | stack | Left to right | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 4 1/2 6/3 5
+cap: 4
+moves: 12
+
+@puzzle xlocale | grep | Which are dates? | Tap everything that is certainly the third of April, wherever you come from.
++ 3 April
++ April 3rd
+- 03/04
+- 04/03
++ 2026-04-03
+- 3.4
+
+@puzzle xheisenberg | lights | The movement | Every switch flips its neighbours too. Light them all.
+size: 3
+moves: 4
+seed: 754
+
+@puzzle xexitstrateg | rules | How did they leave? | Go down the rules. The first one that fits decides.
+rules: Anyone killed by somebody else: Trouble. ; Anyone who found nothing: Trouble. ; Anyone who said "0": Fine. ; Everyone else: Trouble.
+allow: Fine
+deny: Trouble
++ "0", quietly, hat in hand
+- "0", pushed out of a window by KILL
+- "1"
+- GREP, found nothing, said it wasn't a problem
++ "0", with a wave
+- "255", in tears
+
+@puzzle xundotree | graph | Back to the fork | Find the cheapest way in. You have exactly as much as it costs.
+size: 8
+seed: 116
+
+@puzzle xshebang | echo | Hash, bang | It plays a few notes. Play them back.
+len: 4
+keys: 4
+seed: 707
+
+@puzzle xcoldboot | echo | Beep codes | It plays a few notes. Play them back.
+len: 4
+keys: 4
+seed: 226
+
+@puzzle q_goldsample | lights | Under the gold | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 398
+
+@puzzle q_nightbell | route | Follow the string | Turn the pieces until power reaches every lamp.
+size: 4 5
+seed: 235
+
+@puzzle q_halfbridge | bits | From thumbs to theirs | Reach exactly this number. Every button is one instruction.
+start: 8
+target: 77
+steps: 6
+ops: <<1 +1 ^12
+
+@puzzle valvebell | route | The bell wire | Turn the pieces until power reaches every lamp.
+size: 4 5
+seed: 4
+
+@puzzle trisum | bits | The sum, by hand | Reach exactly this number. Every button is one instruction.
+start: 7
+target: 192
+steps: 6
+ops: <<1 >>1 +5
+
+@puzzle xhellskitche | sort | Cheese sandwich, in order of need | Put them in the right order. Tap two to swap them.
++ The field
++ The flour
++ The bread 3
++ The adapter from bread 3 to bread 2
++ The cheese
+
+@puzzle xleftpad | route | The one machine | Turn the pieces until power reaches every lamp.
+size: 4 5
+seed: 193
+
+@puzzle xmakefiletab | rules | Tab or not a tab | Go down the rules. The first one that fits decides.
+rules: Anything that says it's a tab: Not a tab. ; Anything that jumps: Tab. ; Everything else: Not a tab.
+allow: Tab
+deny: Not a tab
+- "I'm a tab"
++ Jumps eight wide in one go
+- Eight little ones holding hands
+- Says "tab", jumps
++ Jumps, says nothing
+- Lies very still
+
+@puzzle xassertionbo | lights | The gauges | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 738
+
+@puzzle xcontinuousd | pack | Load the 14:02, and the 14:03 | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 3 3 2 2 2 2 2 2 1 1
+bins: 8 9 8
+
+@puzzle xpeepholeco | grep | What can go? | Tap every line that does nothing at all.
++ add 0
++ multiply by 1
+- add 1
++ jump to the next line
+- multiply by 0
++ move A to A
+
+@puzzle xstronglytyp | rules | Into the right box | Go down the rules. The first one that fits decides.
+rules: Anything in quotes: Text. ; Anything with a point: Not text. ; Everything else: Not text.
+allow: Text
+deny: Not text
++ "42"
+- 42
++ "3.14"
+- 3.14
++ "true"
+- true
+
+@puzzle xundefinedre | graph | Find printf | Find the cheapest way in. You have exactly as much as it costs.
+size: 9
+seed: 649
+
+@puzzle xcrosscompil | echo | Evening bell | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 298
+
+@puzzle xmacroworksh | bits | Expand this | Reach exactly this number. Every button is one instruction.
+start: 3
+target: 104
+steps: 6
+ops: <<1 >>1 +5
+
+@puzzle xzeroalloc | stack | One pile, no new boxes | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 5 1/3 6/2 7 4
+cap: 4
+moves: 14
+
+@puzzle xcachelineda | echo | The step | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 460
+
+@puzzle xprofiler | lights | The flame graph | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 445
+
+@puzzle xpullyoursel | stack | The first stage | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 4 1/3 6/2 7 5
+cap: 4
+moves: 15
+
+@puzzle xsandbox | graph | Out of the sandbox | Find the cheapest way in. You have exactly as much as it costs.
+size: 9
+seed: 368
+
+@puzzle xlegacysuppo | echo | What he answers | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 147
+
+@puzzle xgreedys | pack | The biggest first | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 5 5 2 2 2
+bins: 7 7 7
+
+@puzzle xchangelog | grep | Which lines say something? | Tap what somebody could still use in ten years.
+- Various fixes
++ Lift no longer goes sideways on leap days
+- Stuff
++ Door 4 opened inwards, now opens outwards
+- Improvements
++ Removed the third lamp, it was load-bearing
+
+@puzzle xfeatureflag | lights | Turn it all on | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 404
+
+@puzzle xtwopizzas | rules | Who's on the team? | Go down the rules. The first one that fits decides.
+rules: Anyone who's only come for pizza: Out. ; Anyone who can say what we make: In. ; Everyone else: Out.
+allow: In
+deny: Out
++ "It's a pump. We make a pump."
+- "Is that pepperoni?"
+- "We leverage synergies."
+- "It's a pump. Is that pepperoni? I came for the pepperoni."
++ "The pump. It leaks. I know why."
+- "I thought this was yoga."
+
+@puzzle xobfuscators | bits | What A means | Reach exactly this number. Every button is one instruction.
+start: 1
+target: 59
+steps: 6
+ops: <<1 +1 -1 ^15
+
+@puzzle xstandup | sort | Fifteen minutes that take an hour | Put them in the right order. Tap two to swap them.
++ Everybody's late
++ What I did yesterday
++ What HE did yesterday, in detail
++ "Let's take that offline"
++ Nobody takes it offline
+
+@puzzle xmergewindow | pack | Everything before eleven | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 4 4 4 3 3 3
+bins: 7 7 7
+
+@puzzle q_pilotlight | echo | The hat numbers, tapped on the hull | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 119
+
+@puzzle q_coldfish | sort | What came after what | Put them in the right order. Tap two to swap them.
++ A crate for ninety, still jumping
++ A crate for sixty, lying down
++ A crate for thirty, on ice
++ A crate for five, with the lid nailed on
++ A crate that I paid somebody to take
+
+@puzzle q_driftwood | graph | Through the Bottleneck | Find the cheapest way in. You have exactly as much as it costs.
+size: 9
+seed: 887
+
+@puzzle bottleletter | sort | Eleven bottles, one letter | Put them in the right order. Tap two to swap them.
++ Dearest, the ship is slow,
++ but the stars down here
++ are the lights of the Kernel,
++ and I have counted them
++ so that I'll know
++ which of them is ours.
+
+@puzzle barometer | lights | The barometer | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 283
+
+@puzzle xhandshakeha | echo | Three ways | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 227
+
+@puzzle xlostpackets | sort | Put the pieces back in order | Put them in the right order. Tap two to swap them.
++ "Dear Mum,
++ I have arrived
++ safely, but
++ the second half
++ of this letter
+
+@puzzle xslidingwind | pack | Fill the window | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 5 3 2 2 2 1
+bins: 6 8 6
+
+@puzzle xkeepaliveco | lights | Her own lamp | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 847
+
+@puzzle xlittlephish | grep | Which of them are phish? | Tap every one that smells.
++ "Your account will be closed TODAY, click"
++ "Dear valued Customer Name"
+- "Your parcel's at Port 25, bring your card"
++ "I am a prince"
+- "Mum here, ring me"
++ "Sign in at bank.example.totally.real"
+
+@puzzle xtraceroute | graph | Thirty hops | Find the cheapest way in. You have exactly as much as it costs.
+size: 9
+seed: 127
+
+@puzzle xsocketwrenc | route | The switchboard | Turn the pieces until power reaches every lamp.
+size: 4 5
+seed: 875
+
+@puzzle xdockersdock | stack | Unpack the box that packs the boxes | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 5 7/4 6/1 3 2
+cap: 4
+moves: 14
+
+@puzzle xbilllading | rules | Does the paper fit the box? | Go down the rules. The first one that fits decides.
+rules: Anything that weighs nothing: Open it. ; Anything from the Cloud: Let it go. ; Anything that hums: Open it. ; Everything else: Let it go.
+allow: Let it go
+deny: Open it
+- "Air", weighs nothing, from the Cloud
++ "Bees", humming, from the Cloud
+- "Books", humming
++ "Bricks", quite heavy
+- "Feathers", weighs nothing
++ "Nothing to see here", heavy, from the Cloud
+
+@puzzle xeofropes | bits | Tie it off | Reach exactly this number. Every button is one instruction.
+start: 3
+target: 72
+steps: 6
+ops: >>1 +9 ^48
+
+@puzzle xcablemuseum | echo | The first message, 1858 | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 867
+
+@puzzle xsessionmusi | echo | Before it times out | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 437
+
+@puzzle xskincargo | grep | Which marks are genuine? | Tap the marks that a real customs officer would stamp.
++ INSPECTED 14:02
+- TOTALLY INSPECTED
+- VERY OFFICIAL
++ BERTH 9, HOLD 2
+- NOT SMUGGLED
++ DUTY PAID, 4 TOKENS
+
+@puzzle xanchortags | route | The chain | Turn the pieces until power reaches every lamp.
+size: 4 5
+seed: 125
+
+@puzzle xbridgetunne | rules | Which side do I send it to? | Go down the rules. The first one that fits decides.
+rules: Anyone I've heard on the left: Left. ; Anyone I've heard on the right: Right. ; Everyone else: Both.
+allow: Left
+deny: Right
++ ANNA, heard on the left
+- BERT, heard on the right
++ CLEO, heard on the left, then nothing
+- DORA, on the right all evening
+- EMIL, right, humming
++ FAYE, left
+
+@puzzle xsalthash | bits | A pinch | Reach exactly this number. Every button is one instruction.
+start: 2
+target: 70
+steps: 6
+ops: <<1 ^21 +2
+
+@puzzle xquayperform | sort | How the number went up | Put them in the right order. Tap two to swap them.
++ We measured the crates
++ We promised cake for more crates
++ We made the crates smaller
++ We stopped filling the crates
++ We ran out of cake
+
+@puzzle xn429toomany | lights | Slow them down | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 5
+seed: 161
+
+@puzzle xcaptainslog | grep | What happened at sea? | Tap the entries that say something went wrong.
+- 02:10 sea calm
++ 02:11 sea calm (retrying)
+- 02:14 tea
++ 02:15 who is steering
++ 02:16 WARN: rock
+- 02:19 lovely rock
+
+@puzzle xthinclients | stack | Shed some weight | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 1 7/2 5/3 4 6
+cap: 4
+moves: 15
+
+@puzzle xwatermarked | graph | Aisle by aisle | Find the cheapest way in. You have exactly as much as it costs.
+size: 9
+seed: 636
+
+@puzzle xport7half | echo | Say it back | It plays a few notes. Play them back.
+len: 5
+keys: 4
+seed: 147
+
+@puzzle q_lamplighter | lights | Wind the watchdog lamp | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 6
+seed: 487
+
+@puzzle q_borrowedcoat | stack | Out of the lining, in the right order | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 4 6/2 7 1/3 8 5
+cap: 4
+moves: 17
+
+@puzzle q_lullabyload | echo | Fifty hertz, and a rattle | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 103
+
+@puzzle wallread | lights | Light from the side | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 6
+seed: 562
+
+@puzzle wallsong | echo | The skipping song | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 257
+
+@puzzle xcorecollect | grep | What did he have in his hands? | A dump, half a page. Tap everything a person would keep in a pocket.
++ ticket, one, return
+- 0x00000000
++ "call Mum"
+- 0xDEADBEEF
+- stack (most recent last)
++ half a biscuit
+
+@puzzle xscratchdisk | echo | The stuck bar | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 424
+
+@puzzle xinode | sort | Supper, by who came first | Put them in the right order. Tap two to swap them.
++ Inode 2
++ Inode 11
++ Inode 4,011
++ Inode 88,123
++ Inode 1,048,576
+
+@puzzle xmountpoint | graph | The way up | Find the cheapest way in. You have exactly as much as it costs.
+size: 10
+seed: 725
+
+@puzzle xtincantelep | route | String theory | Turn the pieces until power reaches every lamp.
+size: 5 5
+seed: 358
+
+@puzzle xrmnever | stack | He wants the thing at the bottom | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 3 2/5 6 4/1 8 7
+cap: 4
+moves: 16
+
+@puzzle xdustbunnies | lights | Turn the fans off | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 6
+seed: 753
+
+@puzzle xfreelist | pack | Somewhere for everybody | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 5 4 4 3 3
+bins: 9 8 7
+
+@puzzle xzerodaycare | echo | Lullaby | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 167
+
+@puzzle xroughdrafts | sort | The poem, in order | Put them in the right order. Tap two to swap them.
++ I wrote it on the wall
++ The wall was wiped at four
++ I wrote it on the rain
++ The rain was fine with that
+
+@puzzle xfourhertzch | echo | The low part | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 756
+
+@puzzle xleastrecent | rules | Who's got to go? | Go down the rules. The first one that fits decides.
+rules: Anyone somebody asked for today: Stays. ; Anyone pinned: Stays. ; Anyone nobody's asked for since spring: Goes. ; Everyone else: Stays.
+allow: Stays
+deny: Goes
++ GUS, asked for this morning
+- ADA, last asked for in March
++ IDA, last asked for in March, pinned
++ OLE, asked for on Monday
+- BEN, not since winter
++ MIA, not since winter, but her sister just rang
+
+@puzzle xleanto | lights | The props | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 6
+seed: 599
+
+@puzzle xsneakernet | graph | The run | Find the cheapest way in. You have exactly as much as it costs.
+size: 10
+seed: 485
+
+@puzzle xkindling | grep | Read before burning | Which of these has nobody else got? Tap them.
+- Terms and conditions, volume 9
++ Letters from a lighthouse, by hand
+- Phone book, last year
++ Recipes of Mrs. HEAP, with corrections
+- Best-seller, copy 11,000
++ Drawing of a dog, signed
+
+@puzzle xumbrellahos | bits | Set the spring | Reach exactly this number. Every button is one instruction.
+start: 6
+target: 99
+steps: 7
+ops: <<1 ^21 +2
+
+@puzzle xstickybit | rules | Whose toffee? | Go down the rules. The first one that fits decides.
+rules: Anything you put in yourself: Yours. ; Anything ROOT wants: Root's. ; Everything else: Not yours.
+allow: Take
+deny: Leave
++ You put it in this morning
+- Your brother put it in
++ You put it in, and it's got fluff on it
+- It looks like yours
+- It's got your name on it, your brother wrote it
++ You put it in, last year
+
+@puzzle xhandmedowns | pack | The clothes line | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 4 3 3 2 2 1
+bins: 6 7 7
+
+@puzzle xfusebox | route | Everyone on one lead | Turn the pieces until power reaches every lamp.
+size: 5 5
+seed: 303
+
+@puzzle xreadonlymem | echo | A song from the factory | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 286
+
+@puzzle xtempagency | sort | Tonight's shifts | Put them in the right order. Tap two to swap them.
++ 18:00 hold a door
++ 19:30 hold a ladder
++ 21:00 hold a grudge
++ 22:15 let go of the door
++ 04:00 get wiped
+
+@puzzle xratking | stack | Untie them | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 1 6/4 5 3/2 7 8
+cap: 4
+moves: 16
+
+@puzzle xlookout | lights | The warning lamps | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 6
+seed: 346
+
+@puzzle xnullsweetnu | bits | The door code | Reach exactly this number. Every button is one instruction.
+start: 9
+target: 104
+steps: 7
+ops: <<1 +3 -1
+
+@puzzle q_goldenbun | echo | How he walks in | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 605
+
+@puzzle billread | graph | Nine hundred pages of bill | Find the cheapest way in. You have exactly as much as it costs.
+size: 10
+seed: 152
+
+@puzzle xsharedrespo | rules | Whose fault is it? | Go down the rules. The first one that fits decides.
+rules: Anything you clicked: You. ; Anything on fire: Us. ; Anything in the small print: You. ; Everything else: You.
+allow: Us
+deny: You
++ The roof, on fire
+- The roof, on fire, because you clicked "roof"
+- Rain
++ The lift, on fire, see small print
+- Lost data
+- The small print itself
+
+@puzzle xpayasyouglo | lights | Turn on what you need | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 6
+seed: 78
+
+@puzzle xscaleupscal | pack | Fit the tenants in | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 5 3 2 2 2 2 1
+bins: 9 7 6
+
+@puzzle xblameless | sort | Minutes of an outage | Put them in the right order. Tap two to swap them.
++ 02:00 a small change
++ 02:01 a green light
++ 02:04 all the other lights
++ 02:09 "Is it just me?"
++ 03:30 the small change is undone
+
+@puzzle xtermssurfac | grep | What did you agree to? | Tap the lines you'd want to have known about.
+- We value you
++ We may keep your shadow
+- Words shall mean words
++ Leaving takes ninety days and a fax
+- Headings are for convenience
++ This text may change while you read it
+
+@puzzle xsinglesigno | bits | The token | Reach exactly this number. Every button is one instruction.
+start: 9
+target: 123
+steps: 7
+ops: <<1 +3 -1
+
+@puzzle xthreepillar | route | From one thing to the next | Turn the pieces until power reaches every lamp.
+size: 5 5
+seed: 855
+
+@puzzle xeventuallyc | rules | Whom do you believe? | Go down the rules. The first one that fits decides.
+rules: Anyone who's heard from the others: True for now. ; Anyone who swears: Wait. ; Everyone else: Wait.
+allow: Believe
+deny: Wait
+- "Four! I swear!"
++ "Five. I've asked all of them."
+- "I'll be right in a minute."
++ "Five. They told me. I swear."
+- "Four."
+- "What was the question?"
+
+@puzzle xfreetier | stack | Out before midnight | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 2 3/7 8 4/1 6 5
+cap: 4
+moves: 17
+
+@puzzle xkpigallery | grep | Which numbers mean something? | Tap the ones that somebody could act on.
+- Smiles per pixel
++ Lifts stuck: 2
+- Vibes: 94%
++ Soup left: 11 bowls
+- Synergy, quarterly
++ Doors locked by mistake: 1
+
+@puzzle xtwofactorba | echo | Something you know | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 373
+
+@puzzle xinfinitescr | graph | Find the bottom | Find the cheapest way in. You have exactly as much as it costs.
+size: 10
+seed: 767
+
+@puzzle xorchestrato | echo | Three violins | It plays a few notes. Play them back.
+len: 6
+keys: 5
+seed: 703
+
+@puzzle xquotaoffice | pack | Five of everything | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 5 4 2 2 1 1
+bins: 7 6 7
+
+@puzzle xvendorlocki | bits | The way out | Reach exactly this number. Every button is one instruction.
+start: 7
+target: 15
+steps: 7
+ops: <<1 >>1 +5
+
+@puzzle xallsystems | lights | The honest panel | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 6
+seed: 333
+
+@puzzle xhumaninloop | rules | OK or not OK? | Go down the rules. The first one that fits decides.
+rules: Anything that can't be undone: Stop. ; Anything that spends money: Stop. ; Everything else: OK.
+allow: OK
+deny: Stop
++ Rename a file
+- Delete the archive
++ Water the plant
+- Order eleven pianos
+- Send "I quit" to everybody
++ Count the pencils
+
+@puzzle q_nearswan | graph | Down through the index | Find the cheapest way in. You have exactly as much as it costs.
+size: 11
+seed: 665
+
+@puzzle q_windtunnel | bits | Nine hundred folds, or four | Reach exactly this number. Every button is one instruction.
+start: 1
+target: 141
+steps: 8
+ops: <<1 ^21 +2
+
+@puzzle q_milkfloat | route | The milk round | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 36
+
+@puzzle labelsort | route | Which label came from where | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 126
+
+@puzzle xbinarysearc | bits | Halve it, and halve it | Reach exactly this number. Every button is one instruction.
+start: 7
+target: 81
+steps: 8
+ops: <<1 -1 ^10
+
+@puzzle xoutliers | grep | Which don't fit? | Tap what doesn't belong with the others.
+- 14:02 a duck
+- 14:03 a duck
++ 14:04 a white van
+- 14:05 a duck
++ 14:06 a duck, reading
+- 14:07 a duck
+
+@puzzle xnearestneig | rules | What's he, then? | Go down the rules. The first one that fits decides.
+rules: Anyone who lives among bakers: Baker. ; Anyone in a tall hat: Baker. ; Everyone else: Not a baker.
+allow: Baker
+deny: Not
++ Lives among bakers, hates bread
++ Tall hat, lives by the lake
+- Bakes, lives alone in the woods
+- Short hat, neighbours: three swans
++ Swan, lives among bakers
+
+@puzzle xgradientdes | graph | Down to the lodge | Find the cheapest way in. You have exactly as much as it costs.
+size: 11
+seed: 210
+
+@puzzle xswanqueryla | echo | Four little swans | It plays a few notes. Play them back.
+len: 7
+keys: 5
+seed: 372
+
+@puzzle xoverfitunde | pack | Cut it right | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 4 4 3 3 3 2
+bins: 9 7 8
+
+@puzzle xlakebank | sort | One token, two accounts | Put them in the right order. Tap two to swap them.
++ Lock the book
++ Take one from Anna
++ Give one to Bert
++ Check the sum
++ Unlock the book
+
+@puzzle xturtles | lights | Every shell | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 7
+seed: 837
+
+@puzzle xreeds | route | Water for all of them | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 124
+
+@puzzle xeightbitson | echo | Stroke | It plays a few notes. Play them back.
+len: 7
+keys: 5
+seed: 643
+
+@puzzle xicecreampar | rules | Read it strictly | Go down the rules. The first one that fits decides.
+rules: Anything with brackets: Clear. ; Anything with "and" and "with": Not clear. ; Everything else: Clear.
+allow: Clear
+deny: Not clear
++ Vanilla
+- Nut and plum with sprinkles
++ (Nut and plum) with sprinkles
+- Lemon with a hat and a spoon
++ Two lemons
++ Plum, and that's all
+
+@puzzle q_silentpiano | echo | The C, and its neighbours | It plays a few notes. Play them back.
+len: 7
+keys: 5
+seed: 769
+
+@puzzle q_goldfish | route | Up the pipe | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 62
+
+@puzzle q_lastletter | sort | The proof | Put them in the right order. Tap two to swap them.
++ He writes to her
++ She writes that she's got it
++ He writes that he's got that
++ She writes that she's got THAT
++ Everybody dies of old age
+
+@puzzle wallpaper | stack | Eleven layers of wallpaper | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 2 6/4 7 3/1 8 5
+cap: 4
+moves: 17
+
+@puzzle xabstractgar | route | Water, eventually | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 498
+
+@puzzle xjailbutnice | bits | The code behind the painting | Reach exactly this number. Every button is one instruction.
+start: 9
+target: 202
+steps: 8
+ops: <<1 +1 -1 ^15
+
+@puzzle xsupernode | graph | From her to anybody | Find the cheapest way in. You have exactly as much as it costs.
+size: 11
+seed: 541
+
+@puzzle xbutleroverf | pack | Every butler in a corridor | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 4 3 3 3 3 1
+bins: 9 7 6
+
+@puzzle xinheritance | sort | From the top of the tree | Put them in the right order. Tap two to swap them.
++ Object
++ Animal
++ Biped
++ Gentleman
++ Percival
+
+@puzzle xobservers | grep | Which of it's news? | Tap what has actually changed.
+- The hedge is green
++ The hedge has a hole in it
+- The gate is shut
++ The gate was shut
+- The cat is asleep
++ The cat's name is now "Duke"
+
+@puzzle xmemoized | echo | His favourite anecdote | It plays a few notes. Play them back.
+len: 7
+keys: 5
+seed: 570
+
+@puzzle xprivatememb | rules | Who gets in? | Go down the rules. The first one that fits decides.
+rules: Anyone in the family: In. ; Anyone who's a "friend": In. ; Anyone who shouts "public": Out. ; Everyone else: Out.
+allow: In
+deny: Out
++ Cousin Percival, shouting "public"
+- A man in a very good hat
++ A plumber. He's a friend.
+- "It's a public matter!"
+- Lord So-and-so. He's sure he's on a list.
++ Aunt Super
+
+@puzzle ximmutableto | stack | Yesterday's hedges | 1 goes first, then 2, and so on. Lift them out in order.
+cols: 3 5/1 2 7/4 6 8
+cap: 4
+moves: 17
+
+@puzzle xprotocolsch | echo | A proper introduction | It plays a few notes. Play them back.
+len: 7
+keys: 5
+seed: 395
+
+@puzzle xcr0quet | lights | Hoops lit when passed | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 7
+seed: 841
+
+@puzzle xrestorefrom | route | The attic wiring | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 597
+
+@puzzle xdemeterdeme | sort | Asking for the hat | Put them in the right order. Tap two to swap them.
++ Ask the brother
++ The brother asks his wife
++ The wife asks the gardener
++ The gardener asks his hat
++ The hat says no
+
+@puzzle xsecretsmana | bits | Rotate the secret | Reach exactly this number. Every button is one instruction.
+start: 9
+target: 105
+steps: 8
+ops: <<1 +1 ^12
+
+@puzzle xepochsons | echo | The quarter to the end | It plays a few notes. Play them back.
+len: 7
+keys: 5
+seed: 669
+
+@puzzle xmarblepipel | route | Guess right | Turn the pieces until power reaches every lamp.
+size: 5 6
+seed: 659
+
+@puzzle xsinglesourc | grep | What the fountain says | Tap what's still true tomorrow.
++ It rained on Tuesday
+- It's raining
+- The time is 21:04
++ ASSERT was sent for
+- Nobody saw anything
++ A square stood here and read this
+
+@puzzle xdeepcopypor | lights | Light the sitter | Every switch flips its neighbours too. Light them all.
+size: 4
+moves: 7
+seed: 339
+
+@puzzle xdesignpatte | pack | All twenty-three in one shed | Pick a number, then a place for it. Everything has to fit, exactly.
+sizes: 5 3 2 2 2 2 2 2
+bins: 6 6 8
+
+@puzzle xhedgesort | sort | By height | Put them in the right order. Tap two to swap them.
++ The daisy
++ The box tree
++ The gardener
++ The yew
++ The tax on the yew

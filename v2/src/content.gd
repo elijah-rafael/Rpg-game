@@ -4,7 +4,8 @@ class_name Content
 ##   @who NAME shape rrggbb inner t:# ts:.6            what somebody looks like
 ##   @bark 4 ? cond | text                             said by passers-by in a sector
 ##   @room id | Name | colour | floor | music | door | options     then the map, or "like other", or "gen ..."
-##       door: a named building, or room.marker for a room inside a room
+##       door: a named building, room.marker for a room inside a room, or wall@x,y / alley@x,y for a door / a hatch in
+##       the wall of the nearest building without a name
 ##   @npc place LOOK =id name:Some_Name r:26 hidden ? cond          then what is said
 ##       is:Some_Name  a name of their own, with the look of LOOK in a slightly different colour
 ##   @folk sector LOOK Some_Name ? cond             somebody in the street, stood where tools/folk.tscn found room; then what is said
@@ -21,7 +22,7 @@ class_name Content
 ##   ? question, then "- answer ?? cond" or "-* answer" (comes back to the question), each with an indented block
 ##   ?clue question, then "- clue" blocks and "- else"
 
-const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "doors0", "folk"]
+const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "doors0", "b4", "b7", "b8", "b9", "b1", "b2", "b3", "ward", "folk"]
 
 static var looks := {}
 static var rooms := {}           # id -> {name, col, floor, music, map, door, ...}
@@ -55,6 +56,26 @@ static func read() -> void:
 		_room_done(id)
 	for e in ents:
 		by_id[e.id] = e
+	_signs()
+
+## What a door's sign says there is behind it: somewhere to buy, to rest, to fight, to puzzle, or just somebody to talk to.
+static func _signs() -> void:
+	const RANK := ["talk", "puzzle", "fight", "rest", "shop"]
+	for e in ents:
+		if not rooms.has(e.m) or e.t == "door":
+			continue
+		var k := 0
+		if e.t == "enemy":
+			k = 2
+		for l in blocks.get(e.s, []):
+			var s: String = l.strip_edges()
+			if s.begins_with("!shop"): k = 4
+			elif s.begins_with("!heal"): k = maxi(k, 3)
+			elif s.begins_with("!battle"): k = maxi(k, 2)
+			elif s.begins_with("!puzzle"): k = maxi(k, 1)
+		var r: Dictionary = rooms[e.m]
+		if k >= RANK.find(r.get("inside", "talk")):
+			r.inside = RANK[k]
 
 static func bad(s: String) -> void:
 	errors.append(s)
@@ -288,18 +309,48 @@ static func _free(p: Vector2) -> Vector2:
 
 static var _alleys := {}
 
-## The n-th alley of a sector, counted from its north-west corner.
+## The n-th alley of a sector, counted from 1. Each one is as far as can be from all the ones before it, so whatever is
+## numbered from 1 upwards ends up spread over the whole sector.
 static func alley(sec: String, n: int) -> Vector2:
-	if _alleys.is_empty():
-		for p in City.d.alleys:
-			var s := City.sector(p)
-			if City.shut(p):
-				continue
-			if not _alleys.has(s):
-				_alleys[s] = []
-			_alleys[s].append(p)
-	var a: Array = _alleys.get(sec, [])
-	return a[(n * 7) % a.size()] if not a.is_empty() else Vector2.ZERO
+	if not _alleys.has(sec):
+		var from: Array = City.d.alleys.filter(func(p): return City.sector(p) == sec and not City.shut(p))
+		var far: Array = from.map(func(p): return p.distance_to(City.stop(sec)))
+		var a := []
+		while a.size() < mini(16, from.size()):
+			var best := 0
+			for i in from.size():
+				if far[i] > far[best]:
+					best = i
+			a.append(from[best])
+			for i in from.size():
+				far[i] = minf(far[i], from[i].distance_to(a[-1]))
+		_alleys[sec] = a
+	var a: Array = _alleys[sec]
+	return a[(n - 1) % a.size()] if not a.is_empty() else Vector2.ZERO
+
+## The nearest place to p where a door can be: [a point on the wall of a building without a name, the way out of it].
+static func wall_at(p: Vector2) -> Array:
+	var best := []
+	var bd := INF
+	for b in City.d.map:
+		var fp: PackedVector2Array = b[0]
+		if b[2] or fp[0].distance_squared_to(p) > 1000000:
+			continue
+		for i in fp.size():
+			var u := fp[i]
+			var v := fp[(i + 1) % fp.size()]
+			var al := (v - u).normalized()
+			for s in range(40, int(u.distance_to(v)) - 39, 10):
+				var q := u + al * s
+				if q.distance_to(p) >= bd:
+					continue
+				var out := al.orthogonal()
+				if Geometry2D.is_point_in_polygon(q + out * 4, fp):
+					out = -out
+				if City.roomy(q + out * 26, 21) and City.roomy(q + out * 60, 17.5) and not City.shut(q + out * 30):
+					bd = q.distance_to(p)
+					best = [q, out]
+	return best if not best.is_empty() else [_alley_at(p), Vector2.DOWN]
 
 ## The alley nearest to p that you can walk into.
 static func _alley_at(p: Vector2) -> Vector2:
@@ -323,7 +374,13 @@ static func _room_done(id: String) -> void:
 	var d: String = r.door
 	if d == "":
 		return
-	if "+" in d or ":" in d or "@" in d:
+	if d.begins_with("alley@") or d.begins_with("wall@"):
+		# in the wall of whatever building without a name stands nearest; "alley@" makes it a hatch, low down
+		var q := wall_at(Vector2(float(d.get_slice("@", 1).get_slice(",", 0)), float(d.get_slice(",", 1))))
+		ents.append({"t": "door", "id": "to_" + id, "m": "city", "p": q[0], "out": q[1], "to": id, "at": "@", "name": r.get("sign", r.name).replace("_", " "), "c": r.get("when", "").replace(",", " "), "look": "", "s": ""})
+		if d.begins_with("alley@"):
+			ents[-1].hatch = true
+	elif "+" in d or ":" in d or "@" in d:
 		# not a building: a boat at the quay
 		var e := {"t": "door", "id": "to_" + id, "to": id, "at": "@", "name": r.get("sign", r.name).replace("_", " "), "c": r.get("when", "").replace(",", " "), "look": "", "s": ""}
 		_place(e, d, "room " + id)

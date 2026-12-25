@@ -61,14 +61,14 @@ else
   "Have you seen any cats? I had eight. I only ever wanted to join them together, and now they're all over the sector."
   M: Isn't it a bit of a useless use of cats?
   "Everybody says that. And then they come and stroke one."
+@col cats alley:4:1
+@col cats alley:4:2
 @col cats alley:4:3
+@col cats alley:4:4
+@col cats alley:4:5
+@col cats alley:4:6
+@col cats alley:4:7
 @col cats alley:4:8
-@col cats alley:4:13
-@col cats alley:4:19
-@col cats alley:4:24
-@col cats alley:4:30
-@col cats alley:4:36
-@col cats alley:4:43
 
 # ---------------------------------------------------------------- side: room 2207
 @case room2207 | Room 2207 | NIGHT CLERK | 4 | met_clerk | The PID HOTEL has a guest in room 2207 who isn't who the register says. Well. He is now.

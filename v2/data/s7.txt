@@ -54,15 +54,15 @@ else
 @npc lint.b INTERNEE =lintgirl
 "I came in to ask the time, and I've had eleven remarks about my shoes. They were all correct."
 @col semis alley:7:1
+@col semis alley:7:2
+@col semis alley:7:3
+@col semis alley:7:4
 @col semis alley:7:5
+@col semis alley:7:6
+@col semis alley:7:7
+@col semis alley:7:8
 @col semis alley:7:9
-@col semis alley:7:13
-@col semis alley:7:17
-@col semis alley:7:21
-@col semis alley:7:25
-@col semis alley:7:29
-@col semis alley:7:33
-@col semis alley:7:37
+@col semis alley:7:10
 @col semis line.c
 @col semis smelter.6,4
 

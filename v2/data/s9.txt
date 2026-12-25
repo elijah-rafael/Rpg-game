@@ -55,15 +55,15 @@ else
   "They're only thumbnails. Tiny. They blew away when the truck came. If you find them... I'd make it worth your while."
 !shop pawn
 @col thumbs alley:9:1
+@col thumbs alley:9:2
+@col thumbs alley:9:3
+@col thumbs alley:9:4
+@col thumbs alley:9:5
 @col thumbs alley:9:6
-@col thumbs alley:9:11
-@col thumbs alley:9:16
-@col thumbs alley:9:21
-@col thumbs alley:9:26
-@col thumbs alley:9:31
-@col thumbs alley:9:37
+@col thumbs alley:9:7
+@col thumbs alley:9:8
 @col thumbs plant.r
-@col thumbs plant.15,9
+@col thumbs alley:9:9
 @npc pawn.b HEIR =heir
 "My aunt left me a semaphore. Nobody will tell me what it's worth. They keep waving."
 
@@ -427,3 +427,12 @@ else
 @bark 9 ? done_soup | There's an ONION in it.
 @bark 9 ? copy_quiet | He hasn't shouted all day. I'm worried about him.
 @bark 9 ? ch>=12 | Somebody's thinking of me RIGHT NOW. I can feel it. It tickles.
+# down on the shore
+@bark shore | Everything they throw away up there washes up down here.
+@bark shore | Budge up. There's room for one more byte.
+@bark shore | That's not a rock, that's a printer.
+@bark shore | It's a good fire. It used to be a firewall.
+@bark shore | On a clear night, you can see somebody else's lights.
+@bark shore | Found a whole keyboard today. Only the E's gone.
+@bark shore | They say they're building a promenade here. They've been saying it since 1970.
+@bark shore | Mind the glass. It's from Windows.

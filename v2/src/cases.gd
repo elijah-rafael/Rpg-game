@@ -17,8 +17,25 @@ static func state(id: String) -> String:
 		return "closed" if G.step >= Content.steps.size() else "open"
 	var c: Dictionary = Content.cases[id]
 	if not any(c.open) and step(id) == 0:
-		return ""
+		# one of them in your pocket is enough to put the collection in the log
+		return "open" if c.col and G.n(id) > 0 else ""
 	return "open" if step(id) < c.steps.size() else "closed"
+
+## You have found some of these, but not yet who collects them.
+static func unclaimed(id: String) -> bool:
+	return is_col(id) and state(id) == "open" and not any(Content.cases[id].open) and step(id) < steps(id)
+
+## "3 / 10 pictures"
+static func tally(id: String) -> String:
+	return "%d / %d %s" % [G.n(id), Content.total(id), Content.cases[id].many]
+
+static func about(id: String) -> String:
+	if id == "main":
+		return ABOUT
+	var c: Dictionary = Content.cases[id]
+	if unclaimed(id):
+		return "You keep coming across these %s. Somebody must be collecting them, but you haven't met whoever it is." % ("all over the city" if id == "parity" else "in " + City.info(c.sec)[0])
+	return c.about
 
 static func any(s: String) -> bool:
 	for x in s.split("/"):
@@ -45,6 +62,8 @@ static func now(id: String) -> String:
 		return Content.steps[G.step].todo if G.step < Content.steps.size() else "Closed. The city stays open."
 	var c: Dictionary = Content.cases[id]
 	var k := step(id)
+	if unclaimed(id):
+		return "Nobody has asked for these yet. Keep looking, and find out who collects them."
 	return c.end if k >= c.steps.size() else c.steps[k][0]
 
 ## The small jobs inside the current step: [text, done].
@@ -52,12 +71,12 @@ static func parts(id: String) -> Array:
 	if id == "main":
 		return Content.steps[G.step].parts.map(func(p): return [p[0], any(p[1])]) if G.step < Content.steps.size() else []
 	if is_col(id) and state(id) == "open":
-		return [["%d of %d found" % [G.n(id), Content.total(id)], G.n(id) >= Content.total(id)]]
+		return [[tally(id) + " found", G.n(id) >= Content.total(id)]]
 	return []
 
 ## The people and things a case is waiting for, as entities.
 static func points(id: String) -> Array:
-	if state(id) != "open":
+	if state(id) != "open" or unclaimed(id):
 		return []
 	var ids: Array
 	if id == "main":
@@ -98,7 +117,7 @@ static func unheard(shelf: String) -> int:
 	return Content.case_ids.filter(func(i): return is_col(i) == (shelf == "col") and state(i) == "").size()
 
 static func mark(id: String) -> String:
-	return "%s %d" % [state(id), step(id)]
+	return "%s %d%s" % [state(id), step(id), "?" if unclaimed(id) else ""]
 
 static func is_new(id: String) -> bool:
 	return G.case_seen.get(id, "") != mark(id)
@@ -121,6 +140,9 @@ static func check(quiet := false) -> void:
 			G.main.toast(("Collection complete: " if is_col(id) else "Case closed: ") + title(id))
 			if G.follow == id:
 				G.follow = ""
+		elif st == "open" and was.ends_with("?"):
+			G.main.toast("You know now who collects the %s" % Content.cases[id].many)
+			Snd.play("clue", -5)
 		elif st == "open" and not was.begins_with("open"):
 			G.main.toast(("New collection: " if is_col(id) else "New side case: ") + title(id))
 			Snd.play("clue", -5)

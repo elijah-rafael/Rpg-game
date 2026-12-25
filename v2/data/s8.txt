@@ -53,14 +53,14 @@ else
   "CATCH!" It went past my ear and into the harbour. "Did you get it?"
   T: No.
   "Oh well!" UDP was in a wonderful mood. "I threw ten this morning. Important ones! They'll be all along the water by now. If you see any, could you tell them hello?"
+@col packets alley:8:1
 @col packets alley:8:2
+@col packets alley:8:3
+@col packets alley:8:4
+@col packets alley:8:5
+@col packets alley:8:6
 @col packets alley:8:7
-@col packets alley:8:12
-@col packets alley:8:18
-@col packets alley:8:23
-@col packets alley:8:28
-@col packets alley:8:34
-@col packets alley:8:40
+@col packets alley:8:8
 @col packets yard.f
 @col packets seabed.12,9
 

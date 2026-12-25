@@ -65,15 +65,15 @@ else
   T: There's a key under the gnome.
   "...Is there." The LOCKSMITH put down the bag. "I expect that there are more. I expect there are TEN. Would you?"
 @col keys alley:3:1
+@col keys alley:3:2
+@col keys alley:3:3
 @col keys alley:3:4
+@col keys alley:3:5
+@col keys alley:3:6
 @col keys alley:3:7
-@col keys alley:3:10
-@col keys alley:3:13
-@col keys alley:3:16
-@col keys alley:3:19
-@col keys alley:3:22
+@col keys alley:3:8
 @col keys undercroft.p
-@col keys undercroft.11,20
+@col keys alley:3:9
 
 # ---------------------------------------------------------------- side: chain of trust
 @case selfsigned | Who says so? | SELF-SIGNED | 3 | met_self | SELF-SIGNED has papers. SELF-SIGNED wrote them. Nobody in Root Hills will open the door to somebody who only has their own word for it.
@@ -473,3 +473,12 @@ else
 @bark 3 ? done_keys | I've bought a much larger gnome.
 @bark 3 ? past:mainframe | Mainframe's been seen SMILING. By the pool.
 @bark 3 ? ch>=12 | We've got four hundred names. It seems I'm quite good at shouting.
+# along the sea
+@bark prom | One simply has to be SEEN scrolling.
+@bark prom | Does it ever end? No. That's the whole idea.
+@bark prom | We always go down as far as the fountain, and then we refresh.
+@bark prom | Lovely evening. The stream's hardly buffering.
+@bark prom | That yacht's called Lazy Loading.
+@bark prom | Two scoops of cold storage, please.
+@bark prom | The view's cached, you know. The real one was yesterday.
+@bark prom | Don't feed the packets, darling.

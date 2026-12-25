@@ -1,0 +1,862 @@
+# The buildings that stand in every block since 2.0.3, sector 8.
+
+@case bottlepost | Message in eleven bottles | BOTTLE CLERK | 8 | met_bottle | Eleven bottles, washed up on the same night. In every one a scrap of the same letter. The last one's missing.
++ Get the last bottle | got_bottle | bottlebar
++ Put the letter together | read_bottle | bottleclerk
++ Take it to whom it's for | done_bottle | bottlewife
+= It took nine years, eleven bottles, and it came in the wrong order. It came. | 160 tokens, an LTS release
+
+@room bottles | The Message in a Bottle Office | 36b8b0 | 091413 | noir | bottles
+like backroom flip
+@npc bottles.a WIDOW =bottleclerk is:BOTTLE_CLERK
+if done_bottle
+  "We've got a new one in this morning. It just says 'me too'. No idea who that's for."
+elif read_bottle
+  "It's for a MARIA, it's on the last cork. She lives over the net loft. THE NET LOFT, it says on the roof."
+elif got_bottle
+  "You've GOT it! Give it here. No, don't shake it. Now we've only got to work out which comes after which. He numbered them. In pencil. In the sea."
+  !puzzle bottleletter
+  if won
+    !set read_bottle
+    "'Which of them is ours.'" The CLERK had to clean both glasses. "It's for a MARIA. She lives over the net loft."
+  else
+    "It almost makes sense. That's worse than not at all."
+elif met_bottle
+  "The CORKSCREW. Somebody there found the eleventh. He's using it as a candlestick."
+else
+  !set met_bottle
+  "Eleven bottles, detective. All on one night. He must have thrown them in one after the other, and they've been going round and round out there for nine years. Ten are here. A fellow at the CORKSCREW's got the last one, and he won't let go of it."
+
+@room corkscrew | The Corkscrew | ff5a4a | 1a0c0b | bar | corkscrew
+like gallery2
+@npc corkscrew.a COOK =bottlebar is:BOTTLE_OWNER
+if got_bottle
+  "I've got the candle standing on a plate now. It isn't the same. But then that's my problem."
+elif met_bottle
+  "It's MY bottle. I found it. It came to ME." The man put an arm around it.
+  ? The candle on it had burned down a good way. There was paper in the glass.
+  - "Did you ever read it?"
+    "...'which of them is ours.' That's all it says. I thought... I haven't got anybody. I thought, maybe it's meant for whoever finds it." He blew out the candle. "It isn't, is it? Take it. Go on. Before I light it again."
+    !set got_bottle
+    !xp 120
+  - "Forty tokens."
+    if tokens>=40
+      !tokens -40
+      !set got_bottle
+      "Sold. I'd have given it to you, you know. You only had to ask what was in it."
+    else
+      "You haven't got forty tokens. I can hear that."
+  - "Then keep it."
+else
+  "Nice candlestick, isn't it? It came out of the sea."
+@npc corkscrew.b PAGE =corklady is:CORKSCREW_LANDLADY
+"He talks to it. We don't say anything."
+
+@room netloft | The Net Loft | ffcf6b | 1a160e | plaza | netloft
+like flatlet
+@npc netloft.a KEEPER =bottlewife is:MARIA
+if done_bottle
+  "He's on the late ferry on Saturday. He's been looking for the address for nine years. I'd only moved one floor UP."
+elif read_bottle
+  "For me? From the..." MARIA read it standing up. Then MARIA sat down, and read it again. "The second one from the left. We'd said: the second one from the left. He's counted them. The IDIOT. He's counted them all."
+  !set done_bottle
+  !tokens 160
+  !xp 480
+  !give lts 1
+else
+  "I mend nets. You can't catch anything with a hole in it, they say. It's all holes. I've thought about that a great deal."
+
+@case weather | It says sunshine | FORECASTER | 8 | met_fore | For the first time since the city was switched on, the forecast says sunshine. The FORECASTER doesn't believe it, and wants to know what the instruments have been fed.
++ Check the instruments | saw_sensor | forecaster
++ Find out who's in the instrument hut | beat_sensor | huttech
++ Give out the real forecast | done_fore | forecaster
+= Rain. It's going to rain. Nobody has ever been so glad to hear it. | 170 tokens, two double javas
+
+@room weathership | The Weather Ship | cfe6ff | 16181a | bar | weathership
+like lab flip
+@npc weathership.a GUEST =forecaster is:FORECASTER
+if done_fore
+  "Rain tomorrow! Rain the day after! Twenty people have written to thank me!"
+elif beat_sensor
+  !set done_fore
+  "A lamp? Somebody had put a LAMP over the sensor?" The FORECASTER picked up the microphone, and breathed in. "Good evening, Docks. Ignore what I said at six. It will rain. It'll rain as it's always rained." From outside came cheering.
+  !tokens 170
+  !xp 500
+  !give doublejava 2
+elif saw_sensor
+  "The hut's out on the quay side. INSTRUMENT HUT, it's on the roof. Somebody's in there. There shouldn't be a somebody."
+elif met_fore
+  "Could you look at the barometer with me? I'm afraid to do it alone."
+  !puzzle barometer
+  if won
+    !set saw_sensor
+    "It works. It's in perfect order! Then the instruments are telling the truth, and somebody's lying to the INSTRUMENTS. In the hut."
+  else
+    "It's still smiling. Barometers shouldn't smile."
+else
+  !set met_fore
+  "SUNSHINE. That's what it says. I've read it out, at six. People have bought HATS. An old man asked me if it hurts." The FORECASTER lowered his voice. "There's no sun, detective. Nobody's ever built one."
+@npc weathership.b DOCKHAND =radarcat is:SHIPS_CAT_RADAR
+* The cat was lying on the only warm instrument. It had marked the forecast as "acceptable".
+
+@room sensorhut | Instrument Hut | 9a7bff | 120f1a | plaza | sensorhut
+like vaultlet
+@npc sensorhut.a GUEST =huttech is:HUT_TECHNICIAN
+if beat_sensor
+  "I've unscrewed the lamp. I'm using it to read by."
+elif saw_sensor
+  "Shh! It's under there! It's put up a lamp, and it's lying in front of it. With SUNGLASSES."
+  ? Something large was sunbathing on the sensor.
+  - Switch off the lamp.
+    !battle dck4 beat_sensor
+    if beat_sensor
+      "It only wanted to be warm. You can't really blame it. Well, I can, it ate my sandwich."
+  - Let it sleep.
+    "It snores in Fahrenheit."
+else
+  "Everything's normal. Twenty-six degrees and not a cloud. ...Who said that anything was wrong?"
+
+@room tugoffice | Little by Little | ff5a4a | 1a0c0b | noir | tugoffice
+like lounge flip
+
+@case pilotlight | The tug that pulls both ways | TUG MISTRESS | 8 | met_pilotlight | The tug LITTLE BY LITTLE has gone round in circles since Wednesday. Two people are giving her orders, and both of them are the captain.
++ Ask the FENDER MAKER which captain is out of date | q_pilotlight | fendermaker
++ Tell the TUG MISTRESS | done_pilotlight | tugmistress
+= When two people think that they're the captain, look at who's got the newer hat. | 185 tokens, a double java
+@npc tugoffice.a SWIMMER =tugmistress is:TUG_MISTRESS
+if done_pilotlight
+  "She's going straight ahead! I'd forgotten how BIG the harbour is!"
+elif q_pilotlight
+  "Number nine is newer than number eight. * She said it into the speaking tube, quite quietly. There was a pause. Then one of the two voices said: 'Oh. ...Coffee, anybody?'"
+  !set done_pilotlight
+  !tokens 185
+  !xp 352
+  !give doublejava 1
+elif met_pilotlight
+  "FENDERS & SON made both the hats. There's a number in the lining."
+else
+  !set met_pilotlight
+  "Hard to port!" "Hard to starboard!" All day long! The line went down for a minute on Wednesday, each of them thought that the other one had drowned, and each of them put on the hat!
+@npc tugoffice.b TOKENIZER =seasickstoke is:SEASICK_STOKER
+"Left. Right. Left. Right. I'd be fine with either."
+
+@room fenders | Fenders & Son | ff944d | 1a110b | noir | fenders
+like workshop
+@npc fenders.a VENDOR =fendermaker is:FENDER_MAKER
+if q_pilotlight
+  "I sew them in with red thread now. In big numbers."
+elif met_pilotlight
+  "Two captains? It's always the same. Nobody looks in the hat. There's a number in it, I sew it in myself, and it goes up by one every time."
+  !puzzle q_pilotlight
+  if won
+    !set q_pilotlight
+    "Eight and NINE. The one with the nine gives the orders. The other one's from before the line went down, he just hasn't heard."
+  else
+    "Leave it for now. Come back with a clear head."
+else
+  "You hang it over the side, and it takes the knock, so that you don't have to. Like a good uncle."
+
+@room coldstore | The Cold Store | cfe6ff | 16181a | noir | coldstore
+like depot flip
+
+@case coldfish | The oldest fish on the quay | ICE WOMAN | 8 | met_coldfish | Something in the cold store smells. The ICE WOMAN has got nine hundred crates, and on none of them does it say how old they are.
++ Get the AUCTIONEER to say what was sold when | q_coldfish | fishauctione
++ Take the list back to the cold store | done_coldfish | icewoman
+= A fish without a date isn't fresh. It's merely undisputed. | 195 tokens, a double java
+@npc coldstore.a MASSEUR =icewoman is:ICE_WOMAN
+if done_coldfish
+  "Every crate's got a date on it now. After four days I throw it out, and I don't ask how it's feeling."
+elif q_coldfish
+  "Row six, right at the back! * The ICE WOMAN came out again, holding something at arm's length. It had a beard. ''Fresh',' she read out. 'Since JUNE.'"
+  !set done_coldfish
+  !tokens 195
+  !xp 352
+  !give doublejava 1
+elif met_coldfish
+  "The AUCTIONEER sells them. He remembers every price he ever got. Ask HIM."
+else
+  !set met_coldfish
+  "Can you smell that? It's one crate. One, out of nine hundred. They all say 'fresh'. One of them has been saying it since the summer."
+@npc coldstore.b MASSEUR =penguin is:PENGUIN
+* It was a small penguin in a very neat coat. It looked as if it had the keys to the entire place.
+
+@room fishauction | The Fish Auction | 4fe0e6 | 0b1818 | plaza | fishauction
+like theatre flip
+@npc fishauction.a VALET =fishauctione is:FISH_AUCTIONEER
+if q_coldfish
+  "Dated fish! It gets me two more tokens a crate! Why didn't anybody ever think of that?"
+elif met_coldfish
+  "When did I sell what? I don't write down WHEN. But I know what came after what, because it got cheaper every time!"
+  !puzzle q_coldfish
+  if won
+    !set q_coldfish
+    "The last one! I paid the ICE WOMAN's cousin to put it right at the back! Row six! In... it must have been June."
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+else
+  "Do I hear nine? Nine! Do I hear ten? Going, going... what do you mean, you were only scratching?"
+
+@room raftshed | The Raft Shed | 4fe39a | 0b1812 | bar | raftshed
+like workshop flip
+
+@case driftwood | A raft with six captains | RAFT BUILDER | 8 | met_driftwood | Six friends have built a raft to see the ocean. They've got no map, and each of them has a vote.
++ Get a course from the NAVIGATOR | q_driftwood | navigatrix
++ Bring the course to the raft | done_driftwood | raftbuilder
+= They were gone for a day and a night. They say that it's very big, and that you should go there in company. | 190 tokens, a double java
+@npc raftshed.a DIRECTOR =raftbuilder is:RAFT_BUILDER
+if done_driftwood
+  "We've SEEN it. It doesn't stop! It just doesn't STOP! Bo cried. We all did. It was unanimous."
+elif q_driftwood
+  "Out by the Bottleneck, keep the beacon behind you, and don't stop for anything that sings. * The six of them looked at the slip of paper, and for once nobody voted."
+  !set done_driftwood
+  !tokens 190
+  !xp 352
+  !give doublejava 1
+elif met_driftwood
+  "There's a NAVIGATOR at DEAD RECKONING. Somebody ought to go. We voted on who. It was a draw."
+else
+  !set met_driftwood
+  "It floats! It's got a flag! We just can't agree on where the ocean IS. We voted. It came out three to three, and one abstained. There are six of us."
+@npc raftshed.b CHILD =kidbo is:KID_BO
+"I'm the one who abstained. I'm also the one who counted."
+
+@room reckoning | Dead Reckoning | 4aa8ff | 0b131a | bar | reckoning
+like cron
+@npc reckoning.a PARTNER =navigatrix is:NAVIGATOR
+if q_driftwood
+  "They brought me a shell. It's got the sea in it. It's only a short loop, but it's good."
+elif met_driftwood
+  "Six kids on a raft? To the ocean? I should say no. ...I was nine when I went."
+  !puzzle q_driftwood
+  if won
+    !set q_driftwood
+    "That's the way I'd go. Past the fish, not past the crane. And tell them: at night you can hear it before you can see it."
+  else
+    "Nearly. It'll keep."
+else
+  "You know how fast, you know which way, and you know how long. Then you know where you are. If all three of them were right."
+
+@room xport0 | Port 0 | 9a7bff | 120f1a | bar | xport0
+like press flip
+@npc xport0.a GARDENER =barkeepany is:BARKEEP_ANY
+"You don't ask for a place here. You say 'nought', and I give you whatever's free. That's how everybody ends up at a table they didn't choose, next to somebody they'll marry."
+!shop xport0
+@npc xport0.b HEIR =sailor49152 is:SAILOR_49152
+"I had a lovely spot. I went to the toilet and somebody else was in it. Two minutes I waited! TWO MINUTES!"
+
+@room xhandshakeha | Handshake Hall | ffcf6b | 1a160e | noir | xhandshakeha
+like gym flip
+@npc xhandshakeha.a STYLIST =masterofcere is:MASTER_OF_CEREMONIES
+if p_xhandshakeha
+  "A firm grip and a clean sequence number. That's a gentleman."
+else
+  "You put out your hand. He takes it and puts out his. You take his. THEN you talk. Three steps. Anything less, and it's just waving."
+  !puzzle xhandshakeha
+  if won
+    !set p_xhandshakeha
+    !tokens 60
+    !xp 160
+    "SYN! SYN-ACK! ACK! My heart! That's how my grandfather did it!"
+  else
+    "Never mind. It has waited this long."
+@npc xhandshakeha.b STYLIST =halfopenman is:HALF_OPEN_MAN
+"I put my hand out. He put his hand out. Then he left. I've been standing like this since Monday."
+
+@room xlostpackets | Lost Packets | ff944d | 1a110b | plaza | xlostpackets
+like depot flip
+@npc xlostpackets.a KEEPER =finder is:FINDER
+if p_xlostpackets
+  "Number five came in again this morning. It always does."
+else
+  "Most of what gets lost out there ends up in here. We don't send it back. They've usually sent another one by then. It'd only confuse people."
+  !puzzle xlostpackets
+  if won
+    !set p_xlostpackets
+    !tokens 60
+    !xp 160
+    "Fragment, fragment, fragment... and it's a letter. 'The second half of this letter.' Well, now she knows."
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xlostpackets.b MERKLE =waitingmothe is:WAITING_MOTHER
+"He always writes. It's just that it always comes in the wrong order. First 'love', then 'help'."
+@obj xlostpackets.e crate
+once
+  * A sack: "DUPLICATES". In it was a sack: "DUPLICATES".
+  !give servicepack 1
+else
+  * Nothing else in there.
+
+@room xslidingwind | The Window Cleaner's | 4fe0e6 | 0b1818 | plaza | xslidingwind
+like gateway flip
+@npc xslidingwind.a PARTNER =windowcleane is:WINDOW_CLEANER
+if p_xslidingwind
+  "Bigger? Smaller? You just say."
+else
+  "The window's as big as what you can take. You tell me 'smaller', and I make it smaller. You tell me 'zero', and I stand on the ladder and wait."
+  !puzzle xslidingwind
+  if won
+    !set p_xslidingwind
+    !tokens 60
+    !xp 160
+    "Full, and nothing over the edge! That's throughput, that is!"
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xslidingwind.b DIRECTOR =overwhelmedm is:OVERWHELMED_MAN
+"Stop. STOP. Less. Thank you. Now a bit more."
+
+@room xudpdarts | UDP's Darts Club | ff5a4a | 1a0c0b | noir | xudpdarts
+like gym
+@npc xudpdarts.a VALET =dartthrower is:DART_THROWER
+if p_xudpdarts
+  "Good evening! I don't care if you heard that!"
+else
+  "You throw it and you don't look! That's the entire game! Did it hit? Who cares! NEXT!"
+  * One of the darts had come back.
+  ? Step in?
+  - "Leave this to me."
+    !battle dck4 p_xudpdarts
+    if p_xudpdarts
+      "You got it? I didn't look! NEXT!"
+      !tokens 60
+  - "Another time."
+    "I can't say that I blame you."
+@npc xudpdarts.b FISHER =scorekeeper is:SCORE_KEEPER
+"I've got throws one, two, five and four. I'm not going to ask."
+
+@room xkeepaliveco | The Lighthouse Keeper's Daughter | ffcf6b | 1a160e | noir | xkeepaliveco
+like flatlet
+@npc xkeepaliveco.a CHILD =lampdaughter is:LAMP_DAUGHTER
+if p_xkeepaliveco
+  "He rang ME this morning. An hour early. I think he likes you."
+else
+  "Every two hours I ring Dad. I don't say anything. He doesn't say anything either. Then we both know."
+  !puzzle xkeepaliveco
+  if won
+    !set p_xkeepaliveco
+    !tokens 60
+    !xp 160
+    "He's seen it! He blinked back! He never blinks back!"
+  else
+    "Leave it for now. Come back with a clear head."
+@npc xkeepaliveco.b LEDGER =sailorhomela is:SAILOR_HOME_LATE
+"I was away so long that they'd taken my name off the door."
+
+@room xlittlephish | Big Fish, Little Phish | 36b8b0 | 091413 | noir | xlittlephish
+like stalls flip
+@npc xlittlephish.a TOKENIZER =fishwife2 is:FISH_WIFE
+if p_xlittlephish
+  "Your mum" was here. It was really your mum. I gave her a crab.
+else
+  "Fresh phish! Caught this morning! They look exactly like your bank!"
+  !puzzle xlittlephish
+  if won
+    !set p_xlittlephish
+    !tokens 60
+    !xp 160
+    "Straight in the bucket with them! You've got a nose!"
+  else
+    "Close! Well. Closer than the last one."
+@npc xlittlephish.b STUDENT =hookedman is:HOOKED_MAN
+"He said that he was a prince. Princes don't lie. Do they?"
+
+@room xtraceroute | Traceroute Taproom | b9e04f | 14180b | bar | xtraceroute
+like init flip
+@npc xtraceroute.a LOADER =tapster is:TAPSTER
+if p_xtraceroute
+  * * * Request timed out. Just kidding. What'll it be?
+else
+  "You want to get to the bar at the end of the road? Best way's to send out a lot of lads with very little money. Each one gets as far as he gets, and writes home."
+  !puzzle xtraceroute
+  if won
+    !set p_xtraceroute
+    !tokens 60
+    !xp 160
+    "Eleven hops! And number seven didn't answer. Number seven never answers."
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xtraceroute.b LOADER =numberseven is:NUMBER_SEVEN
+"..."
+
+@room xsocketwrenc | The Unbound Socket | 4aa8ff | 0b131a | noir | xsocketwrenc
+like workshop
+@npc xsocketwrenc.a GALLERIST =toolmaker is:TOOLMAKER
+if p_xsocketwrenc
+  "Mind the wire. It's holding a conversation."
+else
+  "You've got to bind it before you listen. They all forget. They stand there listening, with nothing on the other end."
+  !puzzle xsocketwrenc
+  if won
+    !set p_xsocketwrenc
+    !tokens 60
+    !xp 160
+    "Bound, listening, accepted! Three lamps! That's what I call a Tuesday! ...Sorry. Bad day for that word."
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xsocketwrenc.b WIDOW =listeningman is:LISTENING_MAN
+"Shhh."
+
+@room xballast | Ballast & Buoyancy | cfe6ff | 16181a | plaza | xballast
+like chapelette flip
+@npc xballast.a LEDGER =seachaplain is:SEA_CHAPLAIN
+"We pray for those at sea, and for those who acknowledged but never arrived."
+? Stay for a moment?
+- "Just for a moment."
+  !heal
+  * The bench was hard, but it stayed exactly where it was. That was rare down here.
+- "No time."
+  "That's what everybody says."
+@npc xballast.b KEEPER =kneelingsail is:KNEELING_SAILOR
+"I promised: if this packet gets through, I'll never fragment again."
+
+@room xdockersdock | Containers for Containers | 4fe0e6 | 0b1818 | noir | xdockersdock
+like depot
+@npc xdockersdock.a VENDOR =boxman is:BOX_MAN
+if p_xdockersdock
+  "Five storeys down, and they told me that they've got a harbour."
+else
+  "You see this box? There's a box in it that makes boxes. In that one there's a box that... it's best if you don't think about it. I had to lie down."
+  !puzzle xdockersdock
+  if won
+    !set p_xdockersdock
+    !tokens 60
+    !xp 160
+    "You've got to the bottom! There's a LADDER down there? Where does that go? No. Don't tell me."
+  else
+    "Leave it for now. Come back with a clear head."
+@npc xdockersdock.b FISHER =smallwhale is:SMALL_WHALE
+* It was a whale. It was the size of a cat. It had a box on its back, and it was very proud of the box.
+
+@room xbilllading | Bill of Lading | ffc98a | 1a1610 | bar | xbilllading
+like office
+@npc xbilllading.a DIRECTOR =bill is:BILL
+if p_xbilllading
+  "I've asked who wrote that rule about the Cloud. I've been told not to hum."
+else
+  "I'm Bill. It's a joke I've had to live with. I write down what's in it. I don't look what's in it. I write down what they SAY is in it."
+  !puzzle xbilllading
+  if won
+    !set p_xbilllading
+    !tokens 60
+    !xp 160
+    "From the Cloud: let it go. That's the rule. I didn't write that rule. It came one night, on very white paper."
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xbilllading.b HISTORY =ladingclerk is:LADING_CLERK
+"He's had a crate in the back since Tuesday. It says 'returned, empty'. It's never been sent."
+
+@room xbackbonesmo | Smoke on the Backbone | ff944d | 1a110b | bar | xbackbonesmo
+like diner flip
+@npc xbackbonesmo.a MERKLE =smoker is:SMOKER
+"You hang it in the big cable shaft for a day. All that traffic going past. You can taste everybody's holiday snaps."
+!shop xbackbonesmo
+@npc xbackbonesmo.b WELDER =eeleater is:EEL_EATER
+"This one tastes of somebody's break-up. Lovely."
+
+@room xanycast | The Anycast Arms | d66bff | 170e1a | bar | xanycast
+like glasshouse flip
+@npc xanycast.a SKIPPER =nearestlandl is:NEAREST_LANDLORD
+if p_xanycast
+  "You could be anywhere, and you'd still be here."
+else
+  "There's eleven pubs with this name, and you always end up in the nearest one. Everybody thinks it's THE one. I say to them, darling, it is."
+  ? On the wall hung a photograph of a landlord. He was behind this bar. It wasn't this landlord.
+  - "Who's that?"
+    "Me. Over there. We've never met. We've got the same birthday, the same address, the same mother-in-law."
+    !xp 112
+    !set p_xanycast
+  - "Which of you is the real one?"
+    "Whoever's closest, sweetheart. That's all that love is."
+    !xp 112
+    !set p_xanycast
+@npc xanycast.b BUSY_MAN =fartraveller is:FAR_TRAVELLER
+"I walked for nine hours to get away from this place."
+
+@room xeofropes | Rope Ends | ff5a4a | 1a0c0b | noir | xeofropes
+like workshop
+@npc xeofropes.a SOCKET =ropemaker is:ROPE_MAKER
+if p_xeofropes
+  "$? That means: how did it end? It ended well."
+else
+  "A rope that doesn't end isn't a rope, it's a problem. I put the end on. You wouldn't believe how many people just stand there and keep pulling."
+  !puzzle xeofropes
+  if won
+    !set p_xeofropes
+    !tokens 60
+    !xp 160
+    "That's the end. A proper one. You can feel it, can't you? You can let go now."
+  else
+    "Close! Well. Closer than the last one."
+@npc xeofropes.b LOREM =manpulling is:MAN_PULLING
+"Any moment now."
+
+@room xcheckupchec | Night Shift Harbour Clinic | 4fe39a | 0b1812 | bar | xcheckupchec
+like parlour flip
+@npc xcheckupchec.a CHILD =shipdoctor is:SHIP_DOCTOR
+"I add up all your bits, and I compare that with what it says on your label. If it's right, you're healthy. If it's wrong, you may still be healthy, and it's the label that's ill."
+? Stay for a moment?
+- "Just for a moment."
+  !heal
+  * The DOCTOR added TRACE up twice and got the same thing both times. It was oddly reassuring.
+- "No time."
+  "That's what everybody says."
+@npc xcheckupchec.b LOADER =corruptedsai is:CORRUPTED_SAILOR
+"One of my bits has gone over. Just one! And now I like jazz."
+
+@room xcablemuseum | The Undersea Cable Museum | 4aa8ff | 0b131a | plaza | xcablemuseum
+like gallery2 flip
+@npc xcablemuseum.a BARISTA =cablecurator is:CABLE_CURATOR
+if p_xcablemuseum
+  "Then somebody turned up the voltage to make it faster, and it never spoke again. There's a lesson there. Nobody's learned it."
+else
+  "As thick as your arm. All of it goes through there: the wars, the weddings, the cats. And about twice a year, a shark bites it. Nobody knows why. I think it's the cats."
+  !puzzle xcablemuseum
+  if won
+    !set p_xcablemuseum
+    !tokens 60
+    !xp 160
+    "It took them sixteen hours to say 'how do you do'. You've done it in one go."
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xcablemuseum.b MANAGER =sharkenthusi is:SHARK_ENTHUSIAST
+"It TICKLES them."
+@obj xcablemuseum.e crate
+once
+  * A piece of cable, cut through. "As found, Tuesday, Berth 9. Not a shark."
+  !tokens 48
+else
+  * Nothing new.
+
+@room xsessionmusi | Session Musicians | ffcf6b | 1a160e | plaza | xsessionmusi
+like theatre flip
+@npc xsessionmusi.a GARDENER =firstfiddle is:FIRST_FIDDLE
+if p_xsessionmusi
+  "We're still going. It's the same piece. We don't dare stop."
+else
+  "We play until somebody logs out. Last night that was forty minutes in the middle of a slow movement. He'd just been inactive! He was CRYING!"
+  !puzzle xsessionmusi
+  if won
+    !set p_xsessionmusi
+    !tokens 60
+    !xp 160
+    "You kept it alive! Every note is a heartbeat, that's what I tell the brass!"
+  else
+    "Close! Well. Closer than the last one."
+@npc xsessionmusi.b DEPENDENCY =cryinglisten is:CRYING_LISTENER
+"I wasn't inactive. I was moved."
+
+@room xbulkhead | Bulkhead | 36b8b0 | 091413 | heap | xbulkhead
+gen kind:server len:3 marks:az wide:15 seed:666 foes:dck2*5
+@npc xbulkhead.a BUSY_MAN =deckofficer is:DECK_OFFICER
+if p_xbulkhead_z
+  "All shut. One's flooded, eight are dry. That's called a GOOD day at sea."
+else
+  "If one hold floods, you shut the door, and the ship floats. That's the entire idea. Now, who propped all of them open with a fire extinguisher?"
+@obj xbulkhead.z box
+once
+  * The last hold was dry. On a hook hung the fire extinguishers, all nine, and a pay packet for whoever put them back.
+  !set p_xbulkhead_z
+  !tokens 240
+  !give servicepack 2
+else
+  * Nothing else in there.
+
+@room xskincargo | The Whitelist Tailor | 9a7bff | 120f1a | plaza | xskincargo
+like parlour flip
+@npc xskincargo.a LEDGER =tattooreader is:TATTOO_READER
+if p_xskincargo
+  "Mother" came by. She's a forklift.
+else
+  "I read what's on the crates' skin. 'This way up.' 'Fragile.' 'Mother.' You wouldn't think that a crate has got a mother."
+  !puzzle xskincargo
+  if won
+    !set p_xskincargo
+    !tokens 60
+    !xp 160
+    "They write 'NOT SMUGGLED' on it, and they're surprised every time."
+  else
+    "Leave it for now. Come back with a clear head."
+@npc xskincargo.b GALLERIST =embarrassedc is:EMBARRASSED_CRATE
+* The crate said FRAGILE. TRACE decided not to tease it.
+
+@room xanchortags | Anchor Tags | ff5f8f | 1a0d11 | bar | xanchortags
+like workshop
+@npc xanchortags.a LEDGER =anchorsmith is:ANCHOR_SMITH
+if p_xanchortags
+  "Four, oh, four. That's how many of them lead nowhere. I counted."
+else
+  "You click on it, and you're somewhere else. That's a poor sort of anchor. I've told them. They say that it's the web, it works like that there."
+  !puzzle xanchortags
+  if won
+    !set p_xanchortags
+    !tokens 60
+    !xp 160
+    "It holds! It holds AND it goes somewhere! I've been trying that for years!"
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xanchortags.b VALET =linkedman is:LINKED_MAN
+"I come from a page that isn't there any more. I've just been hanging here ever since."
+
+@room xbacklog | The Backlog | b9e04f | 14180b | noir | xbacklog
+like lounge flip
+@npc xbacklog.a FISHER =queuehost is:QUEUE_HOST
+if p_xbacklog
+  "You're number one hundred and twenty-eight. Congratulations. Take a seat."
+else
+  "There's room for a hundred and twenty-eight. Number a hundred and twenty-nine I simply don't see. I'm not being rude. I'm FULL."
+  * Number 129 was not the kind that likes not being seen.
+  ? Step in?
+  - "Leave this to me."
+    !battle dck4 p_xbacklog
+    if p_xbacklog
+      "I saw nothing. That was the best nothing I've ever seen."
+      !tokens 60
+  - "Another time."
+    "I can't say that I blame you."
+@npc xbacklog.b CLONE =number128 is:NUMBER_128
+"I made it. I MADE it! What are we waiting for?"
+
+@room xthirdpartyc | Captain Cookie | ffc98a | 1a1610 | bar | xthirdpartyc
+like diner flip
+@npc xthirdpartyc.a LOREM =cookiecaptai is:COOKIE_CAPTAIN
+if p_xthirdpartyc
+  "We value your privacy. We've got a price list."
+else
+  "You take one, just one, and I'll know wherever you go from then on. It's got chocolate in it."
+  ? The tin was open. It smelled wonderful. There was a small lens in every one of them.
+  - "Reject all."
+    "It's at the bottom. In grey. Behind the tin. ...You found it! NOBODY finds it!"
+    !xp 112
+    !set p_xthirdpartyc
+  - "Accept all."
+    * They were delicious. For the rest of the evening, every shop window showed TRACE a hat.
+    !xp 112
+    !set p_xthirdpartyc
+@npc xthirdpartyc.b LOREM =hatvictim is:HAT_VICTIM
+"I looked at a hat ONCE."
+
+@room xbridgetunne | Bridge Club | 4aa8ff | 0b131a | bar | xbridgetunne
+like lounge flip
+@npc xbridgetunne.a NURSE =bridgeplayer is:BRIDGE_PLAYER
+if p_xbridgetunne
+  "Two spades. Flood."
+else
+  "Four players, two networks. My partner's on the other one. I only need to know his hardware address."
+  !puzzle xbridgetunne
+  if won
+    !set p_xbridgetunne
+    !tokens 60
+    !xp 160
+    "I learned six addresses in one evening! And I'll have forgotten them in five minutes. That's a rule as well."
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xbridgetunne.b COOK =tunnelplayer is:TUNNEL_PLAYER
+"I play bridge inside another game of bridge. The others think we're playing whist."
+
+@room xsalthash | The Salt Store | cfe6ff | 16181a | bar | xsalthash
+like vaultlet flip
+@npc xsalthash.a MANAGER =saltseller is:SALT_SELLER
+if p_xsalthash
+  "A little on the left shoulder. A different little on the right one."
+else
+  "A pinch for everybody, and never the same pinch twice. Then two people can have the same secret, and nobody can tell by looking."
+  !puzzle xsalthash
+  if won
+    !set p_xsalthash
+    !tokens 60
+    !xp 160
+    "Unique! As it should be! It's the ones who reuse the salt who end up in the paper."
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xsalthash.b LOREM =pepperseller is:PEPPER_SELLER
+"And I'm next door, and I don't tell anybody where I live. That's the difference."
+
+@room xquayperform | Quay Performance Indicators | ffcf6b | 1a160e | bar | xquayperform
+like office flip
+@npc xquayperform.a WIDOW =quaymanager is:QUAY_MANAGER
+if p_xquayperform
+  "We've got a new number now. Nobody's allowed to know what it is. It's working wonderfully."
+else
+  "Crates per hour is up nine per cent! We've stopped putting anything in them!"
+  !puzzle xquayperform
+  if won
+    !set p_xquayperform
+    !tokens 60
+    !xp 160
+    "...When you put it in that order, it doesn't sound like a success at all."
+  else
+    "Close! Well. Closer than the last one."
+@npc xquayperform.b MERKLE =tinycratecar is:TINY_CRATE_CARRIER
+* The DOCKER walked past with a crate between two fingers. "Forty-one thousand and six," said the DOCKER.
+
+@room xbarnacle | The Barnacle | 36b8b0 | 091413 | bar | xbarnacle
+like gym
+@npc xbarnacle.a VENDOR =barnaclebett is:BARNACLE_BETTY
+"I came in for one drink. I got attached."
+!shop xbarnacle
+@npc xbarnacle.b STUDENT =oldhand is:OLD_HAND
+"Every ship that comes in here has got a bit of an older one stuck underneath. They say it slows you down. I say it knows the way."
+@npc xbarnacle.c HEIR =youngcaptain is:YOUNG_CAPTAIN
+"I'll rewrite the entire ship. From the keel. It'll take six months, tops."
+
+@room xn429toomany | Rate Limits | ff944d | 1a110b | plaza | xn429toomany
+like lounge flip
+@npc xn429toomany.a CLONE =turnstilekee is:TURNSTILE_KEEPER
+if p_xn429toomany
+  "You've got ninety-seven left."
+else
+  "A hundred an hour. After that I say 'four hundred and twenty-nine', and then I say 'come back later'. You'd think people would come back LATER."
+  !puzzle xn429toomany
+  if won
+    !set p_xn429toomany
+    !tokens 60
+    !xp 160
+    "Nice and even. Look at them. They're almost happy."
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xn429toomany.b LEDGER =fastasker is:FAST_ASKER
+"Now? Now? Now? Now? Now? Now?"
+@obj xn429toomany.e box
+once
+  * A token bucket. A real one, with a little hole. It had filled up again.
+  !tokens 48
+else
+  * Nothing else in there.
+
+@room xcaptainslog | Captain's Log, Rotated | ffc98a | 1a1610 | noir | xcaptainslog
+like archive flip
+@npc xcaptainslog.a KEEPER =oldcaptain is:OLD_CAPTAIN
+if p_xcaptainslog
+  "I've written it on the wall this time. Nobody rotates a wall."
+else
+  "Every night I write down everything. After a week it's log.1. After two it's log.2. After seven it's gone. I was a hero once. It was in log.8."
+  !puzzle xcaptainslog
+  if won
+    !set p_xcaptainslog
+    !tokens 60
+    !xp 160
+    "That's how it was! The rock! I'd forgotten the rock! Now I was a hero AGAIN!"
+  else
+    "Leave it for now. Come back with a clear head."
+@npc xcaptainslog.b HELMSMAN =helmsman2 is:HELMSMAN
+"I was making the tea."
+
+@room xnetcatcaf | Netcat Café | ff5f8f | 1a0d11 | bar | xnetcatcaf
+like diner flip
+@npc xnetcatcaf.a LEDGER =catwaiter is:CAT_WAITER
+* The cat took the order, went to the kitchen, and repeated it word for word. Then it went back and repeated the kitchen.
+? Stay for a moment?
+- "Just for a moment."
+  !heal
+  * A cat sat down on TRACE. There are rules about that. You can't get up until it does.
+- "No time."
+  "That's what everybody says."
+@npc xnetcatcaf.b VENDOR =catperson is:CAT_PERSON
+"It'll carry anything to anyone. It doesn't care what. It's the Swiss army cat."
+
+@room xthinclients | Lighterage & Sons | 4fe0e6 | 0b1818 | plaza | xthinclients
+like gym
+@npc xthinclients.a MANAGER =slimmingcoac is:SLIMMING_COACH
+if p_xthinclients
+  "Chin up, cache empty!"
+else
+  "You don't need all that! Leave it on the server! All you need's a screen and good POSTURE!"
+  !puzzle xthinclients
+  if won
+    !set p_xthinclients
+    !tokens 60
+    !xp 160
+    "Look at you! There's hardly anything to you! What happens if the line's down? ...We don't talk about that."
+  else
+    "Close! Well. Closer than the last one."
+@npc xthinclients.b PARTNER =fatclient is:FAT_CLIENT
+"I carry everything with me. They laugh. When the line goes down, they come and stand round me."
+
+@room xwatermarked | The Drowned Bookshop | 9a7bff | 120f1a | noir | xwatermarked
+like archive
+@npc xwatermarked.a SKIPPER =dampbooksell is:DAMP_BOOKSELLER
+if p_xwatermarked
+  "Page nine has a slightly different comma. That's how I'd know that it was you."
+else
+  "They're all marked. You can't see it. If one of them turns up somewhere it shouldn't, I'll know who I sold it to."
+  !puzzle xwatermarked
+  if won
+    !set p_xwatermarked
+    !tokens 60
+    !xp 160
+    "You found it! 'How to find a book in a wet shop', second edition!"
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xwatermarked.b FISHER =readerinwell is:READER_IN_WELLIES
+"It's a good read. It's a bit deep in places."
+
+@room xhalfduplex | Half Duplex | 4fe39a | 0b1812 | noir | xhalfduplex
+like flatlet flip
+@npc xhalfduplex.a TOKENIZER =oneside is:ONE_SIDE
+if p_xhalfduplex
+  "You look well. Over."
+else
+  "I talk, and he listens. Then he talks, and I listen. Over."
+  * Somebody was on the line who did not say "over".
+  ? Step in?
+  - "Leave this to me."
+    !battle dck2 p_xhalfduplex
+    if p_xhalfduplex
+      "He's gone. OVER. ...I've never enjoyed saying it so much. Over."
+      !tokens 60
+  - "Another time."
+    "I can't say that I blame you."
+@npc xhalfduplex.b SWIMMER =otherside is:OTHER_SIDE
+* He was waiting for something. After a while TRACE said "Over." The man beamed. "THANK you! Forty minutes! Over."
+
+@room xbreakwater | The Breakwater | ff5a4a | 1a0c0b | heap | xbreakwater
+gen kind:yard len:3 marks:az wide:15 seed:322 foes:dck2*5
+@npc xbreakwater.a TOKENIZER =harbourdiver is:HARBOUR_DIVER
+if p_xbreakwater_z
+  "I went in this morning. Clear to the bottom. I found my other flipper!"
+else
+  "They dump it all behind the breakwater. What sinks, stays. What doesn't sink, breeds. I'm not going in again. Look at my flipper."
+@obj xbreakwater.z box
+once
+  * At the far end the tide had made a little beach out of lost things. A diver's purse, a flipper, a message in a bottle: "ACK".
+  !set p_xbreakwater_z
+  !tokens 240
+  !give servicepack 2
+else
+  * TRACE had already been through it.
+
+@room xhopbyhop | The Ferryman's Rest | ffcf6b | 1a160e | bar | xhopbyhop
+like flatlet
+@npc xhopbyhop.a SWIMMER =oldferryman is:OLD_FERRYMAN
+if p_xhopbyhop
+  "Next stop: the next stop."
+else
+  "I only ever took people to the next place. I never knew where they were really going. It's written on the outside, but it isn't polite to read it."
+  ? "I had ASSERT on board once," said the FERRYMAN. "He said, 'This boat isn't sinking.'"
+  - "Was he right?"
+    "It wasn't. It hadn't occurred to any of us until then that it might. We were very quiet the rest of the way."
+    !xp 112
+    !set p_xhopbyhop
+  - "Where did he get off?"
+    "At the Cable Landing. He asked me for a receipt. In his line of work, he said, you need to be able to prove that you've been somewhere."
+    !xp 112
+    !set p_xhopbyhop
+@npc xhopbyhop.b PROFESSOR =passenger is:PASSENGER
+"My time to live's at three. I'd better get a move on."
+
+@room xport7half | The Echo Chamber | cfe6ff | 16181a | plaza | xport7half
+like theatre flip
+@npc xport7half.a GALLERIST =chamberkeepe is:CHAMBER_KEEPER
+if p_xport7half
+  "Somebody shouted 'idiot' in here in March. We're still waiting it out."
+else
+  "Say something nice. You'll be hearing it for a while."
+  !puzzle xport7half
+  if won
+    !set p_xport7half
+    !tokens 60
+    !xp 160
+    "...say it back... it back... back. Lovely. That'll be going round until Thursday."
+  else
+    "Never mind. It has waited this long."
+@npc xport7half.b WELDER =nicevoice is:NICE_VOICE
+"...lovely... lovely... lovely..."

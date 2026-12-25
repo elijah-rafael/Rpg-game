@@ -1,0 +1,618 @@
+# The buildings that stand in every block since 2.0.3, sector 1.
+
+@case bigbill | A bill for eleven million | SMALL SHOPKEEPER | 1 | met_shopk | A woman who sells buttons has got a bill from the Cloud for eleven million tokens. She'd left something running. She doesn't know what.
++ Find out what's running | saw_run | billreader
++ Switch it off | off_run | loopkeeper
++ Tell her | done_bill | shopkeeper
+= Two functions had been calling each other all weekend. They'd both thought that the other one had started it. | 380 tokens, a patch set
+
+@room invoiceclinic | The Invoice Clinic | ff5a4a | 1a0c0b | bar | invoiceclinic
+like office
+@npc invoiceclinic.a MATE =shopkeeper is:SMALL_SHOPKEEPER
+if done_bill
+  "I've sold four buttons today. I've never been so happy about four buttons."
+elif off_run
+  !set done_bill
+  "They've crossed it OUT? All of it? 'As a one-time courtesy.' Oh, you... I haven't got eleven million. I haven't got eleven. Here. That's what I'd put aside for the first instalment. And there's a button for you."
+  !tokens 380
+  !xp 1000
+  !give patchset 1
+elif met_shopk
+  "The gentleman at the desk's reading my bill. He's on page four hundred. He's gone very quiet."
+else
+  !set met_shopk
+  "I sell buttons. I had a little thing made: if somebody buys a button, it sends me a letter. And if I get a letter, it writes it down in the button book." Her hands were folded round a piece of paper. "Eleven million. They were ever so polite about it."
+@npc invoiceclinic.b VENDOR =billreader is:BILL_READER
+if off_run
+  "I've sent it upstairs, marked 'obviously'."
+elif saw_run
+  "It's at the LOOP HOUSE. On the roof it says 'while true'. I'd take something for the headache."
+elif met_shopk
+  "It's nine hundred pages. The thing that costs is never on the first one."
+  !puzzle billread
+  if won
+    !set saw_run
+    "HERE. The letter gets written in the book. And whenever something's written in the book, it sends a letter. Forty thousand times a second. Since Friday. It's at the LOOP HOUSE. On the roof it says 'while true'."
+  else
+    "Page four hundred. 'Data transfer, other.' It's always 'other'."
+else
+  "Next! Oh, don't look so frightened. The first one's always the worst."
+
+@room loophouse | The Loop House | d66bff | 170e1a | heap | loophouse
+gen kind:server len:3 marks:az wide:15 seed:898 foes:cld2*5
+@npc loophouse.a HEIR =loopkeeper is:LOOP_KEEPER
+if off_run
+  "Hear that? That's nothing. It costs NOTHING. It's my favourite sound."
+elif p_loophouse_z
+  !set off_run
+  "You got right through to the breaker! I heard the clunk! Go on, tell the button lady. She rang me on Saturday to ask if I was all right. ME."
+elif saw_run
+  "They're both back there. The letter and the book. Each of them says that the other one started it. The breaker's right at the back. And there are a lot of COPIES by now."
+else
+  "Don't lean on that. It's a meter. It goes faster if you look at it."
+@obj loophouse.z box
+once
+  * The breaker was behind the last door, under dust. A note was stuck on it: "Budget alarm. TODO: switch on." TRACE pulled it. Two voices, somewhere, both said "Finally." On the floor lay a month's worth of tips.
+  !set p_loophouse_z
+  !tokens 480
+  !give lts 1
+else
+  * TRACE had already been through it.
+
+@case delegated | Somebody else is on it | AGENT ONE | 1 | met_deleg | A client ordered a cup of tea from an agent on Monday. The agent delegated it. So did that one. There are now four hundred agents and no tea.
++ Follow the order down | saw_deleg | agentone agenttwo
++ Find the end of the line | saw_last | agentlast
++ Bring the tea | done_deleg | teaclient
+= The last one in the line had never asked what the tea was for. It was for somebody who was thirsty. | 390 tokens, two double javas
+
+@room agagents | The Agency of Agents | 4fe0e6 | 0b1818 | plaza | agagents
+like lounge flip
+@npc agagents.a WELDER =teaclient is:CLIENT_WITHOUT_TEA
+if done_deleg
+  "It was quite an ordinary cup of tea. I've framed the bag."
+elif saw_last
+  !set done_deleg
+  "TEA! It's HOT! Who... YOU? You just went and MADE it?" All over the room four hundred little voices said "Great job!" to each other. "I've had a summary every hour since Monday. They were EXCELLENT summaries."
+  !tokens 390
+  !xp 1050
+  !give doublejava 2
+elif met_deleg
+  "I've just been told that it's ninety-five per cent finished."
+else
+  !set met_deleg
+  "I asked for a cup of tea. On Monday. I'm told that it's going very well."
+@npc agagents.b WIDOW =agentone is:AGENT_ONE
+if done_deleg
+  "Task complete! I learned so much from what they did."
+elif met_deleg
+  !set deleg1
+  "The tea? Great question! I've broken it down into twelve sub-tasks, and handed it to a specialist. He's right next to me. I'm confident!"
+  if deleg1 deleg2
+    !set saw_deleg
+else
+  "How can I help? I'd be delighted to help! Who can I get to help?"
+@npc agagents.c NURSE =agenttwo is:AGENT_TWO
+if done_deleg
+  "I coordinated that."
+elif met_deleg
+  !set deleg2
+  "Tea, yes! I've written a plan. I've had the plan reviewed. The BOILING WATER part went to a colleague at SUB-SUB-LET. On the roof, you can't miss it."
+  if deleg1 deleg2
+    !set saw_deleg
+else
+  "I'm a specialist in handing things to specialists."
+
+@room subsublet | Sub-Sub-Let | ff944d | 1a110b | noir | subsublet
+like flatlet flip
+@npc subsublet.a HISTORY =agentlast is:THE_LAST_AGENT
+if saw_last
+  "I drank a cup as well. So THAT'S what it's for."
+elif saw_deleg
+  "I'm number four hundred. There's nobody after me. I've got a kettle, a cup and a tea bag, and a message that says: 'Synergise the hot beverage deliverable, urgent, see context.' There's no context. I've been sitting here since Monday."
+  T: He'd like a cup of tea.
+  "...Is THAT all?" The kettle had never been so quick.
+  !set saw_last
+  "Would you take it over? If I do it, I've got to delegate it."
+else
+  "I'm ready! For anything! ...Is it anything?"
+
+@room xsharedrespo | The Shared Responsibility Model | 8fc4ff | 11151a | noir | xsharedrespo
+like office
+@npc xsharedrespo.a GALLERIST =accountexecu is:ACCOUNT_EXECUTIVE
+if p_xsharedrespo
+  "How's your half?"
+else
+  "We're responsible for the building. You're responsible for everything that happens in it. It's a very clear line. It runs through your half."
+  !puzzle xsharedrespo
+  if won
+    !set p_xsharedrespo
+    !tokens 120
+    !xp 300
+    "One and a half per cent of it's ours. That's a RECORD. I'll have to report that upstairs."
+  else
+    "Nearly. It'll keep."
+@npc xsharedrespo.b DIRECTOR =customerwith is:CUSTOMER_WITH_BUCKET
+"It's dripping on my side of the line. It's their pipe. It's my drip."
+
+@room xpayasyouglo | Pay As You Glow | ffcf6b | 1a160e | noir | xpayasyouglo
+like lounge flip
+@npc xpayasyouglo.a TOKENIZER =lightseller is:LIGHT_SELLER
+if p_xpayasyouglo
+  "You're blinking a lot. Are you SAVING?"
+else
+  "You only pay for the light you see by. Close your eyes, it's free."
+  !puzzle xpayasyouglo
+  if won
+    !set p_xpayasyouglo
+    !tokens 120
+    !xp 300
+    "That'll be nought point nought nought four. Per lamp. Per look."
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xpayasyouglo.b VALET =manwithclose is:MAN_WITH_CLOSED_EYES
+"I've cut my costs by ninety-four per cent. Is somebody there?"
+@npc xpayasyouglo.c HEIR =astonishedwi is:ASTONISHED_WIDOW
+"He left one lamp on. In March. They've taken the house."
+
+@room xserverless | Serverless Restaurant | d66bff | 170e1a | bar | xserverless
+like diner flip
+@npc xserverless.a DEPENDENCY =nobodyinpart is:NOBODY_IN_PARTICULAR
+"There aren't any waiters. When you're hungry, somebody appears, brings it, and stops existing. You never see the same one twice. There are waiters. Of course there are waiters."
+!shop xserverless
+@npc xserverless.b HISTORY =coldstarter is:COLD_STARTER
+"Yes hello I've just come into being what can I do for you oh is that my time already"
+
+@room xscaleupscal | Horizontal & Vertical, Architects | cfe6ff | 16181a | noir | xscaleupscal
+like office flip
+@npc xscaleupscal.a DEPENDENCY =missvertical is:MISS_VERTICAL
+if p_xscaleupscal
+  "We don't build any more. We tidy. It's ruined us, and I sleep so well."
+else
+  "If it's too small, you make it taller."
+  !puzzle xscaleupscal
+  if won
+    !set p_xscaleupscal
+    !tokens 120
+    !xp 300
+    "Everybody's in! It's neither taller nor wider! You just... PUT them properly? Is that legal?"
+  else
+    "Nearly. It'll keep."
+@npc xscaleupscal.b WELDER =misterhorizo is:MISTER_HORIZONTAL
+"If it's too small, you build another one next to it. We've been married for eleven years. We live in a block of flats, lying down."
+
+@room xblameless | The Post-Mortem Room | ff5a4a | 1a0c0b | plaza | xblameless
+like theatre flip
+@npc xblameless.a HISTORY =chairofblame is:CHAIR_OF_BLAME
+if p_xblameless
+  "No blame. We've hung a picture of the change on the wall, though."
+else
+  "Nobody did it. That's the first rule. It HAPPENED. Now, what was the thing that happened called, where was it standing, and what was it wearing?"
+  !puzzle xblameless
+  if won
+    !set p_xblameless
+    !tokens 120
+    !xp 300
+    "And that's the timeline. Nobody did it. BRIAN."
+  else
+    "Close! Well. Closer than the last one."
+@npc xblameless.b VALET =brian is:BRIAN
+"I'm not in trouble. They've told me nine times that I'm not in trouble."
+@obj xblameless.e box
+once
+  * A folder: "Lessons learned". It was a very old folder. It held the same lesson eleven times.
+  !tokens 96
+else
+  * Nothing new.
+
+@room xuseastish | Region Lock | 4aa8ff | 0b131a | heap | xuseastish
+gen kind:server len:4 marks:az wide:15 seed:458 foes:cld1,cld3*6
+@npc xuseastish.a LOADER =regionmanage is:REGION_MANAGER
+if p_xuseastish_z
+  "All floors up. Half the world's just started breathing again, and it's got no idea."
+else
+  "Everything's in this one building. We've got six more, all over the world, but everybody ticks the first box in the list. And since last night there's something in here that's bringing it down floor by floor."
+@obj xuseastish.z box
+once
+  * The last hall had one plug in it, with a sign: "Do not unplug. This is the internet." On the floor lay the cleaner's hoover, and the cleaner's lost wages, still in the envelope.
+  !set p_xuseastish_z
+  !tokens 480
+  !give lts 1
+else
+  * Nothing else in there.
+
+@room xtermssurfac | Terms of Surface | 9a7bff | 120f1a | plaza | xtermssurfac
+like gallery2
+@npc xtermssurfac.a VALET =legalpolishe is:LEGAL_POLISHER
+if p_xtermssurfac
+  "It's changed since you came in. You've agreed."
+else
+  "Forty-one thousand words. My job's to make it so smooth that the eye slides off."
+  !puzzle xtermssurfac
+  if won
+    !set p_xtermssurfac
+    !tokens 120
+    !xp 300
+    "You STOPPED. On the words! It's not supposed to be possible! I'll have to polish it again."
+  else
+    "Nearly. It'll keep."
+@npc xtermssurfac.b TOKENIZER =scroller is:SCROLLER
+if q_unhappytuba
+  "I was there. I couldn't tell you what it was like. You'd have to have been there."
+elif met_unhappytuba
+  "A tuba? Is there a video?"
+  ? The thumb kept moving.
+  - "Yes, there's a video."
+    "Send it to me. * The thumb kept moving."
+  - "No. You'd have to be there."
+    "...There's no video. So if I'm not there, I'll have missed it? * The thumb slowed down. It stopped. 'What time?'"
+    !set q_unhappytuba
+else
+  "I just scroll to the bottom. I've rented out my grandmother."
+
+@room xcoolingtowe | The Cooling Tower Spa | 4fe0e6 | 0b1818 | plaza | xcoolingtowe
+like gym flip
+@npc xcoolingtowe.a KEEPER =spamanager is:SPA_MANAGER
+"Eleven thousand machines sweat next door, and you get to lie in it. We call it 'wellness'."
+? Stay for a moment?
+- "Just for a moment."
+  !heal
+  * Warm fog, soft bells, a faint smell of invoices.
+- "No time."
+  "That's what everybody says."
+@npc xcoolingtowe.b SWIMMER =lyingdirecto is:LYING_DIRECTOR
+"I'm in a meeting. This is a meeting. My cucumbers are taking minutes."
+@npc xcoolingtowe.c HISTORY =towelfolder is:TOWEL_FOLDER
+"I fold them. There's an API for it, but the API's me."
+
+@room xsinglesigno | Single Sign-On | 4fe39a | 0b1812 | plaza | xsinglesigno
+like gateway flip
+@npc xsinglesigno.a MASSEUR =signer is:SIGNER
+if p_xsinglesigno
+  "You've been signed out. Would you like to sign on to sign off?"
+else
+  "You sign here, and you're signed in everywhere! And if somebody steals your pen, he's signed in everywhere, too. It's a wonderful pen."
+  !puzzle xsinglesigno
+  if won
+    !set p_xsinglesigno
+    !tokens 120
+    !xp 300
+    "Signed! Everywhere! Even in places you've never heard of! There's a gym in it!"
+  else
+    "That's all right. Nobody gets it the first time."
+
+@case goldenbun | The code is in the locker | LOCKED OUT MAN | 1 | met_goldenbun | A man at SINGLE SIGN-ON can't get at his telephone without the code, and the code is on his telephone.
++ Find somebody who'll vouch for him without a code | q_goldenbun | bakertwo
++ Tell the LOCKED-OUT MAN | done_goldenbun | lockedoutman
+= Something you have, something you know, and somebody who knows you. The third one's the oldest. | 360 tokens, two LTS releases
+@npc xsinglesigno.b MANAGER =lockedoutman is:LOCKED_OUT_MAN
+if done_goldenbun
+  "I go to the bakery on foot now. I leave the telephone in the locker."
+elif q_goldenbun
+  "He said that? 'He always leaves the seeds'? * The locker thought about it. Then it clicked. 'I do. I leave the seeds. I'd no idea that anybody...'"
+  !set done_goldenbun
+  !tokens 360
+  !xp 660
+  !give lts 2
+elif met_goldenbun
+  "The TWO-FACTOR BAKERY. Every morning, one bun with seeds. He never says anything. He looks."
+else
+  !set met_goldenbun
+  "It's sent a code to my telephone. My telephone's in the locker. The locker wants the code."
+  "I've been here for four days. They say that there's a third way: somebody has to LOOK at me, and say that it's me. The only one who's ever looked at me is a baker."
+
+@room xexitsacquis | Stealth Mode Bar | ff944d | 1a110b | bar | xexitsacquis
+like chapelette
+@npc xexitsacquis.a CACHE =investorbarm is:INVESTOR_BARMAN
+if p_xexitsacquis
+  "We've pivoted. It's hats now."
+else
+  "I'll give you a drink, and in return I get a fifth of every drink you'll ever have."
+  ? On a beer mat: "Uber, but for umbrellas." Under it, crossed out, forty more.
+  - "What does it earn?"
+    "EARN? * Somebody dropped a glass. The piano stopped. 'We don't say that word in here, square.'"
+    !xp 210
+    !set p_xexitsacquis
+  - "I'm in."
+    "Lovely! You now own nought point three per cent of the wet!"
+    !xp 210
+    !set p_xexitsacquis
+@npc xexitsacquis.b MATE =serialfounde is:SERIAL_FOUNDER
+"I've had eleven companies. Nine of them were this conversation."
+
+@room xmonkeyhouse | Chaos Monkey House | ff5a4a | 1a0c0b | plaza | xmonkeyhouse
+like glasshouse
+@npc xmonkeyhouse.a BARISTA =zookeeper is:ZOO_KEEPER
+if p_xmonkeyhouse
+  "He's asleep. He looks so sweet. He's holding somebody's load balancer."
+else
+  "We let one loose in the building every day, at a random time. If everything still works, it's a good building. If it doesn't, well, then we know THAT."
+  * It was twenty past two, and somebody had opened a cage. It wasn't on the schedule, which was the schedule.
+  ? Step in?
+  - "Leave this to me."
+    !battle cld4 p_xmonkeyhouse
+    if p_xmonkeyhouse
+      "He took out two lifts and a bank, and nobody noticed! That's what we call RESILIENCE!"
+      !tokens 120
+  - "Another time."
+    "I can't say that I blame you."
+@npc xmonkeyhouse.b GARDENER =bananabudget is:BANANA_BUDGETER
+"Bananas are our third-largest cost, after lawyers and light."
+
+@room xthreepillar | Observability Pottery | 36b8b0 | 091413 | bar | xthreepillar
+like workshop
+@npc xthreepillar.a NURSE =potter is:POTTER
+if p_xthreepillar
+  "You're called TRACE, aren't you? I've got a shelf of you. The other two pillars are jealous."
+else
+  "Logs, metrics, traces. You turn them on a wheel, and if you're lucky, there's a pot. Most people have eleven thousand dashboards, and nobody's got a pot."
+  !puzzle xthreepillar
+  if won
+    !set p_xthreepillar
+    !tokens 120
+    !xp 300
+    "You followed it all the way through! From the click to the crash! With ONE lamp!"
+  else
+    "Leave it for now. Come back with a clear head."
+@npc xthreepillar.b DEPENDENCY =dashboardsta is:DASHBOARD_STARER
+"That one's red. It's always red. I'd be worried if it weren't red."
+
+@room xeventuallyc | Eventually Consistent | ffcf6b | 1a160e | bar | xeventuallyc
+like lounge
+@npc xeventuallyc.a LEDGER =firstwitness is:FIRST_WITNESS
+if p_xeventuallyc
+  "Six. ...Give us a moment."
+else
+  "There were four of us at the table. No, five."
+  !puzzle xeventuallyc
+  if won
+    !set p_xeventuallyc
+    !tokens 120
+    !xp 300
+    "FIVE! We all say five! It took eleven minutes, and now it's as if we'd always known!"
+  else
+    "Nearly. It'll keep."
+@npc xeventuallyc.b CHILD =secondwitnes is:SECOND_WITNESS
+"Four."
+@npc xeventuallyc.c PROFESSOR =thirdwitness is:THIRD_WITNESS
+"Has somebody asked me? I'm on the other side of the world. I'll get back to you."
+
+@room xfreetier | The Free Tier | cfe6ff | 16181a | bar | xfreetier
+like vaultlet
+@npc xfreetier.a CACHE =tierclerk is:TIER_CLERK
+if p_xfreetier
+  "You owe us nothing. We've had a meeting about you."
+else
+  "It's free for twelve months. We won't remind you. We'll just be very quiet, on day three hundred and sixty-six."
+  !puzzle xfreetier
+  if won
+    !set p_xfreetier
+    !tokens 120
+    !xp 300
+    "You turned EVERYTHING off! Even the little address at the back that nobody knows about! People have lost farms to that address!"
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xfreetier.b TOKENIZER =manonday366 is:MAN_ON_DAY_366
+"I only wanted to try it."
+@obj xfreetier.e box
+once
+  * A bill for 0.01. The postage had been 0.89. There was a reminder for it.
+  !give servicepack 2
+else
+  * Nothing else in there.
+
+@room xkpigallery | Ten Thousand Dashboards | d66bff | 170e1a | noir | xkpigallery
+like gallery2
+@npc xkpigallery.a CHILD =galleryowner is:GALLERY_OWNER
+if p_xkpigallery
+  "We've sold 'Engagement' to a dentist."
+else
+  "This one's called 'Engagement, rising'. It's a line. It goes up. People have wept. It's upside down, but don't tell anybody."
+  !puzzle xkpigallery
+  if won
+    !set p_xkpigallery
+    !tokens 120
+    !xp 300
+    "Somebody went and opened that door. A man came out. He asked what year it was."
+  else
+    "Close! Well. Closer than the last one."
+@npc xkpigallery.b GARDENER =weepingcolle is:WEEPING_COLLECTOR
+"It goes UP."
+
+@room xblueskythin | Blue Sky Thinking | 8fc4ff | 11151a | bar | xblueskythin
+like school
+@npc xblueskythin.a DIRECTOR =blueskythink is:BLUE_SKY_THINKER
+if p_xblueskythin
+  "We've got a yellow thing planned for the corner. Nobody believes us."
+else
+  "Imagine there's no rain. I know. I KNOW. Sit down for a moment. It gets everybody."
+  ? On the ceiling somebody had painted a blue sky. Nobody in the room had ever seen one.
+  - "Where did you get the colour?"
+    "From a window that crashed. It was that blue, all over. Everybody ran. I stayed, and mixed it."
+    !xp 210
+    !set p_xblueskythin
+  - Look at it a bit longer.
+    * TRACE and four consultants lay on the carpet. Nobody sent an invoice.
+    !xp 210
+    !set p_xblueskythin
+@npc xblueskythin.b MANAGER =notetaker is:NOTE_TAKER
+"I've written down 'rain: optional?'"
+
+@room xtwofactorba | Two-Factor Bakery | ffc98a | 1a1610 | bar | xtwofactorba
+like diner
+@npc xtwofactorba.a WELDER =bakerone is:BAKER_ONE
+if p_xtwofactorba
+  "It's expired. It lasts thirty seconds. Hum it again."
+else
+  "You've got the money. Good. That's something you HAVE. Now, something you KNOW."
+  !puzzle xtwofactorba
+  if won
+    !set p_xtwofactorba
+    !tokens 120
+    !xp 300
+    "That's your tune! It's really you! One bun!"
+  else
+    "Nearly. It'll keep."
+@npc xtwofactorba.b MANAGER =bakertwo is:BAKER_TWO
+if q_goldenbun
+  "He was in this morning! He left the seeds!"
+elif met_goldenbun
+  "Bun with seeds, seven in the morning? Haven't seen him since Monday. I'd been wondering."
+  !puzzle q_goldenbun
+  if won
+    !set q_goldenbun
+    "That's him. Two short, one long, and then the bell. I'd know him anywhere. You can tell your locker: he always leaves the seeds. Nobody else does that."
+  else
+    "Nearly. It'll keep."
+else
+  "I do the third factor. I look at you."
+
+@room xinfinitescr | Infinite Scroll Tapestry | ff5f8f | 1a0d11 | noir | xinfinitescr
+like archive
+@npc xinfinitescr.a TOKENIZER =weaver is:WEAVER
+if p_xinfinitescr
+  "I stop at eight now. The first night, four thousand people went to bed."
+else
+  "There's always more of it. I weave as fast as they look. I haven't seen my husband since the feature came out."
+  !puzzle xinfinitescr
+  if won
+    !set p_xinfinitescr
+    !tokens 120
+    !xp 300
+    "There IS a bottom? What's it say? 'You're all caught up.' * The WEAVER put down the shuttle, and rang home."
+  else
+    "Close! Well. Closer than the last one."
+@npc xinfinitescr.b CACHE =looker is:LOOKER
+"Just one more. Just one more. Just one more."
+
+@room xorchestrato | The Orchestrator | 4aa8ff | 0b131a | plaza | xorchestrato
+like theatre flip
+@npc xorchestrato.a DIRECTOR =conductork8 is:CONDUCTOR_K8
+if p_xorchestrato
+  "One's fainted since you left. You didn't hear a thing, did you?"
+else
+  "I don't play anything. I say: 'I want three violins.' If one of them faints, there's another in his chair before he's hit the floor. I don't ask who he was."
+  !puzzle xorchestrato
+  if won
+    !set p_xorchestrato
+    !tokens 120
+    !xp 300
+    "Three! Desired: three! Actual: three! That's what happiness is!"
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xorchestrato.b DIRECTOR =fourthviolin is:FOURTH_VIOLIN
+"I'm the spare. I've got a wife who thinks I'm famous."
+
+@case unhappytuba | A place for a tuba | TUBA | 1 | met_unhappytuba | The TUBA has been thrown out of the ORCHESTRATOR for lack of lungs. It would like to play somewhere, once, for somebody.
++ Find somebody who'd stop for a tuba | q_unhappytuba | scroller
++ Bring the TUBA the news | done_unhappytuba | tuba
+= One note, very low. Four thousand people looked up from what they were reading. Some of them never went back to it. | 370 tokens, two LTS releases
+@npc xorchestrato.c MASSEUR =tuba is:TUBA
+if done_unhappytuba
+  "I play at six every evening. They open the windows for it."
+elif q_unhappytuba
+  "The SCROLLER? Stopped? At the THOUGHT of it? * The TUBA breathed in, and the windows leaned outwards. It was one note. Somewhere downstairs, a thumb came to rest."
+  !set done_unhappytuba
+  !tokens 370
+  !xp 660
+  !give lts 2
+elif met_unhappytuba
+  "Somebody who never stops. If they stop, then it counts."
+else
+  !set met_unhappytuba
+  "I was evicted. 'Insufficient lung.' I don't want a job. I want ONE person who'd stop what they're doing."
+
+@room xquotaoffice | Quota Office | ff944d | 1a110b | noir | xquotaoffice
+like office flip
+@npc xquotaoffice.a BARISTA =quotalady is:QUOTA_LADY
+if p_xquotaoffice
+  "You've four smiles left this month."
+else
+  "You may have five. If you want six, you fill in this form. You may fill in five forms."
+  !puzzle xquotaoffice
+  if won
+    !set p_xquotaoffice
+    !tokens 120
+    !xp 300
+    "All of it inside the limit! And not one letter to me! I'll have to find a hobby!"
+  else
+    "Never mind. It has waited this long."
+@npc xquotaoffice.b GALLERIST =formsix is:FORM_SIX
+"I'm waiting on a sixth form about the forms."
+
+@room xglacier | Cold Storage | cfe6ff | 16181a | heap | xglacier
+gen kind:server len:3 marks:az wide:15 seed:111 foes:cld2*5
+@npc xglacier.a BARISTA =icekeeper is:ICE_KEEPER
+if p_xglacier_z
+  "I've turned the light on, for good. It's costing them. I don't care."
+else
+  "What you put in here costs next to nothing. Getting it back takes twelve hours, and somebody has to go in with a torch. Last week somebody did, and something was already in there with a torch."
+@obj xglacier.z box
+once
+  * Behind the last door lay whatever people had wanted to keep and never to see. On one box: "Our wedding. Retrieval: standard, 3 to 5 regrets." On the shelf, a forgotten pay tin.
+  !set p_xglacier_z
+  !tokens 480
+  !give lts 1
+else
+  * Nothing else in there.
+
+@room xvendorlocki | Lock-In, Locksmiths | ffcf6b | 1a160e | bar | xvendorlocki
+like vaultlet
+@npc xvendorlocki.a LOADER =charminglock is:CHARMING_LOCKSMITH
+if p_xvendorlocki
+  "The door's been made redundant. It was very hurt."
+else
+  "It's free to move in. We'll even carry the boxes! It's only a very special sort of door."
+  !puzzle xvendorlocki
+  if won
+    !set p_xvendorlocki
+    !tokens 120
+    !xp 300
+    "You're OUT? With your BOXES? I'll need to speak to the door."
+  else
+    "Close! Well. Closer than the last one."
+@npc xvendorlocki.b LOADER =tenantsincea is:TENANT_SINCE_ALWAYS
+"I could leave any time. I've got an estimate. It's four times what I've earned in my life."
+
+@room xallsystems | The Status Page | 4fe39a | 0b1812 | bar | xallsystems
+like backroom
+@npc xallsystems.a DIRECTOR =statuspainte is:STATUS_PAINTER
+if p_xallsystems
+  "Some users may be experiencing." That's my best work. Experiencing WHAT? You see? It's poetry.
+else
+  "I paint it green. That's the entire job. If it's really bad, I paint it a slightly lighter green."
+  !puzzle xallsystems
+  if won
+    !set p_xallsystems
+    !tokens 120
+    !xp 300
+    "They're showing what's REALLY going on? All of them on? It IS all green? Then I haven't been lying since... four minutes ago!"
+  else
+    "No hurry. It isn't going anywhere, and neither am I."
+@npc xallsystems.b PARTNER =someuser is:SOME_USER
+"I'm 'some users'."
+
+@room xmarketplace | The Marketplace of Ideas | 9a7bff | 120f1a | noir | xmarketplace
+like stalls
+@npc xmarketplace.a PAGE =ideaseller is:IDEA_SELLER
+"Thoughts, prayers, plug-ins!"
+!shop xmarketplace
+@npc xmarketplace.b WELDER =compareman is:COMPARE_MAN
+"This one's got four and a half stars. This one's got four point six. I've been here since Tuesday week."
+
+@room xhumaninloop | Human in the Loop | ff5f8f | 1a0d11 | noir | xhumaninloop
+like lounge
+@npc xhumaninloop.a DEPENDENCY =approver is:APPROVER
+if p_xhumaninloop
+  "I read every one now. I'm down to thirty an hour. The agents have started saying 'please'."
+else
+  "The agents do everything by themselves. They only need me to press 'OK'. Four hundred times an hour. I stopped reading at nine this morning."
+  !puzzle xhumaninloop
+  if won
+    !set p_xhumaninloop
+    !tokens 120
+    !xp 300
+    "You READ them? ...The eleven pianos had already gone through once. They're in the lobby."
+  else
+    "That's all right. Nobody gets it the first time."
+@npc xhumaninloop.b DEPENDENCY =eageragent is:EAGER_AGENT
+"May I? May I? May I? You're absolutely right! May I?"

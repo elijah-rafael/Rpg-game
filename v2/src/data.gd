@@ -93,6 +93,25 @@ const SHOPS := {
 	"ices": ["ICES", ["servicepack", "lts", "patchset", "doublejava"], []],
 	"bespoke": ["BESPOKE", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["mirror", 820]]],
 	"allowlist": ["THE ALLOW LIST", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["werror", 900]], ["ram", "core", "sink", "bus"]],
+	# in every block (2.0.3)
+	"xsemicolon": ["THE SEMICOLON", ["hotfix", "java", "servicepack"], []],
+	"xoffbyonesho": ["OFF BY ONE", ["hotfix", "java"], []],
+	"xretry": ["THE RETRY", ["java", "doublejava", "hotfix"], []],
+	"xhashbrowns": ["HASH BROWNS", ["hotfix", "servicepack", "java"], []],
+	"xflakys": ["FLAKY'S", ["hotfix", "servicepack", "java"], []],
+	"xcanteenb": ["CANTEEN B", ["servicepack", "java", "hotfix"], []],
+	"xport0": ["PORT 0", ["servicepack", "java", "rollback"], []],
+	"xbackbonesmo": ["SMOKEHOUSE", ["servicepack", "lts", "java"], []],
+	"xbarnacle": ["THE BARNACLE", ["servicepack", "doublejava", "rollback"], []],
+	"xswapshop": ["SWAP SHOP", ["servicepack", "java", "rollback"], []],
+	"xsecondhandf": ["SECOND HAND", ["lts", "servicepack", "overclock"], []],
+	"xdrippingtap": ["THE DRIPPING TAP", ["servicepack", "doublejava", "java"], []],
+	"xserverless": ["SERVERLESS", ["lts", "doublejava", "patchset"], []],
+	"xmarketplace": ["THE MARKETPLACE", ["lts", "patchset", "rollback", "overclock"], []],
+	"xhoneypot": ["THE HONEY POT", ["lts", "servicepack", "doublejava"], []],
+	"xyachtrelati": ["YACHTS & SUNDRIES", ["lts", "patchset", "doublejava", "overclock"], []],
+	"xteaat9999": ["TEA AT FOUR", ["patchset", "doublejava", "lts"], []],
+	"xgenerichats": ["HATS OF T", ["lts", "rollback", "overclock"], []],
 }
 
 ## What waits in the streets of each sector: [encounter, how many, when]

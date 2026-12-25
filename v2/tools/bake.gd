@@ -27,6 +27,8 @@ var rng := RandomNumberGenerator.new()
 var trees: Array = []
 var pits: Array = []
 var bad: Array = []
+var late := 0
+var hazards: Array = []          # yellow and black boards: [centre, which way they face, half their width]
 
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
@@ -43,11 +45,16 @@ func _ready() -> void:
 	_water_edges()
 	_streets()
 	_zones()
+	_sector3_sea()
+	_sector9_sea()
+	_loiter()
 	print("streets ", Time.get_ticks_msec() - t0)
+	_strip()
 	_blocks()
 	print("blocks ", Time.get_ticks_msec() - t0, "  buildings ", buildings.size())
 	_island()
 	_motorways()
+	_ends()
 	_tunnels()
 	_verify()
 	_furniture()
@@ -261,6 +268,9 @@ func _water_edges() -> void:
 				for v in qd:
 					ch.v.append(v[0])
 					ch.c.append(v[1])
+		if D.sector((a + b) / 2) == "9":
+			seg(a, b, Color(c, .22), 2)
+			continue
 		seg(a, b, Color(c.lerp(Color.WHITE, .2), .75), 3)
 		seg(a - n * 12, b - n * 12, Color(c, .18), 8)
 		var x := 40.0
@@ -425,6 +435,8 @@ func _zones() -> void:
 				fill(p, Color(.050, .056, .076))
 				line(p, Color(D.GOLD, .3), 3, true)
 				_containers(b)
+			"site": _site(b, z[2])
+			"ward": _ward(b)
 			"blank":
 				# a plot where a house used to be. Only its outline is left.
 				fill(p, Color(.030, .030, .044))
@@ -437,6 +449,104 @@ func _zones() -> void:
 						seg(a + (e - a) * x / L, a + (e - a) * minf(x + 14, L) / L, Color(1, 1, 1, .42), 2.5)
 						x += 26
 				text(at + Vector2(0, 8), "<optimized out>", 24, Color(1, 1, 1, .26))
+				# where the wrecking machine is still at it
+				_hazard(b.position + Vector2(44, 22), Vector2.UP, 34)
+				_hazard(b.position + Vector2(22, 70), Vector2.LEFT, 30)
+				_hazard(b.end - Vector2(48, 22), Vector2.DOWN, 34)
+				for i in 9:
+					var q := b.position + Vector2(rng.randf_range(34, 96), rng.randf_range(44, 100))
+					_scrap(q, rng.randf_range(4, 9))
+
+## A yellow and black board across something nobody should walk into.
+func _hazard(at: Vector2, on: Vector2, w: float) -> void:
+	hazards.append([at, on, w])
+	var al := on.orthogonal() * w
+	var p := PackedVector2Array([at - al - on * 5, at + al - on * 5, at + al + on * 5, at - al + on * 5])
+	if Geometry2D.is_polygon_clockwise(p):
+		p.reverse()
+	solids.append(p)
+
+## A building site: a pit with the steel already in it, boards round it, what they build with, and a promise.
+func _site(b: Rect2, promise: String) -> void:
+	var c := D.GOLD
+	var p := Build.rect(b.position.x, b.position.y, b.size.x, b.size.y)
+	fill(p, Color(.052, .048, .052))
+	for i in int(b.get_area() / 5000):
+		oval(_in(b, 24), Vector2(rng.randf_range(14, 40), rng.randf_range(6, 16)), Color(.09, .075, .06, .5), rng.randf_range(-.3, .3))
+	var pit := b.grow_individual(-b.size.x * .24, -b.size.y * .24, -b.size.x * .24, -b.size.y * .2)
+	var h := Build.rect(pit.position.x, pit.position.y, pit.size.x, pit.size.y)
+	fill(h, Color(.012, .012, .018))
+	line(h, Color(c, .35), 2.5, true)
+	for x in range(int(pit.position.x) + 18, int(pit.end.x) - 6, 26):
+		seg(Vector2(x, pit.position.y + 8), Vector2(x, pit.end.y - 8), Color(c, .16), 1.6)
+	for y in range(int(pit.position.y) + 18, int(pit.end.y) - 6, 26):
+		seg(Vector2(pit.position.x + 8, y), Vector2(pit.end.x - 8, y), Color(c, .16), 1.6)
+	for x in [.2, .5, .8]:
+		for y in [.25, .75]:
+			var q := pit.position + pit.size * Vector2(x, y)
+			chunk(q).low.prism(Build.rect(q.x - 9, q.y - 9, 18, 18), 0, 26, Color(c, .8), 4000.0, 2.0)
+	halo(pit.get_center(), pit.size.x * .6, Color(D.ORANGE, .10))
+	solids.append(h)
+	for s in [-1, 1]:
+		for k in maxi(1, int(pit.size.x / 120)):
+			var n := maxi(1, int(pit.size.x / 120))
+			_hazard(Vector2(pit.position.x + (k + .5) * pit.size.x / n, pit.get_center().y + s * (pit.size.y / 2 + 12)), Vector2(0, s), pit.size.x / n * .42)
+		for k in maxi(1, int(pit.size.y / 120)):
+			var n := maxi(1, int(pit.size.y / 120))
+			_hazard(Vector2(pit.get_center().x + s * (pit.size.x / 2 + 12), pit.position.y + (k + .5) * pit.size.y / n), Vector2(s, 0), pit.size.y / n * .42)
+	text(Vector2(b.get_center().x, b.position.y + b.size.y * .12), promise, 22 if b.size.x > 400 else 17, Color(c, .55))
+	# beams and pipes, along the edge
+	for i in 3:
+		var q := Vector2(b.position.x + 34 + i * 7, b.end.y - 60 - i * 9)
+		seg(q, q + Vector2(70, 0), Color(D.ORANGE, .55), 5)
+	for i in 4:
+		ring(Vector2(b.end.x - 30 - i * 21, b.end.y - 26), 10, Color(D.TEAL, .6), 2.5, 16)
+
+## The quarantine: a few houses in /tmp with a wall round them, and one way in.
+func _ward(b: Rect2) -> void:
+	fill(Build.rect(b.position.x, b.position.y, b.size.x, b.size.y), Color(.040, .036, .050))
+	var r := b.grow(-62)
+	fill(Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), Color(.062, .052, .062))
+	var gx := b.get_center().x
+	var bars := [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(gx + 44, r.end.y)], [Vector2(gx - 44, r.end.y), Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]
+	for q in bars:
+		var a: Vector2 = q[0]
+		var e: Vector2 = q[1]
+		var al := (e - a).normalized()
+		var o := al.orthogonal() * 8
+		var n := maxi(1, int(a.distance_to(e) / 150))
+		for k in n:
+			var u := a.lerp(e, k / float(n)) - al * (8 if k == 0 else 0)
+			var v := a.lerp(e, (k + 1) / float(n)) + al * (8 if k == n - 1 else 0)
+			var w := PackedVector2Array([u - o, v - o, v + o, u + o])
+			if Geometry2D.is_polygon_clockwise(w):
+				w.reverse()
+			solids.append(w)
+			chunk((u + v) / 2).low.prism(w, 0, 52, D.RED, 4000.0, 3.0)
+			halo((u + v) / 2, 90, Color(D.RED, .07))
+		# what people have written on it, on the inside
+		for k in int(a.distance_to(e) / 200):
+			var at := a.lerp(e, (k + .5) / int(a.distance_to(e) / 200)) + (b.get_center() - (a + e) / 2).normalized() * 26
+			text(at, ["we are fine", "I remember", "still here", "23 of us", "who is ill?"][rng.randi() % 5], 15, Color(D.WARM, .38), 0.0)
+	# lamps that look inwards
+	for q in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+		var to: Vector2 = q + (r.get_center() - q).normalized() * 190
+		var o: Vector2 = (to - q).orthogonal().normalized() * 62
+		tri(chunk(q), PackedVector2Array([q, to - o, to + o]), Color(1, .9, .75, .05))
+		halo(q, 60, Color(1, .8, .6, .30))
+		dot(q, 7, Color(1, .92, .8), 12)
+	# houses, and the well they all drink from
+	for h in [[30, 28, 170, 130, D.TEAL], [236, 28, 140, 104, D.ORANGE], [414, 28, 150, 150, D.VIOLET], [30, 214, 128, 150, D.ROSE], [430, 236, 134, 140, D.ACID], [30, 422, 170, 118, D.GOLD], [412, 432, 152, 108, D.TEAL]]:
+		var fp := Build.rect(r.position.x + h[0], r.position.y + h[1], h[2], h[3])
+		_building(fp, rng.randf_range(26, 44), h[4], {"far": false, "k": "shack"})
+	var well := r.get_center() + Vector2(0, -20)
+	ring(well, 24, Color(D.CYAN, .8), 3, 24)
+	dot(well, 20, Color(.01, .03, .05), 24)
+	halo(well, 90, Color(D.CYAN, .16))
+	solids.append(Art.poly(10, 24, 0, well))
+	text(Vector2(gx, r.end.y + 44), "QUARANTINE", 24, Color(D.RED, .7))
+	for s in [-1, 1]:
+		_hazard(Vector2(gx + s * 92, r.end.y + 30), Vector2.DOWN, 34)
 
 func _in(b: Rect2, m: float) -> Vector2:
 	return Vector2(rng.randf_range(b.position.x + m, b.end.x - m), rng.randf_range(b.position.y + m, b.end.y - m))
@@ -482,7 +592,7 @@ func _park(p: PackedVector2Array, b: Rect2) -> void:
 		var q := _in(b, 40)
 		if _near_road(q, 60) or Vector2((q.x - lake[0]) / (lake[2] + 90), (q.y - lake[1]) / (lake[3] + 90)).length() < 1 or not inside(q):
 			continue
-		if got.any(func(o): return o.distance_to(q) < 118) or _taken(q, 60):
+		if got.any(func(o): return o.distance_to(q) < 118) or _taken(q, 60) or P._dist(q, _front(D.SEAFRONT3, 95)) < 130:
 			continue
 		got.append(q)
 		_tree(q, rng.randf_range(26, 44), [c, D.TEAL, D.ACID, D.GREEN, D.ROSE][rng.randi() % 5] if rng.randf() < .4 else c)
@@ -494,6 +604,369 @@ func _taken(p: Vector2, m: float) -> bool:
 		if Geometry2D.is_point_in_polygon(p, o[0]):
 			return true
 	return false
+
+# ------------------------------------------------------------------ the two seafronts, and people who stay put
+
+var walks: Array = []            # [points, width, "prom" or "shore"]: where people walk that is no street
+var loaf: Array = []             # [where, which way they look]: people who sit or stand about
+var fires: Array = []
+
+## The line `o` inland of a stretch of coast.
+static func _front(c: Array, o: float) -> PackedVector2Array:
+	var l := D.P(c)
+	var side := 1.0 if c[1] < 7000 else -1.0
+	return DeckCars.offset(l, -o * (1.0 if c == D.SEAFRONT3 else side * -1.0))
+
+## Is there room here: on land, off every street, and nothing else in the way?
+func _room(q: Vector2, r: float) -> bool:
+	return inside(q) and not _near_road(q, r * .5) and solids.all(func(s): return s.size() > 60 or Geometry2D.get_closest_point_to_segment(q, s[0], s[s.size() / 2]).distance_to(q) > r)
+
+func _sits(q: Vector2, look: Vector2) -> void:
+	loaf.append([q, look])
+
+func _bench(q: Vector2, d: Vector2, n: Vector2, c: Color) -> void:
+	# n: the way you look when you sit on it
+	fill(PackedVector2Array([q - d * 27 - n * 7, q + d * 27 - n * 7, q + d * 27 + n * 7, q - d * 27 + n * 7]), Color(.10, .085, .075))
+	for k in [-4.0, 0.0, 4.0]:
+		seg(q - d * 26 + n * k, q + d * 26 + n * k, Color(c, .34), 1.5)
+	seg(q - d * 28 - n * 9, q + d * 28 - n * 9, Color(c, .75), 2.5)
+
+func _globe(q: Vector2, c: Color) -> void:
+	halo(q, 170, Color(c, .26))
+	dot(q + Vector2(3, 4), 8, Color(0, 0, 0, .5), 10)
+	dot(q, 8, Color(.13, .14, .2), 12)
+	dot(q, 5, Color(1, .95, .84), 12)
+	ring(q, 10, Color(c, .8), 1.5, 14)
+
+func _table(q: Vector2, c: Color) -> void:
+	dot(q + Vector2(4, 6), 27, Color(0, 0, 0, .35), 16)
+	for i in 8:
+		var a := TAU * i / 8
+		tri(chunk(q), PackedVector2Array([q, q + Vector2.from_angle(a) * 27, q + Vector2.from_angle(a + TAU / 8) * 27]), Color(c.r, c.g, c.b, 1) * (.42 if i % 2 else .16) + Color(0, 0, 0, .55))
+	ring(q, 27, Color(c, .85), 1.8, 8)
+	dot(q, 3, Color.WHITE, 8)
+	solids.append(Art.poly(8, 13, 0, q))
+
+func _flowers(q: Vector2, d: Vector2, n: Vector2) -> void:
+	var p := PackedVector2Array([q - d * 40 - n * 11, q + d * 40 - n * 11, q + d * 40 + n * 11, q - d * 40 + n * 11])
+	fill(p, Color(.03, .075, .055))
+	line(p, Color(D.GREEN, .5), 1.6, true)
+	for i in 15:
+		dot(q + d * rng.randf_range(-36, 36) + n * rng.randf_range(-8, 8), rng.randf_range(2, 3.6), Color([D.ROSE, D.GOLD, D.MAG, D.ICE, D.GREEN][rng.randi() % 5], .85), 6)
+
+func _fountain(q: Vector2, r: float) -> void:
+	dot(q, r + 26, Color(.085, .09, .125), 40)
+	for k in [r + 25, r + 12]:
+		ring(q, k, Color(D.GOLD, .4), 2, 48)
+	dot(q, r, Color(.03, .10, .15), 32)
+	ring(q, r, Color(D.CYAN, .85), 3, 32)
+	for k in [.75, .5]:
+		ring(q, r * k, Color(D.CYAN, .3), 1.5, 32)
+	for i in 12:
+		var a := Vector2.from_angle(TAU * i / 12)
+		seg(q + a * 8, q + a * r * .8, Color(D.ICE, .28), 1.6)
+		dot(q + a * r * .8, 2.6, Color(D.ICE, .8), 6)
+	dot(q, 8, D.ICE, 12)
+	halo(q, r * 3, Color(D.CYAN, .22))
+	solids.append(Art.poly(12, r, 0, q))
+	for i in 7:
+		var a := Vector2.from_angle(TAU * i / 7 + .4)
+		_sits(q + a * (r + 17), -a)
+
+func _yacht(q: Vector2, a: float, c: Color, s := 1.0) -> void:
+	var hull := Transform2D(a, Vector2(s, s), 0, q) * PackedVector2Array([Vector2(-58, -17), Vector2(18, -19), Vector2(70, 0), Vector2(18, 19), Vector2(-58, 17)])
+	halo(q, 130 * s, Color(c, .18))
+	fill(hull, Color(.10, .115, .15))
+	line(hull, Color(c, .95), 2.4, true)
+	fill(Transform2D(a, Vector2(s, s), 0, q) * PackedVector2Array([Vector2(-34, -9), Vector2(12, -10), Vector2(24, 0), Vector2(12, 10), Vector2(-34, 9)]), Color(c.r * .3, c.g * .3, c.b * .3))
+	seg(q + Vector2(-50, 0).rotated(a) * s, q + Vector2(-38, 0).rotated(a) * s, Color(1, .9, .7, .8), 5)
+
+## THE SCROLLBAR: mosaic, globe lamps on strings, benches, cafes, flowers, fountains where it bends.
+func _sector3_sea() -> void:
+	var mid_ := _front(D.SEAFRONT3, 95)
+	walks.append([mid_, 120.0, "prom"])
+	for q in band(mid_, 86):
+		fill(q, Color(.082, .083, .118))
+	var L := Crowd._len(mid_)
+	# waves in the paving
+	var x := 10.0
+	while x < L - 10:
+		var a := Crowd.at(mid_, x)
+		var d: Vector2 = a[1]
+		var n := -d.orthogonal()            # inland
+		var at: Vector2 = a[0]
+		for k in 6:
+			var u0 := -80 + k * 27.0
+			var w0 := sin(k * 1.05) * 13
+			var w1 := sin((k + 1) * 1.05) * 13
+			seg(at + n * u0 + d * w0, at + n * (u0 + 27) + d * w1, Color(D.GOLD.lerp(D.ICE, .5 + .5 * sin(x * .004)), .10), 9)
+		x += 30
+	for o in [-84.0, 84.0]:
+		line(_front(D.SEAFRONT3, 95 + o), Color(D.GOLD, .5), 2.4)
+		line(_front(D.SEAFRONT3, 95 + o * .9), Color(D.GOLD, .16), 1.5)
+	# fountains in the bends, and one looking out from every way down
+	var spots := []
+	for i in [3, 5, 6, 8, 10]:
+		var q := mid_[i].lerp(_front(D.SEAFRONT3, 175)[i], .35)
+		if not _near_road(q, 60):
+			spots.append(q)
+			_fountain(q, 40)
+	var last := Vector2.INF
+	x = 70.0
+	var k := 0
+	while x < L - 60:
+		var a := Crowd.at(mid_, x)
+		var d: Vector2 = a[1]
+		var n := -d.orthogonal()
+		var at: Vector2 = a[0]
+		var free: bool = spots.all(func(s): return s.distance_to(at) > 150)
+		# towards the sea: the balustrade with its lamps, and benches between them
+		var g := at - n * 74
+		_globe(g, D.GOLD.lerp(D.WARM, .5))
+		if last != Vector2.INF:
+			for j in 9:
+				var u := (j + .5) / 9
+				var q := last.lerp(g, u) - n * (8 - 32 * u * (1 - u))
+				dot(q, 2.8, Color([D.GOLD, D.ROSE, D.CYAN, D.GREEN, D.ICE][j % 5], .95), 6)
+				halo(q, 22, Color([D.GOLD, D.ROSE, D.CYAN, D.GREEN, D.ICE][j % 5], .30))
+		last = g
+		if free:
+			var b := at + d * 85 - n * 50
+			_bench(b, d, -n, D.WARM)
+			for s in [-13.0, 13.0]:
+				if rng.randf() < .55:
+					_sits(b + d * s, -n)
+			# a telescope now and then
+			if k % 4 == 1:
+				var q := at + d * 30 - n * 66
+				dot(q, 7, Color(.12, .14, .19), 10)
+				seg(q, q - n * 17, Color(D.ICE, .8), 5)
+				_sits(q + n * 20, -n)
+		# towards the houses
+		var m := at + n * 58
+		if free and not _near_road(m, 56) and inside(m):
+			match k % 6:
+				0, 3: _tree(m, 34, [D.GREEN, D.TEAL, D.ACID][k % 3])
+				1:
+					for s in [-62.0, 0.0, 62.0]:
+						var q: Vector2 = m + d * s + n * (6 if s else -4)
+						_table(q, [D.ROSE, D.CYAN, D.GOLD, D.MAG][(k / 6) % 4])
+						for j in 3:
+							if rng.randf() < .72:
+								var e := Vector2.from_angle(TAU * j / 3 + s)
+								_sits(q + e * 32, -e)
+				2, 5: _flowers(m, d, n)
+				4:
+					_stall(m, [D.ORANGE, D.ROSE, D.TEAL, D.GOLD][(k / 6) % 4])
+					for j in rng.randi_range(2, 4):
+						_sits(m + Vector2(-34 + j * 27, 44 + (j % 2) * 10), Vector2.UP)
+		k += 1
+		x += 170
+	# what it is called
+	for u in [.08, .24, .4, .55, .7, .86]:
+		var a := Crowd.at(mid_, L * u)
+		var ang: float = a[1].angle()
+		if ang > PI / 2 + .01: ang -= PI
+		if ang < -PI / 2 + .01: ang += PI
+		text(a[0], "THE SCROLLBAR", 24, Color(D.GOLD, .5), ang)
+		names.append([a[0], "THE SCROLLBAR", 24, D.GOLD, ang])
+	for q in [[13880, 5950, .2, D.ICE, 1.1], [13900, 6110, -.1, D.ROSE, .9], [13590, 5860, 2.9, D.GOLD, 1.0], [13580, 6040, 3.2, D.CYAN, 1.2], [12690, 6010, .1, D.WARM, 1.0], [12390, 6060, 3.0, D.GREEN, .85], [16220, 2280, 1.4, D.ICE, 1.2], [16180, 1950, 1.7, D.GOLD, 1.0]]:
+		_yacht(Vector2(q[0], q[1]), q[2], q[3], q[4])
+
+func _rock(q: Vector2, r: float, wet := false) -> void:
+	var p := PackedVector2Array()
+	var n := rng.randi_range(6, 8)
+	for i in n:
+		p.append(q + Vector2.from_angle(TAU * i / n + rng.randf_range(-.25, .25)) * r * rng.randf_range(.72, 1.08))
+	tri(chunk(q), Transform2D(0, Vector2(4, 6)) * p, Color(0, 0, 0, .45))
+	tri(chunk(q), p, Color(.075, .07, .085) if not wet else Color(.045, .05, .065))
+	var top := PackedVector2Array()
+	for v in p:
+		top.append(q + (v - q) * .55 + Vector2(-r, -r) * .10)
+	tri(chunk(q), top, Color(.115, .105, .125) if not wet else Color(.07, .075, .095))
+	line(p, Color(D.ROSE.lerp(Color(.6, .6, .7), .6), .5 if not wet else .28), 1.6, true)
+	seg(p[0], top[1], Color(1, 1, 1, .08), 1.2)
+	if wet:
+		ring(q, r * 1.35, Color(.7, .85, 1, .10), 2, 14)
+	elif r > 17:
+		solids.append(p)
+
+## A heap of what used to be something.
+func _scrap(q: Vector2, r: float) -> void:
+	halo(q, r * 2, Color(D.VIOLET, .10))
+	for i in int(r * .55):
+		var o := q + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * r
+		var c: Color = [D.ORANGE, D.ROSE, D.TEAL, D.VIOLET, Color(.5, .55, .65)][rng.randi() % 5]
+		var a := rng.randf() * TAU
+		match rng.randi() % 5:
+			0: # a dead screen, one of them not quite dead
+				var p := Transform2D(a, o) * Build.rect(-13, -9, 26, 18)
+				fill(p, Color(.05, .06, .09))
+				fill(Transform2D(a, o) * Build.rect(-10, -6, 20, 12), Color(D.CYAN, .10 if rng.randf() < .8 else .55))
+				line(p, Color(c, .6), 1.5, true)
+			1: # a wheel with teeth
+				dot(o, 10, Color(.08, .08, .10), 8)
+				ring(o, 10, Color(c, .55), 3, 8)
+				dot(o, 3.5, Color(.02, .02, .03), 8)
+			2:
+				line(PackedVector2Array([o, o + Vector2(16, 5).rotated(a), o + Vector2(22, -8).rotated(a), o + Vector2(38, 2).rotated(a)]), Color(c, .5), 2.4)
+			3:
+				var p := Transform2D(a, o) * Build.rect(-17, -4, 34, 8)
+				fill(p, Color(.10, .095, .11))
+				line(p, Color(c, .35), 1.2, true)
+			4:
+				var p := Transform2D(a, o) * Build.rect(-9, -9, 18, 18)
+				fill(p, Color(c.r * .16, c.g * .16, c.b * .16))
+				line(p, Color(c, .55), 1.5, true)
+	solids.append(Art.poly(8, r * .72, 0, q))
+
+func _fire(q: Vector2, d: Vector2, n: Vector2) -> void:
+	halo(q, 250, Color(D.ORANGE, .30))
+	halo(q, 110, Color(D.GOLD, .30))
+	dot(q + Vector2(3, 5), 16, Color(0, 0, 0, .5), 12)
+	dot(q, 14, Color(.10, .07, .06), 12)
+	ring(q, 14, Color(D.ORANGE, .9), 2.5, 12)
+	solids.append(Art.poly(8, 13, 0, q))
+	fires.append(q)
+	var many := rng.randi_range(3, 5)
+	for i in many:
+		var e := (d * cos(TAU * i / many + .5) + n * sin(TAU * i / many + .5)) * rng.randf_range(44, 54)
+		var c: Color = [D.TEAL, D.VIOLET, D.ROSE, D.ORANGE][rng.randi() % 4]
+		# whatever there is to sit on: a crate, a tyre, half a sofa
+		match rng.randi() % 3:
+			0:
+				var p := Transform2D(e.angle(), q + e) * Build.rect(-11, -11, 22, 22)
+				fill(p, Color(.10, .08, .07))
+				line(p, Color(c, .5), 1.4, true)
+			1:
+				dot(q + e, 14, Color(.045, .045, .055), 14)
+				ring(q + e, 12, Color(.3, .3, .36), 3, 14)
+			2:
+				var p := Transform2D(e.angle(), q + e * 1.08) * Build.rect(-10, -22, 22, 44)
+				fill(p, Color(c.r * .2, c.g * .2, c.b * .2))
+				line(p, Color(c, .55), 1.6, true)
+		if rng.randf() < .85:
+			_sits(q + e, -e.normalized())
+
+## The shore of /tmp: rocks, rubble, whatever was washed up, and people round the fires.
+func _sector9_sea() -> void:
+	var mid_ := _front(D.SEAFRONT9, 85)
+	walks.append([mid_, 70.0, "shore"])
+	var L := Crowd._len(mid_)
+	var x := 6.0
+	# trodden earth, slabs that have come loose, puddles
+	while x < L - 6:
+		var a := Crowd.at(mid_, x)
+		var n := (_inland(a[0], a[1]))
+		var q: Vector2 = a[0] + n * rng.randf_range(-80, 78)
+		if inside(q):
+			var p := PackedVector2Array()
+			var r := rng.randf_range(16, 44)
+			for i in 6:
+				p.append(q + Vector2.from_angle(TAU * i / 6 + rng.randf_range(-.3, .3)) * r * Vector2(1.2, .8))
+			tri(chunk(q), p, [Color(.062, .052, .058), Color(.048, .046, .058), Color(.075, .066, .072)][rng.randi() % 3])
+			if rng.randf() < .3:
+				line(p, Color(1, 1, 1, .06), 1.2, true)
+			if rng.randf() < .14:
+				oval(q, Vector2(30, 14), Color(D.ROSE, .10), a[1].angle())
+		x += 7
+	# rocks where the land stops, and out in the water
+	var edge := D.P(D.SEAFRONT9)
+	var E := Crowd._len(edge)
+	x = 8.0
+	while x < E:
+		var a := Crowd.at(edge, x)
+		var n := _inland(a[0] + _inland(a[0], a[1]) * 20, a[1])
+		if D.PIERS.any(func(q): return absf(a[0].x - q[0] - q[2] / 2) < q[2] / 2 + 26 and absf(a[0].y - q[1] - q[3]) < 200):
+			x += 24
+			continue
+		_rock(a[0] + n * rng.randf_range(-16, 8), rng.randf_range(10, 23), rng.randf() < .35)
+		if rng.randf() < .38:
+			_rock(a[0] - n * rng.randf_range(26, 120), rng.randf_range(6, 20), true)
+		x += rng.randf_range(20, 36)
+	x = 120.0
+	var k := 0
+	while x < L - 100:
+		var a := Crowd.at(mid_, x)
+		var d: Vector2 = a[1]
+		var n := _inland(a[0], d)
+		var at: Vector2 = a[0]
+		match k % 5:
+			0: _fire(at - n * 14, d, n)
+			1:
+				_scrap(at + n * 52, 34)
+				_rock(at - n * 46, 20)
+				_sits(at - n * 24, -n)
+			2: # a sheet on poles, and somebody at home
+				var q := at + n * 46
+				var c: Color = [D.TEAL, D.ORANGE, D.VIOLET, D.ROSE][(k / 5) % 4]
+				var p := PackedVector2Array([q - d * 44 - n * 24, q + d * 40 - n * 28, q + d * 46 + n * 24, q - d * 38 + n * 26])
+				fill(Transform2D(0, Vector2(6, 9)) * p, Color(0, 0, 0, .4))
+				fill(p, Color(c.r * .15, c.g * .15, c.b * .17))
+				line(p, Color(c, .7), 1.8, true)
+				seg(p[0], p[2], Color(c, .3), 1.4)
+				seg(p[1], p[3], Color(c, .3), 1.4)
+				solids.append(p)
+				_sits(q - n * 44 + d * 12, -n)
+				if rng.randf() < .6: _sits(q - n * 47 - d * 20, -n)
+			3:
+				_scrap(at - n * 44, 24)
+				_rock(at + n * 56 + d * 30, 26)
+				_rock(at + n * 62 - d * 26, 18)
+				if rng.randf() < .7: _sits(at + n * 24 + d * 26, -n)
+			4: # washing between two posts
+				var p0 := at + n * 34 - d * 62
+				var p1 := at + n * 40 + d * 62
+				for e in [p0, p1]:
+					dot(e, 5, Color(.16, .15, .18), 8)
+				seg(p0, p1, Color(1, 1, 1, .35), 1.4)
+				for j in 6:
+					var q := p0.lerp(p1, (j + .7) / 6.6)
+					fill(PackedVector2Array([q - d * 7, q + d * 7, q + d * 6 - n * 17, q - d * 6 - n * 15]), Color([D.ROSE, D.TEAL, D.GOLD, D.VIOLET, D.ICE][(j + k) % 5], .5))
+				_sits(at - n * 34, -n)
+		# not every lamp was stolen
+		if k % 3 == 1 and _room(at + n * 74 + d * 80, 20):
+			var q := at + n * 74 + d * 80
+			halo(q, 150, Color(D.ORANGE, .16))
+			dot(q, 6, Color(.12, .11, .13), 8)
+			dot(q, 3, Color(1, .8, .5), 8)
+		k += 1
+		x += 185
+	for u in [.12, .36, .6, .85]:
+		var a := Crowd.at(mid_, L * u)
+		var ang: float = a[1].angle()
+		if ang > PI / 2 + .01: ang -= PI
+		if ang < -PI / 2 + .01: ang += PI
+		text(a[0], ["leftover beach", "no swimming, no reading, no writing", "leftover beach", "WE WERE HERE"][int(u * 4)], 22, Color(D.ROSE, .4), ang)
+
+## Of the two directions across a line, the one that leads away from the water.
+func _inland(p: Vector2, d: Vector2) -> Vector2:
+	var n := d.orthogonal()
+	return n if Geometry2D.is_point_in_polygon(p + n * 130, D.land()) and not Geometry2D.is_point_in_polygon(p - n * 130, D.land()) else -n
+
+## People who stay put in other places: under the stations, at the stalls, on benches round the lake.
+func _loiter() -> void:
+	for r in D.RAIL:
+		if r.size() > 2:
+			for i in {"1": 9, "4": 10, "9": 8, "3": 3, "2": 6}.get(r[2], 6):
+				var a := Vector2.from_angle(TAU * i / 9.0 + .3)
+				_sits(Vector2(r[0], r[1]) + a * rng.randf_range(125, 165), -a)
+	for z in D.ZONES:
+		if z[0] == "market":
+			var b := box(poly_of(z[1]))
+			var n := int(b.size.x / 170)
+			for i in n:
+				var q := Vector2(b.position.x + (i + .5) * b.size.x / n, b.position.y + (70 if i % 2 else 150))
+				for j in rng.randi_range(2, 4):
+					_sits(q + Vector2(-32 + j * 24, 42 + (j % 2) * 9), Vector2.UP)
+	# round the lake
+	for i in 26:
+		var a := TAU * i / 26 + .07
+		var q := Vector2(8200, 2500) + Vector2(cos(a) * 1690, sin(a) * 1025)
+		var to := (Vector2(8200, 2500) - q).normalized()
+		if _near_road(q, 14) and not _near_road(q, -20) or not _near_road(q, 8):
+			_bench(q, to.orthogonal(), to, D.GREEN)
+			if rng.randf() < .6: _sits(q, to)
 
 func _stall(o: Vector2, c: Color) -> void:
 	halo(o, 110, Color(c, .18))
@@ -528,7 +1001,7 @@ var named_: Array = []
 func _named() -> Array:
 	if not named_.is_empty():
 		return named_
-	for q in D.BUILDINGS:
+	for q in D.BUILDINGS + load("res://tools/city_more.gd").BUILDINGS:
 		var at := Vector2(q[2], q[3])
 		var want: Vector2 = {"n": Vector2.UP, "s": Vector2.DOWN, "e": Vector2.RIGHT, "w": Vector2.LEFT}[q[4]]
 		var bd := INF
@@ -587,8 +1060,8 @@ static func shared(p: PackedVector2Array, these: Array) -> float:
 			a += area(x)
 	return a
 
-## A help for laying out the city: finds a place for one more building in every block that has none you can enter,
-## and wherever the next door would be a long walk away. Prints lines for CityDef.BUILDINGS (FIT=1, see README).
+## A help for laying out the city: finds places for buildings you can enter, until there is one in every block and
+## two on every phone screen. Prints lines for CityDef.BUILDINGS (FIT=1, see README).
 func _fit(free: Array) -> void:
 	const SIZE := {"1": [320, 280, 180], "2": [260, 200, 60], "3": [320, 240, 70], "4": [240, 210, 120], "7": [300, 230, 90], "8": [280, 220, 80], "9": [200, 170, 50]}
 	var taken: Array = _named().map(func(q): return q.lot)
@@ -618,32 +1091,51 @@ func _fit(free: Array) -> void:
 						var side: String = ("s" if n.y > 0 else "n") if absf(n.y) > .6 else ("e" if n.x > 0 else "w")
 						spots.append([f, b, lot, '["?%s", "", %d, %d, "%s", %d, %d, %d, X, ""],' % [s, c.x, c.y, side, w, h, SIZE[s][2]], scale, s])
 						break
-	var good := func(q): return at.all(func(x): return x.distance_to(q[0]) > 260) and taken.all(func(l): return shared(q[2], [l]) < 1)
-	var put := func(q, why):
+	# what counts is what you see: from every spot in every street there should be two of these doors on a phone screen
+	var see := []                # [where you stand, how many doors are still missing there]
+	for k in ids:
+		var L := Crowd._len(roads[k][0])
+		for s in range(90, int(L) - 80, 60):
+			var p: Vector2 = Crowd.at(roads[k][0], s)[0]
+			if SIZE.has(D.sector(p)):
+				see.append([p, 2 - at.filter(func(q): return absf(q.x - p.x) < 330 and absf(q.y - p.y) < 520).size()])
+	var worth := func(q) -> float:
+		var n := 0.0
+		for s in see:
+			if s[1] > 0 and absf(s[0].x - q[0].x) < 330 and absf(s[0].y - q[0].y) < 520:
+				n += s[1]
+		return n
+	var filled := {}
+	for b in free.size():
+		if area(free[b]) < 30000 or _named().any(func(q): return Geometry2D.is_point_in_polygon(mid(q.lot), free[b])):
+			filled[b] = true
+	var good := func(q): return at.all(func(x): return x.distance_to(q[0]) > 190) and taken.all(func(l): return shared(q[2], [l]) < 1)
+	var w := spots.map(func(q): return worth.call(q))
+	while true:
+		var best := -1
+		var top := 4.0
+		for i in spots.size():
+			var v: float = w[i] * (.7 + .3 * spots[i][4]) + (0 if filled.has(spots[i][1]) else 25)
+			if w[i] >= 0 and v > top:
+				if good.call(spots[i]):
+					top = v
+					best = i
+				else:
+					w[i] = -1.0
+		if best < 0:
+			break
+		var q: Array = spots[best]
 		taken.append(q[2])
 		at.append(q[0])
-		print("FIT %s %s" % [why, q[3]])
-	var room := func(q): return minf(1100, at.map(func(x): return x.distance_to(q[0])).min()) + 500 * q[4]
-	for b in free.size():
-		if area(free[b]) < 40000 or _named().any(func(q): return Geometry2D.is_point_in_polygon(mid(q.lot), free[b])):
-			continue
-		var can := spots.filter(func(q): return q[1] == b and good.call(q))
-		if can.is_empty():
-			print("FIT none for ", mid(free[b]).round(), " ", area(free[b]))
-			continue
-		can.sort_custom(func(x, y): return room.call(x) > room.call(y))
-		put.call(can[0], "block")
-	while true:
-		var best = null
-		var far := 900.0
-		for q in spots:
-			var d: float = at.map(func(x): return x.distance_to(q[0])).min()
-			if d > far and good.call(q):
-				far = d
-				best = q
-		if best == null:
-			break
-		put.call(best, "far")
+		filled[q[1]] = true
+		print("FIT ", q[3])
+		for s in see:
+			if absf(s[0].x - q[0].x) < 330 and absf(s[0].y - q[0].y) < 520:
+				s[1] -= 1
+		for i in spots.size():
+			if w[i] >= 0 and absf(spots[i][0].x - q[0].x) < 660 and absf(spots[i][0].y - q[0].y) < 1040:
+				w[i] = worth.call(spots[i])
+	print("FITTED: ", see.filter(func(s): return s[1] >= 2).size(), " spots without a door on the screen, ", see.filter(func(s): return s[1] == 1).size(), " with one, of ", see.size())
 
 func _blocks() -> void:
 	# everything that is neither street, open ground nor shore is built on
@@ -658,13 +1150,19 @@ func _blocks() -> void:
 	for z in D.ZONES:
 		free = minus_all(free, poly_of(z[1]))
 	free = minus_all(free, Build.rect(D.STRIP[0] - 4, D.STRIP[1] - 4, D.STRIP[2] + 4, D.STRIP[3] + 8))
-	for q in band(D.motorways()[0][0], 116):
+	# the ramps come down over what would be the end of the blocks
+	for i in D.motorways()[3][0].size() - 1:
+		var a: Vector2 = D.motorways()[3][0][i]
+		var b: Vector2 = D.motorways()[3][0][i + 1]
+		if a.y > 4400 and b.y < 8800:
+			free = minus_all(free, band(PackedVector2Array([a - (b - a).normalized() * 8, b + (b - a).normalized() * 8]), HALF + 26)[0])
+	for q in band(D.motorways()[0][0], 104):
 		outer = minus_all(outer, q)
 	print("  blocks: ", free.size())
 	for s in _coast():
 		if s[0].distance_to(s[1]) < 4:
 			continue
-		var m: float = {"9": 66.0, "8": 120.0}.get(D.sector((s[0] + s[1]) / 2), 100.0)
+		var m: float = {"9": 175.0, "8": 120.0, "3": 205.0}.get(D.sector((s[0] + s[1]) / 2), 100.0)
 		var d: Vector2 = (s[1] - s[0]).normalized() * m * .6
 		free = minus_all(free, band(PackedVector2Array([s[0] - d, s[1] + d]), m)[0])
 	var free0 := free.duplicate()
@@ -687,6 +1185,18 @@ func _blocks() -> void:
 		if area(f) > 300:
 			var s := D.sector(mid(f))
 			_split(f, D.style(s), f, false)
+	# the way to the gate of the quarantine
+	for z in D.ZONES:
+		if z[0] == "ward":
+			_lane(PackedVector2Array([Vector2(z[1][0] + z[1][2] / 2, z[1][1] + z[1][3] - 10), Vector2(z[1][0] + z[1][2] / 2, z[1][1] + z[1][3] + 150)]))
+	_open_up()
+	for q in lots:
+		_lot(q[0], q[1], q[2], false)
+	# what is still too narrow gets a low wall in it
+	for g in fills:
+		var al: Vector2 = (g[1] - g[0]).normalized()
+		_building(band(PackedVector2Array([g[0] - al * 8, g[1] + al * 8]), 9)[0], 26.0, D.style(D.sector(g[0])).pal[0].darkened(.35), {"plain": true, "bar": true})
+	late = solids.size()
 	for f in outer:
 		if area(f) > 300:
 			var c := mid(f)
@@ -736,7 +1246,188 @@ func _split(p: PackedVector2Array, st: Dictionary, block: PackedVector2Array, fa
 				_split(q, st, block, far)
 		return
 	for q in _convex(p, 0):
-		_lot(q, st, block, far)
+		if far:
+			_lot(q, st, block, far)
+		else:
+			lots.append([q, st, block])
+
+var fills: Array = []            # gaps too narrow to walk through
+var lots: Array = []             # the nameless buildings to come: [outline, style, block]
+
+## If it looks as if you could walk there, you can: finds the yards and alleys nobody can get into, before the nameless
+## buildings go up, and cuts an alley to each of them through whatever nameless building is in the way.
+func _open_up(turn_ := 0) -> int:
+	const H := 14.0
+	var W := int(16240 / H)
+	var N := int(13200 / H)
+	var keep := solids
+	# where nothing may be cut: named buildings, water, trees, the motorway
+	_index()
+	var hard := PackedByteArray()
+	hard.resize(W * N)
+	for y in range(8, N):
+		for x in range(8, W):
+			if _solid_near(Vector2(x, y) * H, 17.5):
+				hard[y * W + x] = 1
+			if x < 11 or y < 11 or y * H > 13030:
+				hard[y * W + x] = 1
+	solids = lots.map(func(q): return q[0])
+	_index()
+	var soft := PackedByteArray()        # 1: you can stand here as things are
+	soft.resize(W * N)
+	for y in N:
+		for x in W:
+			var k := y * W + x
+			soft[k] = int(x >= 8 and y >= 8 and not hard[k] and not _solid_near(Vector2(x, y) * H, 17.5))
+	# gaps that look like an alley and are too narrow for one: made into one, whatever else happens to them
+	var near := func(k: int, m: PackedByteArray) -> bool:
+		for dy in [-W, 0, W]:
+			for dx in [-1, 0, 1]:
+				if m[k + dx + dy]:
+					return true
+		return false
+	var tight := {}
+	for y in range(12, N - 12):
+		for x in range(12, W - 1):
+			var k := y * W + x
+			if not near.call(k, soft) and not _solid_near(Vector2(x, y) * H, 11):
+				tight[k] = true
+	solids = keep
+	_index()
+	for k in tight.keys():
+		if _solid_near(Vector2(k % W, k / W) * H, 11):
+			tight.erase(k)
+	var gaps := []
+	while not tight.is_empty():
+		var q := [tight.keys()[0]]
+		tight.erase(q[0])
+		var i := 0
+		while i < q.size():
+			for d in [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1]:
+				if tight.erase(q[i] + d):
+					q.append(q[i] + d)
+			i += 1
+		if q.size() >= 5:
+			var pts := q.map(func(k): return Vector2(k % W, k / W) * H)
+			var a: Vector2 = pts[0]
+			for turn in 2:
+				for p in pts:
+					if p.distance_to(pts[0]) > a.distance_to(pts[0]):
+						a = p
+			var e: Vector2 = a
+			for p in pts:
+				if p.distance_to(a) > e.distance_to(a):
+					e = p
+			gaps.append(PackedVector2Array([a, e]))
+	if turn_ < 2:
+		for g in gaps:
+			_lane(g)
+	fills = gaps
+	if gaps.size() > 0 and turn_ < 2:
+		print("  widened ", gaps.size(), " gaps")
+		return _open_up(turn_ + 1)
+	var been := PackedByteArray()
+	been.resize(W * N)
+	var flood := func(from: int) -> PackedInt32Array:
+		var q := PackedInt32Array([from])
+		been[from] = 1
+		var i := 0
+		while i < q.size():
+			for d in [1, -1, W, -W]:
+				var n: int = q[i] + d
+				if soft[n] and not been[n]:
+					been[n] = 1
+					q.append(n)
+			i += 1
+		return q
+	flood.call(int(5290 / H) * W + int(1338 / H))
+	var home := been.duplicate()
+	var pockets := []
+	for k in soft.size():
+		if soft[k] and not been[k]:
+			var q: PackedInt32Array = flood.call(k)
+			if q.size() >= 4 and Vector2(k % W, k / W).distance_to(D.ISLE / H) * H > 1300:
+				pockets.append(q)
+	pockets.sort_custom(func(a, b): return a.size() > b.size())
+	var cut := 0
+	for q in pockets:
+		var first := Vector2.INF
+		for turn in 2 if q.size() > 250 else 1:
+			var from := {}
+			var todo := PackedInt32Array()
+			for k in q:
+				from[k] = -1
+				todo.append(k)
+			var i := 0
+			var hit := -1
+			while i < todo.size() and hit < 0 and todo.size() < 200000:
+				for d in [1, -1, W, -W]:
+					var n: int = todo[i] + d
+					if from.has(n) or hard[n]:
+						continue
+					from[n] = todo[i]
+					todo.append(n)
+					if home[n] and (first == Vector2.INF or (Vector2(n % W, n / W) * H).distance_to(first) > 420):
+						hit = n
+						break
+				i += 1
+			if hit < 0:
+				if turn == 0:
+					print("  ! no way to open up ", Vector2(q[0] % W, q[0] / W) * H, " ", q.size())
+				continue
+			var way := PackedVector2Array()
+			var k := hit
+			while k >= 0:
+				way.append(Vector2(k % W, k / W) * H)
+				k = from[k]
+			first = way[0]
+			# as straight as it will go
+			var line_ := PackedVector2Array([way[0]])
+			var at := 0
+			while at < way.size() - 1:
+				var to := way.size() - 1
+				while to > at + 1:
+					var ok := true
+					var L := way[at].distance_to(way[to])
+					for s in int(L / 7):
+						var p := way[at].lerp(way[to], s * 7 / L)
+						if hard[int(round(p.y / H)) * W + int(round(p.x / H))]:
+							ok = false
+							break
+					if ok:
+						break
+					to = at + int((to - at) / 2) if to - at > 2 else at + 1
+				line_.append(way[to])
+				at = to
+			_lane(line_)
+			cut += 1
+			for p in way:
+				home[int(round(p.y / H)) * W + int(round(p.x / H))] = 1
+		for k in q:
+			home[k] = 1
+	print("  opened up ", cut, " places, of ", pockets.size())
+	return cut
+
+## An alley cut through nameless buildings.
+func _lane(l: PackedVector2Array) -> void:
+	if l.size() < 2:
+		return
+	var a := l.duplicate()
+	a[0] += (a[0] - a[1]).normalized() * 20
+	a[-1] += (a[-1] - a[-2]).normalized() * 20
+	for b in band(a, 35):
+		var out := []
+		for q in lots:
+			if not box(q[0]).intersects(box(b)):
+				out.append(q)
+				continue
+			for p in minus(q[0], b):
+				if area(p) > 500:
+					out.append([p, q[1], q[2]])
+		lots = out
+	for i in l.size() - 1:
+		if l[i].distance_to(l[i + 1]) > 60:
+			alleys.append(band(PackedVector2Array([l[i], l[i + 1]]), 35)[0])
 
 ## Cuts at inner corners until every piece is convex, or near enough.
 func _convex(p: PackedVector2Array, deep: int) -> Array:
@@ -994,7 +1685,6 @@ func _island() -> void:
 func _motorways() -> void:
 	# pillars keep clear of the streets, and of the motorway that lies on the ground
 	var streets: Array = P.all + [[D.motorways()[0][0], HALF * 2]]
-	_strip()
 	for mi in D.motorways().size():
 		var way: PackedVector2Array = D.motorways()[mi][0]
 		var zs: PackedFloat32Array = D.motorways()[mi][1]
@@ -1071,11 +1761,11 @@ func _rails(l: PackedVector2Array) -> void:
 		for k in n:
 			var a := l[i].lerp(l[i + 1], k / float(n))
 			var b := l[i].lerp(l[i + 1], (k + 1) / float(n))
-			var o := (b - a).orthogonal().normalized() * 3.5
+			var o := (b - a).orthogonal().normalized() * 6
 			var p := PackedVector2Array([a - o, b - o, b + o, a + o])
 			if Geometry2D.is_polygon_clockwise(p):
 				p.reverse()
-			chunk((a + b) / 2).low.prism(p, 0, 16, Color(.30, .36, .46), 4000.0, 2.0)
+			chunk((a + b) / 2).low.prism(p, 0, 34, Color(.42, .50, .62), 4000.0, 3.0)
 
 ## Where a car has to be to belong to this stretch. At the foot of a ramp that goes a good way further, so that its
 ## headlights are never cut off by the ramp.
@@ -1098,6 +1788,11 @@ func _strip() -> void:
 			seg(Vector2(D.STRIP[0] + 8, y), Vector2(D.STRIP[0] + D.STRIP[2] - 8, y - 12), Color(1, 1, 1, .025), 2)
 	_rails(PackedVector2Array([Vector2(5701, 4502), Vector2(5503, 4502), Vector2(5503, 8698), Vector2(5701, 8698)]))
 	solids.append(r)
+	var way: PackedVector2Array = D.motorways()[3][0]
+	var zs: PackedFloat32Array = D.motorways()[3][1]
+	for i in way.size() - 1:
+		if zs[i] < 120 and zs[i + 1] < 120:
+			solids.append(band(PackedVector2Array([way[i], way[i + 1]]), HALF + 12)[0])
 
 ## A stretch that climbs and bends: a wall on each side while it is low, pillars once it is high.
 func _ramp(way: PackedVector2Array, zs: PackedFloat32Array, i0: int, i1: int, mi: int) -> void:
@@ -1371,12 +2066,12 @@ func _furniture() -> void:
 			while carry < L:
 				var q = p[j] + d * carry + d.orthogonal() * side * (P.all[i][1] / 2 + 13)
 				side = -side
-				carry += 235 if i < ids.size() else 310
+				carry += 235 if i < ids.size() else 150
 				if i < ids.size() and _solid_near(q, 6):
 					continue
 				var c := tint(q).lerp(Color("ffdca8"), .55)
 				halo(q, 200, Color(c, .17))
-				if i < ids.size():
+				if true:
 					dot(q + Vector2(2, 3), 7, Color(0, 0, 0, .5), 10)
 					dot(q, 6, Color(.10, .12, .17), 10)
 					dot(q, 3, Color(1, .93, .8), 8)
@@ -1432,6 +2127,38 @@ func _clutter(q: Vector2, a: float, c: Color) -> void:
 			box_.call(Rect2(-6, -5, 12, 7), Color(c, .45), 0.0)
 			halo(q, 34, Color(c, .16))
 
+## Where a street meets the motorway it simply ends: a kerb, a pavement across it, and a row of trees in tubs along the
+## wall. Outside, the same.
+func _ends() -> void:
+	for k in ids:
+		for e in [roads[k][0][0], roads[k][0][-1]]:
+			var on := Vector2.ZERO
+			if e.x == 40: on = Vector2.LEFT
+			elif e.y == 40: on = Vector2.UP
+			elif e.y == 13160: on = Vector2.DOWN
+			if on != Vector2.ZERO:
+				_end(e - on * 64, on, roads[k][1] / 2 + PAVE)
+			if k in D.TEES and e.x == 5560:
+				_end(Vector2(5496, e.y), Vector2.RIGHT, roads[k][1] / 2 + PAVE)
+
+func _end(at: Vector2, on: Vector2, w: float) -> void:
+	var al := on.orthogonal()
+	var c := tint(at - on * 60)
+	fill(PackedVector2Array([at - al * w - on * 58, at + al * w - on * 58, at + al * w, at - al * w]), Color(.066, .078, .110))
+	for i in 3:
+		seg(at - al * w - on * (14 + i * 15), at + al * w - on * (14 + i * 15), Color(1, 1, 1, .03), 1)
+	seg(at - al * w - on * 58, at + al * w - on * 58, Color(c, .55), 3.5)
+	seg(at - al * w - on * 64, at + al * w - on * 64, Color(0, 0, 0, .5), 7)
+	var n := maxi(2, int(w * 2 / 62))
+	for i in n:
+		var q := at + al * w * ((i + .5) / n * 2 - 1) - on * 17
+		var box_p := Build.rect(q.x - 15, q.y - 11, 30, 22) if on.x == 0 else Build.rect(q.x - 11, q.y - 15, 22, 30)
+		chunk(q).low.prism(box_p, 0, 12, Color(c, .7), 4000.0, 2.0)
+		solids.append(box_p)
+		for j in 5:
+			dot(q + Vector2.from_angle(TAU * j / 5 + i) * 8, 6, Color(.14, .46, .26), 10)
+			dot(q + Vector2.from_angle(TAU * j / 5 + i) * 8 + Vector2(-1.5, -1.5), 2, Color(D.GREEN, .7), 6)
+
 ## Bad sectors: black holes in the paving. [centre, radius, from which chapter, sector]
 func _holes() -> void:
 	for s in D.sectors():
@@ -1452,6 +2179,18 @@ func _holes() -> void:
 				if bad.any(func(b): return b[0].distance_to(q[0]) < 420):
 					continue
 				bad.append([q[0], clampf(q[1] * rng.randf_range(.34, .52), 32, 76), 0 if i < 5 else rng.randi_range(5, 10), s])
+				if i in [0, 2, 4]:
+					# somebody has at least put a board in front of it
+					var hole: Array = bad[-1]
+					var al := Vector2.RIGHT
+					for k in ids:
+						for j in roads[k][0].size() - 1:
+							if Geometry2D.get_closest_point_to_segment(hole[0], roads[k][0][j], roads[k][0][j + 1]).distance_to(hole[0]) < 40:
+								al = (roads[k][0][j + 1] - roads[k][0][j]).normalized()
+					for e in [-1, 1]:
+						var at: Vector2 = hole[0] + al * e * (hole[1] + 20)
+						if not _solid_near(at, 70):
+							_hazard(at, al * e, minf(hole[1] * .8, 40))
 				break
 
 # ------------------------------------------------------------------ out
@@ -1480,20 +2219,6 @@ func _save() -> void:
 	for q in D.PIERS.slice(0, 3):
 		solids.append(Build.rect(q[0] + 165, q[1], 85, 510))
 	_index()
-	# a board with arrows wherever a street meets the motorway
-	var gates := []
-	for k in ids:
-		if k.begins_with("ring"):
-			continue
-		for e in [roads[k][0][0], roads[k][0][-1]]:
-			var on := Vector2.ZERO
-			if e.x == 190: on = Vector2.LEFT
-			elif e.y == 190: on = Vector2.UP
-			elif e.y == 13010: on = Vector2.DOWN
-			if on != Vector2.ZERO:
-				gates.append([e + on * 86, on, roads[k][1] / 2])
-			if k in D.TEES and e.x == 5400:
-				gates.append([Vector2(5496, e.y), Vector2.RIGHT, roads[k][1] / 2])
 	# the sea is solid: everything that isn't land, cut into cells
 	for x in range(0, 27):
 		for y in range(0, 23):
@@ -1507,7 +2232,7 @@ func _save() -> void:
 	_index()
 	var out := {"rows": ra, "rown": rn, "solids": solids, "grid": solid_grid, "doors": doors, "bad": bad, "rail": rail, "stops": stops, "alleys": alleys.map(func(a): return mid(a)).filter(func(p): return City.BOUNDS.grow(-40).has_point(p) and not _solid_near(p, 17)),
 		"roads": ids.map(func(k): return [k, roads[k][0], roads[k][1], D.sector(roads[k][0][roads[k][0].size() / 2])]), "land": land, "trees": trees,
-		"names": names, "gates": gates, "motorways": D.motorways(), "sectors": D.sectors()}
+		"names": names, "hazards": hazards, "late": late, "walks": walks, "loaf": loaf, "fires": fires, "life": [D.LIFE, D.PLACES], "outer": D.outer_roads(), "motorways": D.motorways(), "sectors": D.sectors()}
 	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "deck": b.deck, "sign": b.sign, "fp": b.fp} if not b.deck else {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": "", "s": "", "w": 0.0, "h": 0.0, "deck": b.deck, "fp": b.hull, "reach": _reach(b)})
 	out.map = buildings.filter(func(b): return not b.far and not b.deck).map(func(b): return [b.fp, b.c, b.name != ""])
 	out.zones = D.ZONES.filter(func(z): return z[0] in ["park", "lake", "pool", "blank"]).map(func(z): return [z[0], poly_of(z[1])])

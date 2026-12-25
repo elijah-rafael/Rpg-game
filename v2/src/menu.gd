@@ -129,7 +129,7 @@ func _pages(id: String) -> Array:
 	var a := []
 	var open := Cases.state(id) == "open"
 	var k := Cases.step(id)
-	var about: String = Cases.ABOUT if id == "main" else Content.cases[id].about
+	var about := Cases.about(id)
 	a.append(["title", 128 + _high(about, w - 44, 19), id, about])
 	if open:
 		var parts := Cases.parts(id)
@@ -207,7 +207,7 @@ func _case(b: Rect2) -> void:
 	else:
 		btn(Rect2(b.position.x, b.position.y, 200, 64), "<  Back", _read.bind(""), Art.BLUE, 20)
 	var id := case if case != "" else ("main" if shelf == "main" else "")
-	if id != "" and Cases.state(id) == "open":
+	if id != "" and Cases.state(id) == "open" and not Cases.unclaimed(id):
 		var on: bool = G.follow_main if id == "main" else G.follow == id
 		var r := Rect2(b.end.x - 300, b.position.y + (76 if id == "main" else 0), 300, 64)
 		Art.text(self, G.bold, r.position + Vector2(50 if id == "main" else 70, 40), "Show arrow", 20, Color(1, 1, 1, .9))
@@ -250,6 +250,11 @@ func _card(r: Rect2, c: Color, fill := .06) -> void:
 	pane.draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Color(c, .9))
 
 func _face(id: String, p: Vector2, r: float) -> void:
+	if id != "main" and Cases.unclaimed(id):
+		pane.draw_circle(p, r, Color(_tint(id), .10))
+		pane.draw_arc(p, r, 0, TAU, 40, Color(_tint(id), .6), 2, true)
+		Art.text(pane, G.disp, p + Vector2(0, r * .36), "?", int(r * 1.1), _tint(id), 1)
+		return
 	Art.actor(pane, p, Data.LOOK["TRACE" if id == "main" else Content.cases[id].who], r, t, {"shadow": false})
 	pane.draw_set_transform(Vector2.ZERO)
 
@@ -288,7 +293,13 @@ func _draw_log() -> void:
 				var k := Cases.step(id)
 				var by := r.end.y - 26
 				var seg := minf(46, (w - 330) / n)
-				for i in n:
+				if Cases.is_col(id):
+					var part := float(G.n(id)) / maxi(1, Content.total(id))
+					Art.text(pane, G.bold, Vector2(r.position.x + 104, by + 9), Cases.tally(id), 19, Color(c, .95))
+					var x0 := 116 + G.bold.get_string_size(Cases.tally(id), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+					pane.draw_rect(Rect2(r.position.x + x0, by, w - 160 - x0, 6), Color(1, 1, 1, .14))
+					pane.draw_rect(Rect2(r.position.x + x0, by, (w - 160 - x0) * part, 6), Color(c, .95))
+				for i in 0 if Cases.is_col(id) else n:
 					pane.draw_rect(Rect2(r.position.x + 104 + i * seg, by, seg - 4, 6), Color(c, .95) if i < k else Color(1, 1, 1, .14))
 				var tag := "" if open else "CLOSED"
 				if open and G.follow == id:
@@ -302,7 +313,7 @@ func _draw_log() -> void:
 				var open := Cases.state(id) == "open"
 				_face(id, p + Vector2(48, 48), 32)
 				Art.text(pane, G.disp, p + Vector2(104, 44), Cases.title(id), fit(G.disp, Cases.title(id), 34, w - 250), Color.WHITE)
-				Art.text(pane, G.font, p + Vector2(104, 72), "Main case" if id == "main" else ("Collection, for " if Cases.is_col(id) else "Side case, for ") + Content.cases[id].who, 17, Color(_tint(id).lerp(Color.WHITE, .2), .9))
+				Art.text(pane, G.font, p + Vector2(104, 72), "Main case" if id == "main" else ("Collection, for somebody you haven't met" if Cases.unclaimed(id) else ("Collection, for " if Cases.is_col(id) else "Side case, for ") + Content.cases[id].who), 17, Color(_tint(id).lerp(Color.WHITE, .2), .9))
 				# a rubber stamp, not quite straight
 				var c := Art.AMBER if open else green
 				pane.draw_set_transform(p + Vector2(w - 70, 38), -.10)
@@ -489,7 +500,7 @@ func _settings(b: Rect2) -> void:
 		hit(Rect2(x, y - 6, b.size.x, 78), _setv.bind(s[0], not on))
 		toggle(Vector2(b.end.x - 100, y + 33), on, s[0])
 		y += 84
-	Art.text(self, G.bold, Vector2(x, y + 28), "Timing offset  %d ms" % int(round(G.settings.offset * 1000)), 23, Color.WHITE)
+	Art.text(self, G.bold, Vector2(x, y + 28), "Timing offset  %d ms (default 30)" % int(round(G.settings.offset * 1000)), 23, Color.WHITE)
 	Art.text(self, G.font, Vector2(x, y + 55), "Raise it if good presses count as late", 17, Color(1, 1, 1, .55))
 	btn(Rect2(b.end.x - 184, y, 87, 66), "-", func(): _setv("offset", clampf(G.settings.offset - .01, -.05, .2)), Art.BLUE, 26)
 	btn(Rect2(b.end.x - 87, y, 87, 66), "+", func(): _setv("offset", clampf(G.settings.offset + .01, -.05, .2)), Art.BLUE, 26)

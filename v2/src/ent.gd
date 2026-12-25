@@ -178,13 +178,46 @@ func _say(ci: CanvasItem, s: String) -> void:
 func _door_name(ci: CanvasItem) -> void:
 	var nm := label()
 	var out: Vector2 = d.get("out", Vector2.DOWN)
-	var w := G.disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-	var o := Vector2(-w / 2, 32) if out.y > 0 else Vector2(-w / 2, -18)
+	var c: Color = world.door_color(self)
+	var street: bool = d.m == "city" and d.has("out")
+	var size := 20 if street else 17
+	var w := G.disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var kind: String = Content.rooms[d.to].get("inside", "talk") if street and Content.rooms.has(d.to) else ""
+	var lead := 28.0 if kind != "" else 0.0
+	var tall := size + 9.0
+	# on the street side of the door, clear of the building
+	var o := Vector2(-(w + lead) / 2, 58) if out.y > .7 else Vector2(-(w + lead) / 2, -38)
+	if not street:
+		o = Vector2(-w / 2, 32) if out.y > 0 else Vector2(-w / 2, -18)
 	if absf(out.x) > .7:
-		# in a wall that faces east or west: the name goes on the street side, clear of the building
-		o = Vector2(16 if out.x > 0 else -16 - w, 6)
-	ci.draw_rect(Rect2(position + o + Vector2(-6, -16), Vector2(w + 12, 22)), Color(.02, .03, .06, .62))
-	Art.text(ci, G.disp, position + o, nm, 17, Color(world.door_color(self).lerp(Color.WHITE, .4), .97))
+		var gap := 34 if street else 16
+		o = Vector2(gap if out.x > 0 else -gap - w - lead, 7)
+	var been: bool = G.flags.has("been_" + str(d.get("to", "")))
+	var box := Rect2(position + o + Vector2(-7, -size - 1), Vector2(w + lead + 14, tall))
+	ci.draw_rect(box, Color(.02 + c.r * .05, .03 + c.g * .05, .06 + c.b * .05, .88 if street else .62))
+	if street:
+		ci.draw_rect(box, Color(c, .45 if been else .95), false, 1.5 if been else 2.2)
+		_kind(ci, kind, box.position + Vector2(18, tall / 2), Color(c.lerp(Color.WHITE, .35), .6 if been else 1.0))
+	Art.text(ci, G.disp, position + o + Vector2(lead, 0), nm, size, Color(c.lerp(Color.WHITE, .5), .8 if street and been else .98))
+
+## A little picture of what goes on behind a door.
+func _kind(ci: CanvasItem, kind: String, p: Vector2, c: Color) -> void:
+	match kind:
+		"shop":
+			ci.draw_arc(p, 8, 0, TAU, 20, c, 2, true)
+			ci.draw_rect(Rect2(p - Vector2(1.5, 5), Vector2(3, 10)), c)
+		"rest":
+			ci.draw_rect(Rect2(p + Vector2(-8, -2.5), Vector2(16, 5)), c)
+			ci.draw_rect(Rect2(p + Vector2(-2.5, -8), Vector2(5, 16)), c)
+		"fight":
+			for s in [-1, 1]:
+				ci.draw_line(p + Vector2(-7 * s, -7), p + Vector2(7 * s, 7), c, 2.6, true)
+				ci.draw_line(p + Vector2(7 * s - 6 * s, 7), p + Vector2(7 * s, 1), c, 2, true)
+		"puzzle":
+			Art.text(ci, G.disp, p + Vector2(0, 8), "?", 23, c, 1)
+		_:
+			ci.draw_rect(Rect2(p - Vector2(8, 6), Vector2(16, 10)), c, false, 2)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-4, 4), p + Vector2(2, 4), p + Vector2(-5, 10)]), c)
 
 func _door() -> void:
 	var c: Color = world.door_color(self)
@@ -192,10 +225,46 @@ func _door() -> void:
 		_station(c)
 		return
 	var out: Vector2 = d.get("out", Vector2.DOWN)
-	Art.halo(self, out * 8, 84, Color(c, .30))
 	var al := out.orthogonal()
-	draw_colored_polygon(PackedVector2Array([al * 26 - out * 10, -al * 26 - out * 10, -al * 26 + out * 4, al * 26 + out * 4]), Color(c, .28))
-	Art.line(self, al * 26 + out * 5, -al * 26 + out * 5, c, 2.5)
+	if d.m != "city" or not d.has("out"):
+		Art.halo(self, out * 8, 84, Color(c, .30))
+		draw_colored_polygon(PackedVector2Array([al * 26 - out * 10, -al * 26 - out * 10, -al * 26 + out * 4, al * 26 + out * 4]), Color(c, .28))
+		Art.line(self, al * 26 + out * 5, -al * 26 + out * 5, c, 2.5)
+		return
+	# an open doorway: light falls out of it over the paving, under an awning with a lamp at each end
+	var been: bool = G.flags.has("been_" + str(d.to))
+	var warm := c.lerp(Color(1, .92, .78), .45)
+	Art.halo(self, out * 34, 130, Color(c, .20 if been else .34))
+	var k := .30 if been else .5
+	draw_polygon(PackedVector2Array([al * 24, -al * 24, -al * 52 + out * 78, al * 52 + out * 78]), PackedColorArray([Color(warm, k), Color(warm, k), Color(warm, 0), Color(warm, 0)]))
+	if d.has("hatch"):
+		# two flaps, held open
+		for s in [-1, 1]:
+			var q: Vector2 = al * 22 * s
+			draw_colored_polygon(PackedVector2Array([q, q + al * 16 * s + out * 6, q + al * 16 * s + out * 30, q + out * 24]), Color(c.r * .3, c.g * .3, c.b * .34))
+			Art.line(self, q + out * 24, q + al * 16 * s + out * 30, c, 2)
+		draw_colored_polygon(PackedVector2Array([al * 22 - out * 2, -al * 22 - out * 2, -al * 22 + out * 22, al * 22 + out * 22]), Color(.01, .012, .02))
+		for i in 3:
+			draw_line(al * 14 + out * (3 + i * 7), -al * 14 + out * (3 + i * 7), Color(c, .8 - i * .2), 2.5, true)
+	else:
+		draw_colored_polygon(PackedVector2Array([al * 20 + out * 17, -al * 20 + out * 17, -al * 20 + out * 33, al * 20 + out * 33]), Color(c.r * .22, c.g * .22, c.b * .26, .95))
+		draw_polyline(PackedVector2Array([al * 20 + out * 17, al * 20 + out * 33, -al * 20 + out * 33, -al * 20 + out * 17]), Color(c, .5), 1.5, true)
+		for i in 8:
+			var a := al * (-40 + i * 10)
+			var e := al * (-30 + i * 10)
+			draw_colored_polygon(PackedVector2Array([a - out * 2, e - out * 2, e + out * 15, a + out * 15]), c if i % 2 == 0 else c.lerp(Color(.05, .06, .09), .78))
+		Art.line(self, al * 40 + out * 15, -al * 40 + out * 15, c.lerp(Color.WHITE, .35), 2.5)
+		for s in [-1, 1]:
+			var q: Vector2 = al * 48 * s + out * 7
+			Art.halo(self, q, 34, Color(1, .9, .7, .45))
+			draw_circle(q, 4.5, Color(1, .95, .85))
+	if not been:
+		# somewhere you haven't been yet: small arrows run towards the door
+		for i in 2:
+			var u := fposmod(t * .7 + i * .5, 1.0)
+			var q := out * (74 - 34 * u)
+			var fade := sin(u * PI) * .9
+			draw_polyline(PackedVector2Array([q + al * 11 + out * 8, q, q - al * 11 + out * 8]), Color(c.lerp(Color.WHITE, .4), fade), 3, true)
 
 ## A round of light in the paving under the line, and the lift that goes up through it.
 func _station(c: Color) -> void:
