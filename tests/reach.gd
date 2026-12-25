@@ -29,6 +29,14 @@ func _ready() -> void:
 			# the outermost buildings close the city off, so nobody can slip round the outside
 			for c in seen:
 				var p := Vector2(c) * S
+				# and from anywhere inside, the view has to end in city or sea, on a tall phone and on a wide one
+				for v in [Vector2(400, 934), Vector2(854, 712)]:
+					var eye := Rect2(w.cam_clamp(p) - v, v * 2)
+					if not City.OUTER.encloses(eye):
+						var over := eye.position.x < City.OUTER.position.x or eye.position.y < City.OUTER.position.y or eye.end.x > City.OUTER.end.x
+						if over or eye.position.x < 2000 and eye.end.y > City.OUTER.end.y:
+							print("BAD view of nothing from ", p)
+							bad += 1
 				if not City.BOUNDS.grow(-40).has_point(p):
 					print("BAD walkable edge at ", p)
 					bad += 1

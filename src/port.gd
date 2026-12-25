@@ -76,7 +76,7 @@ static func _stock(b: Dictionary) -> void:
 			b.hold[k] = pick(r)
 
 func _ready() -> void:
-	z_index = -14
+	z_index = -214
 	if berths.is_empty():
 		start()
 	deck = Node2D.new()

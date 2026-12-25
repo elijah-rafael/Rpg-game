@@ -30,7 +30,7 @@ func _draw() -> void:
 		draw_colored_polygon(q, Color(.072, .092, .138))
 	for q in Pave.surfaces(0):
 		draw_colored_polygon(q, asphalt)
-	var all := City.roads()
+	var all := City.all_roads()
 	for o in [[-2.0, .22, 2.0], [11.0, .07, 1.0]]:
 		for l in Pave.outline(o[0]):
 			var p: PackedVector2Array = all[l[1]][0]
@@ -55,7 +55,7 @@ func _draw() -> void:
 	draw_rect(Rect2(2230, 3395, 3190, 330), Color(.058, .064, .084))
 	for x in range(2260, 5420, 80):
 		draw_line(Vector2(x, 3395), Vector2(x, 3725), Color(1, .7, .4, .035), 2)
-	for x in range(2230, 5420, 44):
+	for x in range(2230, 6700, 44):
 		draw_line(Vector2(x, 3712), Vector2(x + 22, 3724), Color(City.GOLD, .4), 4)
 	# /dev/sda: the platter's recess (the platter itself turns, see Decor)
 	draw_circle(Vector2(4910, 600), 296, Color(.03, .035, .055))
@@ -90,23 +90,15 @@ func _draw() -> void:
 		for x in range(366, 526, 18):
 			draw_line(Vector2(x, y), Vector2(x + 9, y), Color("ffe27a", .55), 3)
 	_alleys(rng)
-	# where a street runs out of the city, under a building
+	# where a street leaves the city
 	for p in City.PORTALS:
 		var e: float = City.BOUNDS.position.x + p[3] if p[0] == "w" else City.BOUNDS.end.x - p[3]
 		var d := 1.0 if p[0] == "w" else -1.0
-		draw_primitive(PackedVector2Array([Vector2(e, p[4] - p[5] / 2), Vector2(e + d * 90, p[4] - p[5] / 2), Vector2(e + d * 90, p[4] + p[5] / 2), Vector2(e, p[4] + p[5] / 2)]),
-			PackedColorArray([Color(0, 0, 0, .75), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, .75)]), PackedVector2Array())
+		if p[6] != "":
+			draw_primitive(PackedVector2Array([Vector2(e, p[4] - p[5] / 2), Vector2(e + d * 90, p[4] - p[5] / 2), Vector2(e + d * 90, p[4] + p[5] / 2), Vector2(e, p[4] + p[5] / 2)]),
+				PackedColorArray([Color(0, 0, 0, .75), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, .75)]), PackedVector2Array())
 		for y in range(int(p[4] - p[5] / 2) + 6, int(p[4] + p[5] / 2) - 6, 16):
 			draw_line(Vector2(e + d * 6, y), Vector2(e + d * 15, y + 9), Color(City.GOLD, .6), 4)
-	# past the edge there is only unmapped address space
-	var B := City.BOUNDS
-	for i in 260:
-		var q: Vector2 = [Vector2(rng.randf_range(B.position.x - 700, B.position.x - 120), rng.randf_range(B.position.y - 300, B.end.y + 300)), Vector2(rng.randf_range(B.end.x + 30, B.end.x + 640), rng.randf_range(B.position.y - 300, B.end.y + 300)),
-			Vector2(rng.randf_range(B.position.x, B.end.x), rng.randf_range(B.position.y - 360, B.position.y - 20)), Vector2(rng.randf_range(B.position.x, B.end.x), rng.randf_range(B.end.y + 30, B.end.y + 380))][i % 4]
-		q = (q / 24).round() * 24
-		if Traffic.beyond(q):
-			continue
-		Art.text(self, G.font, q, "0x%08x" % (rng.randi() % 0x7fffffff), 14, Color(.45, .55, .85, rng.randf_range(.05, .17)))
 	for tr in trees():
 		draw_set_transform(tr)
 		Decor.tree(self, 34, City.district(tr)[2])
@@ -175,8 +167,8 @@ func _road(rd: Array, ri: int) -> void:
 			for i in bars:
 				var q: Vector2 = e[0] + d * 8 + d.orthogonal() * (i - (bars - 1) / 2.0) * 11
 				draw_line(q, q + d * 15, Color(1, 1, 1, .085), 5)
-	if not Traffic.LIT.has(ri):
-		names(self, rd)
+	if ri < City.roads().size() and not Traffic.LIT.has(ri):
+		names(self, City.roads()[ri])
 
 static func names(ci: CanvasItem, rd: Array) -> void:
 	var p: PackedVector2Array = rd[0]

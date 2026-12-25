@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 // One shared material extrudes every building from its footprint, leaning away from the camera.
-// COLOR.a says what a surface is: roof 0.95, wall 0.6, neon trim 0.3
+// COLOR.a says what a surface is: roof 0.95, wall 0.6, neon trim 0.3, pillar 0.75, plain paint 1
 uniform vec2 cam = vec2(0.0);
 uniform float k = 0.00105;
 uniform float power = 1.0; // district lights fail as the disk does
@@ -19,7 +19,14 @@ void fragment() {
 	float kind = COLOR.a;
 	vec3 neon = COLOR.rgb;
 	vec3 base = vec3(0.044, 0.057, 0.094);
-	if (kind > 0.8 && kind < 0.9) {
+	if (kind > 0.98) {
+		COLOR = vec4(neon, 1.0); // paint, exactly as given
+	} else if (kind > 0.7 && kind < 0.8) {
+		// bare concrete: pillars. Darker towards the top, where the deck shades it
+		float s = dFdx(UV.x) * dFdy(UV.y) - dFdx(UV.y) * dFdy(UV.x);
+		if (s < 0.0) discard;
+		COLOR = vec4(neon * mix(1.0, 0.35, clamp(UV.y / 110.0, 0.0, 1.0)), 1.0);
+	} else if (kind > 0.8 && kind < 0.9) {
 		COLOR = vec4(base * 0.34, 1.0); // top of an interior wall
 	} else if (kind > 0.8) {
 		vec2 g = abs(fract(lp / 46.0) - 0.5);

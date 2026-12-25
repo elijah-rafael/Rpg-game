@@ -19,7 +19,8 @@ var ents: Array[Ent] = []
 var solids: Array = []           # polygons, for cheap point tests
 var grid := {}                   # coarse buckets into solids
 var bmat: ShaderMaterial
-var bnodes: Array = []
+var stack := Stack.new()          # what hides what
+var outside: Outskirts            # the city past the edge of the map
 var roofs: Array = []
 var ents_root: Node2D
 var fx: Node2D
@@ -35,9 +36,6 @@ var shake := 0.0
 var near: Ent = null
 var district_name := ""
 var busy := false                # a script, menu or battle is running
-var shapes: Array = []           # per building: outline, how high it reaches, roof sign
-var rows: Array = []             # who can hide whom: [a, b, normal, offset]; past the line, b is the nearer one
-var rows_was := PackedByteArray()
 var bad: Node2D
 var accent := Color.WHITE
 var sweep_y := -400.0
@@ -89,23 +87,31 @@ func _build_city() -> void:
 	gmat.shader = load("res://shaders/ground.gdshader")
 	var ground := Node2D.new()
 	ground.material = gmat
-	ground.z_index = -20
+	ground.z_index = -220
 	ground.draw.connect(func():
+		# every district runs on past the edge of the map, except into the sea
+		var B := City.BOUNDS
 		for d in City.DISTRICTS:
-			ground.draw_rect(d[1], d[2]))
+			var r: Rect2 = d[1]
+			if r.position.x <= B.position.x: r = r.grow_side(SIDE_LEFT, 1100)
+			if r.end.x >= B.end.x: r = r.grow_side(SIDE_RIGHT, 1300)
+			if r.position.y <= B.position.y: r = r.grow_side(SIDE_TOP, 1100)
+			if r.end.y >= B.end.y and r.position.x <= B.position.x: r = r.grow_side(SIDE_BOTTOM, 1400)
+			ground.draw_rect(r, d[2])
+		ground.draw_rect(Rect2(2180, B.end.y, 60, 1400), City.ORANGE))
 	add_child(ground)
 	var wat := ShaderMaterial.new()
 	wat.shader = load("res://shaders/water.gdshader")
 	var water := Node2D.new()
 	water.material = wat
-	water.z_index = -19
+	water.z_index = -219
 	water.draw.connect(func():
 		water.draw_rect(Rect2(1310, 500, 520, 190), Color.WHITE)
 		# the harbour is the sea: one sheet of water from the quay to the horizon
 		water.draw_rect(Rect2(2230, Port.QUAY, 5600, 2600), Color.WHITE))
 	add_child(water)
 	var streets := Streets.new()
-	streets.z_index = -15
+	streets.z_index = -215
 	add_child(streets)
 	var i := 0
 	for b in City.buildings():
@@ -115,6 +121,9 @@ func _build_city() -> void:
 		solids.append(Build.rect(v.position.x, v.position.y, v.size.x, v.size.y))
 	for v in City.aprons():
 		solids.append(Build.rect(v.position.x, v.position.y, v.size.x, v.size.y))
+	for p in City.PORTALS:
+		var e: float = bounds.position.x if p[0] == "w" else bounds.end.x - p[3]
+		solids.append(Build.rect(e, p[1], p[3], p[2] - p[1]))
 	for p in City.pits():
 		solids.append(Art.poly(20, p[1], 0, p[0]))
 	for tr in Streets.trees():
@@ -140,6 +149,9 @@ func _build_city() -> void:
 	var port := Port.new()
 	port.world = self
 	add_child(port)
+	outside = Outskirts.new()
+	outside.world = self
+	add_child(outside)
 	_add_gate()
 	crowd = Crowd.new()
 	crowd.world = self
@@ -180,7 +192,6 @@ func _add_building(b: Dictionary, i: int) -> void:
 	n.position = Vector2(b.x, b.y)
 	n.z_index = 10
 	add_child(n)
-	bnodes.append(n)
 	var foot := MeshInstance2D.new()
 	foot.mesh = Build.foot(b)
 	foot.material = bmat
@@ -192,13 +203,17 @@ func _add_building(b: Dictionary, i: int) -> void:
 	for q in fp:
 		wp.append(q + n.position)
 	solids.append(wp)
-	shapes.append([Geometry2D.convex_hull(wp), b.z * (1.5 if b.z > 125 else 1.0) + 30, null])
+	if b.has("bar"):
+		# too low to hide anything: it lies under every building and stays out of the sorting
+		n.z_index = 9
+		return
+	stack.add(n, Geometry2D.convex_hull(wp), b.z * (1.5 if b.z > 125 else 1.0) + 30)
 	if b.name != "":
 		var l := RoofSign.new()
 		l.setup(b)
 		l.z_index = 11
 		add_child(l)
-		shapes[-1][2] = l
+		stack.shapes[-1][2] = l
 		roofs.append(l)
 
 func _index_solids(bodies: bool) -> void:
@@ -300,8 +315,7 @@ func _room_block(ch: String, r: Rect2, i: int) -> void:
 	n.position = r.get_center()
 	n.z_index = 10
 	add_child(n)
-	bnodes.append(n)
-	shapes.append([Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), 100.0, null])
+	stack.add(n, Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), 100.0)
 
 func _build_player() -> void:
 	player = CharacterBody2D.new()
@@ -453,7 +467,9 @@ func cam_clamp(p: Vector2) -> Vector2:
 	if in_alley():
 		return Vector2(clampf(p.x, 435, 465), clampf(p.y, 1740, 1960))
 	if id == "city":
-		return p
+		# close to the east or west edge the view leans out, because a phone is narrow and there is a lot to see
+		var B := City.BOUNDS
+		return p + Vector2(100 * (smoothstep(620, 130, B.end.x - p.x) - smoothstep(620, 130, p.x - B.position.x)), 0)
 	var sz := Vector2(Maps.size(m)) * Maps.CELL
 	var full := view_size()
 	# taller margins, so the top of a big room clears the objective and the notch
@@ -505,102 +521,10 @@ func _process(dt: float) -> void:
 	hero.queue_redraw()
 	fx.queue_redraw()
 
-## Buildings lean away from the camera, so whichever of two stands nearer to it has to be drawn later.
-## Any two that don't overlap have a straight line between them, and the camera's side of that line says which
-## is nearer. When the camera crosses the line neither of them covers the other, so the swap can't be seen.
-func _find_rows() -> void:
-	for i in shapes.size():
-		for j in range(i + 1, shapes.size()):
-			var best := -INF
-			var row := []
-			for side in 2:
-				var p: PackedVector2Array = shapes[i if side == 0 else j][0]
-				var o: PackedVector2Array = shapes[j if side == 0 else i][0]
-				var mid := Vector2.ZERO
-				for q in p:
-					mid += q / p.size()
-				for k in p.size():
-					var a := p[k]
-					var b := p[(k + 1) % p.size()]
-					if a.distance_squared_to(b) < 1:
-						continue
-					var n := (b - a).orthogonal().normalized()
-					if n.dot(mid - a) > 0:
-						n = -n
-					var gap := INF
-					for q in o:
-						gap = minf(gap, n.dot(q - a))
-					if gap > best:
-						best = gap
-						row = [i, j, n, n.dot(a) + maxf(0, gap) / 2] if side == 0 else [j, i, n, n.dot(a) + maxf(0, gap) / 2]
-			# further apart than the taller one can lean on any screen
-			if best < 1.1 * maxf(shapes[i][1], shapes[j][1]):
-				rows.append(row)
-	rows_was.resize(rows.size())
-	rows_was.fill(2)
-
 func _sort_buildings() -> void:
-	if rows.is_empty():
-		if shapes.size() < 2:
-			return
-		_find_rows()
-	var c := cam.position
-	var same := true
-	for i in rows.size():
-		var r: Array = rows[i]
-		var s := 1 if r[2].dot(c) > r[3] else 0
-		if s != rows_was[i]:
-			rows_was[i] = s
-			same = false
-	if same:
-		return
-	# layers, from the far ones up
-	var n := shapes.size()
-	var over := []
-	var waits := PackedInt32Array()
-	var layer := PackedInt32Array()
-	waits.resize(n)
-	layer.resize(n)
-	for i in n:
-		over.append([])
-	for i in rows.size():
-		var r: Array = rows[i]
-		var far: int = r[0] if rows_was[i] == 1 else r[1]
-		var by: int = r[1] if rows_was[i] == 1 else r[0]
-		over[far].append(by)
-		waits[by] += 1
-	var todo := []
-	for i in n:
-		if waits[i] == 0:
-			todo.append(i)
-	var left := n
-	var k := 0
-	while left > 0:
-		if k == todo.size():
-			# a ring of buildings, each in front of the next: start with the farthest one
-			var pick := -1
-			var bd := -1.0
-			for i in n:
-				if waits[i] > 0 and bnodes[i].position.distance_squared_to(c) > bd:
-					bd = bnodes[i].position.distance_squared_to(c)
-					pick = i
-			waits[pick] = 0
-			todo.append(pick)
-		var a: int = todo[k]
-		k += 1
-		left -= 1
-		waits[a] = -1
-		for b in over[a]:
-			if waits[b] < 0:
-				continue
-			layer[b] = maxi(layer[b], layer[a] + 1)
-			waits[b] -= 1
-			if waits[b] == 0:
-				todo.append(b)
-	for i in n:
-		bnodes[i].z_index = 10 + mini(layer[i], 188) * 2
-		if shapes[i][2]:
-			shapes[i][2].z_index = bnodes[i].z_index + 1
+	stack.sort(cam.position)
+	if outside:
+		outside.sort(cam.position)
 
 func _walk(dt: float) -> void:
 	player.velocity = move * SPEED

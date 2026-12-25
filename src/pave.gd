@@ -6,12 +6,13 @@ const KERB := 13.0
 const GAP := 36.0                # paint stops this far short of a junction, which leaves room for the zebra
 
 static var parts: Array = []     # [points, half width, road] and for rounded ends [centre, radius, road]
-static var cuts := {}            # road -> what is left of its middle once the junctions are taken out
+static var boxes: Array = []     # the ground each part covers
+static var kept := {}            # answers worked out before; the streets never change
 
 static func _build() -> void:
 	if not parts.is_empty():
 		return
-	var all := City.roads()
+	var all := City.all_roads()
 	for i in all.size():
 		var p: PackedVector2Array = all[i][0]
 		parts.append([p, all[i][1] / 2, i])
@@ -26,6 +27,27 @@ static func _build() -> void:
 					joined = true
 			if not joined:
 				parts.append([e, all[i][1] / 2, i])
+
+	for q in parts:
+		var bb := Rect2(q[0], Vector2.ZERO) if q[0] is Vector2 else Rect2(q[0][0], Vector2.ZERO)
+		if q[0] is PackedVector2Array:
+			for v in q[0]:
+				bb = bb.expand(v)
+		boxes.append(bb.grow(q[1] + GAP + 4))
+
+## The parts of other streets that come anywhere near road `ri`.
+static func _near(ri: int) -> Array:
+	if not kept.has(ri):
+		var mine := []
+		for i in parts.size():
+			if parts[i][2] == ri:
+				mine.append(boxes[i])
+		var out := []
+		for i in parts.size():
+			if parts[i][2] != ri and mine.any(func(b): return b.intersects(boxes[i])):
+				out.append(parts[i])
+		kept[ri] = out
+	return kept[ri]
 
 static func _corner(e: Vector2, p: PackedVector2Array) -> bool:
 	return e.distance_to(p[0]) < 12 or e.distance_to(p[-1]) < 12
@@ -60,6 +82,9 @@ static func surfaces(more: float) -> Array:
 ## The line round the outside of all the streets together, `more` past the asphalt: [points, road].
 static func outline(more: float) -> Array:
 	_build()
+	var key := "o%s" % more
+	if kept.has(key):
+		return kept[key]
 	var s := surfaces(more)
 	var out := []
 	for i in s.size():
@@ -67,28 +92,38 @@ static func outline(more: float) -> Array:
 		ring.append(ring[0])
 		var left := [ring]
 		for j in s.size():
-			if j != i:
+			if j != i and boxes[i].intersects(boxes[j]):
 				left = _cut(left, s[j])
 		for l in left:
 			out.append([l, parts[i][2]])
+	kept[key] = out
 	return out
 
 ## A line that runs along road `ri`, stopped short of every junction.
 static func along(ri: int, line: PackedVector2Array) -> Array:
 	_build()
 	var left := [line]
-	for q in parts:
-		if q[2] != ri:
-			left = _cut(left, _shape(q, GAP))
+	for q in _near(ri):
+		left = _cut(left, _shape(q, GAP))
 	return left.filter(func(l): return Crowd._len(l) > 24)
 
 ## Is a point on road `ri` inside a junction?
 static func crossing(ri: int, p: Vector2) -> bool:
 	_build()
-	for q in parts:
-		if q[2] != ri and (p.distance_to(q[0]) if q[0] is Vector2 else _dist(p, q[0])) < q[1] + GAP:
+	for q in _near(ri):
+		if (p.distance_to(q[0]) if q[0] is Vector2 else _dist(p, q[0])) < q[1] + GAP:
 			return true
 	return false
+
+## Every 8 units along road `ri`: 1 under a junction, 0 in the open.
+static func hidden(ri: int, road: PackedVector2Array) -> PackedByteArray:
+	var key := "h%d" % ri
+	if not kept.has(key):
+		var h := PackedByteArray()
+		for i in int(Crowd._len(road) / 8) + 2:
+			h.append(int(crossing(ri, Crowd.at(road, i * 8.0)[0])))
+		kept[key] = h
+	return kept[key]
 
 ## Does the painted line end here because the street itself does, and not because of a junction?
 static func open_end(road: PackedVector2Array, p: Vector2) -> bool:

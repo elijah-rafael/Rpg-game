@@ -116,3 +116,10 @@
 - The streets are one joined surface (`src/pave.gd`): one outline round all of them, paint and light channels cut at every junction, the same centre dashes everywhere, zebras on the arms, rounded ends and corners. Streets end on the middle line of the one they meet. Two lanes added in /var so journal walk joins something.
 - Bad sectors sat under the new buildings. Now 34 in the open street, 20 of them from the start, with a cut edge. They never block. `tests/reach.tscn` checks that each is in the open and that nobody stands in one.
 - Pedestrians turn round at the end of a street instead of jumping to the other end.
+
+# 1.8.0
+- The motorway stands on pillars at roof height (`Outskirts.RISE`), built as one mesh with the building shader, so it leans with the roofs. A street runs underneath it, and a soft shadow shows how high it is.
+- Past it the city goes on (`src/outskirts.gd`, `City.outer_*`): streets that continue the ones in town, and nameless buildings. Nobody lives there and nothing is solid. The harbour side stays sea.
+- Streets that leave town end at a low barrier instead of a block, so you can see them carry on. That is the place to open if the hero ever gets to go under (`City.PORTALS`).
+- Near the east and west edge the camera leans out a little, because a phone is narrow (`World.cam_clamp()`). `tests/reach.tscn` checks that no spot in town has a view past the last building, on a tall phone and on a wide one.
+- The drawing order of buildings moved to `src/stack.gd`, used for the town and the outskirts. `tests/pop.tscn` covers both.

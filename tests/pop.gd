@@ -30,35 +30,37 @@ func _ready() -> void:
 	var bad := 0
 	var walks := [[Vector2(300, 1495), Vector2(5300, 1495)], [Vector2(400, 730), Vector2(2100, 730)], [Vector2(1275, 1500), Vector2(1275, 2300)], [Vector2(835, 1100), Vector2(835, 2400)],
 		[Vector2(300, 2420), Vector2(5300, 2420)], [Vector2(3955, 1600), Vector2(3955, 2800)], [Vector2(300, 3215), Vector2(2150, 3230)], [Vector2(1390, 2850), Vector2(1390, 4050)], [Vector2(1893, 2420), Vector2(1893, 3600)],
-		[Vector2(2800, 1200), Vector2(2800, 3300)], [Vector2(3500, 600), Vector2(4600, 600)], [Vector2(5205, 1600), Vector2(5205, 2400)], [Vector2(2250, 3330), Vector2(5300, 3330)], [Vector2(360, 929), Vector2(1950, 929)]]
+		[Vector2(2800, 1200), Vector2(2800, 3300)], [Vector2(3500, 600), Vector2(4600, 600)], [Vector2(5205, 1600), Vector2(5205, 2400)], [Vector2(2250, 3330), Vector2(5300, 3330)], [Vector2(360, 929), Vector2(1950, 929)],
+		[Vector2(200, 400), Vector2(2100, 400)], [Vector2(5430, 1120), Vector2(3400, 1120)], [Vector2(2150, 4050), Vector2(650, 4050)], [Vector2(5430, 2420), Vector2(5430, 3650)]]
+	# the town, and the city that shows past its edge
+	var every: Array = w.stack.shapes + w.outside.far.shapes
+	var nodes: Array = w.stack.nodes + w.outside.far.nodes
+	var order := func() -> Array: return nodes.map(func(n): return n.z_index)
+	var put := func(z: Array) -> void:
+		for i in z.size():
+			nodes[i].z_index = z[i]
+			if every[i][2]:
+				every[i][2].z_index = z[i] + 1
 	for k in walks:
 		var p: Vector2 = k[0]
 		w.cam.position = p
 		w._sort_buildings()
 		while p.distance_to(k[1]) > 4:
 			p = p.move_toward(k[1], 4)
-			var was: Array = w.bnodes.map(func(n): return n.z_index)
+			var was: Array = order.call()
 			w.cam.position = p
 			w.bmat.set_shader_parameter("cam", p)
 			for r in w.roofs:
 				r.follow(p)
 			w._sort_buildings()
-			var now: Array = w.bnodes.map(func(n): return n.z_index)
+			var now: Array = order.call()
 			if was == now:
 				continue
 			seen += 1
 			var a := await shot()
-			for i in now.size():
-				w.bnodes[i].z_index = was[i]
-			for i in w.shapes.size():
-				if w.shapes[i][2]:
-					w.shapes[i][2].z_index = was[i] + 1
+			put.call(was)
 			var b := await shot()
-			for i in now.size():
-				w.bnodes[i].z_index = now[i]
-			for i in w.shapes.size():
-				if w.shapes[i][2]:
-					w.shapes[i][2].z_index = now[i] + 1
+			put.call(now)
 			var diff := 0
 			var da := a.get_data()
 			var db := b.get_data()

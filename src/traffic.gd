@@ -15,8 +15,8 @@ const NEAR := 250.0              # the monorail thins out this close to the hero
 
 ## Lines are laid over blocks of buildings, never along a street.
 const LINES := [
-	[Vector2(-400, 2636), Vector2(6000, 2636)],
-	[Vector2(-400, 1308), Vector2(2280, 1308), Vector2(2440, 1380), Vector2(3160, 1380), Vector2(3320, 1308), Vector2(6000, 1308)],
+	[Vector2(-1100, 2636), Vector2(6800, 2636)],
+	[Vector2(-1100, 1308), Vector2(2280, 1308), Vector2(2440, 1380), Vector2(3160, 1380), Vector2(3320, 1308), Vector2(6800, 1308)],
 ]
 
 ## The motorway: up the west side, along the north, down the east, then away over the water.
@@ -27,6 +27,7 @@ const TURN := 48.0                # how tightly a car takes a corner
 var world
 var ring := PackedVector2Array()
 var cars: Array = []
+var lamps: Array = []            # [where, which way is out]
 var ways := {}                   # lane offset -> its path
 var pulses: Array = []
 var trams: Array = []
@@ -34,18 +35,18 @@ var roads: Array = []
 var lines: Array = []
 var live: Node2D                 # the moving light, redrawn every frame
 var sky: Node2D
+var top: Node2D                  # the cars, up on the motorway
+var shade: Node2D                # what the motorway keeps the light from
 
 func _ready() -> void:
-	z_index = -14
-	roads = City.roads()
+	z_index = -214
+	roads = City.all_roads()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31337
-	for ri in LIT:
+	for ri in lit():
 		var L := Crowd._len(roads[ri][0])
 		var many: bool = ri in BUSES
-		var hid := PackedByteArray()   # every 8 units along: under a junction or not
-		for i in int(L / 8) + 2:
-			hid.append(int(Pave.crossing(ri, Crowd.at(roads[ri][0], i * 8.0)[0])))
+		var hid := Pave.hidden(ri, roads[ri][0])
 		for lane in lanes(ri):
 			for i in maxi(1, int(L / (1500.0 if many else 900.0))):
 				pulses.append({"p": roads[ri][0], "hid": hid, "len": L, "o": lane, "s": rng.randf() * L, "v": rng.randf_range(150, 260) * (1 if lane > 0 else -1),
@@ -57,6 +58,13 @@ func _ready() -> void:
 		for j in 6:
 			trams.append({"p": lines[i], "len": L, "s": L * (j + rng.randf() * .3) / 6, "v": 190.0 * (1 if j % 2 else -1), "c": [City.CYAN, City.ROSE, City.ORANGE][i]})
 	ring = PackedVector2Array(RING)
+	var at := 0.0
+	while at < Crowd._len(ring):
+		var a := Crowd.at(ring, at)
+		var n: Vector2 = a[1].orthogonal()
+		if not RING.any(func(q): return q.distance_to(a[0]) < RING_HALF + 24):
+			lamps.append([a[0] + n * (RING_HALF + 6), n])
+		at += 370
 	for lane in [-54.0, -21.0, 21.0, 54.0]:
 		# everybody in a lane does the same speed, so nobody drives through the car in front
 		var v := (330.0 if absf(lane) < 40 else 240.0) * -signf(lane)
@@ -70,16 +78,34 @@ func _ready() -> void:
 	live = Node2D.new()
 	live.draw.connect(_draw_live)
 	add_child(live)
+	shade = Node2D.new()
+	shade.z_as_relative = false
+	shade.z_index = -4
+	shade.draw.connect(_draw_shade)
+	add_child(shade)
+	top = Node2D.new()
+	top.z_as_relative = false
+	top.z_index = -2
+	top.draw.connect(_draw_top)
+	add_child(top)
 	sky = Node2D.new()
 	sky.z_as_relative = false
 	sky.z_index = 392
 	sky.draw.connect(_draw_sky)
 	add_child(sky)
 
+## The channels carry on where a wide street leaves town.
+func lit() -> Array:
+	var a := LIT.duplicate()
+	for i in range(City.roads().size() + 1, roads.size()):
+		if roads[i][1] >= 80:
+			a.append(i)
+	return a
+
 ## Where the channels run, as distances from the middle of the street.
 func lanes(ri: int) -> Array:
 	var w: float = roads[ri][1]
-	if ri in BUSES:
+	if ri in BUSES or w == 160:
 		# the system bus really is eight parallel lines
 		var a := []
 		for k in 4:
@@ -99,6 +125,8 @@ func _process(dt: float) -> void:
 			d = minf(d, absf(c.s - x))
 		c.s = fposmod(c.s + c.v * dt * lerpf(.55, 1.0, smoothstep(30, 210, d)), way[1][-1])
 	live.queue_redraw()
+	top.queue_redraw()
+	shade.queue_redraw()
 	sky.queue_redraw()
 
 # ------------------------------------------------------------------ in the paving
@@ -133,40 +161,11 @@ static func _on_lane(lane: Array, s: float) -> Array:
 	var b: Vector2 = lane[0][i]
 	return [a.lerp(b, (s - lane[1][i - 1]) / maxf(.01, lane[1][i] - lane[1][i - 1])), (b - a).normalized()]
 
-## Is this patch off the map taken by the motorway or the sea?
-static func beyond(p: Vector2) -> bool:
-	if p.x > 2200 and p.y > 3700:
-		return true
-	for i in RING.size() - 1:
-		if Geometry2D.get_closest_point_to_segment(p, RING[i], RING[i + 1]).distance_to(p) < RING_HALF + 70:
-			return true
-	return false
-
-func _draw_ring() -> void:
-	draw_polyline(ring, Color(.026, .034, .055), RING_HALF * 2 + 26)
-	draw_polyline(ring, Color(.052, .064, .094), RING_HALF * 2)
-	for s in [-1.0, 1.0]:
-		draw_polyline(offset(ring, s * (RING_HALF + 11)), Color(.10, .13, .19), 8)
-		draw_polyline(offset(ring, s * (RING_HALF + 11)), Color(City.ICE, .30), 2)
-		draw_polyline(offset(ring, s * (RING_HALF - 3)), Color(1, 1, 1, .13), 2)
-	draw_polyline(ring, Color(City.GOLD, .30), 2.5)
-	var L := Crowd._len(ring)
-	var x := 0.0
-	while x < L:
-		var a := Crowd.at(ring, x)
-		var n: Vector2 = a[1].orthogonal()
-		var corner := RING.any(func(q): return q.distance_to(a[0]) < RING_HALF + 24)
-		for s in ([-37.5, 37.5] if not corner else []):
-			draw_line(a[0] + n * s, a[0] + n * s + a[1] * 26, Color(1, 1, 1, .15), 2.5)
-		if int(x / 74) % 5 == 0 and not corner:
-			var q: Vector2 = a[0] + n * (RING_HALF + 11)
-			Art.halo(self, q - n * 40, 130, Color(City.WARM, .16))
-			draw_circle(q, 4, Color(1, .92, .78))
-		x += 74
-
 func _draw() -> void:
-	_draw_ring()
-	for ri in LIT:
+	# the shadow of the motorway, soft at the edges
+	for i in 6:
+		draw_polyline(ring, Color(0, 0, .01, .13), RING_HALF * 2 + 70 - i * 18)
+	for ri in lit():
 		var tint: Color = City.CYAN if ri in BUSES else City.district(roads[ri][0][roads[ri][0].size() / 2])[2]
 		for o in lanes(ri):
 			for p in Pave.along(ri, offset(roads[ri][0], o)):
@@ -206,42 +205,61 @@ func _draw_live() -> void:
 			last = q
 		if not c.hid[int(c.s / 8)]:
 			live.draw_circle(a[0] + n, 2.6, c.c.lerp(Color.WHITE, .6))
+
+## A soft shadow over the streets and roofs on both sides. It is what makes the deck look high up when the
+## camera is straight above it and nothing leans.
+func _draw_shade() -> void:
+	var l := PackedVector2Array()
+	for q in RING:
+		l.append(up(q, Outskirts.RISE * .6))
+	for i in 7:
+		shade.draw_polyline(l, Color(0, 0, .01, .15), RING_HALF * 2 + 112 - i * 16)
+
+## The cars, lifted to the height of the motorway, and its lamps.
+func _draw_top() -> void:
+	const H := Outskirts.RISE
+	var tilt := Vector2.ONE * (1 + H * K)
+	for q in lamps:
+		var p := up(q[0], H + 9)
+		if world.on_screen(p, 130):
+			Art.halo(top, up(q[0] - q[1] * 40, H), 130, Color(City.WARM, .16))
+			top.draw_circle(p, 4, Color(1, .92, .78))
 	for c in cars:
 		# both axles stay in the lane, so long trucks swing round instead of spinning on the spot
 		var axle: float = {"car": 18.0, "van": 21.0, "truck": 40.0}[c.k] * signf(c.v)
 		var front: Vector2 = _on_lane(ways[c.o], c.s + axle)[0]
 		var back: Vector2 = _on_lane(ways[c.o], c.s - axle)[0]
-		var p := (front + back) / 2
+		var p := up((front + back) / 2, H)
 		if world.on_screen(p, 200):
-			_car(c, p, (front - back).angle())
-	live.draw_set_transform(Vector2.ZERO)
+			_car(c, p, (front - back).angle(), tilt)
+	top.draw_set_transform(Vector2.ZERO)
 
-func _car(c: Dictionary, p: Vector2, ang: float) -> void:
+func _car(c: Dictionary, p: Vector2, ang: float, tilt: Vector2) -> void:
 	var l: float = {"car": 27.0, "van": 31.0, "truck": 56.0}[c.k]
 	var w: float = {"car": 11.0, "van": 12.5, "truck": 13.0}[c.k]
 	var col: Color = c.c
-	live.draw_set_transform(p, ang)
+	top.draw_set_transform(p, ang, tilt)
 	# headlights on the road ahead, colour on the road beneath
-	live.draw_primitive(PackedVector2Array([Vector2(l, -w * .8), Vector2(l + 105, -w * 2.3), Vector2(l + 105, w * 2.3), Vector2(l, w * .8)]),
+	top.draw_primitive(PackedVector2Array([Vector2(l, -w * .8), Vector2(l + 105, -w * 2.3), Vector2(l + 105, w * 2.3), Vector2(l, w * .8)]),
 		PackedColorArray([Color(1, .96, .82, .30), Color(1, .96, .82, 0), Color(1, .96, .82, 0), Color(1, .96, .82, .30)]), PackedVector2Array())
-	Art.halo(live, Vector2.ZERO, l * 2.1, Color(col, .30))
+	Art.halo(top, Vector2.ZERO, l * 2.1, Color(col, .30))
 	var body := PackedVector2Array([Vector2(-l, -w * .8), Vector2(-l * .86, -w), Vector2(l * .72, -w), Vector2(l, -w * .55), Vector2(l, w * .55), Vector2(l * .72, w), Vector2(-l * .86, w), Vector2(-l, w * .8)])
-	live.draw_colored_polygon(body, Color(.05, .06, .09).lerp(col, .16))
-	live.draw_polyline(Art.closed(body), Color(col, .95), 2, true)
+	top.draw_colored_polygon(body, Color(.05, .06, .09).lerp(col, .16))
+	top.draw_polyline(Art.closed(body), Color(col, .95), 2, true)
 	if c.k == "truck":
-		live.draw_rect(Rect2(-l + 5, -w + 3, l * 1.42, w * 2 - 6), Color(col, .22))
+		top.draw_rect(Rect2(-l + 5, -w + 3, l * 1.42, w * 2 - 6), Color(col, .22))
 		for i in 4:
-			live.draw_line(Vector2(-l + 16 + i * 17, -w + 3), Vector2(-l + 16 + i * 17, w - 3), Color(col, .35), 1.5)
-		live.draw_rect(Rect2(l * .56, -w + 3, 8, w * 2 - 6), Color(.62, .82, 1, .55))
+			top.draw_line(Vector2(-l + 16 + i * 17, -w + 3), Vector2(-l + 16 + i * 17, w - 3), Color(col, .35), 1.5)
+		top.draw_rect(Rect2(l * .56, -w + 3, 8, w * 2 - 6), Color(.62, .82, 1, .55))
 	else:
 		# roof, with glass in front and behind
 		var back := -l * (.55 if c.k == "car" else .85)
-		live.draw_rect(Rect2(back, -w + 3, l * .30 - back, w * 2 - 6), Color(.03, .04, .065))
-		live.draw_rect(Rect2(l * .16, -w + 3, l * .24, w * 2 - 6), Color(.62, .82, 1, .55))
-		live.draw_rect(Rect2(back, -w + 4, 4, w * 2 - 8), Color(.62, .82, 1, .3))
+		top.draw_rect(Rect2(back, -w + 3, l * .30 - back, w * 2 - 6), Color(.03, .04, .065))
+		top.draw_rect(Rect2(l * .16, -w + 3, l * .24, w * 2 - 6), Color(.62, .82, 1, .55))
+		top.draw_rect(Rect2(back, -w + 4, 4, w * 2 - 8), Color(.62, .82, 1, .3))
 	for s in [-1.0, 1.0]:
-		live.draw_circle(Vector2(l - 3, s * w * .62), 2.8, Color(1, .98, .9))
-		live.draw_rect(Rect2(-l - 1, s * w * .62 - 3, 4, 6), Color(1, .18, .24))
+		top.draw_circle(Vector2(l - 3, s * w * .62), 2.8, Color(1, .98, .9))
+		top.draw_rect(Rect2(-l - 1, s * w * .62 - 3, 4, 6), Color(1, .18, .24))
 
 # ------------------------------------------------------------------ overhead
 

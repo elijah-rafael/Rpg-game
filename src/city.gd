@@ -27,6 +27,8 @@ const DISTRICTS := [
 ]
 
 static func district(p: Vector2) -> Array:
+	# out past the edge it is still the district you came from
+	p = p.clamp(BOUNDS.position, BOUNDS.end - Vector2.ONE)
 	for d in DISTRICTS:
 		if d[1].has_point(p):
 			return d
@@ -68,6 +70,118 @@ static func roads() -> Array:
 		[PackedVector2Array([Vector2(3884, 1120), Vector2(3884, 1550), Vector2(3925, 1640), Vector2(3925, 2420)]), 38.0, "", false],
 		[PackedVector2Array([Vector2(4768, 1120), Vector2(4768, 2420)]), 38.0, "", false],
 	]
+
+## What lies past the edge of the map: seen, never walked. Every street that leaves town carries on out here,
+## under the motorway, and the motorway has a street of its own beneath it.
+static func outer_roads() -> Array:
+	var W := OUTER_W
+	var E := OUTER_E
+	var N := OUTER.position.y - 100
+	var S := OUTER.end.y + 100
+	var a := [[PackedVector2Array([Vector2(2070, S), Vector2(2070, 4423), Vector2(97, 4423), Vector2(97, 27), Vector2(5523, 27), Vector2(5523, 3560), Vector2(E, 3560)]), 84.0, "", true]]
+	for y in OUT_W:
+		a.append([PackedVector2Array([Vector2(97, y), Vector2(W, y)]), 70.0, "", true])
+	for y in OUT_E:
+		a.append([PackedVector2Array([Vector2(5523, y), Vector2(E, y)]), 70.0, "", true])
+	for x in OUT_N:
+		a.append([PackedVector2Array([Vector2(x, 27), Vector2(x, N)]), 70.0, "", true])
+	for x in OUT_S:
+		a.append([PackedVector2Array([Vector2(x, 4423), Vector2(x, S)]), 70.0, "", true])
+	a.append([PackedVector2Array([Vector2(-330, N), Vector2(-330, S)]), 80.0, "", true])
+	a.append([PackedVector2Array([Vector2(5960, N), Vector2(5960, 3560)]), 80.0, "", true])
+	a.append([PackedVector2Array([Vector2(W, -380), Vector2(E, -380)]), 80.0, "", true])
+	a.append([PackedVector2Array([Vector2(W, 4800), Vector2(2070, 4800)]), 80.0, "", true])
+	return a
+
+const OUTER := Rect2(-780, -820, 7180, 6260)   # how far the buildings go on
+const OUT_W := [27, 1950, 3620, 4020, 4423]     # streets of their own, besides the ones from the city
+const OUT_E := [27, 540, 1740]
+const OUT_N := [620, 1290, 1990, 2800, 3560, 4300, 4980]
+const OUT_S := [480, 1180]
+
+const OUTER_W := -920.0
+const OUTER_E := 6540.0
+
+## Every street there is. The ones that leave town come first, at their full length.
+static func all_roads() -> Array:
+	var a := roads()
+	for rd in a:
+		for p in PORTALS:
+			for e in [0, rd[0].size() - 1]:
+				var q: Vector2 = rd[0][e]
+				if absf(q.y - p[4]) < 2 and (q.x < 240 if p[0] == "w" else q.x > 5390):
+					rd[0][e] = Vector2(OUTER_W if p[0] == "w" else OUTER_E, q.y)
+	return a + outer_roads()
+
+## The blocks between those streets, as [x0, y0, x1, y1].
+static func outer_blocks() -> Array:
+	var out := []
+	var gap := func(w: float) -> float: return w / 2 + Pave.KERB + 3
+	# columns west and east
+	for side in ["w", "e"]:
+		var cuts := []
+		for p in PORTALS:
+			if p[0] == side:
+				cuts.append([p[4], gap.call(p[5])])
+		for y in (OUT_W if side == "w" else OUT_E):
+			cuts.append([y, gap.call(84.0 if y in [27, 4423] else 70.0)])
+		if side == "e":
+			cuts.append([3560, gap.call(84.0)])
+		cuts.sort_custom(func(p, q): return p[0] < q[0])
+		var cols := [[-330 + 56, 97 - 58], [OUTER.position.x, -330 - 56]] if side == "w" else [[5523 + 58, 5960 - 56], [5960 + 56, OUTER.end.x]]
+		for i in cuts.size() - 1:
+			for c in cols:
+				out.append([c[0], cuts[i][0] + cuts[i][1], c[1], cuts[i + 1][0] - cuts[i + 1][1]])
+	# rows north and south
+	for side in ["n", "s"]:
+		var cuts := [[-330, 56.0]]
+		for x in (OUT_N if side == "n" else OUT_S):
+			cuts.append([x, gap.call(70.0)])
+		if side == "n":
+			cuts.append([5960, 56.0])
+		var edges := [OUTER.position.x]
+		for c in cuts:
+			edges.append_array([c[0] - c[1], c[0] + c[1]])
+		edges.append(OUTER.end.x if side == "n" else 2070.0 - 58)
+		var lines := [[-380 + 56, 27 - 58], [OUTER.position.y, -380 - 56]] if side == "n" else [[4423 + 58, 4800 - 56], [4800 + 56, OUTER.end.y]]
+		for i in range(0, edges.size(), 2):
+			for l in lines:
+				out.append([edges[i], l[0], edges[i + 1], l[1]])
+	return out
+
+## Nameless buildings, wall to wall like the ones in town. Nobody goes there, so they have no doors.
+static func outer_buildings() -> Array:
+	var a := []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1970
+	for k in outer_blocks():
+		var r := Rect2(k[0], k[1], k[2] - k[0], k[3] - k[1])
+		var wide := r.size.x >= r.size.y
+		var long := maxf(r.size.x, r.size.y)
+		var deep := minf(r.size.x, r.size.y)
+		var many := maxi(1, int(round(long / 215)))
+		var alley := -1 if many < 4 else rng.randi_range(1, many - 2)
+		var w := (long - (62.0 if alley > 0 else 0.0)) / many
+		var pal: Array = PALS[district(r.get_center())[0]]
+		var x := 0.0
+		var share := rng.randf_range(-.18, .18)
+		for i in many:
+			# every other wall is off the regular beat, and the fronts don't line up
+			var l := w * (1 + (share if i % 2 == 0 else -share)) if i < many - (many % 2) else w
+			var s0 := rng.randi_range(0, 3) * 6.0
+			var s1 := rng.randi_range(0, 3) * 6.0
+			var z := rng.randf_range(54, 122) if rng.randf() < .85 else rng.randf_range(130, 180)
+			var q := Rect2(r.position.x + x, r.position.y + s0, l, deep - s0 - s1) if wide else Rect2(r.position.x + s0, r.position.y + x, deep - s0 - s1, l)
+			a.append(b(q.position.x, q.position.y, q.size.x, q.size.y, z, pal[rng.randi() % pal.size()], "rect" if minf(q.size.x, q.size.y) < 150 or rng.randf() < .75 else ["cut", "L", "J"][rng.randi() % 3]))
+			x += l
+			if i == alley:
+				x += 62
+	return a
+
+const PALS := {
+	"/home": [WARM, GOLD, ROSE, CYAN], "/dev": [MAG, VIOLET, ROSE], "kernel": [Color("7fa6d8"), CYAN, ICE], "/tmp": [ROSE, VIOLET, MAG, ORANGE],
+	"userland plaza": [CYAN, TEAL], "/var": [GREEN, TEAL, CYAN], "the heap": [ACID, VIOLET, TEAL], "the ports": [ORANGE, TEAL, BLUE],
+}
 
 static func b(x: float, y: float, w: float, h: float, z: float, c: Color, s := "rect", nm := "", extra := {}) -> Dictionary:
 	var d := {"x": x + w / 2, "y": y + h / 2, "w": w, "h": h, "z": z, "c": c, "s": s, "name": nm}
@@ -207,6 +321,19 @@ static func buildings() -> Array:
 	a.append(b(570, 3880, 22, 110, 40, Color("6b6480"), "rect", "", {"plain": true}))
 	a.append(b(570, 4090, 22, 230, 40, Color("6b6480"), "rect", "", {"plain": true}))
 	a.append_array(edge())
+	# the barriers reach from wall to wall and no further
+	for q in a:
+		if q.has("bar"):
+			var y0: float = q.y - q.h / 2
+			var y1: float = q.y + q.h / 2
+			for o in a:
+				if not o.has("bar") and absf(o.x - q.x) < (o.w + q.w) / 2:
+					if o.y < q.bar:
+						y0 = maxf(y0, o.y + o.h / 2 + 2)
+					else:
+						y1 = minf(y1, o.y - o.h / 2 - 2)
+			q.y = (y0 + y1) / 2
+			q.h = y1 - y0
 	return a
 
 ## A building with its back flat against the edge of the map. The front may slant: depth d0 at the start, d1 at the end.
@@ -229,7 +356,8 @@ static func _mass(p: Array, z: float, c: Color, nm := "", ex := {}) -> Dictionar
 	d.merge(ex, true)
 	return d
 
-## Streets that run out of the city pass under these: [side, from, to, depth, middle of the street, its width, name]
+## Where streets leave the city. Closed: a barrier, or a gatehouse where there is a name.
+## This is the place to open if the hero is ever to walk out under the motorway: [side, from, to, depth, middle of the street, its width, name]
 const PORTALS := [
 	["w", 315, 512, 46, 400, 70, ""], ["w", 612, 862, 46, 730, 70, ""], ["w", 970, 1200, 46, 1120, 80, ""], ["w", 1415, 1545, 46, 1495, 110, ""],
 	["w", 2315, 2520, 96, 2420, 160, "GATEWAY"], ["w", 2755, 2880, 50, 2820, 104, ""], ["w", 3150, 3275, 50, 3210, 80, ""],
@@ -241,7 +369,12 @@ static func edge() -> Array:
 	var a := []
 	var plain := {"plain": true}
 	for p in PORTALS:
-		a.append(back_to(p[0], p[1], p[2], p[3], p[3], 58 if p[6] == "" else 76, Color("7f8fb8") if p[6] == "" else CYAN, p[6], plain if p[6] == "" else {}))
+		if p[6] != "":
+			a.append(back_to(p[0], p[1], p[2], p[3], p[3], 76, CYAN, p[6]))
+		else:
+			# only a low barrier, so you can see the street go on under the motorway
+			var x: float = BOUNDS.position.x + p[3] - 14 if p[0] == "w" else BOUNDS.end.x - p[3]
+			a.append(b(x, p[1], 14, p[2] - p[1], 13, GOLD.darkened(.25), "rect", "", {"plain": true, "bar": p[4]}))
 	# /home: one long terrace
 	var x := 200.0
 	var pal := [WARM, GOLD, ROSE, CYAN]
