@@ -10,3 +10,4 @@ android/
 keystore*
 export_credentials.cfg
 .env*
+__pycache__/
