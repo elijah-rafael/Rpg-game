@@ -4,6 +4,15 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.12 (code 14), 2026-12-25
+From Mislav: at Spin Lock Laundry the bubble that opens the door is far from the entrance. Check every building.
+
+- To keep the name on the roof free, the bubble jumped sideways past the name, up to 246 pixels from the door. At 341 of the 486
+  street doors it was off by more than 24 pixels, at about 125 of them by more than 60.
+- Now it sits on the doorway, with its point on it. Where the name is close, it moves down a little, or stands beside the small
+  picture in front of the door, on the side where the hero isn't. Never more than 17 pixels off, and it covers no name.
+- `tests/bubbles.tscn` walks up to every street door from three sides and measures.
+
 ## 1.0.11 (code 13), 2026-12-25
 From Mislav: the title screen. The lights on the street look unlike the game's and all point one way, the monorail leans left
 above and right below, and the picture visibly starts over.

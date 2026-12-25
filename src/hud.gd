@@ -207,26 +207,57 @@ func _draw() -> void:
 		draw_rect(r, Color(Art.BLUE, .5 * a), false, 1.5)
 		draw_multiline_string(G.font, r.position + Vector2(20, 32), tip, HORIZONTAL_ALIGNMENT_CENTER, tw - 40, 20, -1, Color(.85, .93, 1, a))
 
+var beside := 1.0                # which side of a door the bubble is on, where it can't be above it
+
+## Where the middle of the bubble goes, and which way its point sticks out. The point always touches what it is about.
+func bubble_at(w, e: Ent) -> Array:
+	var z: float = w.zoom
+	var p: Vector2 = w.to_screen(e.position) + Vector2(0, -e.r - 62)
+	var tip := Vector2.DOWN
+	if e.on_roof():
+		# a street door: on top of the little picture in front of it, or on the lintel if the door faces down the screen
+		var pic: Vector2 = w.to_screen(e.position + e.d.out * 44)
+		p = pic - Vector2(0, 15 * z + 42)
+		var low := p.y
+		if e.d.out.y > .5:
+			p.y = minf(low, w.to_screen(e.position).y - 42)
+		# not on the name of the house: lower, or beside the picture, on the side where the hero isn't
+		var under := _name_end(w, p)
+		if under > -INF:
+			p.y = maxf(p.y, under + 38)
+			if p.y > low or _name_end(w, Vector2(p.x, low)) > -INF:
+				var off: float = w.player.position.x - (e.position + e.d.out * 44).x
+				if absf(off) > 12:
+					beside = -signf(off)
+				var gap := Vector2(15 * z + 60, 3)
+				if _name_end(w, pic + gap * Vector2(beside, 1)) > -INF:
+					beside = -beside
+				p = pic + gap * Vector2(beside, 1)
+				tip = Vector2(-beside, 0)
+	return [Vector2(clampf(p.x, 80, get_viewport_rect().size.x - 80), maxf(p.y, top() + 190)), tip]
+
+## The lower edge of the name on a roof that a bubble here would cover, or -INF if there is none.
+func _name_end(w, p: Vector2) -> float:
+	for l: RoofSign in w.view.roofs.values():
+		var m: Vector2 = RoofSign.room(l.lines, l.sz) * l.scale.x * w.zoom
+		var o: Vector2 = w.to_screen(l.position)
+		if l.visible and Rect2(o - m / 2, m).intersects(Rect2(p - Vector2(46, 34), Vector2(92, 62))):
+			return o.y + m.y / 2
+	return -INF
+
 func _bubble(w) -> void:
 	var e: Ent = w.near
-	var p: Vector2 = w.to_screen(e.position) + Vector2(0, -e.r - 62 + sin(t * 3) * 3)
-	p.y = maxf(p.y, top() + 190)
-	p.x = clampf(p.x, 80, get_viewport_rect().size.x - 80)
-	if e.on_roof():
-		# not on top of the name of the house
-		for i in w.view.roofs:
-			var l: RoofSign = w.view.roofs[i]
-			var m := RoofSign.room(l.lines, l.sz) * l.scale.x
-			var o: Vector2 = w.to_screen(l.position)
-			if l.visible and Rect2(o - m / 2, m).intersects(Rect2(p - Vector2(46, 34), Vector2(92, 74))):
-				p.x = o.x + (m.x / 2 + 56) * (-1.0 if o.x > get_viewport_rect().size.x / 2 else 1.0)
+	var spot := bubble_at(w, e)
+	var tip: Vector2 = spot[1]
+	var p: Vector2 = spot[0] + tip * (sin(t * 3) * 3 - 3)
 	var k := .6 + .4 * bub_a
 	var c: Color = e.look.get("col", w.door_color(e)) if e.d.t == "npc" else (Art.BLUE if e.d.t == "obj" else w.door_color(e))
 	var r := Rect2(p - Vector2(46, 34) * k, Vector2(92, 62) * k)
 	bubble = r
 	Art.halo(self, p, 90, Color(c, .22 * bub_a))
 	Art.panel(self, r, c, Color(.04, .06, .10, .96 * bub_a), 10)
-	draw_colored_polygon(PackedVector2Array([Vector2(p.x - 9, r.end.y), Vector2(p.x + 9, r.end.y), Vector2(p.x, r.end.y + 12)]), Color(c, .9 * bub_a))
+	var edge := Vector2(p.x, r.end.y) if tip.y > 0 else Vector2(r.get_center().x + tip.x * r.size.x / 2, r.get_center().y)
+	draw_colored_polygon(PackedVector2Array([edge - tip.orthogonal() * 9, edge + tip.orthogonal() * 9, edge + tip * 12]), Color(c, .9 * bub_a))
 	var o := p + Vector2(0, -3)
 	var wh := Color(1, 1, 1, bub_a)
 	match e.icon():
