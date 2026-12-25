@@ -4,6 +4,10 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## Not built yet: goes into the next version
+- All 39 sound effects measured against the new songs. Sixteen that play stood up to 18 dB above the music (the ping, tokens,
+  a finished quest, perfect hits, the last blow); they are 1.5 to 7 dB quieter now (`TRIM` in `src/snd.gd`), about 10 dB above it at most.
+
 ## 1.0.10 (code 12), 2026-12-25
 From Mislav: the hero's footsteps are far too loud.
 

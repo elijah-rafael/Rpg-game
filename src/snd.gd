@@ -1,6 +1,11 @@
 extends Node
 ## Sound effects, per-character voices, and music with a beat clock the battles can follow.
 
+## How much quieter than recorded these are, so that the loudest of them stays about 10 dB over the music and not 18.
+## Measured, as the ear hears it, against the songs in the street and in fights.
+const TRIM := {"ping": -7.0, "perfect": -6.0, "coin": -6.0, "kill": -5.5, "quest": -5.0, "die": -4.5, "reveal": -4.0, "clue": -3.0, "levelup": -2.5, "sweep": -2.5,
+	"join": -2.0, "whiff": -2.0, "ticker": -2.0, "hurt": -1.5, "heal": -1.5, "gate": -4.0, "stop": -7.0, "soft": -5.0}
+
 var pool: Array[AudioStreamPlayer] = []
 var next := 0
 var cache := {}
@@ -38,7 +43,7 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	var p := pool[next]
 	next = (next + 1) % pool.size()
 	p.stream = s
-	p.volume_db = db + linear_to_db(G.settings.sfx)
+	p.volume_db = db + TRIM.get(n, 0.0) + linear_to_db(G.settings.sfx)
 	p.pitch_scale = pitch
 	p.play()
 
