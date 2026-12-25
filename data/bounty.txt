@@ -1,0 +1,543 @@
+# The bounty boards: at every station, five wanted bugs, one after the other. Some of them are far above the sector they
+# hide in, so there is a reason to come back.
+
+@who BOUNTY oct ffcf6b txt t:$
+@who OFF_BY_ONE square ffb060 one
+@who WORKS_ON_MY_MACHINE wide 7fd0ff txt t:OK
+@who TAB_MIXER bar c0ff60 lines
+@who HEISENBUG circle d66bff q
+@who THE_ONE-LINE_CHANGE bar ff5f6f slash
+@who TRAILING_COMMA tri_down e0e8ff dots
+@who DEPENDENCY_HELLHOUND cat ff6a3a eye
+@who COMMENTED_OUT hexv 708070 slash
+@who GOD_OBJECT oct ffe27a spin
+@who TECHNICAL_DEBT trap ff4a5f bars
+@who SLOW_LORIS cat c9a77a eye
+@who PORT_SCANNER hexv 4fe0e6 grid
+@who REPLAY_ATTACKER circle ff8fd0 chain
+@who ZERO_DAY star ff3050 one
+@who PING_OF_DEATH square 9fd0ff wall
+@who DANGLING_ELSE tri b9e04f q
+@who STACK_SMASHER wide ff944d x
+@who USE_AFTER_FREE shield a0a0b8 slash
+@who BIT_ROT oct 80906a dots
+@who THE_SEGFAULT cross ff5f8f x
+@who NOISY_NEIGHBOUR wide d0a0ff bars
+@who COLD_STARTER circle a0e8ff clock
+@who VENDOR_LOCK shield ffcf6b hash
+@who CASCADING_FAILURE tri ff6a3a chain
+@who FAT_FINGER star ffb0a0 arrow
+@who OUTLIER pent ff70a0 dots
+@who P-HACKER hexv c0ff90 hash
+@who HALLUCINATION star d090ff q
+@who VANISHING_GRADIENT trap 6fb0a0 arrow
+@who THE_CURSE cross b0a0ff spin
+@who SUDO shield ffe27a txt t:#
+@who LEGACY_SYSTEM wide a09878 grid
+@who DEFAULT_PASSWORD circle c0c8d8 hash
+@who BLACK_BOX square 303848 q
+@who THE_ROOT_CAUSE oct ff4a5f chain
+
+# ---------------------------------------------------------------- 4
+@case bo4 | Wanted: Userland | BOUNTY | 4 | bo4 | The kiosk at the station pays for bugs. Five of them have been seen in Userland, and it posts them one at a time, the worst one last.
++ Wanted, level 3: OFF BY ONE | bo4_1d | bo4_1
++ Wanted, level 5: WORKS ON MY MACHINE | bo4_2d | bo4_2
++ Wanted, level 9: TAB MIXER | bo4_3d | bo4_3
++ Wanted, level 15: HEISENBUG | bo4_4d | bo4_4
++ Wanted, level 24: THE ONE-LINE CHANGE | bo4_5d | bo4_5
+= The board at this station is empty. | a permanent upgrade
+
+@npc station:4+-150,60 BOUNTY =kiosk4 name:Bug_bounties
+if bo4_5d
+  "No open bounties in Userland. The programme thanks you. The programme isn't used to this."
+elif bo4
+  "One at a time, the worst one last. If the number on the poster is much bigger than yours, come back when it isn't."
+else
+  !set bo4
+  "BUG BOUNTY PROGRAMME. Find a bug, get paid. Find it twice, get told it is a known issue."
+  * First poster: OFF BY ONE, level 3. Takes one more than there is. Or one less. Witnesses disagree by one.
+
+@npc 4@3730,5618 OFF_BY_ONE =bo4_1 ? bo4 !bo4_1d
+"Three of us in here. No. Two. Hang on, do I start at nought?"
+M: He's counting us. He's counting us WRONG.
+!battle bo4_1 bo4_1d
+* He'd stolen eleven things. He was sure it was ten.
+!xp 3
+!tokens 22
+!give servicepack 2
+* The board at the station has a new face on it: WORKS ON MY MACHINE, level 5. Sold forty people something that only ever ran at his place.
+
+@npc 4@3730,7676 WORKS_ON_MY_MACHINE =bo4_2 ? bo4_1d !bo4_2d
+"It works. I don't know what you're doing to it, but at my place it works."
+T: You're not at your place.
+!battle bo4_2 bo4_2d
+* "Have you tried being me?" he said, as we put him in the van.
+!xp 6
+!tokens 30
+!give doublejava 1
+* The board at the station has a new face on it: TAB MIXER, level 9. Goes round at night swapping tabs for spaces. Nobody sees a thing. Everything breaks.
+
+@npc 4@4575,6677 TAB_MIXER =bo4_3 ? bo4_2d !bo4_3d
+"You can't see it, can you? Four of them look just like one of me."
+M: I can feel it. My left side is indented.
+!battle bo4_3 bo4_3d
+* We lined him up against the wall. It took three goes to get him straight.
+!xp 13
+!tokens 46
+!give lts 1
+* The board at the station has a new face on it: HEISENBUG, level 15. Vanishes as soon as anybody looks. The poster has no picture. It had one before we printed it.
+
+@npc 4@1061,4935 HEISENBUG =bo4_4 ? bo4_3d !bo4_4d
+"You're looking. Everybody always looks. I'm not like this when you're not looking."
+T: I'll write it down, then. With my eyes shut.
+!battle bo4_4 bo4_4d
+* The report says there was nothing there. That's how you can tell it was him.
+!xp 32
+!tokens 70
+!give patchset 1
+* The board at the station has a new face on it: THE ONE-LINE CHANGE, level 24. A tiny thing. Hardly worth a review. Took down half of Userland on a Friday.
+
+@npc 4@5452,8640 THE_ONE-LINE_CHANGE =bo4_5 ? bo4_4d !bo4_5d
+"It's one line. What could one line possibly do?"
+M: I'm one line. I've done LOADS.
+!battle bo4_5 bo4_5d
+* He came apart into four hundred files, all of them touched for no reason.
+!xp 80
+!tokens 106
+!upgrade ram
+!add bounties 1
+if bounties>=7
+  * That was the last board in the city. All seven are empty. Somebody had better write some new bugs.
+  M: Give it an hour.
+
+# ---------------------------------------------------------------- 7
+@case bo7 | Wanted: the Build Works | BOUNTY | 7 | bo7 | The kiosk at the station pays for bugs. Five of them have been seen in the Build Works, and it posts them one at a time, the worst one last.
++ Wanted, level 7: TRAILING COMMA | bo7_1d | bo7_1
++ Wanted, level 8: DEPENDENCY HELLHOUND | bo7_2d | bo7_2
++ Wanted, level 10: COMMENTED OUT | bo7_3d | bo7_3
++ Wanted, level 16: GOD OBJECT | bo7_4d | bo7_4
++ Wanted, level 25: TECHNICAL DEBT | bo7_5d | bo7_5
+= The board at this station is empty. | a permanent upgrade
+
+@npc station:7+-150,60 BOUNTY =kiosk7 name:Bug_bounties
+if bo7_5d
+  "No open bounties in the Build Works. The programme thanks you. The programme isn't used to this."
+elif bo7
+  "One at a time, the worst one last. If the number on the poster is much bigger than yours, come back when it isn't."
+else
+  !set bo7
+  "Bounties, Build Works. No claims for warnings. Everything here is a warning."
+  * First poster: TRAILING COMMA, level 7. Hangs about at the end of things. Some places allow it. The Build Works doesn't.
+
+@npc 7@2276,10415 TRAILING_COMMA =bo7_1 ? bo7 !bo7_1d
+"I'm just standing here, at the end of the list, not hurting anybody,"
+T: Finish the sentence.
+!battle bo7_1 bo7_1d
+* He never did finish it,
+!xp 9
+!tokens 38
+!give servicepack 2
+* The board at the station has a new face on it: DEPENDENCY HELLHOUND, level 8. You wanted a goldfish. It needs a tank, and the tank needs a dog, and the dog needs this.
+
+@npc 7@2320,12425 DEPENDENCY_HELLHOUND =bo7_2 ? bo7_1d !bo7_2d
+"GRRR. Requires: leg, version two or higher."
+M: Nice doggy. Which version are you?
+!battle bo7_2 bo7_2d
+* He came with nine hundred smaller dogs. PORTER has found homes for most of them.
+!xp 11
+!tokens 42
+!give doublejava 1
+* The board at the station has a new face on it: COMMENTED OUT, level 10. Should have been removed years ago. Somebody wrote "might need this later" on him.
+
+@npc 7@3580,12330 COMMENTED_OUT =bo7_3 ? bo7_2d !bo7_3d
+"You can't see me. I'm two slashes and a sigh. But I'm still HERE."
+T: Does anybody need you?
+!battle bo7_3 bo7_3d
+* Under him was a note: "do not delete, ask Dave". There is no Dave.
+!xp 16
+!tokens 50
+!give lts 1
+* The board at the station has a new face on it: GOD OBJECT, level 16. Knows everybody. Does everything. Four thousand methods and no friends.
+
+@npc 7@4470,10753 GOD_OBJECT =bo7_4 ? bo7_3d !bo7_4d
+"I open your doors. I pay your rent. I AM your rent. Everything goes through me."
+M: Does your mum know?
+!battle bo7_4 bo7_4d
+* It took six people to carry him out, and each of them now has one clear responsibility.
+!xp 36
+!tokens 74
+!give patchset 1
+* The board at the station has a new face on it: TECHNICAL DEBT, level 25. Borrowed a week, nine years ago. The interest is now bigger than the Build Works.
+
+@npc 7@825,11030 TECHNICAL_DEBT =bo7_5 ? bo7_4d !bo7_5d
+"You can deal with me next quarter. Everybody does. Go on. I'll only be a little bigger."
+T: There isn't a next quarter. There's Sunday.
+!battle bo7_5 bo7_5d
+* MAKE sat down on the floor and cried. Then MAKE deleted eleven thousand lines before lunch.
+!xp 85
+!tokens 110
+!upgrade core
+!add bounties 1
+if bounties>=7
+  * That was the last board in the city. All seven are empty. Somebody had better write some new bugs.
+  M: Give it an hour.
+
+# ---------------------------------------------------------------- 8
+@case bo8 | Wanted: the Docks | BOUNTY | 8 | bo8 | The kiosk at the station pays for bugs. Five of them have been seen in the Docks, and it posts them one at a time, the worst one last.
++ Wanted, level 10: SLOW LORIS | bo8_1d | bo8_1
++ Wanted, level 12: PORT SCANNER | bo8_2d | bo8_2
++ Wanted, level 14: REPLAY ATTACKER | bo8_3d | bo8_3
++ Wanted, level 19: ZERO DAY | bo8_4d | bo8_4
++ Wanted, level 26: PING OF DEATH | bo8_5d | bo8_5
+= The board at this station is empty. | a permanent upgrade
+
+@npc station:8+-150,60 BOUNTY =kiosk8 name:Bug_bounties
+if bo8_5d
+  "No open bounties in the Docks. The programme thanks you. The programme isn't used to this."
+elif bo8
+  "One at a time, the worst one last. If the number on the poster is much bigger than yours, come back when it isn't."
+else
+  !set bo8
+  "Bounties, Docks. All goods inspected. So are you."
+  * First poster: SLOW LORIS, level 10. Orders one letter at a time. Forty tables. No one else has been served since Tuesday.
+
+@npc 8@8330,12440 SLOW_LORIS =bo8_1 ? bo8 !bo8_1d
+"H"
+M: ...Is that it?
+!battle bo8_1 bo8_1d
+* He was still saying hello when they closed the door of the van. He'd got as far as the second L.
+!xp 16
+!tokens 50
+!give servicepack 2
+* The board at the station has a new face on it: PORT SCANNER, level 12. Tries every door on the quay, in order, every night. Says he's only looking.
+
+@npc 8@9725,10223 PORT_SCANNER =bo8_2 ? bo8_1d !bo8_2d
+"Closed. Closed. Closed. Filtered. Oh, you're open."
+T: No, I'm not.
+!battle bo8_2 bo8_2d
+* "I never went IN," he said. They all say that.
+!xp 21
+!tokens 58
+!give doublejava 1
+* The board at the station has a new face on it: REPLAY ATTACKER, level 14. Heard somebody say the right thing once, and has been saying it ever since.
+
+@npc 8@6425,11658 REPLAY_ATTACKER =bo8_3 ? bo8_2d !bo8_3d
+""Good evening, it's only me." "Good evening, it's only me." Works every time. Twice."
+M: Good evening, it's only me!
+!battle bo8_3 bo8_3d
+* We told him he was free to go, once. He tried to use it again the next day.
+!xp 28
+!tokens 66
+!give lts 1
+* The board at the station has a new face on it: ZERO DAY, level 19. Nobody knew he existed until this morning. That's the whole problem with him.
+
+@npc 8@6375,9836 ZERO_DAY =bo8_4 ? bo8_3d !bo8_4d
+"How long have you known about me?"
+T: Since just now.
+!battle bo8_4 bo8_4d
+* By the evening everybody said they'd seen him coming.
+!xp 50
+!tokens 86
+!give patchset 1
+* The board at the station has a new face on it: PING OF DEATH, level 26. A hello that's slightly too big. Whoever opens it falls over.
+
+@npc 8@6375,12828 PING_OF_DEATH =bo8_5 ? bo8_4d !bo8_5d
+"HELLOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+M: Hi!
+!battle bo8_5 bo8_5d
+* We answered him in pieces. TCP signed for every one.
+!xp 90
+!tokens 114
+!upgrade sink
+!add bounties 1
+if bounties>=7
+  * That was the last board in the city. All seven are empty. Somebody had better write some new bugs.
+  M: Give it an hour.
+
+# ---------------------------------------------------------------- 9
+@case bo9 | Wanted: /tmp | BOUNTY | 9 | bo9 | The kiosk at the station pays for bugs. Five of them have been seen in /tmp, and it posts them one at a time, the worst one last.
++ Wanted, level 14: DANGLING ELSE | bo9_1d | bo9_1
++ Wanted, level 16: STACK SMASHER | bo9_2d | bo9_2
++ Wanted, level 18: USE AFTER FREE | bo9_3d | bo9_3
++ Wanted, level 22: BIT ROT | bo9_4d | bo9_4
++ Wanted, level 27: THE SEGFAULT | bo9_5d | bo9_5
+= The board at this station is empty. | a permanent upgrade
+
+@npc station:9+-150,60 BOUNTY =kiosk9 name:Bug_bounties
+if bo9_5d
+  "No open bounties in /tmp. The programme thanks you. The programme isn't used to this."
+elif bo9
+  "One at a time, the worst one last. If the number on the poster is much bigger than yours, come back when it isn't."
+else
+  !set bo9
+  "Bounties, /tmp. We pay cash, because the bank deletes things."
+  * First poster: DANGLING ELSE, level 14. Nobody can agree which IF he belongs to. He's been following a different family around every week.
+
+@npc 9@12755,10149 DANGLING_ELSE =bo9_1 ? bo9 !bo9_1d
+"If you're not my family, then who? Else? ELSE?"
+T: The nearest one. It's always the nearest one.
+!battle bo9_1 bo9_1d
+* PATCHES found him two brackets. He hasn't been in trouble since.
+!xp 28
+!tokens 66
+!give servicepack 2
+* The board at the station has a new face on it: STACK SMASHER, level 16. Fills every room to the ceiling and keeps going until it's somebody else's floor.
+
+@npc 9@13495,8288 STACK_SMASHER =bo9_2 ? bo9_1d !bo9_2d
+"I've brought my own return address. Hold this."
+M: It's heavy! It's all the letter A!
+!battle bo9_2 bo9_2d
+* Behind the last A was a canary. It's fine. It's living with DUMP.
+!xp 36
+!tokens 74
+!give doublejava 1
+* The board at the station has a new face on it: USE AFTER FREE, level 18. Gave the flat back in March. Still lets himself in. Somebody else lives there now.
+
+@npc 9@15635,9998 USE_AFTER_FREE =bo9_3 ? bo9_2d !bo9_3d
+"I've still got the key. What's in the cupboard's mine. It used to be mine. What IS that?"
+T: That's a family of four.
+!battle bo9_3 bo9_3d
+* He handed over the key. He'd had eleven copies cut.
+!xp 45
+!tokens 82
+!give lts 1
+* The board at the station has a new face on it: BIT ROT, level 22. Nobody did anything. Nobody touched it. It just stopped working.
+
+@npc 9@15532,9175 BIT_ROT =bo9_4 ? bo9_3d !bo9_4d
+"I don't do anything. I only wait. It used to work, didn't it?"
+M: What did you change?
+!battle bo9_4 bo9_4d
+* He was very old, and mostly made of things that used to be supported.
+!xp 65
+!tokens 98
+!give patchset 1
+* The board at the station has a new face on it: THE SEGFAULT, level 27. You put your foot down, and the floor isn't yours.
+
+@npc 9@11943,11921 THE_SEGFAULT =bo9_5 ? bo9_4d !bo9_5d
+"That's not yours. That isn't yours either. You don't own the bit you're standing on."
+T: I've got a lease.
+!battle bo9_5 bo9_5d
+* Where he fell there was a small neat hole, and at the bottom of it, everything anybody had ever dropped.
+!xp 100
+!tokens 118
+!upgrade bus
+!add bounties 1
+if bounties>=7
+  * That was the last board in the city. All seven are empty. Somebody had better write some new bugs.
+  M: Give it an hour.
+
+# ---------------------------------------------------------------- 1
+@case bo1 | Wanted: the Cloud | BOUNTY | 1 | bo1 | The kiosk at the station pays for bugs. Five of them have been seen in the Cloud, and it posts them one at a time, the worst one last.
++ Wanted, level 18: NOISY NEIGHBOUR | bo1_1d | bo1_1
++ Wanted, level 20: COLD STARTER | bo1_2d | bo1_2
++ Wanted, level 21: VENDOR LOCK | bo1_3d | bo1_3
++ Wanted, level 24: CASCADING FAILURE | bo1_4d | bo1_4
++ Wanted, level 28: FAT FINGER | bo1_5d | bo1_5
+= The board at this station is empty. | a permanent upgrade
+
+@npc station:1+-150,60 BOUNTY =kiosk1 name:Bug_bounties
+if bo1_5d
+  "No open bounties in the Cloud. The programme thanks you. The programme isn't used to this."
+elif bo1
+  "One at a time, the worst one last. If the number on the poster is much bigger than yours, come back when it isn't."
+else
+  !set bo1
+  "Bounties, Cloud. Please rate this kiosk. Your bounty may autoscale down as well as up."
+  * First poster: NOISY NEIGHBOUR, level 18. Same building, thin walls. Uses all the lift, all the water, and all the Tuesday.
+
+@npc 1@2370,865 NOISY_NEIGHBOUR =bo1_1 ? bo1 !bo1_1d
+"WHAT? CAN'T HEAR YOU. I'M ON MY OWN DEDICATED FLOOR. SHARED. SHARED FLOOR."
+M: THIS IS NICE!
+!battle bo1_1 bo1_1d
+* The whole block got eleven per cent faster. Nobody knows who to thank.
+!xp 45
+!tokens 82
+!give servicepack 2
+* The board at the station has a new face on it: COLD STARTER, level 20. Quite harmless, for the first eight seconds. Nobody has ever stayed for the ninth.
+
+@npc 1@3456,865 COLD_STARTER =bo1_2 ? bo1_1d !bo1_2d
+"One moment. Warming up. One moment."
+T: Should we wait?
+!battle bo1_2 bo1_2d
+* He asked if he could stay warm somewhere. The bakery on Region Street took him.
+!xp 55
+!tokens 90
+!give doublejava 1
+* The board at the station has a new face on it: VENDOR LOCK, level 21. Free to get in. He's quoted a number for getting out. It isn't a phone number.
+
+@npc 1@4130,1371 VENDOR_LOCK =bo1_3 ? bo1_2d !bo1_3d
+"Welcome! Everything's included. Leaving isn't."
+M: Trace, the door's got a price on it.
+!battle bo1_3 bo1_3d
+* He'd a cellar full of data that belonged to other people, all in a format only he could read.
+!xp 60
+!tokens 94
+!give lts 1
+* The board at the station has a new face on it: CASCADING FAILURE, level 24. Leans on one thing. It leans on the next thing. You'll read about the rest.
+
+@npc 1@4070,3128 CASCADING_FAILURE =bo1_4 ? bo1_3d !bo1_4d
+"I'm so sorry, I only nudged it, and then IT nudged..."
+T: Stand still. Don't touch anything.
+!battle bo1_4 bo1_4d
+* He fell over last of all, and very slowly, and hit three things on the way down.
+!xp 80
+!tokens 106
+!give patchset 1
+* The board at the station has a new face on it: FAT FINGER, level 28. One key wide of the right one, and the biggest Tuesday in the Cloud's history.
+
+@npc 1@925,3658 FAT_FINGER =bo1_5 ? bo1_4d !bo1_5d
+"I thought it was the test one. It was the same colour. They're ALL the same colour!"
+M: That could've been any of us.
+!battle bo1_5 bo1_5d
+* He'd like you to know that the screen now asks twice. In red. It was his idea.
+!xp 105
+!tokens 122
+!upgrade core
+!add bounties 1
+if bounties>=7
+  * That was the last board in the city. All seven are empty. Somebody had better write some new bugs.
+  M: Give it an hour.
+
+# ---------------------------------------------------------------- 2
+@case bo2 | Wanted: Lakeside | BOUNTY | 2 | bo2 | The kiosk at the station pays for bugs. Five of them have been seen in Lakeside, and it posts them one at a time, the worst one last.
++ Wanted, level 22: OUTLIER | bo2_1d | bo2_1
++ Wanted, level 23: P-HACKER | bo2_2d | bo2_2
++ Wanted, level 25: HALLUCINATION | bo2_3d | bo2_3
++ Wanted, level 27: VANISHING GRADIENT | bo2_4d | bo2_4
++ Wanted, level 29: THE CURSE | bo2_5d | bo2_5
+= The board at this station is empty. | a permanent upgrade
+
+@npc station:2+130,90 BOUNTY =kiosk2 name:Bug_bounties
+if bo2_5d
+  "No open bounties in Lakeside. The programme thanks you. The programme isn't used to this."
+elif bo2
+  "One at a time, the worst one last. If the number on the poster is much bigger than yours, come back when it isn't."
+else
+  !set bo2
+  "Bounties, Lakeside. Please don't feed the bugs. Some are only features that got lost."
+  * First poster: OUTLIER, level 22. Stands a long way from everybody else and spoils the average.
+
+@npc 2@5672,2170 OUTLIER =bo2_1 ? bo2 !bo2_1d
+"I'm not wrong. I'm just over HERE."
+T: He's got a point.
+!battle bo2_1 bo2_1d
+* The rangers threw him out of the sample. A year later it turned out he'd been right about the lake.
+!xp 65
+!tokens 98
+!give servicepack 2
+* The board at the station has a new face on it: P-HACKER, level 23. Fished in the same lake twenty times and only showed people the one with the fish.
+
+@npc 2@8083,3558 P-HACKER =bo2_2 ? bo2_1d !bo2_2d
+"Look at this fish. Significant, isn't it? Don't look in the bucket."
+M: There's nineteen empty hooks in the bucket.
+!battle bo2_2 bo2_2d
+* We counted the bucket. We put it in the paper. It was a better paper.
+!xp 70
+!tokens 102
+!give doublejava 1
+* The board at the station has a new face on it: HALLUCINATION, level 25. Extremely helpful. Gave three hikers directions to a bridge that has never existed.
+
+@npc 2@7669,4355 HALLUCINATION =bo2_3 ? bo2_2d !bo2_3d
+"Great question! The bridge is just past the bridge. It was built in 1742 by you."
+T: Where did you read that?
+!battle bo2_3 bo2_3d
+* "You're absolutely right," said the voice, getting fainter, "and I apologise for the confusion."
+!xp 85
+!tokens 110
+!give lts 1
+* The board at the station has a new face on it: VANISHING GRADIENT, level 27. Tells you what you did wrong. By the time it gets to you, you can't hear it.
+
+@npc 2@8266,989 VANISHING_GRADIENT =bo2_4 ? bo2_3d !bo2_4d
+"You should have... it was the... never mind."
+M: What? What did I do?
+!battle bo2_4 bo2_4d
+* He went on getting quieter for quite some time after he'd stopped.
+!xp 100
+!tokens 118
+!give patchset 1
+* The board at the station has a new face on it: THE CURSE, level 29. The Curse of Dimensionality. The more you know about her, the further away everything gets.
+
+@npc 2@9259,3335 THE_CURSE =bo2_5 ? bo2_4d !bo2_5d
+"How many ways can you be wrong? You're thinking of two. Oh, my dear."
+T: Up, down, left, right.
+!battle bo2_5 bo2_5d
+* We put her in a box. It was a very small box, on the outside.
+!xp 115
+!tokens 126
+!upgrade ram
+!add bounties 1
+if bounties>=7
+  * That was the last board in the city. All seven are empty. Somebody had better write some new bugs.
+  M: Give it an hour.
+
+# ---------------------------------------------------------------- 3
+@case bo3 | Wanted: Root Hills | BOUNTY | 3 | bo3 | The kiosk at the station pays for bugs. Five of them have been seen in Root Hills, and it posts them one at a time, the worst one last.
++ Wanted, level 25: SUDO | bo3_1d | bo3_1
++ Wanted, level 27: LEGACY SYSTEM | bo3_2d | bo3_2
++ Wanted, level 28: DEFAULT PASSWORD | bo3_3d | bo3_3
++ Wanted, level 29: BLACK BOX | bo3_4d | bo3_4
++ Wanted, level 30: THE ROOT CAUSE | bo3_5d | bo3_5
+= The board at this station is empty. | a permanent upgrade
+
+@npc station:3+-150,60 BOUNTY =kiosk3 name:Bug_bounties
+if bo3_5d
+  "No open bounties in Root Hills. The programme thanks you. The programme isn't used to this."
+elif bo3
+  "One at a time, the worst one last. If the number on the poster is much bigger than yours, come back when it isn't."
+else
+  !set bo3
+  "Bounties, Root Hills. The residents would like it known that there are no bugs in Root Hills. There are five."
+  * First poster: SUDO, level 25. Goes from house to house saying "make me a sandwich" in a tone nobody has ever refused.
+
+@npc 3@13280,3417 SUDO =bo3_1 ? bo3 !bo3_1d
+"Make me a sandwich."
+T: No.
+!battle bo3_1 bo3_1d
+* He'd eaten in nine houses that night. This incident will be reported.
+!xp 85
+!tokens 110
+!give servicepack 2
+* The board at the station has a new face on it: LEGACY SYSTEM, level 27. Nobody remembers what he does. Nobody dares find out by switching him off.
+
+@npc 3@12137,1747 LEGACY_SYSTEM =bo3_2 ? bo3_1d !bo3_2d
+"YOU MAY NOT. THERE IS A MAN WHO COMES ON THURSDAYS."
+M: What does it do on Fridays?
+!battle bo3_2 bo3_2d
+* We switched him off. We all held our breath. One light went out, in an empty room, in a house nobody owns.
+!xp 100
+!tokens 118
+!give doublejava 1
+* The board at the station has a new face on it: DEFAULT PASSWORD, level 28. Has been let in to every house on the hill. Nobody ever told him not to.
+
+@npc 3@13241,4202 DEFAULT_PASSWORD =bo3_3 ? bo3_2d !bo3_3d
+"Admin, admin. Thank you. It's always so nice up here."
+T: You just walked in?
+!battle bo3_3 bo3_3d
+* Eleven houses changed the locks. The twelfth wrote the new one on the door.
+!xp 105
+!tokens 122
+!give lts 1
+* The board at the station has a new face on it: BLACK BOX, level 29. Decided who got a house on the hill. Never said why. Never had to.
+
+@npc 3@15384,3063 BLACK_BOX =bo3_4 ? bo3_3d !bo3_4d
+"DENIED."
+M: Why?
+!battle bo3_4 bo3_4d
+* Inside there was a second, smaller box, and inside that a coin.
+!xp 115
+!tokens 126
+!give patchset 1
+* The board at the station has a new face on it: THE ROOT CAUSE, level 30. Behind every bug on every one of these boards, sooner or later, there he is.
+
+@npc 3@13227,4913 THE_ROOT_CAUSE =bo3_5 ? bo3_4d !bo3_5d
+"Off by one? That was me. The debt? Me. You've been working your way up to me since Hash Street. Ask me why."
+T: Why?
+!battle bo3_5 bo3_5d
+* Five times I asked him why. The fifth answer was the true one: somebody had been tired, on a Friday, and nobody had said go home.
+!xp 120
+!tokens 130
+!upgrade sink
+!add bounties 1
+if bounties>=7
+  * That was the last board in the city. All seven are empty. Somebody had better write some new bugs.
+  M: Give it an hour.

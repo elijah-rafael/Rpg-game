@@ -1,0 +1,552 @@
+# One more door in every block of USERLAND and the BUILD WORKS. Nothing in here is needed for a case.
+# "is:" gives somebody a name of their own and keeps the look.
+
+# ================================================================ 4 USERLAND
+@room travel | Null Island Travel | 4fe0e6 | 0a1519 | plaza | travel
+like gateway
+@npc travel.a GUEST =agent0 is:ROUTE_PLANNER
+once
+  "Welcome to Null Island! Nought degrees north, nought degrees east! It's our most popular destination. Nobody has ever chosen it."
+  T: Then how do they get there?
+  "They forget to say where they're going. We send them to nought, nought. There's a buoy."
+? The ROUTE PLANNER has a brochure ready.
+-* "What's there to do?"
+  "Meet the others! Forty thousand parcels, a wedding party and most of a fleet of taxis. They've started a choir."
+-* "Has anybody gone missing lately?"
+  "Lately? People book, and then there's no booking. I've stopped taking it personally. I've started keeping the deposits."
+- "Not today"
+  "That's what everybody says. And then they leave a field empty."
+@npc travel.b PAGE =tourist0 is:LANDED_PAGE
+once
+  "I asked for somewhere quiet, and they gave me a window seat facing a wall. It's exactly what I asked for." The LANDED PAGE pressed something into my hand. "Souvenir. I bought two by mistake."
+  !give java 1
+else
+  "It's a very good wall."
+
+@room laundry | Spin Lock Laundry | 7fd0ff | 0b131a | plaza | laundry
+like cache
+@npc laundry.a MASSEUR =washer is:SOCK_MATCHER
+if p_socks
+  "Every sock with its other sock! Do you know that I cried?"
+else
+  "All the machines are free. Look at them. But everybody stands in front of the one that's busy, asking 'Now? Now? Now?' That's a spin lock. It's very bad for the floor."
+  "And meanwhile I've got a basket of baggage nobody can shelve."
+  !puzzle socks
+  if won
+    !set p_socks
+    !tokens 25
+    !xp 3
+    "Oh, that's BEAUTIFUL. Take this, it was in somebody's pocket for a year."
+  else
+    "It's all right. It has waited since Tuesday."
+@npc laundry.b SLEEPER =spinner is:POLLING_LOOP
+"Now? ... Now? ... Now?"
+T: You could sit down. It'll ring when it's done.
+"It RINGS?" He had to hold on to the machine.
+
+@room hatter | Chmod Hatters | ffcf6b | 17130a | noir | hatter
+like pawn
+@npc hatter.a VALET =hatter is:PERMISSION_HATTER
+once
+  "Seven, five, five. That's you round the brim, sir. You may do anything with it, and everybody else may look."
+  T: And six, six, six?
+  "We do sell it," said the PERMISSION HATTER, lowering his voice. "Anybody at all can put anything in it. Young people like it. I always say a prayer."
+"Something for the road? I keep a few things under the counter."
+!shop hatter
+@npc hatter.b BYSTANDER =hatman is:NO_PERMISSIONS
+"I told him: no permissions for anybody, not even me. Triple nought. It's the safest hat in the city." He looked at the box. "I can't get it out."
+
+@room kiosk0 | Early Edition | ff944d | 170f0a | noir | kiosk0
+like grep
+@npc kiosk0.a PRESS =newsie is:EARLY_EDITION
+once
+  "EARLY EDITION! Read all about it!" The EARLY EDITION leaned over. "It's so early that nothing has happened yet. I leave gaps."
+  T: What's on the front?
+  "'MAN LAST SEEN.' It's true every day. I only have to change the photograph."
+else
+  if past:office2
+    "Front page tomorrow: 'DETECTIVE WAVES.' It's a slow day, and it's a lovely picture."
+  else
+    "Nobody's missing, they say. So why do I print three copies fewer every morning, and never have one over?"
+@npc kiosk0.b README =cross0 is:SYNTAX_CHECKER
+if p_cross
+  "Done before the ink's dry! Don't tell me tomorrow's."
+else
+  "I'm stuck. It's one of those where every line looks right, and only one of them fits. Have you got a minute?"
+  !puzzle crossword
+  if won
+    !set p_cross
+    !xp 3
+    !give hotfix 2
+    "THAT'S what they meant! It's always about the brackets."
+  else
+    "I'll stare at it a bit longer. It's what I do."
+
+@room arcade | Echo Arcade | d66bff | 150b1a | bar | arcade
+like casino
+@npc arcade.a VENDOR =arcadian is:COIN_SLOT
+once
+  "Three machines. One of them is honest. Insert coin."
+  T: I'm looking for somebody.
+  "Everybody who comes in here is looking for somebody. It's always whoever holds the high score."
+else
+  "The high score's by 'AAA'. It has been since the city was built. Everybody thinks it's them."
+@npc arcade.b CDROM =machine1 is:SIMON_MACHINE
+if p_simon
+  * It played a small fanfare, by itself, the way you'd nod to a colleague.
+else
+  * The screen said: I GO FIRST.
+  !puzzle simon
+  if won
+    !set p_simon
+    !tokens 30
+    !xp 3
+    * It thought about that. Then it paid out, one coin at a time, as if it was counting the days.
+  else
+    * The screen said: AGAIN? It didn't sound like a question.
+@npc arcade.c CHILD =highscore is:LEVEL_256
+"I've been on level 256 for a week. There isn't a level 257. Half the screen's just letters now. I think I've won, but nobody's come."
+
+@room dentist | Overbyte Dental | f2f6ff | 12161c | noir | dentist
+like https
+@npc dentist.a NURSE =dentist is:BYTE_DENTIST
+once
+  "Open wide. Wider. Four bytes. Thank you." There was some tapping. "Ah. Somebody has tried to put five in here, and the fifth has gone into the next tooth."
+  T: Is that bad?
+  "It depends on what was in the next tooth. Rinse."
+  !heal
+  * It's not nice, but I did feel better afterwards.
+else
+  "You're not due for another six months. Do you floss? Everybody says that they floss."
+@npc dentist.c GUEST =patient4 is:CROWDED_BYTE
+"It doesn't hurt. It's only that when I bite down I can hear the lady upstairs."
+
+@room clinic | Walk-in Clinic | ff6060 | 170d0e | noir | clinic
+like flats
+@npc clinic.a NURSE =clinician is:RESTART_NURSE
+"Next! Oh, it's a real one. We mostly get people who've read about it."
+? She already had a hand on my forehead.
+- "Patch me up"
+  !heal
+  "There. Restarted you, both of you. That's most of medicine. Don't tell anybody."
+- "What have you been seeing?"
+  "People with a gap. They come in and say: doctor, there's a name on the tip of my tongue, and it's been there for a week. I give them water. It isn't a water thing, is it?"
+- "Only looking"
+  "With that nose I'm not surprised."
+@npc clinic.b SMART =bed1 is:HEALTH_CHECK
+"I'm fine. All my readings are fine. They're a BIT less fine than yesterday, but every single one of them says fine."
+@npc clinic.d SLEEPER_D =bed4 is:DEEP_SLEEPER
+* Uninterruptible sleep. There was a card on the bed: "Waiting for a disk. Do not try to wake. It doesn't work, and we've all tried."
+
+@room barber | Truncate & Sons | ffb0c0 | 180f12 | bar | barber
+like ledger
+@npc barber.a SQUEEGEE =barber is:LINE_TRIMMER
+? "Same as last time, sir?"
+- "What was last time?"
+  "No idea. I cut everything after the first eighty characters. It's very neat, and people do lose the ends of their"
+  T: ...
+  "Exactly, sir."
+- "Just a trim"
+  "TRIM! A traditionalist! Only the empty bits at both ends." It took a second. He held up a mirror. I looked precisely the same, and paid for it.
+  !tokens -2
+- "I'm only here to talk"
+  "Everybody is, sir. The hair's an excuse." He snipped at the air. "My eldest has stopped mentioning his brother. I've only the one chair for a son now, and I could swear I ordered two."
+@npc barber.b DEPENDENCY =longhair is:LONG_STRING
+"I'm not here for a cut. I'm here because it's the only place with a chair that I fit in. More or less in. My feet are in the next room."
+
+@room gym | Sparring Partners | ff5a4a | 180c0a | bar | gym
+like socket
+@npc gym.a COLLECTOR_3 =coach is:SECURITY_COACH
+"Name? Weight? Any known vulnerabilities?"
+if spar2
+  "You've beaten everybody I've got. I've put your photo up. It's over the bucket, but it's UP."
+elif spar1
+  "Not bad. Round two's three lads who hit like a loop: again and again and again."
+  ? The SECURITY COACH held up the ropes.
+  - "Ring the bell"
+    !battle usr3 spar2
+    !tokens 40
+    !xp 4
+    "THAT'S what I'm talking about! Did you SEE that? You must have, you were in it."
+  - "Another time"
+    "They'll be here. They've nowhere else to be."
+else
+  "Two of the lads need somebody to warm up on. Nobody gets hurt. Well. Nobody gets hurt for LONG."
+  ? The SECURITY COACH held up the ropes.
+  - "Ring the bell"
+    !battle usr2 spar1
+    !tokens 25
+    !xp 3
+    "Look at that footwork! You wait for the last moment, and THEN you move. I tell them that every day."
+  - "Another time"
+    "Mind the bucket."
+@npc gym.b INTERNEE =skipper4 is:SAMPLER_THREAD
+"One, two, skip a few, ninety-nine, a hundred! It's called sampling. My coach says that it's nearly the same."
+
+@room forms | Department of Forms | 8fa6c8 | 0f131a | noir | forms
+like router
+@npc forms.a CLERK_OF_BILLS =formclerk is:REQUEST_CLERK
+if p_forms
+  "Your request to make a request has been granted. Keep the receipt. You'll need it to ask for the receipt."
+else
+  "This is the queue for the queue. Have you brought your papers? In ORDER? Nobody ever brings them in order."
+  !puzzle formorder
+  if won
+    !set p_forms
+    !tokens 30
+    !xp 3
+    * CLERK_7 looked at the pile for a long time, and then wiped something from the corner of one eye with form 9.
+    "Eleven years," said the clerk. "Eleven years I've sat here."
+  else
+    "Window closed. Window open. Next!"
+@npc forms.b WAITING_CHILD =ticket99 is:NUMBER_65536
+"I had such a good number! Sixty-five thousand five hundred and thirty-five. Then I let an old lady go first, and now they tell me I'm nought, and I'm at the back."
+@npc forms.c TIME_WAIT =ticket98 is:OLD_QUEUE_HAND
+"First time here? Bring a sandwich. Bring a sandwich for the sandwich."
+
+@room florist | Syntax Trees | 62e08a | 0b150e | plaza | florist
+like opt
+@npc florist.a GARDENER =florist is:SYNTAX_TREE_GROWER
+once
+  "Careful with that one. It looks healthy, but there's a comma missing right down by the root, and in the morning the whole thing will have fallen over."
+  ? The SYNTAX TREE GROWER was wrapping something small.
+  - "For somebody who isn't there any more"
+    "Oh." The scissors stopped. "What did they like?"
+    T: I don't know. That's the trouble.
+    "Then take one of each." There was no charge. There wasn't a word about it either.
+    !give servicepack 1
+  - "For my partner. It's about this big, and never stops talking"
+    M: Is it me? It's ME!
+    "Sunflower," said the SYNTAX TREE GROWER without looking up. "Turns towards whatever it's interested in."
+    !give java 2
+else
+  "Water them from the top down. Leaves last. It's called precedence."
+@npc florist.b VENUS_FLYTRAP =cactus is:CACTUS
+* It said nothing. But it had a label: "Null-safe."
+
+@room booth | Bitmap Portraits | ff8fb0 | 180d13 | bar | booth
+like eject
+@npc booth.a ACTOR_A =photographer is:IMAGE_COMPRESSOR
+once
+  "Sit there. Chin up. Don't smile, it makes the file bigger." There was a flash. "Lovely! Eight pixels by eight. That's really you."
+  T: It's a blue square.
+  "As I said."
+  M: I'm a TRIANGLE! Look, TRACE! I'm four pixels!
+  !xp 3
+else
+  "I do have one over, from last week. Nobody collected it. There's a chair on it, and a very well-lit nothing." The IMAGE COMPRESSOR turned it face down. "I keep thinking that somebody will come."
+@npc booth.b BYSTANDER =blurred is:LOW_RESOLUTION
+"Everybody asks if I moved. I didn't move. This is what I look like."
+
+@room cinema | The Frame Buffer | 9a7bff | 110d1b | bar | cinema
+like fork
+@npc cinema.b FEATURE =usher4 is:DOUBLE_BUFFER
+once
+  "Shh! They've already started the next one." The torch went over me. "We show one picture while we paint the other. If anybody sees us painting, there's a tear right across the middle, and they want their money back."
+  T: What's on?
+  "'The Third Man (In, First Out)'. You've missed the end. It came first."
+else
+  "Double feature tonight. Or it's one film and we've dropped every other frame. Nobody's complained."
+@npc cinema.a STAR =critic is:FRAME_COUNTER
+"Twenty-four frames a second. I saw every one of them. In the twentieth there was a man at the back, by the door. In the twenty-first there wasn't. And nobody in the film even TURNED ROUND."
+@npc cinema.q CDROM =projector is:REEL_READER
+if p_reels
+  "Reel after reel after reel, as God and the director intended."
+else
+  "Don't come in! Well, now you're in. Somebody dropped the reels. I've got ten minutes of film and no idea which way it goes."
+  !puzzle reels
+  if won
+    !set p_reels
+    !tokens 30
+    !xp 3
+    "He MARRIES her? I've been showing it for nine years, and I thought it was a war film!"
+  else
+    "I'll run it as it is and say it's French."
+
+@room pets | Pet Daemons | b9e04f | 131708 | plaza | pets
+like spool
+@npc pets.b KEEPER =petshop is:DAEMON_KEEPER
+once
+  "They're very little work! You start them once, and then they live in the background and you forget they're there. People do. That's how I get them back."
+  ? There was something under the counter, breathing very evenly.
+  - "What does that one do?"
+    "Nobody knows. It was running when we moved in. We're afraid to stop it."
+  - "Is there anything that eats bugs?"
+    "Ooh, the ducks. You tell them what's wrong, they look at you, and then you've found it yourself. I'd give you one, but they've all been spoken to."
+  !give hotfix 1
+else
+  "Don't feed them after midnight. That's when CRON does it."
+@npc pets.a CAT =petcat is:SHOP_CAT
+* It was asleep in a box marked "Tensor". It hadn't been for sale since it got in.
+
+@room tattoo | Hardcoded | ff5f8f | 190c12 | bar | tattoo
+like pawn flip
+@npc tattoo.a WELDER =inker is:CONSTANT_WRITER
+"It's for life, mind. There's no variable in this shop. You want it changed, you come back and I rebuild you."
+? The needle was already humming.
+- "What do people ask for?"
+  "Names. It's always names. 'MUM.' 'PASSWORD123.'" The CONSTANT WRITER went quiet. "I had a bloke in on Sunday. Wanted me to check what was on his arm. There's nothing on your arm, I said. He said: there was. He could still feel the edges."
+- "Something small. A hash sign"
+  "Ha! Then the rest of the line doesn't count. Smart."
+  T: It's for a friend.
+  "It always is."
+- "I bruise easily"
+  "You and everybody else with that jacket."
+@npc tattoo.b GAMBLER =inked is:PERMANENT_TODO
+"It says 'TODO'. I was drunk. My wife says that it's the most honest thing about me."
+
+@room books | Dog-eared Pointers | ffc98a | 17110b | noir | books
+like man
+@npc books.a README =bookseller is:REFERENCE_SELLER
+once
+  "Second-hand, all of it. They're only references, really. You open one, and it sends you to another one, and at the end there's a shelf with a gap."
+  T: Doesn't that bother you?
+  "My dear man, that's what reading IS."
+else
+  if !p_books
+    "You look as if you can put two and two together. Somebody's been using MAN's old book of regular expressions as a doorstop, and I can't read what's left of the index."
+    !puzzle bookindex
+    if won
+      !set p_books
+      !tokens 30
+      !xp 3
+      "So THAT'S where the poetry was. Please, take something from the tin."
+    else
+      "Never mind. It holds the door."
+  else
+    "If you find the last page of anything at all, I'll buy it."
+@npc books.b PHILOSOPHER =reader4 is:CIRCULAR_REFERENCE
+"Don't tell me how it ends. It says 'see page 40'. And page 40 says 'see page 12'. I've been so happy."
+@npc books.c HISTORY =diarist4 is:DAILY_JOURNAL
+"I write everything down. Then I read it back. On the ninth it says 'Dinner with', and then there's a very good full stop."
+
+@room tide | Tide Gauge | 36b8b0 | 0a1614 | noir | tide
+like ledger flip
+@npc tide.a BUCKET =tidekeeper is:SQUARE_WAVE
+once
+  "High tide, low tide, high tide, low tide. One, nought, one, nought. My mother did it before me. If ever it says two, I'm to run."
+  !tokens 15
+  "That's for listening. Nobody listens."
+else
+  "One," said the SQUARE WAVE, and looked at the water. "...Nought."
+@npc tide.b WATCHDOG =seasick is:SEA_MONITOR
+"There are fish now. Did you see? They used to stay further out. Something down there's got too bright for them."
+
+@room ferry | Ferry Tickets | 4aa8ff | 0b1220 | noir | ferry
+like gateway flip
+@npc ferry.a LOADER =ferryman is:PRIVILEGE_CLERK
+once
+  "No boats to the island. Not today, not tomorrow. It's not that they've stopped. It's that you're not privileged. I don't make the rules. I'm in ring three myself."
+  T: Who does get on?
+  "Interrupts," said the clerk. "They push right in."
+else
+  "There's one ferry a day that nobody gets on or off. It's called a heartbeat. If it doesn't come, that's when we worry."
+@npc ferry.b PAGE =earlybird is:RESERVED_SEAT
+"I've got a ticket. I've got a reservation. I've got a boat. What I haven't got is all of them on the same day."
+
+@room arms | The Plumber's Arms | ffb545 | 17100a | bar | arms
+like bar
+@npc arms.b DOCKHAND =landlady4 is:TAP_DEVICE
+once
+  "What'll it be? We've got everything on tap. Actually we've got ONE thing, and eleven taps."
+  !give java 1
+"Mind table three. They're arguing about who's in front of whom. They've been at it since tabs were invented."
+@npc arms.f SKIPPER =darts is:LUCKY_HASH
+if p_darts
+  "Double top. I couldn't believe it. I've told everybody, and it's now nine darts and I was blindfolded. YOU were."
+else
+  "You any good at sums? You've got to come down to it exactly. One over, and you're bust."
+  !puzzle darts
+  if won
+    !set p_darts
+    !tokens 35
+    !xp 3
+    "OH! Did you see that? Did anybody SEE that?"
+  else
+    "Bust! Happens to us all. My round. No. Your round."
+@npc arms.d PHILOSOPHER =tabs is:TABS
+"It's ONE press. One! And everybody can have it as wide as they like! That's not a preference, that's DEMOCRACY."
+@npc arms.g RACE_B =spaces is:SPACES
+"I count them out. Two, four, six, eight. Then I know where I am. With him I never know where I am."
+
+@room chess | The Halting State | cfe6ff | 0f141d | noir | chess
+like tokenizer
+@npc chess.b PROFESSOR =chessman is:CHESS_ENGINE
+if p_chess
+  "I resign. You may tell people. I'd rather that you told them it took all night."
+else
+  "Will this game ever end? It's a serious question. There's a proof that nobody can say. So we play."
+  !puzzle halting
+  if won
+    !set p_chess
+    !tokens 30
+    !xp 3
+    "Every king in his corner. How restful."
+  else
+    "Draw? We always draw."
+@npc chess.4,8 TTL =timer4 is:CHESS_CLOCK
+"Tick," said the CHESS CLOCK to one of them. "Tock," it said to the other. "I don't know how to play. I only know whose fault it is."
+
+# ================================================================ 7 BUILD WORKS
+@room screws | Nuts & Volts | ff944d | 180f09 | plaza | screws
+like http
+@npc screws.a DOCKHAND =ironmonger is:ADAPTER_SELLER
+once
+  "Left-handed, right-handed, metric, imperial, and a drawer of ones nobody has ever found the hole for. What are you building?"
+  T: A case.
+  "What gauge?"
+!shop screws
+@npc screws.b SPARK =fuseboy is:LONG_WAIT
+"They sent me for a tin of striped paint. Then for a long weight. I've been here two hours. I think this IS the long weight."
+
+@room sandbox | The Sandbox | ffcf6b | 17130a | plaza | sandbox
+like eject flip
+@npc sandbox.a NANNY =sandnanny is:SANDBOX_KEEPER
+once
+  "In here they can do whatever they like! They can delete the whole world! It's not the real one. We tell them when they're older."
+  T: And do they ask?
+  "One did, this morning. She'd dug right down to the bottom of the sand. 'It's painted,' she said. I gave her a biscuit."
+  !xp 4
+else
+  "Shoes off, please. We don't let anything out that came in on them."
+@npc sandbox.q PUPIL =digger is:SMALL_ORPHAN_PROCESS
+"I'm an orphan process," said the SMALL ORPHAN PROCESS cheerfully. "INIT adopts us. He's got four hundred. He knows ALL the birthdays."
+@npc sandbox.b CHILD =castle is:SANDBOX_USER
+if temp
+  "Is that your robot?"
+  M: I'm not a robot! I'm a PARTNER!
+  "Can it dig?"
+  M: ...I can dig.
+  * We were there for some time.
+  once
+    !tokens 20
+else
+  "You can be the wall," said the child, and that was that for twenty minutes.
+
+@room fanclub | The Fan Club | 7fd0ff | 0b131a | bar | fanclub
+like ops
+@npc fanclub.a CONCATENATE =fanboss is:CHIEF_FAN
+once
+  "WHAT?"
+  T: I SAID, WHAT DO YOU DO HERE?
+  "WE KEEP IT COOL! TWELVE THOUSAND TURNS A MINUTE! WHEN IT GETS QUIET, RUN!"
+else
+  "WHAT?"
+@npc fanclub.b DYNAMO =airflow is:AIRFLOW_MODEL
+if p_air
+  "Feel that? That's a DRAUGHT. That's what I went to school for."
+else
+  "The cold air ought to go in there, and it doesn't. It goes in HERE. My neck's killing me. Could you have a look at the ducts?"
+  !puzzle ducts
+  if won
+    !set p_air
+    !tokens 45
+    !xp 8
+    !give lts 1
+    "Four degrees! It's come down four degrees! I've got to put a jumper on!"
+  else
+    "I'll wear the scarf, then."
+
+@room scrap | Deprecated Parts | b9a080 | 15120d | noir | scrap
+gen kind:yard len:4 marks:abz wide:15 seed:71 foes:blg1,blg2*4
+@npc scrap.a ZED =scrapman is:LEGACY_DEALER
+once
+  "Everything in here still works. That's the sad part. Somebody made a new one, and the new one's got a rounder corner."
+  "There's a good set of patches at the back, if you want it. The dogs are at the back too. They're not dogs."
+else
+  "Nothing gets thrown away. It only gets a line through its name."
+@obj scrap.z crate
+once
+  * Behind three generations of doorbells there was a box. "SUPPORTED UNTIL SPRING." It didn't say which one.
+  !give patchset 1
+  !tokens 60
+  !xp 10
+else
+  * Doorbells. All of them still remember how it goes.
+
+@room docs7 | The Write-Only Press | e8dcc0 | 15130e | noir | docs7
+like press
+@npc docs7.a PRINTF =docwriter is:USER_MANUAL
+once
+  "Nine hundred pages. Every button, every lever. I'm very proud of the index." The USER MANUAL held one out. "You'd be the first."
+  T: The first what?
+  "To open it."
+  ? It had a very nice cover.
+  - Read it
+    * Page one: "This page is intentionally left blank." Page two explained page one. I got as far as forty before somebody turned the light off.
+    "You READ it," said the USER MANUAL, in a very small voice. "Forty pages!"
+    !xp 8
+    !tokens 40
+  - "I'll have a look when something breaks"
+    "That's what everybody says," said the USER MANUAL. "And then something breaks, and they press all the buttons."
+else
+  "I'm working on the second edition. In the second edition nothing works any more, so I've got to start again."
+@npc docs7.b CLONE =copyist is:SPELL_CHECKER
+"I found a spelling mistake on page 611! It's been there for eight years. Two factories have been built to it."
+
+@room timemotion | Time & Motion | ffcf6b | 16120a | noir | timemotion
+like office
+@npc timemotion.a METRIC =stopwatch is:SCHEDULE_OPTIMISER
+if p_sched
+  "Not one second with nobody in it. It's a picture. I shall have it framed, on my own time."
+else
+  "Stand still. No, don't. Two point four seconds! You took two point four seconds to come through that door!"
+  "I've got three belts and nine jobs, and it doesn't come out. It MUST come out."
+  !puzzle belts
+  if won
+    !set p_sched
+    !tokens 45
+    !xp 8
+    "It comes out! They'll finish at the same moment! And then they can all..." He looked at his watch. "What do people do then?"
+  else
+    "That took eleven minutes. I'm writing it down."
+@npc timemotion.b SCRUM_MASTER =notes7 is:MEETING_MINUTES
+"He timed his own wedding. It came to nineteen minutes. He's sure that you could get it under ten, if you left out the pauses."
+
+@room teahut | Tea Break | ffb08a | 180f0b | bar | teahut
+like grep flip
+@npc teahut.a TEAPOT =teaurn is:TEA_URN
+"I'm not a teapot. People always say it. I'm an URN. There's a different number for it."
+? It was hot, it was wet, and it was brown.
+- Drink it
+  !heal
+  "There. Everything looks better at ninety-two degrees."
+- "Have you anything stronger?"
+  "There's yesterday's."
+@npc teahut.b DOCKHAND =teabreak is:BLOCKED_ON_INPUT
+"I'm not asleep. I'm blocked on input. There's a difference, and the difference is the union."
+@npc teahut.c INTERNEE =teabreak2 is:PLAYER_TWO
+"We had a third for cards. We still deal three hands. I couldn't tell you why. It feels rude not to."
+
+@room boots | Boots & Loaders | 9a7bff | 120e1b | plaza | boots
+like apt
+@npc boots.a QUARTERMASTER =bootman is:BOOTSTRAPPER
+once
+  "A boot has got to pull itself up. That's the whole trick. First a small boot, that knows only one thing: where the big boot is."
+  M: And who puts on the small boot?
+  "Ah," said the BOOTSTRAPPER, very pleased, and gave no answer at all.
+  !give servicepack 1
+else
+  "Steel toecaps, cork soles. You won't feel a thing if somebody drops a table on you. In the database sense."
+@npc boots.b HEIR =leftboot is:UNIT_TESTED
+"They passed inspection. They're both perfect. Each of them, by itself. Nobody tried them on TOGETHER."
+
+@room nightly | Nightly Builds | 4aa8ff | 0b1220 | noir | nightly
+gen kind:belt len:4 marks:abz wide:15 seed:44 foes:blg2,blg3*5
+@npc nightly.a INTERNEE =nightman is:NIGHTLY_BUILD_CREW
+once
+  "We build the whole thing, every night, from nothing. In the morning somebody looks at it and says 'no'. It's very calm work."
+  "Only there's something on the upper belts that wasn't in yesterday's. If you go up, would you turn the red light off? It's upsetting people."
+else
+  if redlight
+    "Green," said the NIGHTLY BUILD CREW. "I'd forgotten that it could do that."
+  else
+    "It's still red. I've turned my chair round."
+@obj nightly.z machine
+if redlight
+  * Green, and humming. Somebody had stuck a note to it: "DON'T TOUCH. WE DON'T KNOW WHY EITHER."
+else
+  * A red light, a big button and a chair. I pressed it. It thought about it for as long as it takes to read a sentence like this one, and then went green.
+  !set redlight
+  !xp 11
+  !tokens 70

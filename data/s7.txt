@@ -1,0 +1,396 @@
+# 7 THE BUILD WORKS
+
+@who LINT square b9e04f txt t:;
+@who GCC oct ffb070 bars
+@who CLANG diamond b98aff bars
+@who DOCKHAND wide 4a90ff grid
+@who QUARTERMASTER trap 62e08a hash
+@who FAKE_FOREMAN trap ffcf6b x
+@who DYNAMO circle ffcf6b spin
+@who THEIRS square ff944d arrow
+@who OURS square 4aa8ff arrow
+@who NANNY pent a8d8a0 cross
+@who ZED oct 80a080 z
+@who SCAB_LEADER trap b0b8c8 arrow
+@who INTERNEE circle c0d0a0 q
+@who WELDER bar ff944d cross
+@who SPARK tri ffe060 slash
+
+@room lint | Lint | b9e04f | 131709 | plaza | lint
+like grep flip
+@room gcc | GCC | ffb070 | 170f0a | heap | gcc
+like opt flip
+@room clang | Clang | b98aff | 130e1c | plaza | clang
+like opt
+@room artifacts | Artifact Store | 62e08a | 0c160f | plaza | artifacts
+like apt flip
+@room runners | The Runners | 62e0d0 | 0c1615 | bar | runners
+like http
+@room power | Power House | ffcf6b | 16120a | heap | power
+like cron flip
+
+# ---------------------------------------------------------------- semicolons
+@collect semis | Loose semicolons | LINT | 7 | met_lint | Twelve semicolons have fallen off things in the Build Works. Without them nobody knows where anything stops. | semicolon | semicolons
++ Find the loose semicolons | semis>=12 | lint
++ Take them back to LINT | done_semis | lint
+= Twelve full stops for people who aren't quite finished. | --Werror, 120 tokens
+@npc lint.a LINT =lint
+if done_semis
+  "Your collar's crooked. There. ; ... Sorry. Habit."
+elif semis>=12
+  !set done_semis
+  "Twelve;" said LINT; "all twelve;" It polished each one on its sleeve. "You can't imagine what it's like. Whole sentences just running into the street."
+  !gear werror
+  !tokens 120
+  !xp 31
+  "Take this. It means: treat every little thing as if it were serious. People hate it. They hit much harder."
+elif met_lint
+  "{semis} of {of:semis}. They're small and green and they glow a bit. They roll into the alleys."
+else
+  !set met_lint
+  "Don't step there. Or there. You've got fluff on you. You've got an unused pocket."
+  T: Nice to meet you.
+  "Somebody drove a truck round the outside of the Works and shook twelve semicolons loose. Now nothing knows where it ends. FOREMAN has been giving the same speech since Tuesday."
+@npc lint.b INTERNEE =lintgirl
+"I came in to ask the time, and I've had eleven remarks about my shoes. They were all correct."
+@col semis alley:7:1
+@col semis alley:7:2
+@col semis alley:7:3
+@col semis alley:7:4
+@col semis alley:7:5
+@col semis alley:7:6
+@col semis alley:7:7
+@col semis alley:7:8
+@col semis alley:7:9
+@col semis alley:7:10
+@col semis line.c
+@col semis smelter.6,4
+
+# ---------------------------------------------------------------- side: GCC and CLANG
+@case compilers | A failure to communicate | CLANG | 7 | met_clang / met_gcc | Two compilers, next door to one another. One of them says what's wrong so that nobody can understand it. The other one is very sorry.
++ Translate for the customer in GCC | gcc_done | gcc
++ Tell CLANG | done_comp | clang
+= They've knocked a hole in the wall between the shops. For arguing through. | 90 tokens
+@npc gcc.a GCC =gcc
+if gcc_done
+  "It was perfectly clear what I said. ... How did you put it? 'You forgot a bracket.' Hm. It lacks something."
+else
+  !set met_gcc
+  "error: expected primary-expression before 'good' token. note: candidate expects 2 arguments, 0 provided. In instantiation of 'evening<T>'"
+  M: I think he said good evening.
+  WELDER: I only came in to have my drawing looked at. He's told me nine hundred things and I think one of them is important. Please. What does he WANT?
+  !puzzle errors
+  if won
+    !set gcc_done
+    WELDER: A bracket. ONE bracket. On line two. I've been here since Thursday!
+    "I mentioned it," said GCC. "It was in the first line. Nobody ever reads the first line. They scroll."
+    !xp 11
+@npc gcc.b WELDER =welder
+if gcc_done
+  "I've put a bracket on my hat. So I don't forget."
+else
+  "Nine hundred lines. And at the bottom he wrote: 'compilation terminated'. I thought he meant ME."
+@npc clang.a CLANG =clang
+if done_comp
+  "He came round! He said, 'warning: neighbour is smiling'. I nearly cried."
+elif gcc_done
+  !set done_comp
+  "You did? In plain words? And he LET you?" CLANG put both hands on the counter. "Forty years he's been right about everything, and nobody's ever thanked him, because nobody could tell. Tell him... No. I'll tell him. With a little arrow under it, to show where."
+  !tokens 90
+  !xp 12
+else
+  !set met_clang
+  "Hello! Did you mean: 'hello'? Sorry. I do that. I like to put a little arrow under where it went wrong. My neighbour thinks I'm soft. Go and see him. Take somebody with you who can read."
+
+# ---------------------------------------------------------------- side: works on my machine
+@case mymachine | Works on my machine | RUNNER | 7 | met_runner | A RUNNER's job works perfectly at home and nowhere else. The home is upstairs, and there are stairs.
++ Find out what's different | knows_env | dockhand
++ Decide what to do with the machine | done_mach | runner
+= It works on everybody's machine now, because it IS his machine. | 95 tokens
+@npc runners.a RUNNER =runner
+if done_mach
+  "Four hundred passes in a row! ... I miss my kettle."
+elif knows_env
+  T: It's the kettle. Your job waits for the kettle to click. It thinks that means "ready".
+  "The KETTLE? But everybody's got a..." He looked round the hall. Nobody had a kettle. "Oh, no."
+  ? How do we get the kettle to where the job is?
+  - Ship the whole kitchen
+    DOCKHAND: Kettle, cooker, wallpaper, cat. In the box. That's how it's done now.
+    "The CAT?"
+    DOCKHAND: You said it works at home. I'm not taking any chances.
+    !set done_mach
+    !tokens 95
+    !xp 18
+  - Teach the job to wait for the right thing
+    "You mean... write down what it actually needs? Like a list?" It was plain that nobody had ever suggested a list. "What if I forget something?"
+    T: Then it'll fail, and you'll know.
+    "I suppose that's better than a kettle."
+    !set done_mach
+    !gear verbose
+    !tokens 60
+    !xp 20
+else
+  !set met_runner
+  "It WORKS! I've done it at home a hundred times! I bring it here and it just stands there! It works on my machine!"
+  M: We could ship your machine.
+  "Don't joke about that," said somebody in the corner. "That's how I got started."
+@npc runners.c DOCKHAND =dockhand
+if done_mach
+  "Everything's a box if you're brave enough."
+elif met_runner
+  !set knows_env
+  "I went up and had a look at his place. It's the same as here. Same floor, same tools. He's got one thing we haven't. It whistles, and then it clicks."
+else
+  "I put things in boxes. I put the room in as well, in case. You'd be surprised how often it was the room."
+@npc runners.b ESTIMATE =estimate
+"How long will it take? Two weeks. How long will WHAT take? Doesn't matter. Two weeks."
+
+# ---------------------------------------------------------------- side: a zombie wants its parent
+@case zed | Waiting to be collected | ZED | 7 | met_zed | ZED has finished. Work done, tools away. But nobody has come to say so, and until they do, ZED can't leave.
++ Find ZED's parent | met_nanny | nanny
++ Take the message back | done_zed | zed
+= "How did it go?" "It went well." That was all. It was all it ever needed. | 70 tokens
+@npc 7@1890,9770 ZED =zed ? !done_zed
+if met_nanny
+  T: She says: how did it go?
+  * It took ZED a moment to find a voice.
+  "Zero," said ZED. "It went... zero. No errors."
+  T: She says well done.
+  "She said that?"
+  T: She said to say it twice. Well done.
+  * There was a little click, like a lamp being switched off by somebody who knows they'll be back in the morning. Then there was just the pavement.
+  !set done_zed
+  !tokens 70
+  !xp 19
+  M: I'm not crying. It's condensation. I've got a very high temperature setting.
+elif met_zed
+  "It's no trouble. I'll wait. That's all there's left of me, really. The bit that waits."
+else
+  !set met_zed
+  "I've finished, you know. On Monday. I did it all right, I think. I only need somebody to ask me how it went. Then I can go."
+  T: How did it go?
+  "That's kind. But it has to be her." ZED was a bit see-through. "She'll be busy. She started so many of us."
+@npc canteen.g NANNY =nanny
+if done_zed
+  "I go round every evening now and ask them all. It takes three hours. I should've been doing it all along."
+elif met_zed
+  !set met_nanny
+  "ZED? Still THERE? But I..." She counted on her fingers. "I started two hundred this week. You start them, and they run off, and you think, they'll be fine. You forget there's a bit at the end that's yours."
+  "Tell... ask ZED how it went. From me. And say well done. Say it twice."
+else
+  "Two hundred little jobs I've started this week. I'm sure they're all getting on splendidly."
+
+# ---------------------------------------------------------------- side: the poisoned store
+@case poison | The same, but not quite | QUARTERMASTER | 7 | met_quarter | Somebody has put a fake on the shelves of the ARTIFACT STORE. It has the right name and the right label.
++ Find the fake | found_fake | quarter
++ Talk to whoever put it there | done_poison | faker
+= The label says what it is. The hash says whether that's true. | --compress
+@npc artifacts.a QUARTERMASTER =quarter
+if !met_quarter
+  !set met_quarter
+  "Three cranes fell over this morning. All three had a new bearing from me. Same name as always, same label. But I'd never send out something like that. Would I?"
+  M: Let me see the hashes! It's like a fingerprint. Change one screw and the whole number's different.
+if !found_fake
+  !puzzle hashes
+  if won
+    !set found_fake
+    "That one? But it's... it's even got the little sticker." It looked at the shelf for a while. "Somebody came in this morning and said the FOREMAN sent him. He had the hat."
+    T: Where is he now?
+    "Behind you, I think. Buying a sandwich."
+    !xp 11
+else
+  "I check every single one now. By number. I don't trust names any more. Not even yours, no offence."
+  !shop artifacts
+@npc artifacts.c FAKE_FOREMAN =faker ? found_fake !done_poison
+"Is it on the list?" he said, in nearly the right voice.
+? Close up, the moustache is a wire brush.
+- "FOREMAN never eats at his desk"
+  "He doesn't?" The brush came off. "I didn't... I'm a TYPO. I was registered one letter away from somebody famous, and one day people started sending me orders. What was I supposed to do? Nobody ever wrote to me before."
+  T: Three cranes fell over.
+  "I know," he said. "I made the bearings myself. I'm no good at it. I'd like to be."
+  ? What do we do with a typo?
+  - Take him to the QUARTERMASTER
+    QUARTERMASTER: You'll be sweeping. And you'll learn to make ONE bearing. A good one. Under your own name.
+    "Under my OWN name?" He'd gone red.
+    !set typo_kept
+  - Send him away
+    * He put the hat on the counter, very neatly, and went out into the rain without it.
+  !set done_poison
+  !gear compress
+  !tokens 35
+  !xp 20
+- "Hands where I can see them"
+  "Is... THIS... on the list?"
+  !battle scabs done_poison
+  !gear compress
+  !tokens 55
+  !xp 20
+  * He'd brought friends. They'd brought bearings. The bearings let them down.
+
+# ---------------------------------------------------------------- side: brown-out
+@case brownout | Brown-out | DYNAMO | 7 | met_dynamo | Every time somebody boils a kettle, half the Works goes dim. DYNAMO says the wiring is an insult.
++ Put the wiring right | done_dyn | dynamo
+= The lights of the Works, all on at the same time. You can see it from the Docks. | 85 tokens, overclock
+@npc power.b DYNAMO =dynamo
+if done_dyn
+  "FEEL that? Fifty times a second and not a hiccup. I could run a second moon."
+elif met_dynamo
+  "Ready to have another go? Mind your sleeves."
+  !run dyn_try
+else
+  !set met_dynamo
+  "Don't touch that. Don't touch that either. In fact, put your hands in your pockets. ... You've a TRIANGLE with you. Does it conduct?"
+  M: I've never been asked!
+  "Somebody's rerouted half my power to a white shed on Lot 1. Then they cut it off, and left the ends lying about like SPAGHETTI."
+  !run dyn_try
+@script dyn_try DYNAMO
+!puzzle dynamo
+if won
+  !set done_dyn
+  !sfx gate
+  "HA!" All over the Works lamps came on that nobody had seen lit for years. Somebody cheered. Somebody else shouted that they'd been asleep.
+  !tokens 85
+  !give overclock 1
+  !xp 20
+@npc power.c SPARK =spark
+"I jump! That's it! That's the whole job! They say DON'T jump, and then they put a gap there! What do they EXPECT?"
+
+# ---------------------------------------------------------------- side: a merge conflict
+@case merge | Ours and theirs | OURS | 7 | met_ours / met_theirs | Two brothers built the same wall from both ends. They've met in the middle, and it doesn't.
++ Listen to both sides | met_ours met_theirs | ours?!met_ours theirs?!met_theirs
++ Settle it | done_merge | ours theirs
+= There's a door in it now. | --lockfile or a merge wrench, 90 tokens
+@npc 7@2900,10640 OURS =ours
+if done_merge
+  "It's a good wall. It's got a funny bit in the middle, but it's a good wall."
+elif met_ours met_theirs
+  !run merge_end
+else
+  !set met_ours
+  "My side is RIGHT. Bricks go lengthways. Dad always did them lengthways. My brother's gone mad. Go and look at him."
+  if met_theirs
+    !run merge_end
+@npc 7@3060,10640 THEIRS =theirs
+if done_merge
+  "We had lunch in the door. First time in a year. He'd brought two sandwiches. He said that it was a mistake."
+elif met_ours met_theirs
+  !run merge_end
+else
+  !set met_theirs
+  "My side is right. Bricks go UPRIGHT. Dad only did them lengthways because he had a bad back. My brother wasn't there. He was at the HEAD office."
+  if met_ours
+    !run merge_end
+@script merge_end
+* Between the two of them there was a gap as wide as a hand, and in it somebody had chalked: <<<<<<< and >>>>>>>.
+? They both look at you.
+- "Take OURS"
+  OURS: HA!
+  * They knocked down the other half. THEIRS stood and watched, and then he went and helped, because it was heavy.
+  !set merge_ours
+- "Take THEIRS"
+  THEIRS: Told you.
+  * OURS took off his cap. "He had a bad back?" he said. "He never told me that."
+  !set merge_theirs
+- "Leave a gap, and put a door in it"
+  OURS: A door?
+  THEIRS: Lengthways or upright?
+  M: Doors are upright. The bit on top goes lengthways. So you're both right!
+  * It was quiet for a bit. "The bit on top's called a lintel," said OURS. "I know what it's called," said THEIRS. "Hold the other end."
+  !set merge_door
+  !give wrench 1
+!set done_merge
+!tokens 90
+!xp 23
+
+# ---------------------------------------------------------------- side: after the strike
+@case scabs | At the gate | PICKET | 7 | past:union | Things didn't go back to normal after the strike. They never do.
++ Look in at the UNION HALL | saw_after | scableader
++ Deal with it | done_scabs | scableader
+= Whatever you said to them that night, you had to come back and live next to it. | --background or tokens
+@npc union.c SCAB_LEADER =scableader ? past:union !done_scabs
+!set saw_after
+if strike_won
+  "We're the replacements. Somebody's paying double. White envelope. Out of the way, please, we've been told it'll be quick."
+  PICKET: Over my dead process!
+  ? There are three of them, and they're about the same age as LATHE's boy.
+  - "Do you know why there's a vacancy?"
+    "Nope."
+    T: Thirty people were taken apart on that belt. You'd be standing where they stood. For double.
+    * They looked at the envelope. One of them put it down on the floor as though it were hot.
+    "...Is there a form for joining the OTHER thing?" he said.
+    !set scabs_join
+    !set done_scabs
+    !tokens 60
+    !xp 28
+  - Stand in the door
+    "It's nothing personal."
+    !battle scabs done_scabs
+    !tokens 95
+    !xp 28
+elif strike_deal
+  "I've been sent to buy the siren. Three thousand tokens, and you'd never have to hear it again."
+  PICKET: It IS quite loud.
+  ? PICKET is looking at the money and hating it.
+  - "What's it worth if it's you that's missing?"
+    * He opened his mouth, and then he looked at the siren for a long time. "How does it know?" he asked. "Who's supposed to be there?"
+    PICKET: Somebody counts.
+    "Could they count me?"
+    !set scabs_join
+    !set done_scabs
+    !tokens 60
+    !xp 28
+  - Throw him out
+    !battle scabs done_scabs
+    !tokens 95
+    !xp 28
+else
+  "We're here to take the hooks down. Neater without them. FOREMAN signed for it. He didn't look up."
+  PICKET: You said nothing would burn. You SAID.
+  ? Everybody in the hall has stopped talking.
+  - "I was wrong. The hooks stay"
+    PICKET: Say it louder.
+    T: I was WRONG. The hooks STAY.
+    "We've got orders," said the man with the ladder.
+    !battle scabs done_scabs
+    PICKET: ...All right. That's a start. You're still an idiot.
+    !gear background
+    !xp 31
+  - Help them carry
+    * I took one end of the ladder. Nobody stopped us. Nobody has ever looked at me the way PICKET did.
+    !set hooks_gone
+    !set done_scabs
+    !tokens 145
+    !xp 14
+
+# ---------------------------------------------------------------- others
+@npc union.b WELDER =unionist
+"I've voted for everything since I was twelve. I've never once been in the majority. I like the company."
+@npc power.a SMART =smart
+"Self-test: passed. Self-test: passed. Self-test: passed. ... Can I tell you something? I've never once failed it, and I don't feel well at all."
+@npc canteen.e FREE_TWICE =freetwice
+"I gave it back. I'm sure I gave it back. I'd better give it back again, to be on the safe side."
+@npc make.b SQUATTER =phonytarget
+"I'm called 'clean'. I'm not a real job. I'm what they shout when they want everything thrown away and started again. They shout it a LOT."
+@npc linker.b DEPENDENCY =dependency
+"I don't do much myself. Somebody needs me, and somebody needs them. If I went, eleven thousand people would find out what I do."
+@npc linker.c PRESS =pressman
+"Extra, extra! MIGRATION ON SCHEDULE! Page two: MIGRATION STILL ON SCHEDULE! It's the same paper as yesterday. Nobody's noticed."
+@npc testfloor.c FLOPPY =testfloppy
+"They test me every day. 1.44 megabytes, every day. I'm retired, but they like the noise."
+
+@bark 7 | Is it on the list?
+@bark 7 | Mind the belt.
+@bark 7 | It built on my machine!
+@bark 7 | Hard hat, soft heart.
+@bark 7 | Coffee, compile, coffee, compile.
+@bark 7 | Warnings are only suggestions. Loud suggestions.
+@bark 7 | I used to have a mate on this shift. I must have.
+@bark 7 | Who's stealing all the semicolons;
+@bark 7 | Watch out for the red tie. He doesn't brake.
+@bark 7 ? strike_won | OUT! OUT! OUT!
+@bark 7 ? strike_deal | That siren! It's the third time tonight!
+@bark 7 ? strike_broken | ...
+@bark 7 ? strike_broken | That's him. Don't look.
+@bark 7 ? done_dyn | It's so BRIGHT. I can see my own shoes.
+@bark 7 ? ch>=12 | Hit something! In time! With NAMES!
+@bark 7 ? ch>=12 | ONE hundred and twenty hooks!

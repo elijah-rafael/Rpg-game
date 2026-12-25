@@ -6,9 +6,11 @@ signal changed
 const SAVE := "user://save.json"
 const CONF := "user://settings.json"
 const PING_RANGE := 280.0
-const START := Vector2(450, 1890)
+const TOP := 30            # nobody goes past this level
+const START := Vector2(1338, 5290)
 
-var stage := 0
+var step := 0               # which step of the main case we are on
+var vars := {}             # counters
 var flags := {}
 var items := {}
 var clues: Array = []
@@ -20,10 +22,9 @@ var has_temp := false
 var map := "city"
 var pos := Vector2.ZERO
 var playtime := 0.0
-const BITS := 20
-var bits := 0              # parity bits found, lifetime
 var beaten := {}
-var follow := "main"       # the case the arrow points to
+var follow_main := true    # does an arrow point to the main case?
+var follow := ""           # and to at most one other
 var case_order := []       # side cases, last one to move at the end
 var case_seen := {}        # case -> how far it was when you last read it
 var case_at := {}          # case -> how far it was when last checked (not saved)
@@ -64,7 +65,8 @@ func save_settings() -> void:
 		f.store_string(JSON.stringify(settings))
 
 func reset() -> void:
-	stage = 0
+	step = 0
+	vars = {}
 	flags = {}
 	items = {"hotfix": 3, "java": 1}
 	clues = []
@@ -73,9 +75,9 @@ func reset() -> void:
 	tokens = 40
 	has_temp = false
 	playtime = 0.0
-	bits = 0
 	beaten = {}
-	follow = "main"
+	follow = ""
+	follow_main = true
 	case_order = []
 	case_seen = {}
 	case_at = {}
@@ -93,21 +95,30 @@ func gear(id: String) -> bool:
 	return equipped.has(id)
 
 func slots() -> int:
-	return 3 if party.trace.lv >= 6 else 2
+	return 2 + int(party.trace.lv >= 6) + int(party.trace.lv >= 15) + int(party.trace.lv >= 24)
 
 func stat(p: String, s: String) -> int:
 	var v: int = party[p][s]
 	match s:
 		"pow":
 			if gear("force"): v = int(ceil(v * 1.25))
+			if gear("noroot"): v = int(ceil(v * 1.45))
 		"def":
 			if gear("force"): v = int(v * .75)
-			if gear("strict"): v += 3
+			if gear("strict"): v += 3 + party[p].lv / 4
 		"spd":
 			if gear("async"): v += 5
 		"nice":
 			if gear("polite"): v += 8
 	return v
+
+## What one healing item is worth now.
+func heals(id: String) -> Array:
+	var h: Array = Data.HEALS[id].duplicate()
+	if gear("compress"):
+		h[0] = h[0] * 3 / 2
+		h[1] = h[1] * 3 / 2
+	return h
 
 func add_item(id: String, n := 1) -> void:
 	items[id] = int(items.get(id, 0)) + n
@@ -127,26 +138,54 @@ func heal_all() -> void:
 func price(p: int) -> int:
 	return maxi(1, int(round(p * (1.0 - clampf(stat("trace", "nice") * .008, 0, .35)))))
 
+## The next one of these costs more than the last.
+func upgrade_price(id: String) -> int:
+	return price(int(Data.UPGRADES[id][2] * (1 + n("up_" + id))))
+
+func upgrade(id: String) -> void:
+	vars["up_" + id] = n("up_" + id) + 1
+	var gain: Dictionary = Data.UPGRADES[id][3]
+	for p in party:
+		for k in gain:
+			party[p][k] += gain[k]
+
 func xp_next(lv: int) -> int:
 	return int(14 * pow(lv, 1.55)) + 6
 
-## Conditions: space separated, all must hold. "s>=3 s<6 flag !flag item:duck"
+## The level somebody usually has at the end of each chapter.
+const EXPECT := [2, 4, 7, 9, 12, 14, 17, 20, 22, 24, 27, 29, 30]
+
+func pace(p: String) -> float:
+	return clampf(1.0 + (EXPECT[clampi(ch() - 1, 0, 12)] - int(party[p].lv)) * .35, .4, 1.9)
+
+## The chapter we are in.
+func ch() -> int:
+	return Content.steps[mini(step, Content.steps.size() - 1)].ch if step < Content.steps.size() else 13
+
+## A counter: from the story, or one of the built-in ones.
+func n(k: String) -> int:
+	match k:
+		"tokens": return tokens
+		"lv": return party.trace.lv
+		"ch": return ch()
+	return int(vars.get(k, 0))
+
+## Conditions: space separated, all must hold. "flag !flag item:duck cats>=4 at:step from:step pre:step temp ch>=3"
 func cond(c: String) -> bool:
 	if c == "":
 		return true
 	for t in c.split(" ", false):
 		var ok := false
-		if t.begins_with("s>="): ok = stage >= int(t.substr(3))
-		elif t.begins_with("s<="): ok = stage <= int(t.substr(3))
-		elif t.begins_with("s<"): ok = stage < int(t.substr(2))
-		elif t.begins_with("s>"): ok = stage > int(t.substr(2))
-		elif t.begins_with("s="): ok = stage == int(t.substr(2))
+		if t.begins_with("!"): ok = not cond(t.substr(1))
+		elif ">=" in t: ok = n(t.get_slice(">=", 0)) >= int(t.get_slice(">=", 1))
+		elif "<" in t: ok = n(t.get_slice("<", 0)) < int(t.get_slice("<", 1))
 		elif t.begins_with("item:"): ok = count(t.substr(5)) > 0
-		elif t.begins_with("bits>="): ok = bits >= int(t.substr(6))
-		elif t.begins_with("tokens>="): ok = tokens >= int(t.substr(8))
+		elif t.begins_with("clue:"): ok = clues.has(t.substr(5))
+		elif t.begins_with("at:"): ok = step == Content.index_of(t.substr(3))
+		elif t.begins_with("from:"): ok = step >= Content.index_of(t.substr(5))
+		elif t.begins_with("pre:"): ok = step < Content.index_of(t.substr(4))
+		elif t.begins_with("past:"): ok = step > Content.index_of(t.substr(5))
 		elif t == "temp": ok = has_temp
-		elif t == "!temp": ok = not has_temp
-		elif t.begins_with("!"): ok = not cond(t.substr(1))
 		else: ok = flags.has(t)
 		if not ok:
 			return false
@@ -163,10 +202,10 @@ func saved_partner() -> bool:
 	return d is Dictionary and d.get("has_temp", false) == true
 
 func save_game() -> void:
-	var d := {"v": 2, "stage": stage, "flags": flags, "items": items, "clues": clues, "flag_gear": flag_gear,
+	var d := {"v": 1, "step": Content.steps[step].id if step < Content.steps.size() else "end", "vars": vars, "flags": flags, "items": items, "clues": clues, "flag_gear": flag_gear,
 		"equipped": equipped, "tokens": tokens, "party": party, "has_temp": has_temp, "map": map,
-		"x": pos.x, "y": pos.y, "playtime": playtime, "bits": bits, "beaten": beaten,
-		"follow": follow, "case_order": case_order, "case_seen": case_seen}
+		"x": pos.x, "y": pos.y, "playtime": playtime, "beaten": beaten,
+		"follow": follow, "follow_main": follow_main, "case_order": case_order, "case_seen": case_seen}
 	# write then swap, so a crash mid-write never eats the only save
 	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
 	if f == null:
@@ -182,7 +221,9 @@ func load_game() -> bool:
 	if not (d is Dictionary) or not d.has("party"):
 		return false
 	reset()
-	stage = int(d.stage)
+	step = Content.steps.size() if d.step == "end" else Content.index_of(d.step)
+	for k in d.vars:
+		vars[k] = int(d.vars[k])
 	flags = d.flags
 	clues = d.clues
 	flag_gear = d.flag_gear
@@ -191,15 +232,10 @@ func load_game() -> bool:
 	has_temp = d.has_temp
 	map = d.map
 	pos = Vector2(d.x, d.y)
-	if int(d.v) < 2 and map != "city":
-		# 1.0 had wide rooms; the tall ones have different walls, so start at the door
-		pos = Maps.marker(map, "@")
-	if stage == 0 and (map != "city" or not World.ALLEY.has_point(pos)):
-		# older versions let you wander off before the first case was done
+	if step == 0 and (map != "city" or not World.ALLEY.has_point(pos)):
 		map = "city"
 		pos = START
 	playtime = d.playtime
-	bits = mini(BITS, int(d.bits))   # there were 25 of them once
 	beaten = d.beaten
 	items = {}
 	for k in d.items:
@@ -207,7 +243,8 @@ func load_game() -> bool:
 	for p in d.party:
 		for k in d.party[p]:
 			party[p][k] = d.party[p][k] if k == "name" else int(d.party[p][k])
-	follow = d.get("follow", "main")
+	follow = d.get("follow", "")
+	follow_main = d.get("follow_main", true)
 	case_order = d.get("case_order", [])
 	case_seen = d.get("case_seen", {})
 	Cases.check(true)

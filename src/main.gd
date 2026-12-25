@@ -26,6 +26,7 @@ func _layer(n: int) -> CanvasLayer:
 
 func _ready() -> void:
 	G.main = self
+	Content.read()
 	get_tree().set_auto_accept_quit(true)
 	weather = ColorRect.new()
 	weather.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -76,7 +77,7 @@ func _process(dt: float) -> void:
 		weather.material.set_shader_parameter("cam", world.cam.position)
 		weather.material.set_shader_parameter("size", get_viewport().get_visible_rect().size)
 		if not moving and btl == null and world.exit_check() != "":
-			leave_room(world.exit_check() == "Y")
+			leave_room()
 
 # ------------------------------------------------------------------ small things scripts ask for
 
@@ -128,8 +129,18 @@ func _draw_card() -> void:
 	Art.text(card, G.disp, Vector2(v.x / 2, v.y / 2 + 16), card_text[1], Ui.fit(G.disp, card_text[1], 72, v.x - 70), Color(.88, .95, 1, card_a), 1)
 	card.draw_line(Vector2(v.x / 2 - 220 * card_a, v.y / 2 + 44), Vector2(v.x / 2 + 220 * card_a, v.y / 2 + 44), Color(Art.BLUE, card_a), 2)
 
-func enter_district(d: Array) -> void:
-	hud.show_place(d[0], d[3])
+## Walking across an avenue into another part of town.
+func enter_sector(id: String) -> void:
+	var d := City.info(id)
+	var lv: int = G.party.trace.lv
+	var sub: String = d[1]
+	if d[3] > 1 or id == "4":
+		sub += "   Lv %d to %d" % [d[3], d[4]]
+	hud.show_place(d[0], sub, Color("ff5060") if lv < d[3] - 1 else Color.WHITE)
+	G.flags["seen_" + id] = true
+	if lv < d[3] - 1 and not G.flags.has("warned_" + id):
+		G.flags["warned_" + id] = true
+		hint("Trouble here starts at level %d. You are level %d." % [d[3], lv])
 	if not world.busy:
 		Snd.music(place_music())
 
@@ -138,22 +149,50 @@ func place_music() -> String:
 		return "title"
 	if world.id != "city":
 		return world.m.music
-	match City.district(world.player.position)[0]:
-		"/tmp": return "noir"
-		"the ports": return "ports"
-		"the heap": return "heap"
-		"kernel": return "tension" if G.stage < 13 else "plaza"
-		"/dev", "/var": return "noir" if G.stage >= 9 and G.stage < 13 else "plaza"
-	return "plaza"
+	match City.sector(world.player.position):
+		"1", "3": return "plaza"
+		"2": return "chapel"
+		"7": return "heap"
+		"8", "6": return "ports"
+		"9": return "noir"
+		"5": return "tension"
+	return "plaza" if G.step > 2 else "noir"
 
 func level_to(p: String, lv: int) -> void:
 	while G.party[p].lv < lv:
 		level_up(p)
 
+## Experience from anything but a fight. Everybody gets it.
+## Whoever is ahead of the story learns less from it, and whoever is behind learns more, so that side cases help
+## without making the rest of the game a walk.
+func gain_xp(n: int) -> void:
+	if G.testing: tally("told", int(n * G.pace("trace")))
+	toast("+%d XP" % int(n * G.pace("trace")))
+	for p in G.who():
+		var d: Dictionary = G.party[p]
+		if d.lv >= G.TOP:
+			continue
+		d.xp += int(n * G.pace(p))
+		while d.lv < G.TOP and d.xp >= G.xp_next(d.lv):
+			d.xp -= G.xp_next(d.lv)
+			level_up(p)
+			toast("%s is level %d" % [d.name, d.lv])
+			Snd.play("quest", -4)
+
+## For tests/bot.gd: where the experience on the way through each level came from.
+var ledger := {}
+func tally(what: String, xp: int) -> void:
+	var l: Dictionary = ledger.get_or_add(int(G.party.trace.lv), {})
+	l[what] = l.get(what, 0) + xp
+	l["n_" + what] = l.get("n_" + what, 0) + 1
+
 func level_up(p: String) -> void:
 	var d: Dictionary = G.party[p]
 	d.lv += 1
 	var up := {"mhp": 6, "mcyc": 2, "pow": 2, "def": 1, "spd": 1, "nice": 1} if p == "trace" else {"mhp": 5, "mcyc": 3, "pow": 2, "def": 1, "spd": 1, "nice": 1}
+	if d.lv > 12:
+		# later on people get tougher rather than stronger
+		up.mhp += 3
 	for k in up:
 		d[k] += up[k]
 	d.hp = mini(d.mhp, d.hp + int(d.mhp * .4))
@@ -163,8 +202,8 @@ func level_up(p: String) -> void:
 
 ## These two outlive the room they started in: a script may warp away and free it.
 func use(e: Ent) -> void:
-	if e.d.t == "bus":
-		await bus_menu(e)
+	if e.d.t == "station":
+		await station(e)
 	else:
 		await dlg.run(e.d.s)
 	if world:
@@ -174,6 +213,20 @@ func use(e: Ent) -> void:
 			Snd.music(place_music())
 			G.save_game()     # closing the app never costs more than the last conversation
 
+func locked(label: String) -> void:
+	await dlg.run(label)
+	if world:
+		world.busy = false
+
+func puzzle(kind: String, args: Array) -> bool:
+	hud.release()
+	var p := Puzzle.new()
+	_layer(9).add_child(p)
+	p.start(kind, args)
+	var ok: bool = await p.done
+	p.queue_free()
+	return ok
+
 func field_fight(e: Ent, how: String) -> void:
 	var res := await battle(e.d.enc, how, e.d.pick)
 	if world:
@@ -182,6 +235,9 @@ func field_fight(e: Ent, how: String) -> void:
 	if is_instance_valid(e):
 		if res == "win":
 			e.set_meta("gone", true)
+			e.gone_t = world.t + 420.0 if e.d.get("wild", false) else 0.0
+			if not e.d.get("wild", false):
+				G.flags["gone_" + e.d.id] = true
 			world.refresh()
 		elif res == "flee":
 			e.stun = 5.0
@@ -213,12 +269,13 @@ func _swap(id: String, at) -> void:
 				city.build("city")
 			world = city
 		else:
+			G.flags["been_" + id] = true
 			world = World.new()
 			world.build(id)
 		add_child(world)
 		move_child(world, 0)
 		world.cam.make_current()
-		var to: Vector2 = at if at is Vector2 else (world.default_spawn() if at == "@" else Maps.marker(id, at) - Vector2(60, 0))
+		var to: Vector2 = at if at is Vector2 else (world.default_spawn() if at == "@" else Maps.marker(id, at) + Vector2(0, 62))
 		world.place(world.free_spot(to))
 		world.refresh()
 	world.busy = busy_was
@@ -228,29 +285,34 @@ func _swap(id: String, at) -> void:
 	G.map = id
 	G.pos = world.player.position
 	var m: Dictionary = world.m
-	weather.material.set_shader_parameter("rain", 1.0 if id == "city" or m.get("outdoor", false) else 0.0)
-	weather.material.set_shader_parameter("dark", .42 if id == "city" else .60)
+	weather.material.set_shader_parameter("rain", 1.0 if id == "city" or m.has("outdoor") else 0.0)
+	weather.material.set_shader_parameter("dark", .42 if id == "city" else (.95 if m.has("dark") else .60))
 	Snd.music(place_music())
 	if id != "city":
 		hud.show_place(m.name, "")
 	elif not G.testing:
-		world.district_name = ""
-	if G.stage > 0:
+		world.sector = City.sector(world.player.position)
+	if G.step > 0:
 		G.save_game()
 
-func leave_room(back := false) -> void:
-	if world.id == "stacks":
-		go("archive", Maps.marker("archive", "d") + Vector2(0, 60))
+func leave_room() -> void:
+	var o := Content.way_out(world.id)
+	if o[0] == "city":
+		var e: Dictionary = Content.by_id.get("to_" + world.id, {})
+		go("city", o[1] + e.get("out", Vector2.DOWN) * 30)
 	else:
-		go("city", Data.GC_BACK if back else Data.street_door(world.id))
+		go(o[0], o[1])
 
-func bus_menu(e: Ent) -> void:
-	screens.open("bus", {"here": e.d.name.replace("System Bus: ", "")})
-	var i: int = await screens.chose
+func station(e: Ent) -> void:
+	screens.open("train", {"here": e.d.sec})
+	var to: String = await screens.chose
 	screens.visible = false
-	if i >= 0:
+	if to != "":
+		G.flags["rode"] = true
 		Snd.play("sweep", -4)
-		await go("city", City.BUS[i][1] + Vector2(0, 34))
+		hud.place_t = 0
+		await world.ride(e.d.sec, to)
+		enter_sector(to)
 
 func shop(id: String) -> void:
 	screens.open("shop", {"id": id})
@@ -290,7 +352,7 @@ func battle(enc: String, how := "", pick := -1, story := false, flag := "") -> S
 		weather.visible = false
 		hud.visible = false
 		btl = Battle.new()
-		btl.tint = world.accent if world.id != "city" else City.district(world.player.position)[2]
+		btl.tint = world.accent if world.id != "city" else City.tint(world.player.position)
 		_layer(7).add_child(btl)
 		btl.mercy = maxf(.52, 1.0 - tries * .12)   # every retry hits a little softer
 		btl.start(enc, how, pick)
@@ -379,7 +441,7 @@ func practice() -> void:
 
 func title() -> void:
 	Snd.music("title")
-	fade(0, .8)
+	fade(0, .8 if screens.art.seen else 0.0)
 	while true:
 		screens.open("title")
 		var c: String = await screens.chose
@@ -409,11 +471,6 @@ func begin(loaded: bool) -> void:
 	_swap(G.map, at)
 	if loaded:
 		fade(0, .6)
-		if G.stage >= 13 and not G.flags.has("compacted"):
-			# the game was closed during the ending: play it again rather than lose it
-			world.busy = true
-			await dlg.run("resume_ending")
-			world.busy = false
 		return
 	world.busy = true
 	await dlg.run("intro")
@@ -443,13 +500,14 @@ func _drop_world() -> void:
 	city = null
 	world = null
 
-func ending() -> void:
+## The last page: what somebody outside the machine reads. kind says how it was printed.
+func ending(kind: String) -> void:
 	dlg.visible = false
 	await fade(1, 1.6)
 	Snd.music("")
 	hud.visible = false
 	fade(0, .1)
-	await screens.play_terminal("Everything is not fine. Please wake up.")
+	await screens.play_terminal(kind)
 	await fade(1, 1.5)
 	screens.visible = false
 	hud.visible = true
@@ -457,4 +515,3 @@ func ending() -> void:
 	moving = false
 	_swap("office", "@")
 	dlg.visible = true
-	await dlg._play("epilogue")

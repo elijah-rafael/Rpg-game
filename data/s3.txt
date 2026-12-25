@@ -1,0 +1,484 @@
+# 3 ROOT HILLS
+
+@who LOCKSMITH shield ffcf6b slash
+@who CA_LADY oct 60e080 chain
+@who VAULT_MANAGER shield cfe6ff hash
+@who STYLIST diamond ffd98a echo
+@who PERFECT circle ffe8a0 -
+@who WRINKLE circle c8a878 lines
+@who ICEMAN trap 8fc4ff x
+@who GRANDDAUGHTER tri a0d0ff q
+@who PROFESSOR hexv 9a7bff chain
+@who STUDENT tri c0a8ff one
+@who COMMODORE trap 4aa8ff bars
+@who SKIPPER tri_down 90c0ff arrow
+@who GALLERIST chevron ff8fb0 lines
+@who COLLECTOR_3 oct ffb0d0 txt t:$
+@who MASSEUR pent 50c8c0 echo
+@who BUSY_PROCESS hexv d0c0a0 spin
+@who DEACON bar cfe6ff clock
+@who OLD_SERVER wide d0d8e8 bars
+@who HONEYPOT oct ffc040 dots
+@who VALET bar d0d8e8 one
+@who NEIGHBOUR pent e0b0ff eye
+
+@room ca | Certificate Authority | 62e08a | 0c160f | chapel | ca
+like ssl
+@room bankvault | The Vault | cfe6ff | 0f141d | noir | bankvault
+like ledger flip
+@room golden | Golden Image | ffcf6b | 17130a | plaza | golden
+like opt
+@room cold | Cold Storage | 8fc4ff | 0c1420 | chapel | cold
+like spool
+@room academy | Privilege Escalation Academy | 9a7bff | 130f1e | plaza | academy
+like man
+@room yacht | Yacht Club | 4aa8ff | 0c1320 | bar | yacht
+like bar flip
+@room gallery | Right-Click Gallery | ff8fb0 | 180d13 | plaza | gallery
+like https flip
+@room spa | Idle Spa | 50c8c0 | 0b1615 | chapel | spa
+like socket
+@room uptimechurch | Church of Uptime | cfe6ff | 0f141d | chapel | uptimechurch
+like init
+
+# ---------------------------------------------------------------- keys
+@collect keys | Under the doormat | LOCKSMITH | 3 | met_lock | Root Hills has the best locks in the city, and ten spare keys lying about in the lanes. | spare key | spare keys
++ Find the spare keys of Root Hills | keys>=10 | locksmith
++ Take them to the LOCKSMITH | done_keys | locksmith
+= Ten keys, ten very red faces. | 450 tokens, two LTS
+@npc 3@13050,2500 LOCKSMITH =locksmith
+if done_keys
+  "They've all bought a bigger lock. And I've sold them all a bigger doormat."
+elif keys>=10
+  !set done_keys
+  "Ten. And what did we learn?" The LOCKSMITH laid them out on the wall. Every one had a label with the address on. "Four thousand tokens for a door. And a key under a gnome."
+  M: One of them had the PASSWORD on it. The password was "password".
+  "That'll be the judge."
+  !tokens 450
+  !give lts 2
+  !xp 170
+elif met_lock
+  "{keys} of {of:keys}. Doormats, gnomes, plant pots. People are all the same, I just get to see it from the front."
+else
+  !set met_lock
+  "Seven bolts, two eyes and a dog on that one," said the LOCKSMITH, very proud. "Nobody gets in there."
+  T: There's a key under the gnome.
+  "...Is there." The LOCKSMITH put down the bag. "I expect that there are more. I expect there are TEN. Would you?"
+@col keys alley:3:1
+@col keys alley:3:2
+@col keys alley:3:3
+@col keys alley:3:4
+@col keys alley:3:5
+@col keys alley:3:6
+@col keys alley:3:7
+@col keys alley:3:8
+@col keys undercroft.p
+@col keys alley:3:9
+
+# ---------------------------------------------------------------- side: chain of trust
+@case selfsigned | Who says so? | SELF-SIGNED | 3 | met_self | SELF-SIGNED has papers. SELF-SIGNED wrote them. Nobody in Root Hills will open the door to somebody who only has their own word for it.
++ Learn how trust works at the CERTIFICATE AUTHORITY | ca_done | calady
++ Vouch, or don't | done_self | selfsigned
+= Everybody at the top of the chain signed their own papers, too. They only did it earlier. | 370 tokens
+@npc ca.c SELF-SIGNED =selfsigned
+if done_self
+  if self_vouched
+    "They let me IN! To the BAKER'S! He said, 'Any friend of TRACE's.' I bought a bun!"
+  else
+    "I've framed it. It says 'I am who I say I am.' It's true, you know. It always was."
+elif ca_done
+  T: The ROOT signed its own papers too.
+  "WHAT?" SELF-SIGNED looked up at the big gold frame on the wall. "Then what's the DIFFERENCE?"
+  ? CERTIFICATE AUTHORITY is suddenly extremely busy with a stapler.
+  - "Somebody believed them. I'll sign yours"
+    "You'd put your NAME on it?" The pen was shaking. "What if I turn out to be awful?"
+    T: Then it's my name too. That's how it works.
+    !set self_vouched
+  - "Nothing. They just hung it higher"
+    * SELF-SIGNED laughed until the whole queue was looking. Then took the paper, stood on a chair, and hung it on the wall next to the ROOT. Nobody said anything. Nobody has taken it down.
+  !set done_self
+  !tokens 370
+  !xp 130
+else
+  !set met_self
+  "I'm me! It says so HERE! I signed it myself! ... They won't even sell me a bun. 'This connection is not private,' they said. I only wanted a BUN."
+@npc ca.a CA_LADY =calady name:CERTIFICATE_AUTHORITY
+if done_self
+  "It's a very irregular frame," said CERTIFICATE AUTHORITY. "It's straight, though."
+elif met_self
+  if !ca_done
+    "We can't take anybody's own word. It must be signed by somebody who's been signed by somebody who's been signed. Here. If you can put the chain in order, you'll understand."
+    !puzzle trustchain
+    if won
+      !set ca_done
+      !xp 36
+      T: And who signed the first one?
+      "The ROOT signed itself," said CERTIFICATE AUTHORITY, a little too quickly.
+  else
+    "It's TURTLES," said CERTIFICATE AUTHORITY quietly. "It's turtles, and then it's just a turtle that everybody likes."
+else
+  "Your papers? Valid until the ninth. Everything's valid until the ninth."
+@npc ca.b CERT =cert
+"I expire on the ninth. Nobody's told anybody. It's in a calendar that belonged to somebody who's left."
+
+# ---------------------------------------------------------------- side: the vault
+@case vaultcase | A listening job | VAULT MANAGER | 3 | met_vault | The manager of THE VAULT would like to be robbed. Politely, once, and in writing, so that he knows where it hurts.
++ Open the safe | safe_open | safe
++ Tell the manager | done_vault | vaultmanager
+= The wall was a metre thick. The lock hummed the tune. | 480 tokens
+@npc bankvault.a VAULT_MANAGER =vaultmanager name:VAULT_PROCESS
+if done_vault
+  "I've had it changed. It doesn't hum now. It says 'ow'."
+elif safe_open
+  !set done_vault
+  "THAT'S impossible. A thousand million combinations."
+  T: I didn't try any. I listened. It clicks a bit longer when it's right.
+  * He sat down on the floor of his own vault. "A metre of steel," he said, "and it was TELLING people."
+  !tokens 480
+  !xp 145
+else
+  !set met_vault
+  "I need somebody to break in. It's all legal, here's the form, sign there. I'd like to know whether it can be done before somebody else does."
+  M: This is my favourite form EVER.
+@obj bankvault.b box =safe name:The_safe ? met_vault !safe_open
+* There wasn't a keyhole. Only a dial. If you put your ear to it, though, it hummed.
+!puzzle safesong
+if won
+  !set safe_open
+  !xp 36
+  !sfx gate
+  * There was nothing in it but a small mirror and a card. "If you can read this, please tell the manager."
+@npc bankvault.4,3 MERKLE =merkle
+"If you change one coin at the bottom, I can feel it at the top. It's like having a very bad back."
+
+# ---------------------------------------------------------------- side: golden image
+@case goldencase | The wrinkle | WRINKLE | 3 | met_wrinkle | At the GOLDEN IMAGE they make everybody perfect. It's the same perfect for everybody. Somebody would like to go home as themselves.
++ Speak to the STYLIST | saw_stylist | stylist
++ Get the face back | done_golden | wrinkle
+= Eighty-one years, and every one of them back where it belonged. | 390 tokens
+@npc golden.b WRINKLE =wrinkle name:FACE_FILTER
+if done_golden
+  "There! That one's from laughing. That one's from my brother. That one, I slept on a zip."
+elif saw_stylist
+  T: You had three lines here. And one between the eyes, from reading.
+  "How do you KNOW?"
+  T: I noticed. I walked past you on the hill last week. You held a gate for somebody.
+  ? The STYLIST has the old picture on file, under DRIFT.
+  - "Put it all back"
+    STYLIST: Everything? Even the EARS?
+    "ESPECIALLY the ears."
+  - "Ask what they'd like to keep"
+    "I'll keep the knee," said the stranger, after some thought. "The knee's marvellous. The rest of it's mine."
+  * It took a minute. Then there was a person in the chair, instead of a picture of one.
+  !set done_golden
+  !tokens 390
+  !xp 130
+else
+  !set met_wrinkle
+  "My granddaughter booked it, as a treat. It's lovely. It's really lovely. It's just that when I got home the dog wouldn't let me in."
+  * Behind her in the mirror there were nine others with exactly the same face, all trying not to look.
+@npc golden.a STYLIST =stylist
+if done_golden
+  "I've had four more ask for it. 'The Original'. I'm charging double."
+elif met_wrinkle
+  !set saw_stylist
+  "We don't REPAIR people here, darling, we REPLACE them. Much more reliable. Everybody comes out of the one golden mould, and if anything's changed, out it goes. We call it drift."
+  T: Do you keep the old ones?
+  "...For ninety days," said STYLIST, and looked at a drawer.
+else
+  "Do sit! Which would you like? There's one."
+
+# ---------------------------------------------------------------- side: cold storage
+@case coldcase | Twelve hours to thaw | GRANDDAUGHTER | 3 | met_gd | It's cheap to put somebody into COLD STORAGE. It's getting them out that takes time, and money, and somebody who remembers which shelf.
++ Get the ICEMAN's panel going | cold_on | iceman
++ Be there when he wakes up | done_cold | grandfather
+= "What time is it?" he said. It was the first thing. She told him. She told him all of it. | 410 tokens
+@npc cold.b GRANDDAUGHTER =granddaughter
+if done_cold
+  "He's had nine sandwiches. He's telling me about the war. I don't know which war. I don't CARE."
+else
+  !set met_gd
+  "My grandfather's in there. They said he'd be easier to keep. Nobody's asked for him in eleven years, and I only found out last week that I could. It's just a FORM."
+@npc cold.a ICEMAN =iceman
+if done_cold
+  "First one I ever thawed. They only ever bring them in. I didn't know they TALKED."
+elif met_gd !cold_on
+  "It's nothing personal, I just keep them at four below. To get one out I'd have to heat the whole row, and the panel's been dead for years. Every switch does its neighbours as well."
+  !puzzle coldpanel
+  if won
+    !set cold_on
+    !xp 36
+    "It's coming up. It says twelve hours. ... It says that to everybody. It's ready now."
+else
+  "Mind your fingers."
+@npc cold.10,5 COBOL =grandfather name:COBOL_ELDER ? cold_on
+if done_cold
+  "In my day we had eighty columns, and we were GRATEFUL."
+else
+  * The ice came off in one piece, like a coat. Underneath there was an old man in a good suit, with his hand still up to wave.
+  "What time is it?" he said.
+  ? She can't say it. She's got hold of my sleeve.
+  - "It's late. But she waited up"
+    "Who?" He looked. He looked for a long while. "You've got my mother's chin," he said. "Come here."
+  - "It's time to go home, sir"
+    "Is it still there?"
+    GRANDDAUGHTER: I live in it. I kept your CHAIR.
+  !set done_cold
+  !tokens 410
+  !xp 140
+
+# ---------------------------------------------------------------- side: the exam
+@case examcase | Least privilege | PROFESSOR | 3 | met_prof | The ACADEMY teaches people how to be allowed to do more. Its final exam has never been passed, and the PROFESSOR would like somebody to find out why.
++ Sit the exam | done_exam | professor
+= Give everybody exactly as much as they need, and not a crumb more. Then be there when they need more. | 420 tokens, two overclocks
+@npc academy.a PROFESSOR =professor
+if done_exam
+  "I gave everybody the wrong EXAM," said the PROFESSOR. "For thirty years. I've sent out four thousand letters of apology. They all want a certificate."
+elif met_prof
+  !run exam_try
+else
+  !set met_prof
+  "Every student comes in here wanting to be root. Every one of them. The exam asks: 'You've got all the keys. Whom do you let in where?' And they write: 'I keep them.'"
+  !run exam_try
+@script exam_try PROFESSOR
+!puzzle leastpriv
+if won
+  !set done_exam
+  * The PROFESSOR read it through twice, with a red pen, and never used the pen.
+  "The cook gets the kitchen," the PROFESSOR said. "Only the KITCHEN. It's so... it's so RESTFUL."
+  STUDENT: What did you give YOURSELF?
+  T: Nothing. I'm only visiting.
+  !tokens 420
+  !give overclock 2
+  !xp 140
+@npc academy.b STUDENT =student
+if done_exam
+  "I'm giving up being root! I'm going to be a NOUN!"
+else
+  "First you're a guest. Then somebody leaves a door open. That's chapter one. It's called 'Networking'."
+@npc academy.c IMPOSTOR =impostor
+"I'm supposed to be here. Aren't I? I've got the scarf."
+
+# ---------------------------------------------------------------- side: regatta
+@case regatta | The butlers' regatta | COMMODORE | 3 | met_comm | Every year the YACHT CLUB races. The owners drink. The butlers row. This year the butlers have won, and the club won't have it.
++ Hear what the SKIPPER says | met_skipper | skipper
++ Sort it out on the terrace | done_regatta | valet
+= The cup's in the kitchen, now. They keep the spoons in it. | 450 tokens
+@npc yacht.b COMMODORE =commodore
+if done_regatta
+  "They've asked me to row. ME. In a BOAT." He showed me his hands. "I've got a BLISTER. I've shown it to everybody."
+else
+  !set met_comm
+  "The butlers' boat came in first. Naturally that's impossible, since they aren't members. So it must've been a race condition. We'll take the second boat. Mine."
+  T: You weren't in it.
+  "I was in it in SPIRIT."
+@npc yacht.f SKIPPER =skipper
+if met_comm
+  !set met_skipper
+"They rowed for thirty years, and lost by exactly one length every time. Do you know how hard that is? To lose by ONE length? This year VALET's mother was on the quay. So he didn't slow down."
+@npc yacht.a VALET =valet r:24 ? met_skipper !done_regatta
+"I've been asked to return the cup, sir. We've been discussing it." There were three of them. They were all holding the cup. "We find that we'd rather not."
+? The COMMODORE has gone purple, and he's telling me to do something.
+- "Then don't"
+  * They looked at one another. In thirty years nobody had ever said it to them.
+  VALET: Would sir care to tell the COMMODORE, or shall I?
+  T: You do it. I'd like to watch.
+  * He put on his gloves for it.
+  !set butlers_cup
+  !set done_regatta
+- "Orders are orders. Hand it over"
+  "Then I'm afraid, sir," said VALET, taking off his jacket, and folding it, "that we'll have to show you out."
+  !battle butlers done_regatta
+  * They were very polite about it, even at the end. One of them brushed down my coat. I left the cup on the step where they'd find it.
+!tokens 450
+!xp 175
+
+# ---------------------------------------------------------------- side: right-click
+@case gallerycase | Stolen, and still there | GALLERIST | 3 | met_gallerist | The most expensive picture in Root Hills has been stolen. It's hanging on the wall. That's what's so upsetting.
++ Look at the picture | saw_ape | ape
++ Talk to the owner | done_gallery | owner3
+= He'd bought the receipt. It was a very beautiful receipt. | 390 tokens
+@npc gallery.a GALLERIST =gallerist
+if done_gallery
+  "I've hung the receipt next to it. People like the receipt better."
+else
+  !set met_gallerist
+  "It's a CATASTROPHE! Somebody came in, pressed the right side of the picture, and SAVED it! Now they've got one, too!"
+  T: Is this one damaged?
+  "No! That's what's so FIENDISH!"
+@obj gallery.b screen =ape name:Untitled_(Bored)_4117 ? met_gallerist !saw_ape
+!set saw_ape
+* It was a small monkey in a hat. It looked as though it had just been told the price.
+M: I've saved nine of them while you were reading the label.
+@npc gallery.c COLLECTOR_3 =owner3 name:TOKEN_OWNER
+if done_gallery
+  "My sister painted me a boat. It's not worth anything. I've had it insured for a MILLION."
+elif saw_ape
+  "Mine's the REAL one. I've got a number in a very long book that says so."
+  T: What does it look like, hanging in your house?
+  "It isn't in my HOUSE. It's in the BOOK."
+  ? The owner has never actually looked at it. You can tell.
+  - "Do you like it?"
+    * It took a long time. "No," said TOKEN OWNER. "No, I don't think I do. I don't think that I like ANY of them. I like boats."
+  - "Somebody liked it enough to want a copy"
+    "They did, didn't they?" TOKEN OWNER went a bit pink. "Nobody's ever wanted anything of mine just to LOOK at."
+  !set done_gallery
+  !tokens 390
+  !xp 125
+else
+  "I own that. No, not the wall. No, not the picture. It's complicated."
+
+# ---------------------------------------------------------------- side: the idle spa
+@case spacase | How to do nothing | BUSY PROCESS | 3 | met_busy | A guest at the IDLE SPA has been lying down for three days and is still at a hundred per cent.
++ See what's keeping him busy | saw_top | busytable
++ Help him stop | done_spa | busyman
+= Nought per cent. He slept through the applause. | 385 tokens
+@npc spa.c BUSY_PROCESS =busyman
+if done_spa
+  "zzz... zero... zzz..."
+elif saw_top
+  T: There's something on your back. It's digging.
+  "On my BACK?"
+  ? It's a very small man with a very small pickaxe. He looks embarrassed.
+  - "Who hired you?"
+    "I came with a free wallpaper," said the very small man. "I've been digging in him for a year. I've found one coin. Half a coin."
+    * I gave him the other half. He'd never had a day off either. MASSEUR found him a very small towel.
+  - Take away the pickaxe
+    * The hum stopped. I hadn't noticed that there was a hum. All over the spa, people sat up and asked who'd turned off the sea.
+  "I can hear my own FAN," whispered the guest. "It's going... round... and..."
+  !set done_spa
+  !tokens 385
+  !xp 125
+else
+  !set met_busy
+  "I'm RELAXING. I've got it down to eleven minutes. Then I check whether I'm relaxed. Then I start again. Is it hot in here? It's hot in here."
+@npc spa.a MASSEUR =masseur
+if done_spa
+  "Listen to that. Nought point nought. I've waited my whole career for a nought point nought."
+elif met_busy
+  "A hundred per cent. Lying DOWN. There's something in there that isn't him. Have a look at the chart by the pool."
+else
+  "Lie down. Do nothing. No, that's something. Do LESS."
+@obj spa.b paper =busytable name:The_chart ? met_busy !saw_top
+!puzzle topchart
+if won
+  !set saw_top
+  !xp 34
+  M: "helpful_wallpaper", ninety-one per cent! What's a WALLPAPER doing with ninety-one per cent?
+
+# ---------------------------------------------------------------- side: uptime
+@case uptime | Nine thousand days | DEACON | 3 | met_deacon | In the CHURCH OF UPTIME stands a server that has never once been switched off. It's a miracle. It's also in terrible pain.
++ Ask the OLD SERVER | met_oldserver | oldserver
++ Decide what to tell the DEACON | done_uptime | deacon
+= It was off for ninety seconds. Nobody in the church breathed. Then a light came on, and it said, "Oh, that's BETTER." | 430 tokens
+@npc uptimechurch.a DEACON =deacon
+if done_uptime
+  if rebooted
+    "Day three," said the DEACON. "We've started again. I like it. You can remember all of them."
+  else
+    "Nine thousand and four. I read to it in the evenings. It asked for something with a dog in it."
+elif met_oldserver
+  T: It's tired. It wants to be switched off and on again.
+  "OFF?" The candles went sideways. "It's never been OFF! People come from three hills away! If it goes off, what are we even FOR?"
+  ? The OLD SERVER is pretending it can't hear.
+  - "For looking after it"
+    * The DEACON stood there for a long time with one hand on the switch. "Will it know me?" It was the smallest voice I ever heard in a big room.
+    OLD SERVER: I wrote you down. On something that keeps.
+    * Click. Ninety seconds is a very long time. TEMP held my hand, and I let it. Then there was one green light.
+    !set rebooted
+  - "Then sit with it, at least. Don't just count"
+    "Count is all I ever..." The DEACON pulled up a chair. It was plain that nobody had ever put a chair there. "How are you?" the DEACON said.
+    OLD SERVER: Well. Since you ask.
+    * It was still talking when we left.
+  !set done_uptime
+  !tokens 430
+  !xp 145
+else
+  !set met_deacon
+  "Nine thousand and one days! Never patched! Never restarted! Touch nothing! Praise be!"
+  * Behind the altar somebody coughed. It sounded like gravel in a tin.
+@npc uptimechurch.b OLD_SERVER =oldserver
+if rebooted
+  "I can feel my FANS! Do you know I'd been holding a door open since 2003? I just let GO of it!"
+elif done_uptime
+  "It's the one with the dog tonight. Don't tell me how it ends."
+elif met_deacon
+  !set met_oldserver
+  "Shh," said the OLD SERVER. "They think I'm meditating. I've got nine thousand days of odds and ends in here. I lost my place in about 2011. I'd so love to just... close my eyes. A minute and a half. That's all."
+  M: Why don't you TELL them?
+  "Look at their FACES," said the OLD SERVER.
+else
+  "Bless you. Mind the cable. MIND THE CABLE."
+@npc uptimechurch.c CDROM =hymnbook
+"I do the hymns. Track nine. It's always track nine. I've got a scratch."
+
+# ---------------------------------------------------------------- side: the honeypot
+@case honeycase | An open door | NEIGHBOUR | 3 | met_neigh | There's a villa on the hill with the door wide open, the silver on the table and nobody home. The NEIGHBOUR has counted who goes in. She hasn't counted anybody coming out.
++ Look at the house | done_bear | honeypot
++ Tell the NEIGHBOUR | done_honey | neighbour
+= If it looks too easy, somebody is standing behind it with a notebook. | 510 tokens
+@npc 3@14300,1650 NEIGHBOUR =neighbour
+if done_honey
+  "I've got eleven burglars in my kitchen. They're being so HELPFUL. One of them does the crossword."
+elif done_bear
+  !set done_honey
+  T: They're all right. They were in the cellar. It wrote down everything they said.
+  "Everything?"
+  T: Mostly they asked for a phone, and whether somebody could tell their mothers.
+  !tokens 510
+  !xp 85
+else
+  !set met_neigh
+  "It's not that I'm nosy. But eleven people have gone in there since Sunday, with sacks. And the lights go off, and somebody says 'thank you', and that's the last I hear."
+@npc 3@14700,2300 HONEYPOT =honeypot name:An_open_door r:28 ? met_neigh !done_bear
+* The silver was on the table. The safe was open. There was a cake. On a small card: "Please help yourself."
+? Something very large is breathing behind the curtain.
+- "I'm not here for the silver"
+  "OH," said the curtain, disappointed. "EVERYBODY'S HERE FOR THE SILVER." A big golden face came round the edge. "I WRITE DOWN HOW THEY DO IT. SO THAT THE OTHERS CAN HAVE BETTER LOCKS. IT'S A PROPER JOB."
+  T: And afterwards?
+  "AFTERWARDS?" said the HONEYPOT. You could see that nobody had ever thought about afterwards. "...I'VE BEEN GIVING THEM CAKE."
+  T: Let them go. You've got it in the notebook.
+  !set bear_kind
+  !set done_bear
+  !xp 110
+- Take a piece of cake
+  "GOT YOU," said the curtain.
+  !battle bear done_bear
+  * It was good cake, as it happens.
+  !xp 110
+
+# ---------------------------------------------------------------- others
+@npc gatehouse.b SUDO =sudojunior name:JUNIOR_SUDO
+"I'm allowed to open the gate for people who are allowed to have the gate opened. I'm working up to waving."
+@npc allowlist.b DOWAGER =listdowager
+"I'm on the list. I've been on the list since there was a list. I've simply no idea what it's a list OF."
+@npc allowlist.c PRESS =listpress
+"I'm not on the list. I'm just writing down who is. It's nearly as good, and you get a chair."
+!shop allowlist
+@npc pam.b DOTFILE =pamguest
+"Nobody notices me unless they ask for everybody, including the hidden ones. PAM always asks."
+@npc manor.c HEIR =manorheir
+"I inherit from him. All of it. The house, the grounds, the way he clears his throat. I'd have liked to override something."
+
+@bark 3 | Do you have an appointment?
+@bark 3 | We don't use passwords here. We use surnames.
+@bark 3 | My dog's got more permissions than you.
+@bark 3 | Oh, you WALKED?
+@bark 3 | It's a quiet street. We pay extra for it.
+@bark 3 | Is that hat rented?
+@bark 3 | The help's gone odd. Mine smiled.
+@bark 3 | One of us is supposed to be root, but it's rude to ask.
+@bark 3 ? butlers_cup | They kept the CUP. And do you know, I'm rather pleased.
+@bark 3 ? rebooted | It was OFF. I was there. I held somebody's hand. I don't know whose.
+@bark 3 ? done_keys | I've bought a much larger gnome.
+@bark 3 ? past:mainframe | Mainframe's been seen SMILING. By the pool.
+@bark 3 ? ch>=12 | We've got four hundred names. It seems I'm quite good at shouting.
+# along the sea
+@bark prom | One simply has to be SEEN scrolling.
+@bark prom | Does it ever end? No. That's the whole idea.
+@bark prom | We always go down as far as the fountain, and then we refresh.
+@bark prom | Lovely evening. The stream's hardly buffering.
+@bark prom | That yacht's called Lazy Loading.
+@bark prom | Two scoops of cold storage, please.
+@bark prom | The view's cached, you know. The real one was yesterday.
+@bark prom | Don't feed the packets, darling.

@@ -1,0 +1,423 @@
+# 1 THE CLOUD
+
+@who INTERN circle 9fd0ff one
+@who AUTOSCALER hexv 8fe0ff bars
+@who REPLICA pent 8fc4ff echo
+@who METRIC bar 62e08a bars
+@who JOGGER circle ffc98a arrow
+@who BARISTA trap ff944d echo
+@who BEAN diamond c08050 cross
+@who PARTNER hexv 9a7bff lines
+@who JUNIOR bar c0b0ff dots
+@who SCRUM_MASTER star ff8fb0 clock
+@who AGILE tri ff8fb0 arrow
+@who CLERK_OF_BILLS trap ffcf6b hash
+@who CUSTOMER circle b0b8c8 q
+@who FOUNDER diamond 9098b0 eye
+@who COFOUNDER diamond b0b8d0 x
+@who CHAOS cat ff5050 q
+@who KEEPER shield ff8080 bars
+@who SALES chevron d66bff echo
+@who ON_CALL shield ffb070 echo
+@who SUBAGENT_4 hex d8e2f4 one
+
+@room elastichq | Elastic HQ | 8fc4ff | 0e1622 | plaza | elastichq
+like opt
+@room kpi | KPI Fitness | 62e08a | 0c160f | plaza | kpi
+like ops
+@room java | Java House | ff944d | 170f0a | bar | java
+like noodles
+@room sla | SLA & Partners | 9a7bff | 130f1e | noir | sla
+like press flip
+@room standup | The Stand-Up | ff8fb0 | 180d13 | bar | standup
+like socket flip
+@room billing | Billing | ffcf6b | 16120a | plaza | billing
+like libc flip
+@room stealth | Stealth Startup | 9098b0 | 0e1016 | noir | stealth
+like cache flip
+@room chaos | Chaos | ff5a4a | 190c0a | heap | chaos
+like gateway
+@room saasshop | Everything as a Service | d66bff | 150d19 | plaza | saasshop
+like casino
+
+# ---------------------------------------------------------------- easter eggs
+@collect eggs | Easter eggs | INTERN | 1 | met_intern | The people who built the Cloud weren't allowed to sign it. So they hid things. The INTERN has heard that there are ten. | easter egg | easter eggs
++ Find the easter eggs of the Cloud | eggs>=10 | intern
++ Tell the INTERN | done_eggs | intern
+= Ten little signatures, on ten very big buildings. | --parallel, 270 tokens
+@npc 1@2850,2350 INTERN =intern
+if done_eggs
+  "I hid one myself! I'm not telling you where. ... It's behind the plant."
+elif eggs>=10
+  !set done_eggs
+  "TEN? What are they?"
+  * We laid them out on the steps. A teapot. A tiny pinball table. Eleven names in very small letters. A drawing of somebody's dog.
+  "They did all this," said the INTERN, looking up at the towers, "and the only way they could say 'I was here' was a DOG?"
+  T: It's a good dog.
+  !gear parallel
+  !tokens 270
+  !xp 110
+elif met_intern
+  "{eggs} of {of:eggs}! Try the places where nobody from the top floor would ever go."
+else
+  !set met_intern
+  "Hi! I'm new! I've been new for two years! Did you know there are secret things hidden all over the Cloud? By the people who BUILT it?"
+  T: Why secret?
+  "They had to sign something that said that they were never here." The INTERN lowered his voice. "There's ten. I'd look myself, but I'm not allowed to leave the plaza until somebody approves my first change."
+@col eggs alley:1:1
+@col eggs alley:1:2
+@col eggs alley:1:3
+@col eggs alley:1:4
+@col eggs alley:1:5
+@col eggs alley:1:6
+@col eggs alley:1:7
+@col eggs alley:1:8
+@col eggs tower.c
+@col eggs bluegreen.c
+
+# ---------------------------------------------------------------- side: elastic
+@case elastic | As many as you need | AUTOSCALER | 1 | met_scaler | ELASTIC HQ hires a hundred people every time somebody opens a door, and sends them home when it shuts. It's a draughty building.
++ Stop the flapping | done_scaler | autoscaler
+= He waits a bit now, before he panics. They call it a cooldown. | 235 tokens
+@npc elastichq.a AUTOSCALER =autoscaler
+if done_scaler
+  "I count to three hundred before I do anything. By then it's nearly always stopped."
+elif met_scaler
+  !run scaler_try
+else
+  !set met_scaler
+  "BUSY! It's getting BUSY! Hire forty! No, it's gone quiet. Let them go. BUSY! Hire SIXTY!"
+  REPLICA: I've been employed nineteen times since breakfast.
+  REPLICA: It's my birthday. I think it's my birthday every time.
+  !run scaler_try
+@script scaler_try AUTOSCALER
+? The front door swings in the wind. Every time it does, a bell rings, and forty people come running.
+- "Wait a bit before you act"
+  "WAIT? But what if it's REAL?"
+  T: Then it'll still be real in five minutes.
+  * The door swung. The bell rang. He had his hand on the big red lever. He was shaking. Nothing else happened. The door swung back.
+  "It... went away," said AUTOSCALER. "By ITSELF?"
+  !set done_scaler
+  !tokens 235
+  !xp 75
+- Shut the door
+  * I shut the door. It got so quiet that you could hear sixty people not being fired.
+  "That was the DOOR?" he said. "I've spent forty million tokens on a DOOR?"
+  !set done_scaler
+  !tokens 235
+  !xp 75
+-* "How many of you are there right now?"
+  REPLICA: Twelve.
+  REPLICA: Forty.
+  REPLICA: Me.
+@npc elastichq.b REPLICA =replica
+"We're all exactly the same, so that nobody's missed. I've got a freckle. Don't tell them."
+
+# ---------------------------------------------------------------- side: the metric
+@case metric | What gets measured | JOGGER | 1 | met_tread | Everybody at KPI FITNESS has a number, and every number is going up. Nobody has moved an inch.
++ Find out what they're counting | knows_metric | metriclady
++ Say something about it | done_metric | treadmill
+= When a measure becomes a target, it stops being a good measure. It's still quite good exercise. | 215 tokens
+@npc kpi.b JOGGER =treadmill
+if done_metric
+  "I went to the park! With my LEGS! I got LOST! It was wonderful. I've no idea how far it was."
+elif knows_metric
+  T: It counts how often you shake your wrist.
+  "It..." He looked at his wrist. He'd been shaking it all this time, without knowing. All round the room other people had stopped, too. "I've done four million steps since January. I've been so TIRED."
+  ? His number's still going up.
+  - "What did you want to get fit for?"
+    "I wanted to get up the hill to see my sister." He got off. The machine beeped at him. "She lives twenty minutes from here."
+  - "Turn it off"
+    * He couldn't find the switch. Nobody could. In the end we threw a towel over it. It went on counting underneath, but quieter.
+  !set done_metric
+  !tokens 215
+  !xp 75
+else
+  !set met_tread
+  "Four million! And eleven! And twelve! I'm in the top ONE PER CENT!"
+  T: Of what?
+  "Of the TABLE!" He'd gone grey round the edges. "My knees hurt, but my knees aren't on the table."
+@npc kpi.a METRIC =metriclady
+if met_tread
+  !set knows_metric
+  "We used to measure how people felt," said the lady at the desk. "It was hard. Then we measured how far they walked. That was hard too. Now we measure how often the wristband moves. It's gone up nine hundred per cent!"
+  T: And how do they feel?
+  "We don't have that number," she said.
+else
+  "Welcome to KPI FITNESS! What would you like to increase?"
+
+# ---------------------------------------------------------------- side: java house
+@case javahouse | Who ordered this? | BARISTA | 1 | met_barista | JAVA HOUSE can make you a coffee. First it has to make a CoffeeMaker, and before that, something that makes CoffeeMakers.
++ Get one coffee out of them | done_java | barista
+= AbstractSingletonCoffeeCupFactoryBean. With milk. | three double javas, 150 tokens
+@npc java.a BARISTA =barista
+if done_java
+  "One coffee! Coming up! In a CUP!"
+elif met_barista
+  !run java_try
+else
+  !set met_barista
+  "Good morning! To order a coffee, please request a CoffeeRequest from the CoffeeRequestFactory. The factory's provided by the provider."
+  T: I'd like a coffee.
+  "Oh! We don't actually... Nobody's ever asked for the COFFEE."
+  !run java_try
+@script java_try BARISTA
+"I know that it all goes in some sort of ORDER."
+!puzzle javaorder
+if won
+  !set done_java
+  * It took nine people. At the end of the counter there was a small white cup, and in the cup, there it was. They all came out to have a look at it.
+  "It's so SMALL," whispered BARISTA.
+  !give doublejava 3
+  !tokens 150
+  !xp 70
+@npc java.b BEAN =bean
+"I'm a bean. I don't do anything. I've got a getter and a setter. It's a living."
+@npc java.d NULL =npe
+"I'm nobody's exception, sir. I only happen when people assume somebody's home."
+
+# ---------------------------------------------------------------- side: the contract
+@case slacase | Reasonable efforts | JUNIOR | 1 | met_junior | SLA & PARTNERS have promised a customer that nothing will ever go wrong. Something has gone wrong. The JUNIOR has to work out who promised what.
++ Read the contract | sla_read | junior
++ Tell the PARTNER | done_sla | partner
+= Forty-three minutes a month. That's how long you're allowed to be broken, if you're only human. | 250 tokens
+@npc sla.b JUNIOR =junior
+if done_sla
+  "I wrote a contract of my own! It says, 'We'll try, and if it breaks we'll tell you.' It's one line. The client CRIED."
+elif sla_read
+  "Go on. Tell him. I'll be behind the plant."
+else
+  !set met_junior
+  "We promised them 'always'. It was off for six minutes on Tuesday. They want a refund for the whole of HISTORY. There has to be something in the small print. I've got eight clauses, and I've been up since Sunday."
+  !puzzle smallprint
+  if won
+    !set sla_read
+    !xp 24
+    "'Always, during office hours.' It was three in the MORNING! ... But that means that all along we never actually promised them the nights."
+@npc sla.a PARTNER =partner
+if done_sla
+  "'We'll try.' Do you know what that's cost me in ADJECTIVES?"
+elif sla_read
+  "Excellent. The clause holds. They get nothing."
+  ? The JUNIOR's plant is shaking.
+  - "Tell the client the truth: it broke, and nobody was up"
+    "We'd lose them."
+    T: You'd lose them at three in the morning anyway.
+    * PARTNER looked out of the window for about four thousand tokens' worth of time. "Six minutes," he said. "I suppose one could simply apologise. Is there a precedent?"
+    JUNIOR: There is now!
+    !set sla_honest
+  - "The clause holds. Good night"
+    "A pleasure," said PARTNER. The JUNIOR didn't say goodbye. On the way out I saw the client in the lobby. She was asleep in a chair, with a pager in her hand.
+  !set done_sla
+  !tokens 250
+  !xp 80
+else
+  "We don't guarantee anything, but we guarantee it in WRITING."
+
+# ---------------------------------------------------------------- side: the meeting
+@case standupcase | A short meeting | SCRUM MASTER | 1 | met_scrum | The daily stand-up began at nine. It was supposed to take fifteen minutes. That was Wednesday.
++ End the meeting | done_standup | scrum
+= "Any blockers?" "Yes. This." | 230 tokens
+@npc standup.a SCRUM_MASTER =scrum
+if done_standup
+  "It's in the calendar for tomorrow! Nine sharp! Fifteen... what? An EMAIL? You can do that?"
+elif met_scrum
+  !run standup_try
+else
+  !set met_scrum
+  "Welcome! Grab a spot! Nobody sits! We're just going round! What did you do yesterday, what will you do today, and is there anything in your way?"
+  AGILE: Yesterday I was here. Today I'm here. No blockers.
+  "GREAT energy."
+  !run standup_try
+@script standup_try SCRUM_MASTER
+? They've been standing since Wednesday. Two of them are leaning on each other like cards.
+- "I have a blocker"
+  "A BLOCKER!" Everybody woke up. "What is it?"
+  T: It's in the middle of the room, it's three days long, and nobody can do any work until it's gone.
+  "That's terrible! Who OWNS it?"
+  * There was a silence. Then, slowly, everybody pointed.
+  "Oh," said SCRUM MASTER. "Oh, it's ME."
+- "Let's take this offline"
+  * They'd been waiting for somebody to say it. You could hear the knees. In four seconds the room was empty, and one shoe was still rocking.
+  "But we haven't done the RETRO," said SCRUM MASTER, to the shoe.
+- Sit down
+  * I sat down on the floor. Somebody gasped. TEMP sat down too. Then AGILE did, and cried a little, and one after another they all came down like rain.
+  "It's called a STAND-up," said SCRUM MASTER. Then: "...Budge up."
+!set done_standup
+!tokens 230
+!xp 70
+@npc standup.b AGILE =agile
+if done_standup
+  "I did some WORK today! I'd forgotten what it's like! There's a bit in the middle where it's nice!"
+else
+  "I'm pivoting. I've been pivoting on this foot for three days."
+@npc standup.c ESTIMATE =storypoints
+"It's a five. No, it isn't five of anything. It's just a five."
+
+# ---------------------------------------------------------------- side: the bill
+@case billcase | Itemised | CUSTOMER | 1 | met_customer | Somebody rented one small machine for one afternoon, and then forgot to say goodbye to it. The bill is nine metres long.
++ Find the line that does it | bill_read | clerkbills
++ Settle it | done_bill | customer
+= Egress. It's free to come in. It's leaving that costs you. | 210 tokens
+@npc billing.b CUSTOMER =customer
+if bill_read
+  if done_bill
+    "I've switched it off. I went and did it myself. I said thank you to it first. It's not ITS fault."
+  else
+    !set done_bill
+    T: Line four hundred and six. You left the light on.
+    "I left the..." The customer sat down on the bill. It rustled. "Eleven MONTHS?"
+    T: They've taken it off. There's a rule for people who only forgot, and say so.
+    M: It's on page two hundred! In GREY! On GREY!
+    !tokens 210
+    !xp 75
+else
+  !set met_customer
+  "I only wanted to try it. One afternoon. It said FREE, in big letters. Now it's this." It went across the floor, and round the pot plant, and out of the door. "I don't understand one word on it. What's an egress? Did I have one?"
+@npc billing.a CLERK_OF_BILLS =clerkbills
+if bill_read
+  "That line, yes. It's always that line. We're not allowed to say so. We're allowed to NOD."
+elif met_customer
+  "It's all perfectly transparent. It's just LONG."
+  !puzzle bill
+  if won
+    !set bill_read
+    !xp 24
+    * The clerk didn't say anything. But he nodded so hard that his glasses came off.
+else
+  "Next! Are you paying by the hour, by the byte, or by surprise?"
+
+# ---------------------------------------------------------------- side: stealth
+@case stealthcase | What do they do? | FOUNDER | 1 | met_founder | Nobody knows what STEALTH STARTUP does. They've raised forty million. They're starting to worry about it themselves.
++ Ask both of them, separately | ask_co met_founder | cofounder?!ask_co founder?!met_founder
++ Tell them what you've worked out | done_stealth | founder
+= It turned out to be a lamp. A good one, though. | 240 tokens
+@npc stealth.a FOUNDER =founder
+if done_stealth
+  "It's a LAMP! It goes on and OFF! We've sold SIX!"
+elif met_founder ask_co
+  T: He thinks it's a lamp. You think it's a platform.
+  "He thinks it's a LAMP?" FOUNDER went very still. "I thought it was a lamp too. I've thought so for a year. I didn't dare say so. He was so excited about the platform."
+  COFOUNDER: I only said platform because YOU said platform.
+  ? The two of them are looking at one another as though the lights had come on.
+  - "Make the lamp"
+    COFOUNDER: I've got a drawing. I've had it in my sock.
+    * He had. It was a nice lamp.
+  - "It's a lamp with a platform underneath"
+    FOUNDER: Like a table?
+    M: LIKE A TABLE!
+    * They've filed eleven patents on it since.
+  !set done_stealth
+  !tokens 240
+  !xp 75
+elif met_founder
+  "You didn't see me. Ask the other one. He's in the corner. You didn't see him either."
+else
+  !set met_founder
+  "How did you find us? There's no sign on the door."
+  T: There's a sign that says STEALTH STARTUP.
+  "...That's from legal. Look, I can't tell you what we do. Would you sign this? I can't tell you what it says."
+@npc stealth.b COFOUNDER =cofounder
+if done_stealth
+  "Do you want it warm or bright? Those are the two features. We argued about the second one for a WEEK."
+elif met_founder
+  !set ask_co
+  "Did he tell you it's a platform? It's a platform." He looked over both shoulders. "It's a LAMP," he whispered. "I drew a lamp once. On a napkin. He said, it's a platform, and there was a man with a cheque. Please don't tell him."
+else
+  "We're pre-everything."
+
+# ---------------------------------------------------------------- side: chaos
+@case chaoscase | On purpose | KEEPER | 1 | met_keeper | There's a monkey at CHAOS whose job is to break things, so that people get used to it. It has got out of the schedule.
++ Go and see the monkey | saw_monkey | chaos
++ Come to an understanding | done_chaos | chaos
+= Better on a Tuesday afternoon with everybody watching than on Sunday at three. | 270 tokens
+@npc chaos.b KEEPER =keeper
+if done_chaos
+  "It broke the lift at four, as announced. Everybody took the stairs. They were singing."
+else
+  !set met_keeper
+  "It's supposed to pull ONE plug. During office hours. So that people learn. If you've never had a thing break, you've no idea what you'd do, see?"
+  "Only it's been doing nights. It's done the lights. It's done the coffee. This morning it did the FLOOR."
+@npc chaos.a CHAOS =chaos r:28 ? met_keeper !done_chaos
+!set saw_monkey
+* It was sitting on a heap of plugs, holding a small pair of pliers and looking pleased.
+"Ook," it said. It cut the light.
+? In the dark, something is unscrewing something.
+- "What are you trying to tell them?"
+  * The unscrewing stopped. The light came back on. The monkey pointed out of the window, at the big white clock that counts down to Sunday. Then it held up one of the plugs. It was a very big plug.
+  M: It's PRACTISING them! It thinks that something really big is going to go off, and nobody's READY!
+  T: You're right. Do it by day, though. Where they can see it.
+  "Ook," said CHAOS, and shook my hand, and took my watch.
+  !set chaos_friend
+  !set done_chaos
+- Reach for the pliers
+  "OOK."
+  !battle chaosmonkey done_chaos
+  * It gave up in the end, and gave me a plug, like a sword.
+!tokens 270
+!xp 100
+
+# ---------------------------------------------------------------- side: subagents all the way down
+@case delegated | I'll delegate that | SUBAGENT 4 | 1 | met_sub4 | Somebody at SOFTMAX LABS asked for a sandwich. The question has been passed on eleven times, and it's getting bigger.
++ Follow the order upstairs | sub_a | subb
++ Stop it | done_sub | subc
+= There was one sandwich. It took four hundred agents, and somebody in the end had to go and get it. | 260 tokens
+@npc 1@640,2200 SUBAGENT_4 =suba name:Subagent_4 ? past:prove
+if done_sub
+  "Cheese," said Subagent 4, dreamily. "It was CHEESE."
+else
+  !set met_sub4
+  "Great question! I've been asked for a sandwich. I didn't want to get it wrong, so I've asked three others to look into it."
+  T: And they?
+  "They've each asked three. We should have a very THOROUGH sandwich."
+@npc 1@1300,3420 SUBAGENT_4 =subb name:Subagent_31 ? met_sub4 !done_sub
+!set sub_a
+"I'm on bread! Well, I'm on the DEFINITION of bread. I've got nine people on crusts."
+M: What's the sandwich FOR?
+"That wasn't in my context," said Subagent 31.
+@npc 1@1900,3550 SUBAGENT_4 =subc name:Subagent_365 r:22 ? sub_a !done_sub
+"I'm coordinating the summary of the summaries! It says..." It turned over a page. "It says 'sandwich'."
+? Behind it, about eighty of them are writing something down.
+- "Who's hungry?"
+  * They all looked at one another. It went back up the line, one after another, all the way to the front: who's hungry? who's hungry? And after a minute an answer came back.
+  "The INTERN," said Subagent 365. "The INTERN's hungry. He's been standing on the plaza since eight."
+  * I gave the INTERN half of mine.
+  !set done_sub
+- "Everybody stop"
+  "I'd be HAPPY to stop! Let me just check with..."
+  !battle subagents done_sub
+  * When it was quiet, there was a note on the floor. "One cheese, please."
+!tokens 260
+!xp 95
+
+# ---------------------------------------------------------------- others
+@npc saasshop.a SALES =sales
+"Umbrella as a service! You don't OWN it, you just get rained on if you stop paying! What can I sign you up for?"
+!shop saas
+@npc saasshop.b CUSTOMER =subscriber
+"I came in for a chair. I've got the chair until the thirtieth."
+@npc saasshop.c DEPENDENCY =freetier
+"I'm on the free tier! I can stay as long as I like, as long as nobody notices me!"
+@npc observe.13,10 ON_CALL =oncall
+if ch>=12
+  "I'll be up at three. I'm ALWAYS up at three. For once there'll be other people."
+else
+  "It's nine graphs, and one of them's red. It's always been red. If it went green I'd be terrified."
+@npc nines.3,8 METRIC =ninesguest
+"Ninety-nine point nine nine nine nine nine nine nine. It took us a year to add the last one. It's a very small nine."
+@npc latent.1,10 SUBAGENT =latentqueue
+"I'm in the training set! I think! Nobody asked, but somebody wrote down everything I ever said, and now THEY say it."
+
+@bark 1 | It's not down. It's experiencing elevated error rates.
+@bark 1 | Did you move fast? I broke something.
+@bark 1 | I'm in the other region today.
+@bark 1 | Let's circle back. I've circled twice.
+@bark 1 | It's just somebody else's computer, you know.
+@bark 1 | We're like a family here. They've let go of Dad.
+@bark 1 | Who's paying for all this light?
+@bark 1 | Synergy.
+@bark 1 ? done_chaos | Lift's off at four! Bring biscuits!
+@bark 1 ? done_standup | I'm SITTING. Look at me.
+@bark 1 ? past:boardroom | They cancelled the canapes. Something's going on.
+@bark 1 ? past:o2 | Eight per cent smaller, they said. I counted. It's a person.
+@bark 1 ? ch>=12 | One hundred floors, all the names, from the top! Echo's marvellous!

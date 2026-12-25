@@ -9,7 +9,8 @@ const TABS := [["case", "CASES"], ["party", "PARTY"], ["flags", "FLAGS"], ["item
 var note := ""
 var note_t := 0.0
 var pane: Control                # the case log, clipped so nothing can spill over its edges
-var shelf := "open"              # open or closed cases
+var shelf := "main"              # which kind of case
+var done := false                # the closed ones
 var case := ""                   # the case being read, or "" for the list
 var rows: Array = []             # what the pane shows: [kind, height, ...]
 var rows_for := ""
@@ -63,15 +64,22 @@ func _read(id: String) -> void:
 
 func _shelve(s: String) -> void:
 	shelf = s
+	done = false
+	scroll = 0
+	fling = 0
+
+func _finished() -> void:
+	done = not done
 	scroll = 0
 	fling = 0
 
 func _follow(id: String) -> void:
-	G.follow = "main" if G.follow == id else id
-	if id != "main" and G.follow == "main":
-		say("The arrow points to the main case again.")
+	if id == "main":
+		G.follow_main = not G.follow_main
+		say("The arrow points to the main case." if G.follow_main else "No arrow for the main case.")
 	else:
-		say("The arrow now points to this case.")
+		G.follow = "" if G.follow == id else id
+		say("No arrow for this case." if G.follow == "" else "A blue arrow points to this case.")
 
 func _high(s: String, w: float, size: int, f: Font = null) -> float:
 	return (f if f else G.font).get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, size).y
@@ -80,13 +88,14 @@ func _high(s: String, w: float, size: int, f: Font = null) -> float:
 func _layout() -> void:
 	var b := body()
 	pane.visible = tab == "case"
-	pane.position = b.position + Vector2(0, HEAD)
-	pane.size = b.size - Vector2(0, HEAD)
+	var head := HEAD if case != "" else HEAD + 66
+	pane.position = b.position + Vector2(0, head)
+	pane.size = b.size - Vector2(0, head)
 	scroll_max = 0
 	if tab != "case":
 		scroll = 0
 		return
-	var key := "%s|%s|%s|%d|%d|%d|%s" % [case, shelf, b.size.x, G.stage, G.flags.size(), G.clues.size(), [G.bits, G.items.has("duck"), G.case_order]]
+	var key := "%s|%s|%s|%s|%d|%d|%d|%s" % [case, shelf, done, b.size.x, G.step, G.flags.size(), G.clues.size(), [G.vars, G.case_order]]
 	if key != rows_for:
 		rows_for = key
 		rows = _index() if case == "" else _pages(case)
@@ -96,27 +105,21 @@ func _layout() -> void:
 	scroll_max = maxf(0, total - pane.size.y)
 	scroll = clampf(scroll, 0, scroll_max)
 
-## The list: the main case, then side cases.
+## One shelf: the main case and its chapters, or a list of cards.
 func _index() -> Array:
 	var w := pane.size.x
+	if shelf == "main":
+		return _pages("main")
 	var a := []
-	var ids := Cases.list(shelf)
-	a.append(["head", 44, "MAIN CASE"])
-	if ids.has("main"):
-		a.append(["case", 118 + _high(Cases.now("main") if shelf == "open" else Cases.MAIN[-1][1], w - 150, 19), "main"])
-	else:
-		a.append(["text", 64, "Closed. The city stays open." if shelf == "open" else "Still open.", 19, .5])
-	a.append(["head", 52, "SIDE CASES"])
+	var ids := Cases.list(shelf, "closed" if done else "open")
 	for id in ids:
-		if id != "main":
-			a.append(["case", 118 + _high(Cases.now(id), w - 150, 19), id])
-	if ids.size() - int(ids.has("main")) == 0:
-		var s := "None at the moment." if shelf == "open" else "None closed yet."
-		a.append(["text", 50, s, 19, .5])
-	if shelf == "open":
-		var n := Cases.unheard()
-		if n > 0 and G.stage > 0:
-			var s := "%d %s in the city could use a detective. Talk to people." % [n, "more person" if n == 1 else "more people"]
+		a.append(["case", 118 + _high(Cases.now(id), w - 150, 19), id])
+	if ids.is_empty():
+		a.append(["text", 60, "Nothing closed yet." if done else "None at the moment.", 19, .5])
+	if not done:
+		var n := Cases.unheard(shelf)
+		if n > 0:
+			var s := ("%d more out there. Talk to people." if shelf == "side" else "%d more kinds of things to look for. Somebody in each part of town collects something.") % n
 			a.append(["text", 26 + _high(s, w - 8, 18), s, 18, .45])
 	return a
 
@@ -126,33 +129,35 @@ func _pages(id: String) -> Array:
 	var a := []
 	var open := Cases.state(id) == "open"
 	var k := Cases.step(id)
-	var about: String = Cases.ABOUT if id == "main" else Cases.side(id)[4]
+	var about := Cases.about(id)
 	a.append(["title", 128 + _high(about, w - 44, 19), id, about])
 	if open:
 		var parts := Cases.parts(id)
 		a.append(["now", 74 + _high(Cases.now(id), w - 44, 23, G.bold) + parts.size() * 32 + (8 if parts.size() else 0), Cases.now(id), parts])
 	elif id != "main":
-		var s := Cases.side(id)
-		a.append(["end", 60 + _high(s[6], w - 44, 19) + (34 if s[7] != "" else 0), s[6], s[7]])
+		var c: Dictionary = Content.cases[id]
+		a.append(["end", 60 + _high(c.end, w - 44, 19) + (34 if c.pays != "" else 0), c.end, c.pays])
 	if id == "main":
-		var ch := ""
+		if not G.clues.is_empty():
+			a.append(["head", 52, "CLUES  (%d)" % G.clues.size()])
+			for i in range(G.clues.size() - 1, -1, -1):
+				var c: Array = Content.clues[G.clues[i]]
+				a.append(["clue", 78 + _high(c[1], w - 44, 19), c])
+		var ch := -1
 		for i in range(k - 1, -1, -1):
-			if Cases.MAIN[i][0] != ch:
-				ch = Cases.MAIN[i][0]
-				a.append(["head", 52, "CHAPTER " + ch])
-			a.append(["done", 24 + _high(Cases.MAIN[i][1], w - 62, 19), Cases.MAIN[i][1]])
+			var st: Dictionary = Content.steps[i]
+			if st.log == "":
+				continue
+			if st.ch != ch:
+				ch = st.ch
+				a.append(["head", 52, "CHAPTER %d  %s" % [ch, Content.chapters[ch]]])
+			a.append(["done", 24 + _high(st.log, w - 62, 19), st.log])
 	else:
-		var st: Array = Cases.side(id)[5]
+		var st: Array = Content.cases[id].steps
 		if k > 0:
 			a.append(["head", 52, "DONE"])
 		for i in range(k - 1, -1, -1):
 			a.append(["done", 24 + _high(st[i][0], w - 62, 19), st[i][0]])
-	var ev := Cases.evidence(id)
-	if not ev.is_empty():
-		a.append(["head", 52, "EVIDENCE  (%d)" % ev.size()])
-		for i in range(ev.size() - 1, -1, -1):
-			var c: Array = Data.CLUES[ev[i]]
-			a.append(["clue", 78 + _high(c[1], w - 44, 19), c])
 	return a
 
 func _draw() -> void:
@@ -192,20 +197,25 @@ func say(s: String) -> void:
 	note_t = 2.2
 
 func _case(b: Rect2) -> void:
+	var gray := Color("5a6a88")
 	if case == "":
-		var w := (b.size.x - 10) / 2
-		for i in 2:
-			var id: String = ["open", "closed"][i]
-			btn(Rect2(b.position.x + i * (w + 10), b.position.y, w, 64), "%s  %d" % [id.to_upper(), Cases.list(id).size()], _shelve.bind(id), Art.AMBER if shelf == id else Color("5a6a88"), 21)
+		var w := (b.size.x - 20) / 3
+		for i in 3:
+			var id: String = ["main", "side", "col"][i]
+			var n := Cases.list(id, "open").size()
+			btn(Rect2(b.position.x + i * (w + 10), b.position.y, w, 64), ["MAIN", "SIDE  %d" % n, "COLLECT  %d" % n][i], _shelve.bind(id), [Art.AMBER, City.CYAN, City.ACID][i] if shelf == id else gray, 21)
 	else:
-		btn(Rect2(b.position.x, b.position.y, 200, 64), "<  All cases", _read.bind(""), Art.BLUE, 20)
-		if Cases.state(case) == "open":
-			var on := Cases.following() == case
-			var r := Rect2(b.end.x - 260, b.position.y, 260, 64)
-			Art.text(self, G.bold, r.position + Vector2(20, 40), "Follow", 20, Color(1, 1, 1, .9))
-			toggle(Vector2(r.end.x - 100, r.get_center().y), on, "follow_" + case)
-			if case != "main" or not on:
-				hit(r, _follow.bind(case))
+		btn(Rect2(b.position.x, b.position.y, 200, 64), "<  Back", _read.bind(""), Art.BLUE, 20)
+	var id := case if case != "" else ("main" if shelf == "main" else "")
+	if id != "" and Cases.state(id) == "open" and not Cases.unclaimed(id):
+		var on: bool = G.follow_main if id == "main" else G.follow == id
+		var r := Rect2(b.end.x - 300, b.position.y + (76 if id == "main" else 0), 300, 64)
+		Art.text(self, G.bold, r.position + Vector2(50 if id == "main" else 70, 40), "Show arrow", 20, Color(1, 1, 1, .9))
+		toggle(Vector2(r.end.x - 100, r.get_center().y), on, "follow_" + id)
+		hit(r, _follow.bind(id))
+	elif id == "":
+		var c := Cases.list(shelf, "closed").size()
+		btn(Rect2(b.end.x - 240, b.position.y + 76, 240, 54), "Show open" if done else "Closed  %d" % c, _finished, gray, 19)
 	# taps land on whatever part of a case is inside the window
 	var y := pane.position.y - scroll
 	for x in rows:
@@ -232,7 +242,7 @@ func _tick(p: Vector2, done: bool, c: Color) -> void:
 func _tint(id: String) -> Color:
 	if id == "main":
 		return Art.AMBER
-	return Data.LOOK[Cases.side(id)[2]].col
+	return Data.LOOK[Content.cases[id].who].col
 
 func _card(r: Rect2, c: Color, fill := .06) -> void:
 	pane.draw_rect(r, Color(.02 + c.r * fill, .03 + c.g * fill, .055 + c.b * fill, .97))
@@ -240,7 +250,12 @@ func _card(r: Rect2, c: Color, fill := .06) -> void:
 	pane.draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Color(c, .9))
 
 func _face(id: String, p: Vector2, r: float) -> void:
-	Art.actor(pane, p, Data.LOOK["CANARY" if id == "main" else Cases.side(id)[2]], r, t, {"shadow": false})
+	if id != "main" and Cases.unclaimed(id):
+		pane.draw_circle(p, r, Color(_tint(id), .10))
+		pane.draw_arc(p, r, 0, TAU, 40, Color(_tint(id), .6), 2, true)
+		Art.text(pane, G.disp, p + Vector2(0, r * .36), "?", int(r * 1.1), _tint(id), 1)
+		return
+	Art.actor(pane, p, Data.LOOK["TRACE" if id == "main" else Content.cases[id].who], r, t, {"shadow": false})
 	pane.draw_set_transform(Vector2.ZERO)
 
 func _draw_log() -> void:
@@ -271,18 +286,24 @@ func _draw_log() -> void:
 					var q := r.position + Vector2(r.size.x - 62, 30)
 					pane.draw_rect(Rect2(q - Vector2(24, 13), Vector2(48, 24)), Color(Art.BLUE, .9))
 					Art.text(pane, G.bold, q + Vector2(0, 5), "NEW", 15, Color(.02, .04, .08), 1)
-				var s: String = Cases.MAIN[-1][1] if id == "main" and not open else Cases.now(id)
+				var s: String = Cases.now(id)
 				_wrap(r.position + Vector2(104, 50), s, w - 150, 19, Color(1, 1, 1, .82))
 				# how far along it is
 				var n := Cases.steps(id)
 				var k := Cases.step(id)
 				var by := r.end.y - 26
 				var seg := minf(46, (w - 330) / n)
-				for i in n:
+				if Cases.is_col(id):
+					var part := float(G.n(id)) / maxi(1, Content.total(id))
+					Art.text(pane, G.bold, Vector2(r.position.x + 104, by + 9), Cases.tally(id), 19, Color(c, .95))
+					var x0 := 116 + G.bold.get_string_size(Cases.tally(id), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+					pane.draw_rect(Rect2(r.position.x + x0, by, w - 160 - x0, 6), Color(1, 1, 1, .14))
+					pane.draw_rect(Rect2(r.position.x + x0, by, (w - 160 - x0) * part, 6), Color(c, .95))
+				for i in 0 if Cases.is_col(id) else n:
 					pane.draw_rect(Rect2(r.position.x + 104 + i * seg, by, seg - 4, 6), Color(c, .95) if i < k else Color(1, 1, 1, .14))
 				var tag := "" if open else "CLOSED"
-				if open and Cases.following() == id:
-					tag = "FOLLOWING"
+				if open and G.follow == id:
+					tag = "ARROW ON"
 				if tag != "":
 					Art.text(pane, G.bold, Vector2(r.end.x - 22 - G.bold.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, by + 9), tag, 15, Color(c if open else green, .95))
 				var a := Vector2(r.end.x - 24, r.position.y + 66)
@@ -292,7 +313,7 @@ func _draw_log() -> void:
 				var open := Cases.state(id) == "open"
 				_face(id, p + Vector2(48, 48), 32)
 				Art.text(pane, G.disp, p + Vector2(104, 44), Cases.title(id), fit(G.disp, Cases.title(id), 34, w - 250), Color.WHITE)
-				Art.text(pane, G.font, p + Vector2(104, 72), "Main case" if id == "main" else "Side case, for " + Cases.side(id)[2], 17, Color(_tint(id).lerp(Color.WHITE, .2), .9))
+				Art.text(pane, G.font, p + Vector2(104, 72), "Main case" if id == "main" else ("Collection, for somebody you haven't met" if Cases.unclaimed(id) else ("Collection, for " if Cases.is_col(id) else "Side case, for ") + Content.cases[id].who), 17, Color(_tint(id).lerp(Color.WHITE, .2), .9))
 				# a rubber stamp, not quite straight
 				var c := Art.AMBER if open else green
 				pane.draw_set_transform(p + Vector2(w - 70, 38), -.10)
@@ -361,11 +382,15 @@ func _flags(b: Rect2) -> void:
 	Art.text(self, G.font, b.position + Vector2(0, 52), "Flags change how you both fight. Tap one to switch it.", 18, Color(1, 1, 1, .7))
 	if G.flag_gear.is_empty():
 		Art.text(self, G.font, b.get_center(), "None yet. People give them to you when you help.", 19, Color(1, 1, 1, .5), 1)
-	var fh := minf(94, (b.size.y - 70) / 10)
+	var fh := 88.0
+	scroll_max = maxf(0, G.flag_gear.size() * fh + 78 - b.size.y)
+	scroll = clampf(scroll, 0, scroll_max)
 	for i in G.flag_gear.size():
 		var id: String = G.flag_gear[i]
 		var on := G.equipped.has(id)
-		var r := Rect2(b.position.x, b.position.y + 70 + i * fh, b.size.x, fh - 10)
+		var r := Rect2(b.position.x, b.position.y + 70 + i * fh - scroll, b.size.x, fh - 10)
+		if r.position.y < b.position.y + 60 or r.end.y > b.end.y + 8:
+			continue
 		btn(r, "", _toggle.bind(id), Color("80e0a0") if on else Color("5a6a88"))
 		Art.text(self, G.bold, r.position + Vector2(20, fh * .36), Data.FLAGS[id][0], 23, Color.WHITE)
 		Art.text(self, G.font, r.position + Vector2(20, fh * .69), Data.FLAGS[id][1], fit(G.font, Data.FLAGS[id][1], 18, r.size.x - 140), Color(1, 1, 1, .7))
@@ -380,11 +405,16 @@ func _toggle(id: String) -> void:
 		say("Only %d at a time. Turn one off first." % G.slots())
 
 func _items(b: Rect2) -> void:
-	Art.text(self, G.bold, b.position + Vector2(0, 24), "%d tokens     parity bits %d of %d" % [G.tokens, G.bits, G.BITS], 22, Art.AMBER)
+	Art.text(self, G.bold, b.position + Vector2(0, 24), "%d tokens" % G.tokens, 22, Art.AMBER)
 	var i := 0
+	scroll_max = maxf(0, G.items.size() * 92 + 54 - b.size.y)
+	scroll = clampf(scroll, 0, scroll_max)
 	for id in G.items:
-		var r := Rect2(b.position.x, b.position.y + 46 + i * 92, b.size.x, 80)
-		var use: bool = id in ["hotfix", "servicepack", "java"]
+		var r := Rect2(b.position.x, b.position.y + 46 + i * 92 - scroll, b.size.x, 80)
+		if r.position.y < b.position.y + 36 or r.end.y > b.end.y + 8:
+			i += 1
+			continue
+		var use: bool = Data.HEALS.has(id)
 		btn(r, "", _use.bind(id) if use else func(): say(Data.ITEMS[id][1]), Color("80e0a0") if use else Color("5a6a88"))
 		Art.text(self, G.bold, r.position + Vector2(20, 33), "%s  x%d" % [Data.ITEMS[id][0], G.items[id]], 23, Color.WHITE)
 		Art.text(self, G.font, r.position + Vector2(20, 62), Data.ITEMS[id][1], 18, Color(1, 1, 1, .7))
@@ -395,8 +425,9 @@ func _items(b: Rect2) -> void:
 		Art.text(self, G.font, b.get_center(), "Empty pockets.", 20, Color(1, 1, 1, .5), 1)
 
 func _use(id: String) -> void:
-	var stat := "cyc" if id == "java" else "hp"
-	var n: int = {"hotfix": 30, "servicepack": 80, "java": 14}[id]
+	var h := G.heals(id)
+	var stat := "hp" if h[0] > 0 else "cyc"
+	var n: int = maxi(h[0], h[1])
 	var best := ""
 	for p in G.who():
 		if G.party[p][stat] < G.party[p]["m" + stat] and (best == "" or G.party[p]["m" + stat] - G.party[p][stat] > G.party[best]["m" + stat] - G.party[best][stat]):
@@ -404,40 +435,48 @@ func _use(id: String) -> void:
 	if best == "":
 		say("Nobody needs that right now.")
 		return
-	G.party[best][stat] = mini(G.party[best]["m" + stat], G.party[best][stat] + n)
+	for p in G.who() if h[2] else [best]:
+		G.party[p][stat] = mini(G.party[p]["m" + stat], G.party[p][stat] + n)
 	G.add_item(id, -1)
 	Snd.play("heal", -4)
 	say("%s feels better." % G.party[best].name)
 
 func _map(b: Rect2) -> void:
-	var cb := City.BOUNDS
 	var tf := CityMap.draw(self, b.position, b.size.x)
-	var k := tf.x.x
-	var o := tf.origin
-	for s in City.BUS:
-		draw_rect(Rect2(o + s[1] * k - Vector2(5, 5), Vector2(10, 10)), City.CYAN)
-	for x in City.BAD:
-		if City.is_bad(x):
-			draw_circle(o + x[0] * k, x[1] * k, Color(0, 0, 0, .9))
-	for id in Cases.list("open"):
-		for g in Cases.points(id):
-			if g[0] == "city":
-				if id == "main":
-					draw_arc(o + g[1] * k, 9 + 3 * sin(t * 4), 0, TAU, 24, Art.AMBER, 3, true)
-				else:
-					draw_arc(o + g[1] * k, 7, 0, TAU, 20, Color("ff8fd0"), 2.5, true)
-	var me: Vector2 = G.pos if G.map == "city" else Data.street_door(G.map)
-	draw_circle(o + me * k, 6, Color.WHITE)
-	draw_arc(o + me * k, 6 + fmod(t * 14, 16), 0, TAU, 24, Color(Art.BLUE, 1 - fmod(t * 14, 16) / 16), 2, true)
+	for s in City.stops():
+		var q := tf * City.stop(s)
+		draw_circle(q, 7, Color(.02, .04, .06))
+		draw_circle(q, 5, City.CYAN)
+	var shown := []
+	for shelf_ in ["main", "side", "col"]:
+		for id in Cases.list(shelf_, "open"):
+			for e in Cases.points(id):
+				if e.get("hidden", false):
+					continue
+				var o: Dictionary = e if e.m == "city" else Content.by_id.get("to_" + Content.chain(e.m)[0], {})
+				if o.is_empty() or not o.p is Vector2:
+					continue
+				var c := Art.AMBER if id == "main" else (City.CYAN if G.follow == id else Color("ff8fd0"))
+				draw_arc(tf * o.p, (9 + 3 * sin(t * 4)) if id == "main" or G.follow == id else 7.0, 0, TAU, 24, c, 3, true)
+	var at := G.map
+	var me: Vector2 = G.pos
+	if at != "city":
+		var o: Dictionary = Content.by_id.get("to_" + Content.chain(at)[0], {})
+		me = o.p if o.has("p") and o.p is Vector2 else City.stop("4")
+	me = tf * me
+	draw_circle(me, 6, Color.WHITE)
+	draw_arc(me, 6 + fmod(t * 14, 16), 0, TAU, 24, Color(Art.BLUE, 1 - fmod(t * 14, 16) / 16), 2, true)
 	# under the map: what the marks mean, and where to go next
-	var y := o.y + cb.end.y * k + 44
-	Art.text(self, G.font, Vector2(b.position.x, y), "NEXT", 16, Color(Art.AMBER, .8))
-	var goal := Cases.now(Cases.following())
-	y += 10 + para(Vector2(b.position.x, y + 8), goal, b.size.x, 23, Color.WHITE, G.bold)
-	for x in [[Color.WHITE, "You"], [Art.AMBER, "Main case"], [Color("ff8fd0"), "Side cases"], [City.CYAN, "System Bus stop"]]:
-		y += 38
-		draw_circle(Vector2(b.position.x + 10, y - 7), 6, x[0])
-		Art.text(self, G.font, Vector2(b.position.x + 32, y), x[1], 19, Color(1, 1, 1, .75))
+	var y := b.position.y + CityMap.ALL.size.y * tf.x.x + 40
+	for id in Cases.followed():
+		Art.text(self, G.font, Vector2(b.position.x, y), "NEXT" if id == "main" else Cases.title(id).to_upper(), 16, Color(Art.AMBER if id == "main" else City.CYAN, .85))
+		y += 10 + para(Vector2(b.position.x, y + 6), Cases.now(id), b.size.x, 21, Color.WHITE, G.bold) + 26
+	var i := 0
+	for x in [[Color.WHITE, "You"], [City.CYAN, "Train station"], [Art.AMBER, "Main case"], [Color("ff8fd0"), "Side case"]]:
+		var p := Vector2(b.position.x + 10 + (i % 2) * b.size.x / 2, y + int(i / 2) * 32)
+		draw_circle(p + Vector2(0, -6), 6, x[0])
+		Art.text(self, G.font, p + Vector2(18, 0), x[1], 18, Color(1, 1, 1, .75))
+		i += 1
 
 func _settings(b: Rect2) -> void:
 	var y := b.position.y
@@ -461,7 +500,7 @@ func _settings(b: Rect2) -> void:
 		hit(Rect2(x, y - 6, b.size.x, 78), _setv.bind(s[0], not on))
 		toggle(Vector2(b.end.x - 100, y + 33), on, s[0])
 		y += 84
-	Art.text(self, G.bold, Vector2(x, y + 28), "Timing offset  %d ms" % int(round(G.settings.offset * 1000)), 23, Color.WHITE)
+	Art.text(self, G.bold, Vector2(x, y + 28), "Timing offset  %d ms (default 30)" % int(round(G.settings.offset * 1000)), 23, Color.WHITE)
 	Art.text(self, G.font, Vector2(x, y + 55), "Raise it if good presses count as late", 17, Color(1, 1, 1, .55))
 	btn(Rect2(b.end.x - 184, y, 87, 66), "-", func(): _setv("offset", clampf(G.settings.offset - .01, -.05, .2)), Art.BLUE, 26)
 	btn(Rect2(b.end.x - 87, y, 87, 66), "+", func(): _setv("offset", clampf(G.settings.offset + .01, -.05, .2)), Art.BLUE, 26)

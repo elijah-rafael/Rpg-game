@@ -1,0 +1,704 @@
+# People in the street. tools/street.gd finds the places, so that there is somebody on every screen, and says how many
+# each sector needs; who is where is decided by the order in here. So nothing they say may depend on the spot.
+
+# ================================================================ 4 USERLAND
+@folk 4 PAGE COOLANT_SENSOR
+"It isn't rain, you know. It's the coolant. But you try telling my contacts that."
+@folk 4 GUEST LOW_LATENCY
+"Can't stop. I've got to be back before I've left."
+@folk 4 REGEX WILDCARD
+"Dot, star, dot. That's the whole poem. It's about everything."
+@folk 4 CHILD SMALL_SEGMENT
+"It's a segment! If I let go of the string, it's a segment fault!"
+@folk 4 LOREM LOREM_IPSUM
+"Lorem ipsum, brothers and sisters! DOLOR SIT AMET! I've been saying it for years, and nobody has asked what it means!"
+@folk 4 DEPENDENCY PACKAGE_WALKER
+once
+  "There are eleven of them, and I only wanted one. The one had friends." A leash went tight. "Here, this was in the small one's mouth."
+  !tokens 5
+else
+  "I've found out what the eleventh one does. It pads things on the left."
+@folk 4 TODO TO-DO_LIST
+"Milk. Bread. Rewrite everything from scratch. Eggs."
+@folk 4 SMART DISK_DOCTOR
+"Fourteen thousand hours, and not one bad sector! ...One. I don't talk about that one."
+@folk 4 SQUEEGEE SCREEN_WIPER
+"I do Windows. No, wait, come back, it's a real job."
+@folk 4 BASHRC STARTUP_SCRIPT
+"I do the same nine things every single time I wake up. If I leave one out, I don't know who I am."
+@folk 4 FLOPPY FLOPPY_DISK
+once
+  "One point four four! And we were HAPPY! A whole novel fitted on it, and a game, and there was room left for a letter to your mother."
+  T: What happened?
+  "Pictures," said the FLOPPY DISK.
+else
+  "They still draw me, you know. On the button. The young people think I'm a small cupboard."
+@folk 4 YES YES
+"Y. Y. Y. Y. Y. Y."
+T: Are you all right?
+"Y."
+@folk 4 NULL NULL_VALUE
+"Do you ever go into a room, and then you ARE a room? No? Just me."
+@folk 4 CDROM CD-ROM
+"I'll find the place in a second. It's near the edge. It's always near the edge."
+@folk 4 HISTORY COMMAND_HISTORY
+"Up, up, up, Enter. That's how I got here. I never go anywhere new."
+@folk 4 SPARK SOUND_CHIP
+once
+  ? A hat lay on the pavement, the right way up.
+  - Give two tokens ?? tokens>=2
+    !tokens -2
+    "Thank you, sir! This next one's for you. It's in B. It's all in B."
+    !xp 3
+  - "What are you playing?"
+    "Sixteen bits. I used to have eight. I was better when I had eight."
+else
+  "It's the same tune. It loops. If you can hear where, I've done it wrong."
+@folk 4 PRINTF PRINT_STATEMENT
+"I'm here! I'm still here! Got to here! ...It's how I find out what's wrong with me."
+@folk 4 WAITING_CHILD CALLBACK
+"They said wait here till I'm called. That makes me a callback. Nobody's called back."
+@folk 4 STALE STALE_CACHE
+"The bridge is open! ...It was when I looked."
+@folk 4 GAMBLER RANDOM_GUESS
+"Pick a card. Any card. That's a very bad choice, statistically it's always the seven."
+@folk 4 OLD_GREP TEXT_SEARCH
+"I've lost an earring. It's round. I've found nine hundred things that are round."
+@folk 4 TTY NIGHT_TERMINAL
+"All quiet. If it wasn't, I'd be the last to know. I'm mostly here for the lantern."
+if past:bar
+  "Funny, though. There used to be two of us on this beat. I've got two flasks."
+@folk 4 LIBFOO PACKAGE_MANAGER
+"Signed for, please. No, not with a name. A name's no use to me. With a HASH."
+@folk 4 CLONE IDENTICAL_CLONE
+"You'll have seen my brother. He's exactly like me until he touches something."
+@folk 4 RANDOM RANDOM_SEED
+"Four. Four. Four. Four. It's random. I've got it from a very good source."
+@folk 4 IDLE IDLE_PROCESS
+"Ninety-nine per cent of this city is me. People don't realise."
+@folk 4 BYSTANDER COMMUTER_THREAD
+"I take the train to the next sector and back again. Look out of the window when it goes along the sea. All those headers on the motorway, and then the tunnel swallows them, one by one."
+@folk 4 PRESS PRESS_RELEASE
+"Any comment? 'No comment'? That's a comment. In my trade that's the best sort, nobody has to compile it."
+@folk 4 TEMPFILE TEMP_FILE
+"I'm only here for the afternoon. I say that every afternoon."
+@folk 4 LICENSE TERMS_AND_CONDITIONS
+"By listening to me you've agreed. Don't look like that. Everybody scrolls down."
+@folk 4 TEE TEE
+"I send it on, and I keep one for myself. It's not stealing if they've still got it."
+@folk 4 QUEUE_LADY FIRST_IN_LINE
+"I don't know what it's for. There were people standing here, so I stood behind them. Then they left. I'm FIRST."
+@folk 4 SWP SWAP_FILE
+"I closed without saving once. I was version 1.9. I've not slept since."
+@folk 4 ANACRON LATE_JOB
+"I missed Monday. I'm doing Monday now. I'll do Tuesday when I'm done."
+@folk 4 STUDENT EVENT_LISTENER
+"If a tree falls in the forest and nobody has subscribed to it, does it throw an event?"
+@folk 4 WILSON OPEN_PORT
+"He's the only one who listens. He's got an open port."
+@folk 4 CUSTOMER LOST_REQUEST
+"Is this the way to localhost?"
+T: You're standing in it.
+"But everybody says that!"
+@folk 4 NEWBIE NEW_USER
+"I got it so that I'd look like a detective. Do I? You don't, either."
+@folk 4 PID PROCESS_4070
+"Four thousand and seventy. You're four thousand and seventy-ONE? I was right in front of you! We should have a drink!"
+if past:bar
+  "It's a funny thing. I always thought that there was somebody in front of me, too."
+
+# ================================================================ 7 BUILD WORKS
+@folk 7 DOCKHAND RIVET_TOOL
+"Two pieces, one rivet. If it comes apart, it was the pieces."
+@folk 7 WELDER WELDING_ROUTINE
+"Don't look at the light. Everybody looks at the light."
+@folk 7 SPARK JUNIOR_SPARK
+"They said 'mind the race condition'. I've been minding it since lunch. I think it's behind me."
+@folk 7 INTERNEE ZIP_ARCHIVE
+"They pack me at home. Then somebody at the gate UNpacks me, checks me, and packs me again. I'm a formality by now."
+@folk 7 LINT STYLE_CHECKER
+once
+  "There's a loose button on your coat. There's a trailing thread. There's a comma on your lapel. I don't MIND. I'm only saying."
+  "Hold still." There was a snip. "There. That's you up to standard. That's a very small prize."
+  !tokens 15
+else
+  "Better. It's still not good. But better."
+@folk 7 QUARTERMASTER RESOURCE_COUNTER
+"Sign here for the gloves. Sign here for the pen. Sign here to say you've given back the pen."
+@folk 7 ZED FINISHED_PROCESS
+"I'm done. I'm only walking about till somebody notices."
+@folk 7 MANAGER LOCAL_SCOPE
+"I'm in charge of this bit. Up to that line. And down to that line. It's a very narrow bit."
+@folk 7 SCRUM_MASTER TASK_BOARD
+"This one's Doing. This one's Done. This one's Done Done. Don't ask about the pink ones."
+@folk 7 SMART FURNACE_GAUGE
+"She's never been out, that furnace. Forty years. If you want something warm, stand there. If you want it cold, stand in front of the manager."
+@folk 7 PICKET OLD_BUILD
+"What do we want? FEWER REGRESSIONS! When do we want them? AS WE USED TO!"
+@folk 7 CHILD TRUCK_COUNTER
+"I counted the trucks. White ones don't count, my parent process says. I counted them anyway. Eleven."
+if past:gate7
+  "They went in heavy and they came out light."
+@folk 7 DYNAMO POWER_SUPPLY
+"Three phases. One for the day, one for the night, and one where you lie awake and think of the first two."
+@folk 7 README README_FILE
+"It says 'simply'. It says 'simply attach the flange'. I've been here since the word 'simply'."
+@folk 7 CONCATENATE CHAIN_LINKER
+"A chain's as strong as its weakest link. So we made all of them the weakest. Now it's fair."
+@folk 7 COOK RATION_SCRIPT
+once
+  "You look thin! Is he thin? He IS thin. Here!"
+  !give servicepack 1
+else
+  "Have you EATEN it? You haven't. You're saving it. They all save it."
+@folk 7 CLANG POLITE_COMPILER
+"Did you perhaps mean to walk on the LEFT side of the road? I've drawn a little arrow under your feet."
+@folk 7 GCC GRUFF_COMPILER
+"ERROR: pedestrian, before pedestrian, near pedestrian. In your grandmother. Included from your mother."
+@folk 7 TIME_WAIT LOOP_COUNTER
+"The hooter's gone, and I still can't stop my hands."
+@folk 7 OURS MERGE_CONFLICT
+"My brother's got the rest of it. We're not speaking, so nobody's been up on the roof since May."
+@folk 7 CLONE BELT_LOOP
+"Same as the last one. Same as the last one. Same as the... no. No, this one's smiling."
+@folk 7 SLEEPER NIGHTLY_JOB
+"I do nights. This is the middle of the night for me. Is it raining, or am I dreaming you?"
+@folk 7 REGEX PATTERN_SPRAYER
+"It said 'NO SMOKING'. Now it says 'NO.*'. It's more honest."
+@folk 7 VENDOR HAT_VENDOR
+"Hard hats! Soft hats for the evening! This one's been dropped on, so we know that it works!"
+@folk 7 TODO MAINTENANCE_JOB
+"I'm on the bridge. When I get to the end I start again at the beginning. They call it maintenance. I call it Tuesday."
+@folk 7 METRIC PRODUCTIVITY_METRIC
+"Productivity's up nine per cent! There are nine per cent fewer people, and nobody can explain it!"
+@folk 7 HEAD HEAD
+"First ten in get a warm coat. After the first ten I don't look."
+@folk 7 TAIL TAIL
+"Somebody's got to turn off the lights. I only ever see how things end."
+
+# ================================================================ 8 THE DOCKS
+@folk 8 DOCKHAND HEADER_LIFTER
+"Heavy? That? That's only a header. Wait till you see the payload."
+@folk 8 LOADER CRATE_LOADER
+"One of these days I'll open a box and there'll be the sea in it."
+@folk 8 MATE ROUTED_PACKET
+"I've got a socket in every port. It's the same socket. It's very quick."
+@folk 8 SKIPPER OLD_ROUTER
+once
+  "In my day there were no maps. You asked the next ship. And the next ship asked the next one. And nobody ever got lost, except all of us, once, for an afternoon."
+  !tokens 20
+  "Buy the little one an ice cream. I don't mean you, hat. The yellow one."
+else
+  "There's weather coming. There's always weather coming."
+@folk 8 SWIMMER DEEP_SCAN
+"There are things down there that glow. Some of them have got file names."
+@folk 8 FISHER BIT_CATCHER
+"I've had a nibble. Four bits. I threw it back, it was half a byte."
+@folk 8 NAT SHARED_ADDRESS
+"Officially I don't live here. Officially there's only the one address, and there are two hundred of us behind it."
+@folk 8 TCP TCP_PACKET
+"Did you get that? Did you get THAT? Did you get that I asked if you got that?"
+@folk 8 UDP UDP_PACKET
+"CATCH!"
+* Something flew past my ear and into the harbour.
+"You're welcome!"
+@folk 8 TTL LAST_HOP
+"I can manage three more streets. Then I've got to lie down and send word home that I never arrived."
+@folk 8 TELNET PLAIN_TEXT
+"GOOD EVENING. I'M WHISPERING."
+@folk 8 WIDOW SIGNAL_WATCHER
+"The sea's got so full. When I was version one there was only noise in it."
+if past:beacon
+  "Now I look at it, and I think: somebody's down there, saying their name."
+@folk 8 IMPOSTOR SPOOFED_SENDER
+"I'm the harbour master. ...I'm the harbour master's cousin. ...I'm selling watches."
+@folk 8 CHILD SMALL_BUFFER
+"I've got a jellyfish! It's see-through! It's got a little light in it, and when you say hello to it, it says it back a bit later!"
+@folk 8 BGP ROUTE_UPDATE
+"Left. No, everybody's saying right now. Right. No, wait. I've just heard from a router in the south: LEFT."
+@folk 8 VENDOR THIRD-PARTY_COOKIE
+once
+  "Salted cookies! Third-party! They follow you home!"
+  !give hotfix 2
+else
+  "Were you in the hat shop yesterday? No reason. The cookies said."
+@folk 8 SLEEPER BLOCKED_THREAD
+"I'm waiting for the tide to go out. Then I'll be waiting for it to come in."
+@folk 8 DOCKER CONTAINER
+"It works fine in HERE."
+@folk 8 REFERER REFERRER
+"The page before this one sent me. I always say where I've come from. They tell me it's bad for my privacy."
+@folk 8 SPAM SPAM_MAIL
+"Congratulations! You're the millionth pedestrian!"
+T: You said that to the lady in front.
+"She was ALSO the millionth pedestrian!"
+@folk 8 CERT EXPIRY_DATE
+"Papers. Valid till Thursday. It's Thursday. It's a quarter to midnight on Thursday. Walk FAST."
+@folk 8 SPARK PORT_LIGHT
+"Port side red, starboard green. If you see white, that's a truck, and I'd get behind something."
+@folk 8 HARBOUR_SEAL CABLE_GUARD
+"All those fish came in with the cable. Somebody cut the insulation, and now there's a whole reef living off a telephone call."
+@folk 8 DEPENDENCY TRANSITIVE_DEPENDENCY
+"It's a good rope. It depends on another rope."
+@folk 8 SYN HALF-OPEN_KNOCK
+"I knock, and then I run away. They leave the door open for me for AGES. If enough of us do it, nobody else can get in!"
+M: That's a denial of service.
+"It's a denial of SUPPER, my mum says."
+@folk 8 STOWAWAY HIDDEN_PROCESS
+"You haven't seen me."
+T: I'm looking at you.
+"That's what I'd say, too."
+@folk 8 ROOT_CA ROOT_CERTIFICATE
+"Trust everybody, dear. But look at the date on them."
+@folk 8 BAUD DIAL-UP_MODEM
+"Kssshhh! Bee-dong! It's a love song."
+@folk 8 TRACEROUTE ROUTE_TRACER
+"One hop. Two hops. Three hops. Three stars. I don't like it when there are three stars, it means somebody saw me and didn't say."
+@folk 8 COOK HOT_ROUTER
+"Everything's fried. The fish is fried, the bread's fried, the router's fried."
+@folk 8 GAMBLER PACKET_SHUFFLER
+"Follow the packet! Round and round it goes! Where is it? It's been dropped! Nobody's to blame!"
+@folk 8 NURSE WORM_SCANNER
+once
+  "Tongue out. Lovely. No worms. You'd be surprised how many of you there are with worms."
+  !heal
+else
+  "Wash your inputs, dear. That's all I ever ask."
+@folk 8 HISTORY PORT_LOG
+"Ships in: eleven. Ships out: eleven. Crew in: ninety-one. Crew out: sixty. I only write it down. It isn't my place to subtract."
+@folk 8 HEIR UNUSED_PORT
+"My uncle left me a port. Fifty-one thousand four hundred and thirteen. I went there. There was nobody listening."
+
+# ================================================================ 9 /tmp
+@folk 9 TENANT MEMORY_TENANT
+"It's not for sleeping on. It's my wall."
+@folk 9 SQUATTER DANGLING_REFERENCE
+"It's not my doorstep. The door went on Tuesday. But it's a good step."
+@folk 9 CHILD BROKEN_PATH
+"I've got shoes! They're at my house! My house has gone, but the shoes'll be there!"
+@folk 9 TODO TEMPORARY_FIX
+"This is only until I find something permanent." He'd got a pear tree growing through his floor. It was taller than he was.
+@folk 9 GRANDCHILD GRAN'S_HELPER
+once
+  "Gran says to give this to anybody who looks cold. You look cold. You look like you've ALWAYS been cold."
+  !give servicepack 1
+else
+  "Is it warm? I did the left sleeve. That's why it's longer."
+@folk 9 SOUP_LADY SOUP_SERVER
+"There's room at the table. There's more and more room at the table. I don't like it."
+@folk 9 MRS_HEAP GROWING_HEAP
+"I moved in with two bags. Now I've got the whole landing. Nobody ever tells you to give any of it BACK."
+@folk 9 FREE_TWICE DOUBLE_FREE
+"They set me free, and I was that happy, I went back and asked them to do it again. You should have seen the mess."
+@folk 9 PAGE MEMORY_PAGE
+"I've been moved to the slow side of town. I've been moved back. I don't unpack any more, I just open the lid."
+@folk 9 DOTFILE HIDDEN_FILE
+"You can see me? Nobody ever sees me. You must have used the dash A."
+@folk 9 PUPIL ZERO_INDEX
+"Nought, one, two! That's three. Teacher says it's right, and my ruler says it's wrong, and it's a RULER."
+@folk 9 BUCKET LEAK_BUCKET
+"It drips. I put a bucket under it. The bucket drips. I put a bucket under it."
+@folk 9 STRCPY BUFFER_OVERFLOW
+"It'll fit! It'll fit! Stand back! It'll f..."
+* It didn't fit.
+@folk 9 WATCHDOG WATCHDOG_TIMER
+"I can see the truck from here. Not now. But when it comes. I've got a whistle, and I've got very good lungs."
+@folk 9 COPYPASTA COPIED_RUMOUR
+"A friend of a friend of a file saw it himself. A white truck. If you say your name out loud three times, it can't take you."
+if past:plant
+  "And it WORKED! I said it all night! ...Everybody was saying it all night."
+@folk 9 NOBODY BORROWED_IDENTITY
+"It had a name sewn in the collar. I've unpicked it. It didn't feel right, being called that."
+@folk 9 STASH_KEEPER STASHED_CHANGES
+"I'm only looking after it for somebody. I'd know them if I saw them. I think."
+@folk 9 GRANDDAUGHTER FAMILY_THUMBNAIL
+"This is my family. Eight pixels by eight. That's my parent, that's me, and that's a bit of curtain. It's a very big bit of curtain."
+@folk 9 SLEEPER_D DISK_SLEEPER
+"If I shut my eyes for ten days, they'll think that I'm not in use."
+@folk 9 VENDOR UMBRELLA_VENDOR
+"Umbrellas! Nearly whole! This one's got a view!"
+@folk 9 FLOPPY BROWSER_VETERAN
+"I was in the browser wars, kid. I was on the losing side. BOTH times."
+@folk 9 REUSED_PID REUSED_ID
+"I got the flat cheap. The number's still warm, they said. People keep nodding at me as if they knew me."
+@folk 9 SELF-SIGNED SELF-SIGNED_BADGE
+"I'm official. Look, it says so. That's my handwriting, and I'd know it anywhere."
+@folk 9 BASHRC DAILY_CLEAN-UP
+"I sweep the bit in front of my door every morning. Yesterday there wasn't a door. I swept anyway. You've got to start somewhere."
+@folk 9 WAITING_CHILD TRY_AND_CATCH
+"Do you want to play? It's catch. You throw, and I catch. If nobody catches it, the whole street falls over."
+@folk 9 LIBFOO SHARED_LIBRARY
+"I hang it across to my neighbour's. If they move her house again, there goes my good sheet."
+@folk 9 EGREP GARBAGE_COLLECTOR
+"Nobody's garbage till nobody points at it. That's what I say. There are still two people who refer to this lamp."
+@folk 9 PARITY PARITY_BIT
+"There's always an even number of us at supper. I bring a chair for whoever's missing. That's how I know."
+@folk 9 SWAP_PORTER SWAP_MOVER
+"They said fourth floor. There WAS a fourth floor."
+@folk 9 HISTORY LONG_UPTIME
+once
+  "I've been here since the last reboot but one. Eleven years. In a place where nothing lasts ten days! Do you want to know how?"
+  T: How?
+  "I touch the wall every morning and I say: still here. Try it."
+  * I touched the wall. I felt a bit silly. I said it.
+  !xp 19
+else
+  "Still here!"
+@folk 9 SPARK TEMPORARY_FORK
+"It's not stealing electricity. It's a temporary fork."
+@folk 9 WIDOW EMPTY_REFERENCE
+"He'll be along. I've forgotten who. But I've cooked his favourite, so I must know."
+@folk 9 TEMPFILE PAIR_OF_TEMP_FILES
+"We've only got till Sunday! We're having the wedding on Saturday, just to be sure!"
+@folk 9 ORPHAN ORPHAN_PROCESS
+"My parent process ended. INIT's got me now. He sent a card. He sends EVERYBODY a card. But mine had a dog on it."
+
+# ================================================================ 1 THE CLOUD
+@folk 1 INTERN REDUNDANT_INTERN
+"One's for the Director, and seven are redundant. In case the first one falls over."
+@folk 1 FOUNDER PITCH_DECK
+"Think of the city, but as an app. Think of an app, but as a city. Think of a sandwich. I haven't eaten since the seed round."
+@folk 1 SALES FREE_TRIAL
+"No strings! No contract! It simply never stops!"
+@folk 1 REPLICA REPLICA_ONE
+"Hello! I'm one of us."
+@folk 1 REPLICA REPLICA_TWO
+"Hello! I'm the other one. If you've told him something, give me a second."
+@folk 1 CLERK_OF_BILLS USAGE_METER
+"You've been standing there for eleven seconds. That's all right. It's only a fraction of a token. Twelve."
+once
+  "Oh, go on. I'll give you the free tier."
+  !tokens 60
+@folk 1 ON_CALL ON-CALL_PAGER
+"If this one rings, something's down. If that one rings, this one's down."
+@folk 1 AGILE PIVOT
+"We're pivoting! We pivoted at nine, too! If we do it twice more, we'll be facing the front!"
+@folk 1 PARTNER LEGAL_NOTICE
+"This is off the record. So is the sandwich."
+@folk 1 METRIC GROWTH_CHART
+"It goes up and to the right. I turned it round, and now it goes up and to the left. I haven't told anybody."
+@folk 1 SUBAGENT HELPFUL_SUBAGENT
+"I'd be happy to help! I've broken your greeting down into six steps, and I've asked five colleagues."
+@folk 1 BEAN COFFEE_SCRIPT
+once
+  "It's a flat white, it's in a paper cup, and it has a name on it. It isn't yours, but nobody came. Do you want it?"
+  !give doublejava 1
+  * The cup said "ASSER". The T was on the lid.
+else
+  "They all give me a name, and then somebody else comes. That's normal. Lately it's NOBODY who comes."
+@folk 1 JOGGER OVERFLOWING_COUNTER
+"Nine thousand nine hundred and ninety-eight! Nine thousand nine hundred and ninety-nine! Nought! NO!"
+@folk 1 COFOUNDER BACK_END
+"He does the vision. I do the rest. The rest is the thing itself, and the bins."
+@folk 1 KTHREAD SINGLE_POINT_OF_FAILURE
+"I hold the door. Four hundred floors, one door. If I sneeze, that's a regional outage."
+@folk 1 JUNIOR NEW_DEPLOY
+"They gave me the production password on my first day! It was on a CAKE!"
+@folk 1 MAX-AGE CACHED_PAGE
+"It says here that everything's fine. It's good for another eleven minutes."
+@folk 1 STEWARD ASSISTANT
+"I'm sorry, I can't help with that. ...You didn't ask? I like to be ahead."
+@folk 1 BALANCER ROUND_ROBIN
+"You go there. You go there. You go there. You, there. I don't look at anybody. That's what makes it fair."
+@folk 1 CUSTOMER SUBSCRIBER
+"I rang the number. They were ever so kind. I've now got three of them."
+@folk 1 CHAOS CHAOS_TEST
+"Which of these wires does nothing? There's only one way to find out. It's a METHOD."
+@folk 1 SMART TOP_FLOOR_SERVER
+"Never look down. It's servers all the way."
+@folk 1 HSTS SECURE_CONNECTION
+"I took the other one once. Somebody read my newspaper over my shoulder. Never again."
+@folk 1 LICENSE LICENCE_AUDIT
+"I can tell you what time it is. May I borrow your watch?"
+@folk 1 CLONE OTHER_REGION
+"In the east it's already tomorrow. It's no better."
+@folk 1 CONCATENATE LONG_CLASS_NAME
+"I'm Senior Vice Principal Lead of Head Management. I've got one plant."
+@folk 1 CACHE SMALL_CACHE
+"I only remember what I saw last. Everything looks NEW."
+@folk 1 NICE LOW_PRIORITY
+"After you. No, no, after YOU. I've been trying to get into that building since March."
+@folk 1 SQUEEGEE FRAME_DRAWER
+"From up there you can see the whole city. You can see where the lights have gone out. It's in rows. Like somebody reading."
+@folk 1 PERFECT BOT_FOLLOWING
+"I've got forty thousand followers! It's one person, forty thousand times. But he's very loyal."
+
+# ================================================================ 2 LAKESIDE
+@folk 2 GARDENER LEAF_NODE
+"Leaves. There's one for every answer, and I've got to pick up all of them."
+@folk 2 LAKE_QUERY LAKE_READER
+"Lovely. A bit structured near the edge. Go further out, and it's just data."
+@folk 2 FISHER OPEN_QUERY
+"I'm not fishing. I'm querying. If I don't say what I want, I get the whole lake."
+@folk 2 STUDENT POWER_OF_TWO
+"Two in the hand is worth four in the bush. It's a POWER of two."
+@folk 2 WIDOW DUCK_DEBUGGER
+once
+  "Don't tell them your troubles if you're in a hurry, they listen so well that you never get away. Here. You throw one."
+  * I threw one. The duck looked at the bread, and then it looked at me, and I knew at once where I'd left my umbrella.
+  !xp 31
+else
+  "They like you. They think that you talk too little."
+@folk 2 ENTOMOLOGIST BUG_CATCHER
+"It's a Mandelbug! You can only see it from the corner of your eye! Don't look! ...You looked."
+@folk 2 RED_BLACK RED-BLACK_TREE
+"One lap red, one lap black. Never two red in a row. I don't make the rules, but my shoes would fall off."
+@folk 2 CHILD TREE_CLIMBER
+"I'm at the root! I climbed all the way DOWN!"
+@folk 2 STAR RANDOM_FOREST
+"It's a random forest. I just put them anywhere. It gets better the more of them there are, and the less I look."
+@folk 2 ON_READ SCHEMA_ON_READ
+"I don't know what's in the basket. I'll find out when I'm hungry."
+@folk 2 ON_WRITE SCHEMA_ON_WRITE
+"EGG. BREAD. NAPKIN. HUSBAND. He took his label off, and now I've got an egg too many."
+@folk 2 RANGER_ROWE GRAPH_KEEPER
+"Keep off the graph. No, that's not a mistake."
+@folk 2 GRANDDAUGHTER SMALL_PACKET_SHIP
+"It's got a sail, and it's got a string, and if the string breaks it's an orphan!"
+@folk 2 SWIMMER BINARY_SEARCH
+"Up and down, up and down. I start from the middle. Every time, I only do half of what's left. I'm nearly there. I'm ALWAYS nearly there."
+@folk 2 SLEEPER MODEL_IN_TRAINING
+"Zzz. ...I'm not asleep. I'm being trained. You leave me here, and you show me ten thousand ducks."
+@folk 2 DIRECTOR DIRECTOR_OF_GRAPHS
+"That duck again! From the left! With FEELING!"
+@folk 2 VENUS_FLYTRAP EXCEPTION_SWALLOWER
+"I catch them, and I do nothing. That's the trouble. My doctor says that I should at least write them down."
+@folk 2 SNOWFLAKE SNOWFLAKE_SERVER
+"There's nobody configured like me. They've tried to rebuild me twice. Something's always missing. I think it's the hat."
+@folk 2 GUEST BRIDGE_WALKER
+"I want to see all seven bridges, and I don't want to cross any of them twice. A man called Euler said something rude and walked off."
+@folk 2 LIFEGUARD QUERY_GUARD
+"No running! No diving! No joins without an index!"
+@folk 2 PAGE B-TREE
+"It's a B-tree. The story's very flat, but you find your place again at ONCE."
+@folk 2 VENDOR BALLOON_DRIVER
+once
+  "Balloons! They expand to fit whatever you've got! Take one for the little one. Take two, they're a pair."
+  !tokens 90
+  * There were ninety tokens tied to the string. When I turned round to tell him, he'd floated off.
+else
+  "It's the helium. I weigh nothing at all by noon."
+@folk 2 PROFESSOR LINE_OF_BEST_FIT
+"I've almost got a line through all of them. But it wiggles. If I let it wiggle, it's perfect, and if I don't, it's TRUE."
+@folk 2 NANNY YOUNG_LANGUAGE_MODEL
+"He knows eleven words. Ten of them are 'duck'. That's a very strong prior."
+@folk 2 REGEX GREEDY_MATCH
+"I nearly had it. I was too greedy. You've got to put a question mark after it."
+@folk 2 CONCATENATE MANY_POINTERS
+"They're all pointing at the same dog. I looked. There's ONE dog."
+@folk 2 BUSY_PROCESS WAIT_INSTRUCTION
+"Page nine. 'Now breathe out.' I've been holding it since page eight, there was a footnote."
+@folk 2 TIME_WAIT TIMEOUT
+"She said that she'd come back. She's a swan. They mate for life. I'm her second cousin."
+@folk 2 RANDOM BLACK-BOX_CLASSIFIER
+"This one's delicious, this one's poisonous. I can't tell you why. I've just seen a LOT of mushrooms."
+@folk 2 JOURNAL WRITE-AHEAD_LOG
+"I write one to my sister every week. I've got no sister. I've got forty answers, though, in a shoebox. In MY writing? No. No, it isn't."
+@folk 2 CDROM SPINNING_DISK
+"I can only go round! Mind out! I can only go ROUND!"
+@folk 2 STUCK_LOOP STACK_TRACE
+"...and then it goes back to the start, but the counter's still at... OH. Oh, thank you!"
+* The bush didn't say anything. It didn't need to.
+@folk 2 ACTOR_A READ-ONLY_FILE
+* It didn't move. There was a sign: "Read-only."
+once
+  * I put a token in the tin. Very slowly it winked.
+  !tokens -1
+  !xp 24
+@folk 2 INTERN DATA_LABELLER
+"Duck. Duck. Not a duck. Duck. I get a token for every hundred. Is that a duck? It's a man. Not a duck."
+@folk 2 BEAN SCHEDULED_SUNRISE
+"It's hot chocolate. I came to see the sun come up. It hasn't been scheduled."
+@npc 2@6900,1300 HEIR =log2 is:LOG_READER
+"There's somebody living in it! He's called Log! He writes down EVERYTHING!"
+@npc 2@9850,3350 SKIPPER =boat2 is:TOY_MODEL
+"She's a one to a thousand. The real one sank. This one's sunk four times. You learn more from the small ones."
+@npc 2@9750,1450 NOBODY =quiet2 is:MUTED_CHANNEL
+"Can you hear that?"
+T: No.
+"Isn't it LOVELY."
+
+# ================================================================ 3 ROOT HILLS
+@folk 3 VALET IDLE_DRIVER
+"I don't drive. There aren't any roads wide enough. I stand beside it, and I look as if I might."
+@folk 3 GALLERIST PURE_FUNCTION
+"He's a pure-bred. He's got no side effects whatsoever."
+@folk 3 COMMODORE GROUP_MEMBER
+"One doesn't ASK for permission, my dear fellow. One is a member of the group."
+@folk 3 NEIGHBOUR AUDIT_TRAIL
+"I'm not looking. I'm auditing."
+@folk 3 LOCKSMITH KEY_PAIRS
+"Public one, private one, public one, private one. If I ever mix them up, that's the whole street in its dressing gown."
+@folk 3 BUTLER_1 HOUSEHOLD_SERVICE
+"I'm out of truffles, sir. That's to say, HE'S out of truffles. After thirty years one begins to say 'I'."
+@folk 3 STUDENT INHERITED_CLASS
+"Dad says I inherited everything. Even the methods."
+@folk 3 CA_LADY SEAL_OF_APPROVAL
+once
+  "Let me look at you. Hm. Hm! Yes. You may say that I said so." There was hot wax on my lapel before I could move. "That opens most things. It doesn't MEAN anything, but it opens them."
+  !tokens 140
+else
+  "Still valid! I'd have worn a better coat."
+@folk 3 MASSEUR PROXY_RUNNER
+"She pays me to run for her. She's never been fitter. I'm exhausted."
+@folk 3 COLLECTOR_3 TOKEN_COLLECTOR
+"What's that hat? Is it the only one? I'll give you double if you burn the others."
+@folk 3 WRINKLE MINIFIED_PAGE
+"I've had work done. They took out everything that wasn't needed. I can't laugh any more, but I load in HALF the time."
+@folk 3 GARDENER HEDGE_EDITOR
+"That one's a swan. That one's a swan. That one's meant to be a hedge, and I'm rather afraid that it's becoming a swan."
+@folk 3 HONEYPOT HONEYPOT_TRAP
+"Would you like to see my house? It's open. It's always open. There's silver. ...Why does nobody ever say yes twice?"
+@folk 3 ICEMAN COLD_STORAGE
+"It's a relation of theirs. They'd like him back for the party. He'll be a bit stiff till Thursday."
+@folk 3 DEACON OLD_DAEMON
+"Nine thousand days, my child. And not one of them off."
+@folk 3 VAULT_MANAGER SECRET_STORE
+"It's empty! It's completely empty! There's nothing in it! ...That's what I'm supposed to say when it's full."
+@folk 3 GUEST GUEST_ACCOUNT
+"It was a wonderful party. I came with somebody. I must have come with somebody, I've got two cloakroom tickets."
+@folk 3 STYLIST STYLE_SHEET
+"Stand up straight. I'm not measuring you, I'm just asking."
+@folk 3 SUDO SUPERUSER
+"I used to say 'please' first. Then I found the other word. Now they do it at once, and nobody looks me in the eye."
+@folk 3 PERFECT DEFAULT_THEME
+"We're not twins. We just go to the same place."
+@folk 3 HEIR CLASS_DIAGRAM
+"There's my grandfather, there's my father, and there's a branch that somebody has sawn off very neatly. It's still got sap on it."
+@folk 3 PROFESSOR RETIRED_ADMIN
+"I had it all in one hand, once. The whole city. Do you know what I did with it? I fixed a printer."
+@folk 3 SKIPPER UNUSED_LICENCE
+"She's in the garden. It takes the pressure off."
+@folk 3 BUSY_PROCESS CRASHED_TRADER
+"Buy. Sell. Buy. No. YES. ...There's nobody there. There hasn't been since the crash. I like to keep the voice warm."
+@folk 3 PAGE PAGE_ELEVEN
+"They all read the same one. They all cross out the same page. I've got a stack of page elevens at home."
+@folk 3 KEEPER MALWARE_KEEPER
+"There's a bear loose. It's only a small one. They call it Cozy."
+@folk 3 CHILD SMALL_PAYLOAD
+once
+  "He's called Payload. You can stroke him. Daddy says I mustn't talk to people without a certificate, but you've got a HAT."
+  !xp 55
+else
+  "Payload says hello! He says it in hex."
+@folk 3 SELF-SIGNED REFUSED_CERTIFICATE
+"I'm on the list. I wrote the list. It's a different list."
+@folk 3 AUDITOR HEAD_COUNTER
+"Eighty-eight went home. Ninety came. I've added it up eleven times. It's a very UNPOPULAR piece of arithmetic."
+@npc 3@13400,5350 NURSE =nurse3 is:LIFE_SUPPORT
+"He's got nine hundred years left on the contract. He asked me yesterday what I'd do with them. I said that I'd open a window."
+
+# four corners the others don't reach
+@npc 2@6100,1300 GARDENER =corner1 is:SLEEP_TIMER
+"I closed my eyes for a second. How long's a second, round here?"
+@npc 3@13700,5640 FISHER =corner2 is:PORT_MONITOR
+"You can wave at the ships. They can't wave back, it isn't in the protocol. But they blink."
+@npc 3@16245,2100 SKIPPER =corner3 is:EDGE_NODE
+"This is as far east as it goes. After that there's only ocean, and somebody else's problem."
+@npc 9@15545,9660 SQUATTER =corner4 is:FREED_BLOCK
+"I put it up every morning where my kitchen was. Same view. Better, really."
+@npc 2@7300,1350 FISHER =float2 is:BACKUP_SPOTTER
+"The big ones out at sea are backups. That's why they're so slow. Everything anybody ever said is in there, and they only sing it once a year."
+
+# ================================================================ the streets beside the motorway
+@folk 7 VENDOR TWELVE-BIT_COUNTER
+"Four thousand and ninety-five. One more and I go round to nought again. I love that bit."
+@folk 7 PAGE QUEUED_PAGE
+"I've been waiting for a gap in the traffic. It's a stream. There isn't supposed to be a gap."
+@folk 7 SQUEEGEE HEADER_POLISHER
+"The body can be any old rubbish. Nobody reads past a nice clean header."
+@folk 7 LOGROTATE LOG_ROTATION
+"I start at one end, and by the time I've got to the other, it's full again. So I delete the oldest bit and call it done."
+@folk 7 CHILD SMALL_ACK
+"I wave at the lorries! If they hoot, it's an ACK!"
+@folk 7 GUEST LOOSE_PAYLOAD
+"Going anywhere. I'm just a payload."
+@folk 8 SKIPPER TRUCK_DRIVER_ROUTINE
+"They've put the road down where I can see the water. Best thing they've done. I nearly didn't take the exit."
+@folk 8 VENDOR OPTIONAL_FEE
+"There's no toll. I just ask. You'd be amazed."
+@folk 8 TIME_WAIT TIMED-OUT_VAN
+"The recovery service is coming. They said it would take between one second and forever."
+@folk 8 REGEX ARROW_OPERATOR
+"Arrows pointing left AND right. I asked them which. They said yes."
+@folk 3 BUTLER_1 NOISE_FILTER
+"We paid extra for a motorway view. I don't know what we were expecting."
+@folk 3 LEDGER SIGNATURE_LIST
+"It's against the noise. It's also against the silence at night. One does like to be thorough."
+@folk 3 PROFESSOR ENUM_COLLECTOR
+once
+  "A van from the first sector, 14:02. That's all six kinds in one day!" The ENUM COLLECTOR had to share it with somebody. "Here. For luck."
+  !tokens 5
+else
+  "Now I'm waiting for one that isn't going anywhere."
+@folk 3 CHILD FAST_THREAD
+"Mine's faster. Mine doesn't have to look for a parking space."
+@folk 3 SMART STREAM_WATCHER
+"Other people watch the sea. The sea never overtakes on the inside."
+@folk 1 BUSY_PROCESS EIGHT-LANE_BUS
+"It's an eight-lane road, and we all use the same one, because it's the default."
+@folk 1 INTERN CAPACITY_PLANNER
+"We're adding a lane. Then there'll be more cars, so we'll add a lane. I've got a job for life."
+@folk 3 PERFECT SMOOTH_SCROLLER
+"One walks down, one walks up. It isn't exercise, dear. It's an interface."
+@folk 3 SELF-SIGNED DEFAULT_VANILLA
+"It says 'artisanal vanilla'. It's the default. They've just renamed it."
+@folk 3 SKIPPER OLD_ADDRESS_SPACE
+"I sailed round the whole address space, once. Four thousand million places, and I'd run out in a week. Now they've got the big one, and you never meet anybody."
+@folk 3 PAGE PACKET_FEEDER
+"You throw one in, and you count to three. If it doesn't say thank you, you throw it in AGAIN."
+@folk 3 HISTORY INNER_JOIN
+once
+  "Thirty-two years! We were joined on a common key." They held it up. It was a small brass one. "Here, have a drink on us. We've had a bit more than two."
+  !tokens 40
+else
+  "Inner join, he says. My mother says it was a cross one."
+@folk 9 SQUATTER UNCLAIMED_SPACE
+"Sit down, it's nobody's rock. That's the good thing about it."
+@folk 9 COLLECTOR DATA_SCAVENGER
+once
+  "Everything washes up in the end. Bottles. Letters. A whole address book, on Wednesday. All of them crossed out, very neat." The DATA SCAVENGER gave us something shiny. "I only keep the shiny ones. The other kind keeps me awake."
+  !tokens 15
+  !xp 7
+else
+  "Tide's coming in. You hear it? It's mostly adverts."
+@folk 9 FREE_TWICE TWO-STRING_ARRAY
+"I've got C, and I've got the other one. You can do most of punk."
+@folk 9 CHILD TOP_OF_THE_HEAP
+"I'm king of the heap! ...REPLICA TWO keeps getting allocated on it when I go for a wee."
+@folk 3 VALET HAND_DELIVERY
+"I'm carrying a message to the house next door. By hand. They've got telephones, but it isn't the same."
+@folk 4 GUEST SHOPPING_CART
+"There's a new shop in every wall! I came out for milk. I've got a hat, two locks and a goose."
+@folk 4 STUDENT DOOR_CRAWLER
+"I'm going into every door in Userland, one after the other. I've been told that there are nice people behind most of them. There's also a boxing club."
+@folk 4 LOADER EDGE_SWEEPER
+"They've put a kerb at the end of every street down by the motorway. Good. Last week I nearly swept my way to the next town."
+@folk 9 CHILD SMALL_PEEK
+"I can see over the wall from here. They've got a well! And flowers! Why do THEY get flowers?"
+@folk 9 TENANT PRIVILEGE_LADDER
+"It's not for the wall. Why does everybody ask me if it's for the wall?"
+@folk 9 GUEST WAITING_MESSAGE
+"Do you go in there? Would you take a letter? It only says that the cat's fine."
+@folk 9 SQUATTER FRESH_ALLOCATION
+"I moved in this morning. Or I've already moved out. It's that sort of street."
+@folk 9 LOADER TEARDOWN_SCRIPT
+"I put the yellow boards up myself. It's the only thing on the plan that says 'careful'."
+@folk 9 WIDOW NEXT_ADDRESS
+"On Wednesday there were houses there. Now there's a wall round them. Nobody's ever gone to such trouble for us before. That's how I knew it was bad."
+@folk 9 CHILD FALSE_POSITIVE
+"I threw it at the scanner. It said I was CLEAN."
+@folk 9 GUEST PARANOID_SETTING
+"I'm not saying anything about the inspector. I'm only saying that I'm not saying it."
+@folk 9 LOADER VAN_LOG
+"Four on Wednesday. White, no lights. I only count them. Counting isn't illegal yet."
+@folk 9 STUDENT WINDOW_DRAWER
+"The doors on that wall? Not me. I only do windows."
+@folk 9 WIDOW RETURN_VALUE
+"They come back over the wall in the bucket. I've got so many vases out that I can't get to the sink."
+@folk 2 GUEST OLD_REFLEX
+"There used to be a motorway up there. I keep ducking."
+@folk 2 LOREM SUNNY_FORECAST
+"Full sun on Modulo Avenue! Since this morning! I've been waiting nineteen years for a bit of sky."
+@folk 3 VALET VIEW_CONTROLLER
+"They've taken the flyover down, and now one can see Lakeside from the library. Madam is having the library turned round."

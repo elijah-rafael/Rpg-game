@@ -1,56 +1,83 @@
 class_name Port
 extends Node2D
-## The working harbour. Ships come in off the open sea, tie up at a pier, are unloaded box by box, loaded
-## again, back out and sail away. While a berth is empty its crane moves what came in over to what goes out next.
+## Everything that floats. Cargo ships come in off the ocean, through the Bottleneck and across the Buffer, tie up at
+## the Docks, are unloaded box by box, loaded again, back out and sail away. Others just pass by.
 
-const QUAY := 3725.0             # where the land stops
-const DOCK := 3960.0             # the middle of a ship at its berth
-const COME := 4640.0             # ships arrive along this line, from the east
-const GO := 4800.0               # and leave along this one
-const FAR := 6150.0              # out of sight
-const R := 160.0                 # how tightly they turn
+const QUAY := 8420.0             # where the land stops; the piers run north from here
+const END := 7680.0              # and where the piers stop
+const DOCK := 7900.0             # the middle of a ship at its berth
+const LINE := 7480.0             # the channel along the ends of the piers
+const PIERS := [6480.0, 7680.0, 8960.0]
 const ROWS := 12
 const PAL := [City.ORANGE, City.TEAL, City.BLUE, City.ROSE, City.GOLD, City.VIOLET]
 const HULLS := [City.ORANGE, City.CYAN, City.TEAL, City.ROSE, City.GOLD, City.BLUE]
 const LIFT := 96.0               # height of a crane's beam
+const BACK := 150.0              # how tightly they turn when they back out
 
 ## Kept between visits, so the harbour carries on while you are indoors.
 static var berths: Array = []
 static var channel := -1         # only one ship at a time is on the move near the piers
 static var passing: Array = []
-static var boats: Array = []
+static var paths := {}
 
 var world
 var deck: Node2D                 # ships, boats and boxes
 var cranes: Node2D               # over them
 var t := 0.0
 
+## A line with its corners rounded off: [points, distance along at each]
+static func curve(pts: Array, r: float) -> Array:
+	var p := PackedVector2Array([pts[0]])
+	for i in range(1, pts.size() - 1):
+		var a: Vector2 = pts[i] + (pts[i - 1] - pts[i]).limit_length(r)
+		var b: Vector2 = pts[i] + (pts[i + 1] - pts[i]).limit_length(r)
+		for k in 13:
+			var u := k / 12.0
+			p.append(a.lerp(pts[i], u).lerp(pts[i].lerp(b, u), u))
+	p.append(pts[-1])
+	var al := PackedFloat32Array([0.0])
+	for i in range(1, p.size()):
+		al.append(al[-1] + p[i].distance_to(p[i - 1]))
+	return [p, al]
+
+static func on(c: Array, s: float) -> Array:
+	s = clampf(s, 0, c[1][-1])
+	var i := clampi(c[1].bsearch(s), 1, c[0].size() - 1)
+	var d: Vector2 = (c[0][i] - c[0][i - 1]).normalized()
+	return [c[0][i - 1] + d * (s - c[1][i - 1]), d.angle()]
+
 static func start() -> void:
 	seed_rng().seed = 443
 	var r := seed_rng()
 	channel = -1
 	berths = []
+	paths = {}
 	for i in 3:
-		var b := {"i": i, "kind": "cargo", "x": 2850.0 + 900.0 * i + 58, "pad": 2765.0 + 900.0 * i, "phase": "away", "wait": 0.0, "s": 0.0, "v": 0.0, "n": 0,
-			"in": [], "out": [], "hold": [], "col": HULLS[i], "cy": 3800.0 + i * 90, "tx": 2850.0 + 900.0 * i, "low": 0.0, "job": {}, "box": null}
+		var x: float = PIERS[i] + 250 + 58
+		var b := {"i": i, "kind": "cargo", "x": x, "pad": PIERS[i] + 165.0, "phase": "away", "wait": 0.0, "s": 0.0, "v": 0.0, "n": 0,
+			"in": [], "out": [], "hold": [], "col": HULLS[i], "cy": 7820.0 + i * 60, "tx": PIERS[i] + 250, "low": 0.0, "job": {}, "box": null}
 		for k in ROWS:
 			b["in"].append(null)
 			b["out"].append(pick(r))
 			b["hold"].append(null)
 		berths.append(b)
-	berths.append({"i": 3, "kind": "ferry", "x": 2600.0 - 46, "phase": "away", "wait": 6.0, "s": 0.0, "v": 0.0, "n": 0, "col": City.CYAN})
+		paths["in%d" % i] = curve([Vector2(18600, 6260), Vector2(15000, 6260), Vector2(11800, 6480), Vector2(10350, 7100), Vector2(9900, LINE), Vector2(x, LINE), Vector2(x, DOCK)], 260)
+		paths["back%d" % i] = curve([Vector2(x, DOCK), Vector2(x, LINE + 40), Vector2(x - 330, LINE + 40)], 200)
+		paths["out%d" % i] = curve([Vector2(x - 330, LINE + 40), Vector2(9900, LINE + 40), Vector2(10600, 7230), Vector2(12000, 6800), Vector2(15000, 6620), Vector2(18600, 6620)], 260)
 	passing = []
-	for q in [[5180.0, 46.0, "cargo", 700.0], [5180.0, 46.0, "ferry", 3300.0], [5330.0, -38.0, "cargo", 2100.0], [5330.0, -38.0, "cargo", 4500.0]]:
-		var h := []
-		for k in ROWS:
-			h.append(pick(r))
-		passing.append({"y": q[0], "v": q[1], "kind": q[2], "s": q[3], "hold": h, "col": HULLS[passing.size() + 1]})
-	boats = []
-	for i in 6:
-		boats.append({"s": r.randf() * 3600, "v": r.randf_range(40, 70) * (1 if i % 2 else -1)})
-	# a harbour that has already been busy for a while
-	dock(berths[0])
-	for i in 1500:
+	paths["sea1"] = curve([Vector2(16560, -1500), Vector2(16560, 14700)], 10)
+	paths["sea2"] = curve([Vector2(16960, 14700), Vector2(16960, -1500)], 10)
+	paths["ferry"] = curve([Vector2(6260, 5420), Vector2(6260, 7000), Vector2(7100, 7430), Vector2(9400, 7360), Vector2(9900, 6500), Vector2(9500, 5420), Vector2(8200, 5290), Vector2(6700, 5250), Vector2(6260, 5420)], 300)
+	paths["skiff1"] = curve([Vector2(18000, 6950), Vector2(14000, 6960), Vector2(11900, 7040), Vector2(10500, 6500), Vector2(9900, 5500), Vector2(11500, 6120), Vector2(14000, 6020), Vector2(18000, 6050)], 260)
+	for q in [["sea1", 46.0, "cargo", 3], ["sea2", 40.0, "ferry", 2], ["ferry", 58.0, "ferry", 1], ["skiff1", 74.0, "boat", 6]]:
+		for j in q[3]:
+			var h := []
+			for k in ROWS:
+				h.append(pick(r))
+			passing.append({"path": q[0], "v": q[1], "kind": q[2], "s": paths[q[0]][1][-1] * (j + .3) / q[3], "hold": h, "col": HULLS[(passing.size() * 5 + 1) % 6]})
+	_stock(berths[0])
+	berths[0].phase = "unload"
+	for i in 2500:
 		step(.1)
 
 static var _r: RandomNumberGenerator
@@ -61,12 +88,6 @@ static func seed_rng() -> RandomNumberGenerator:
 
 static func pick(r: RandomNumberGenerator) -> Color:
 	return PAL[r.randi() % PAL.size()]
-
-## Puts a full ship straight into its berth.
-static func dock(b: Dictionary) -> void:
-	_stock(b)
-	b.phase = "unload"
-	b.n = 0
 
 static func _stock(b: Dictionary) -> void:
 	var r := seed_rng()
@@ -84,14 +105,14 @@ func _ready() -> void:
 	add_child(deck)
 	cranes = Node2D.new()
 	cranes.z_as_relative = false
-	cranes.z_index = 11
+	cranes.z_index = 12
 	cranes.draw.connect(_draw_cranes)
 	add_child(cranes)
 
 func _process(dt: float) -> void:
 	t += dt
 	step(dt)
-	var near: bool = world.cam.position.y + world.view_size().y / 2 > QUAY - 100
+	var near: bool = world.cam.position.x + world.view_size().x / 2 > 5600
 	deck.visible = near
 	cranes.visible = near
 	if near:
@@ -105,9 +126,7 @@ static func half(kind: String) -> Vector2:
 
 static func step(dt: float) -> void:
 	for p in passing:
-		p.s = fposmod(p.s + p.v * dt, 5600.0)
-	for b in boats:
-		b.s = fposmod(b.s + b.v * dt, 3600.0)
+		p.s = fposmod(p.s + p.v * dt, paths[p.path][1][-1])
 	for b in berths:
 		var cargo: bool = b.kind == "cargo"
 		if cargo:
@@ -127,11 +146,11 @@ static func step(dt: float) -> void:
 					b.v = 130.0
 					_stock(b)
 			"arrive":
-				var left := come_len(b) - float(b.s)
+				var left: float = paths["in%d" % b.i][1][-1] - float(b.s)
 				b.v = clampf(sqrt(2 * 16.0 * maxf(0, left)), 5, 130)
 				b.s += b.v * dt
-				if b.s >= come_len(b):
-					b.s = come_len(b)
+				if b.s >= paths["in%d" % b.i][1][-1]:
+					b.s = paths["in%d" % b.i][1][-1]
 					b.v = 0.0
 					b.n = 0
 					b.wait = 9.0
@@ -166,7 +185,7 @@ static func step(dt: float) -> void:
 					b.v = 0.0
 			"leave":
 				# back out and round, stop, then ahead and away
-				var back := back_len()
+				var back: float = paths["back%d" % b.i][1][-1]
 				var want: float
 				if b.s < back:
 					want = clampf(sqrt(2 * 14.0 * (back - b.s)), 6, 62)
@@ -177,50 +196,32 @@ static func step(dt: float) -> void:
 						b.s = back + 1.0
 				b.v = move_toward(b.v, want, 16 * dt)
 				b.s += b.v * dt
-				if channel == b.i and b.s > back + 520:
+				if channel == b.i and b.s > back + paths["out%d" % b.i][1][-1] * .45:
 					channel = -1
-				if b.s > back + FAR - (b.x - R):
+				if b.s > back + paths["out%d" % b.i][1][-1]:
 					b.phase = "away"
 					b.n = 0
 					b.wait = seed_rng().randf_range(4, 16)
 
-static func come_len(b: Dictionary) -> float:
-	return FAR - (b.x + R) + R * PI / 2 + COME - R - DOCK
-
-static func back_len() -> float:
-	return GO - R - DOCK + R * PI / 2
-
 ## [where, which way it points, is it pushing forwards]
 static func pose(b: Dictionary) -> Array:
-	var s: float = b.s
 	match b.phase:
 		"arrive":
-			var a: float = FAR - (b.x + R)
-			if s < a:
-				return [Vector2(FAR - s, COME), PI, true]
-			s -= a
-			if s < R * PI / 2:
-				# round to starboard, from west to north
-				var k := s / R
-				return [Vector2(b.x + R - sin(k) * R, COME - R + cos(k) * R), PI + k, true]
-			return [Vector2(b.x, COME - R - (s - R * PI / 2)), -PI / 2, true]
+			return on(paths["in%d" % b.i], b.s) + [true]
 		"leave":
-			var a := GO - R - DOCK
-			if s < a:
-				return [Vector2(b.x, DOCK + s), -PI / 2, false]
-			s -= a
-			if s < R * PI / 2:
-				var k := s / R
-				return [Vector2(b.x - R + cos(k) * R, GO - R + sin(k) * R), -PI / 2 + k, false]
-			return [Vector2(b.x - R + s - R * PI / 2, GO), 0.0, true]
-	return [Vector2(b.x, DOCK), -PI / 2, false]
+			var back: Array = paths["back%d" % b.i]
+			if b.s < back[1][-1]:
+				var q := on(back, b.s)
+				return [q[0], q[1] + PI, false]
+			return on(paths["out%d" % b.i], b.s - back[1][-1]) + [true]
+	return [Vector2(b.x, DOCK), PI / 2, false]
 
 ## Where box k stands: on the pier in two rows, or in the hold three across and four along.
 static func spot(b: Dictionary, where: String, k: int) -> Vector2:
 	match where:
-		"out": return Vector2(b.pad + 16, 3764 + k * 38)
-		"in": return Vector2(b.pad + 44, 3764 + k * 38)
-	return Vector2(b.x, DOCK) + hold_at(k).rotated(-PI / 2)
+		"out": return Vector2(b.pad + 16, END + 34 + k * 38)
+		"in": return Vector2(b.pad + 44, END + 34 + k * 38)
+	return Vector2(b.x, DOCK) + hold_at(k).rotated(PI / 2)
 
 static func hold_at(k: int) -> Vector2:
 	return Vector2(-150 + 80 + int(k / 3) * 37, (k % 3 - 1) * 26)
@@ -259,23 +260,19 @@ static func _crane(b: Dictionary, dt: float) -> void:
 ## Piers, rails and paint: drawn once.
 func _draw() -> void:
 	for i in 3:
-		var x := 2600.0 + i * 900
-		var pier := Rect2(x, QUAY, 250, City.PIER_END - QUAY)
-		draw_rect(Rect2(pier.position + Vector2(-5, 0), pier.size + Vector2(10, 8)), Color(.02, .025, .04))
-		draw_rect(pier, Color(.050, .056, .074))
-		for y in range(int(QUAY) + 26, int(City.PIER_END), 26):
+		var x: float = PIERS[i]
+		for y in range(int(END) + 26, int(QUAY), 26):
 			draw_line(Vector2(x, y), Vector2(x + 165, y), Color(0, 0, 0, .30), 2)
-		draw_polyline(PackedVector2Array([pier.position, Vector2(x, pier.end.y), pier.end, Vector2(pier.end.x, QUAY)]), Color(City.ORANGE, .45), 2.5)
-		Art.text(self, G.disp, Vector2(x + 82, 3850), ["22", "80", "443"][i], 60, Color(City.ORANGE, .28), 1)
-		# mooring posts, and tyres where the ships lie
-		for y in range(3800, 4200, 80):
+		draw_polyline(PackedVector2Array([Vector2(x, QUAY), Vector2(x, END), Vector2(x + 250, END), Vector2(x + 250, QUAY)]), Color(City.TEAL, .45), 2.5)
+		Art.text(self, G.disp, Vector2(x + 82, 8330), ["22", "80", "443"][i], 60, Color(City.TEAL, .28), 1)
+		for y in range(int(END) + 40, int(QUAY) - 20, 80):
 			for q in [x + 5, x + 245]:
 				draw_circle(Vector2(q, y), 5, Color(.11, .13, .18))
 				draw_arc(Vector2(q, y), 5, 0, TAU, 12, Color(City.GOLD, .5), 1.5, true)
 		# the crane's side: rails and a painted slot for every box, behind a fence of light
-		var a: Rect2 = City.aprons()[i]
+		var a := Rect2(x + 165, END, 85, 510)
 		draw_rect(a, Color(.034, .038, .054))
-		draw_line(a.position + Vector2(1, 0), Vector2(a.position.x + 1, a.end.y), Color(City.GOLD, .55), 3)
+		draw_polyline(PackedVector2Array([a.position + Vector2(1, 0), Vector2(a.position.x + 1, a.end.y), a.end]), Color(City.GOLD, .55), 3)
 		for y in range(int(a.position.y), int(a.end.y), 24):
 			draw_line(Vector2(a.position.x - 7, y + 10), Vector2(a.position.x + 1, y), Color(City.GOLD, .30), 3)
 		for q in [a.position.x + 2.0, a.end.x - 12.0]:
@@ -287,9 +284,17 @@ func _draw() -> void:
 
 func _draw_deck() -> void:
 	for p in passing:
-		var at := Vector2(1900 + p.s, p.y)
-		if at.x > 2400 and world.on_screen(at, 420):
-			_ship(deck, at, 0.0 if p.v > 0 else PI, p, absf(p.v), true)
+		var q := on(paths[p.path], p.s)
+		if world.on_screen(q[0], 420):
+			if p.kind == "boat":
+				deck.draw_set_transform(q[0], q[1])
+				deck.draw_colored_polygon(PackedVector2Array([Vector2(26, 0), Vector2(10, -11), Vector2(-24, -9), Vector2(-24, 9), Vector2(10, 11)]), Color(.07, .08, .11))
+				for s in [-1.0, 1.0]:
+					deck.draw_line(Vector2(-10, s * 8), Vector2(-90, s * 26), Color(.6, .95, 1, .14), 3)
+				deck.draw_circle(Vector2(-6, 0), 4, Color(City.GOLD, .9))
+				Art.halo(deck, Vector2(-6, 0), 50, Color(City.GOLD, .25))
+			else:
+				_ship(deck, q[0], q[1], p, p.v, true)
 	deck.draw_set_transform(Vector2.ZERO)
 	for b in berths:
 		if b.phase != "away":
@@ -299,21 +304,10 @@ func _draw_deck() -> void:
 			deck.draw_set_transform(Vector2.ZERO)
 			if b.phase in ["unload", "load"]:
 				_ropes(b)
-		if b.kind == "cargo":
-			for w in ["in", "out"]:
-				for k in ROWS:
-					if b[w][k] != null and world.on_screen(spot(b, w, k), 40):
-						_box(deck, spot(b, w, k), b[w][k])
-		elif b.phase in ["unload", "load"]:
-			_passengers(b)
-	for b in boats:
-		var p := Vector2(2300 + b.s, 4985 if b.v > 0 else 5050)
-		if world.on_screen(p, 80):
-			deck.draw_set_transform(p, 0.0 if b.v > 0 else PI)
-			deck.draw_colored_polygon(PackedVector2Array([Vector2(26, 0), Vector2(10, -11), Vector2(-24, -9), Vector2(-24, 9), Vector2(10, 11)]), Color(.07, .08, .11))
-			deck.draw_circle(Vector2(-6, 0), 4, Color(City.GOLD, .9))
-			Art.halo(deck, Vector2(-6, 0), 50, Color(City.GOLD, .25))
-	deck.draw_set_transform(Vector2.ZERO)
+		for w in ["in", "out"]:
+			for k in ROWS:
+				if b[w][k] != null and world.on_screen(spot(b, w, k), 40):
+					_box(deck, spot(b, w, k), b[w][k])
 
 static func _box(ci: CanvasItem, p: Vector2, c: Color, f := 1.0) -> void:
 	var r := Rect2(p - Vector2(11.5, 17), Vector2(23, 34))
@@ -323,28 +317,12 @@ static func _box(ci: CanvasItem, p: Vector2, c: Color, f := 1.0) -> void:
 		ci.draw_line(r.position + Vector2(3, 8.5 + i * 8.5), r.position + Vector2(20, 8.5 + i * 8.5), Color(c, .25 * f), 1)
 	ci.draw_rect(r, Color(c, .8 * f), false, 1.5)
 
-## Two lines from the ship to the pier it lies at.
 func _ropes(b: Dictionary) -> void:
 	var h := half(b.kind)
 	var s := -1.0 if b.kind == "cargo" else 1.0
 	for y in [-h.x * .62, h.x * .80]:
 		var a := Vector2(b.x + s * h.y, DOCK + y)
 		deck.draw_line(a, a + Vector2(s * (22 if b.kind == "cargo" else 20), 14 * signf(y)), Color(.8, .85, .95, .5), 1.5, true)
-
-## People coming off the ferry, then people getting on. They keep to the edge of the pier.
-func _passengers(b: Dictionary) -> void:
-	deck.draw_rect(Rect2(b.x + 28, DOCK - 9, 30, 18), Color(.16, .19, .27))
-	deck.draw_rect(Rect2(b.x + 28, DOCK - 9, 30, 18), Color(City.CYAN, .5), false, 1.5)
-	var gone: float = 9.0 - b.wait
-	for i in 12:
-		var k := (gone - i * .5) / 3.2
-		if k <= 0 or k >= 1:
-			continue
-		if b.phase == "load":
-			k = 1 - k
-		var walk := k * 150
-		var p := Vector2(b.x + 14 + minf(walk, 52), DOCK) + Vector2(0, maxf(0, walk - 52) * (1 if i % 2 else -1))
-		deck.draw_circle(p, 4.5, Color(PAL[i % 6].lerp(Color.WHITE, .3), .9 * minf(1, (1 - k) * 5)))
 
 static func _ship(ci: CanvasItem, p: Vector2, ang: float, b: Dictionary, v: float, ahead: bool) -> void:
 	var cargo: bool = b.kind == "cargo"
@@ -433,3 +411,4 @@ func _draw_cranes() -> void:
 		cranes.draw_rect(Rect2(tr - Vector2(7, 6), Vector2(14, 12)), Color(1, .92, .7, .85))
 		for q in [Vector2(x2, y - 19), Vector2(x2, y + 19)]:
 			cranes.draw_circle(up(q, LIFT), 3.5, Color(1, .25, .3, .5 + .5 * sin(t * 3)))
+

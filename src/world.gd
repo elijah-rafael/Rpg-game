@@ -1,17 +1,18 @@
 class_name World
 extends Node2D
-## One map: the city, or an interior. Builds itself from City / Maps, runs movement, pings and meetings.
+## One map: the city, or an interior. Builds itself from City / Content, runs movement, pings and meetings.
 
 const SPEED := 250.0
 const WALL_H := 74.0
-const ALLEY := Rect2(358, 1575, 176, 530)          # where the game starts
-const GATE := Rect2(531, 1790, 12, 95)             # its one way out, shut until the scene is done
+const ALLEY := Rect2(1250, 5064, 176, 345)         # where the game starts
+const GATE := Rect2(1250, 5402, 176, 12)           # its one way out, shut until the scene is done
 const ALLEY_ZOOM := 1.75
 var veil: ColorRect
 
 var id := "city"
 var m := {}
-var player: CharacterBody2D
+var player: Node2D
+var speed := Vector2.ZERO        # how the hero is actually moving
 var hero: Node2D
 var cam: Camera2D
 var zoom := .9                   # a tall screen is narrow, so pull back a little
@@ -20,11 +21,16 @@ var solids: Array = []           # polygons, for cheap point tests
 var grid := {}                   # coarse buckets into solids
 var bmat: ShaderMaterial
 var stack := Stack.new()          # what hides what
-var outside: Outskirts            # the city past the edge of the map
-var roofs: Array = []
+var view: CityView               # the part of the city that is loaded
+var traffic: Traffic
+var clock := 0.0                 # what the traffic goes by
+var awake_t := 0.0
+var timers := {}                 # flags that run out
+var riding := false
 var ents_root: Node2D
 var fx: Node2D
 var crowd: Node2D
+var labels: Labels
 var t := 0.0
 var move := Vector2.ZERO         # wanted direction, 0..1, from the joystick
 var facing := Vector2(0, 1)
@@ -34,7 +40,7 @@ var ping_cd := 0.0
 var safe_t := 0.0                # no encounters just after a fight or a door
 var shake := 0.0
 var near: Ent = null
-var district_name := ""
+var sector := ""
 var busy := false                # a script, menu or battle is running
 var bad: Node2D
 var accent := Color.WHITE
@@ -42,7 +48,7 @@ var sweep_y := -400.0
 var sweep_wait := 3.0
 var steps := 0.0
 var cam_to := Vector2.INF
-var gate: StaticBody2D
+var gate: Node2D
 var gate_t := 0.0                # time since somebody last leaned on it
 
 ## Nobody moves, chases or talks while a script runs or a door is taking you somewhere.
@@ -68,90 +74,65 @@ func build(map_id: String) -> void:
 	for d in Data.entities():
 		if d.m == id:
 			var e := Ent.new()
-			var p: Vector2
-			if d.p is String:
-				p = Maps.marker(id, d.p)
-			else:
-				p = d.p if id == "city" else d.p * Maps.CELL
+			var p := spot(d)
 			e.setup(d, self, p)
 			ents.append(e)
 			ents_root.add_child(e)
+	labels = Labels.new()
+	labels.world = self
+	labels.z_index = Labels.Z
+	add_child(labels)
 	refresh()
 
 # ------------------------------------------------------------------ building the place
 
+## Where something stands on this map, in pixels.
+func spot(d: Dictionary) -> Vector2:
+	if d.p is String:
+		return Maps.marker(id, d.p)
+	return d.p if id == "city" else d.p * Maps.CELL
+
 func _build_city() -> void:
-	accent = Color("4fe0e6")
-	var bounds := City.BOUNDS
-	var gmat := ShaderMaterial.new()
-	gmat.shader = load("res://shaders/ground.gdshader")
-	var ground := Node2D.new()
-	ground.material = gmat
-	ground.z_index = -220
-	ground.draw.connect(func():
-		# every district runs on past the edge of the map, except into the sea
-		var B := City.BOUNDS
-		for d in City.DISTRICTS:
-			var r: Rect2 = d[1]
-			if r.position.x <= B.position.x: r = r.grow_side(SIDE_LEFT, 1100)
-			if r.end.x >= B.end.x: r = r.grow_side(SIDE_RIGHT, 1300)
-			if r.position.y <= B.position.y: r = r.grow_side(SIDE_TOP, 1100)
-			if r.end.y >= B.end.y and r.position.x <= B.position.x: r = r.grow_side(SIDE_BOTTOM, 1400)
-			ground.draw_rect(r, d[2])
-		ground.draw_rect(Rect2(2180, B.end.y, 60, 1400), City.ORANGE))
-	add_child(ground)
+	accent = City.CYAN
+	City.read()
+	solids = City.d.solids
+	grid = City.d.grid
 	var wat := ShaderMaterial.new()
 	wat.shader = load("res://shaders/water.gdshader")
 	var water := Node2D.new()
 	water.material = wat
-	water.z_index = -219
+	water.z_index = -222
 	water.draw.connect(func():
-		water.draw_rect(Rect2(1310, 500, 520, 190), Color.WHITE)
-		# the harbour is the sea: one sheet of water from the quay to the horizon
-		water.draw_rect(Rect2(2230, Port.QUAY, 5600, 2600), Color.WHITE))
+		water.draw_rect(Rect2(5000, 4000, 6500, 4600), Color.WHITE)
+		water.draw_rect(Rect2(11500, 4000, 9000, 4600), Color.WHITE)
+		water.draw_rect(Rect2(15000, -2400, 5500, 6400), Color.WHITE)
+		water.draw_rect(Rect2(15000, 8600, 5500, 7000), Color.WHITE))
 	add_child(water)
-	var streets := Streets.new()
-	streets.z_index = -215
-	add_child(streets)
-	var i := 0
-	for b in City.buildings():
-		i += 1
-		_add_building(b, i)
-	for v in City.voids():
-		solids.append(Build.rect(v.position.x, v.position.y, v.size.x, v.size.y))
-	for v in City.aprons():
-		solids.append(Build.rect(v.position.x, v.position.y, v.size.x, v.size.y))
-	for p in City.PORTALS:
-		var e: float = bounds.position.x if p[0] == "w" else bounds.end.x - p[3]
-		solids.append(Build.rect(e, p[1], p[3], p[2] - p[1]))
-	for p in City.pits():
-		solids.append(Art.poly(20, p[1], 0, p[0]))
-	for tr in Streets.trees():
-		solids.append(Art.poly(8, 15, 0, tr))
-	for s in Streets.stalls():
-		solids.append(Build.rect(s[0].x - 44, s[0].y - 22, 88, 40))
-	var b := bounds
-	for w in [Rect2(b.position.x - 200, b.position.y - 200, b.size.x + 400, 200), Rect2(b.position.x - 200, b.end.y, b.size.x + 400, 200),
-		Rect2(b.position.x - 200, b.position.y - 200, 200, b.size.y + 400), Rect2(b.end.x, b.position.y - 200, 200, b.size.y + 400)]:
-		solids.append(Build.rect(w.position.x, w.position.y, w.size.x, w.size.y))
-	_index_solids(true)
+	view = CityView.new()
+	view.world = self
+	add_child(view)
 	bad = Node2D.new()
 	bad.z_index = -4
 	bad.draw.connect(_draw_bad)
 	add_child(bad)
-	var decor := Decor.new()
-	decor.world = self
-	decor.z_index = -6
-	add_child(decor)
-	var traffic := Traffic.new()
+	traffic = Traffic.new()
 	traffic.world = self
 	add_child(traffic)
 	var port := Port.new()
 	port.world = self
 	add_child(port)
-	outside = Outskirts.new()
-	outside.world = self
-	add_child(outside)
+	for lake in [false, true]:
+		var life := SeaLife.new()
+		life.world = self
+		life.lake = lake
+		add_child(life)
+	var cars := DeckCars.new()
+	cars.world = self
+	cars.z_index = -205
+	add_child(cars)
+	var bars := Barriers.new()
+	bars.world = self
+	add_child(bars)
 	_add_gate()
 	crowd = Crowd.new()
 	crowd.world = self
@@ -159,65 +140,28 @@ func _build_city() -> void:
 	add_child(crowd)
 
 func _add_gate() -> void:
-	gate = StaticBody2D.new()
+	gate = Node2D.new()
 	gate.position = GATE.get_center()
-	var cs := CollisionShape2D.new()
-	var rs := RectangleShape2D.new()
-	rs.size = GATE.size
-	cs.shape = rs
-	gate.add_child(cs)
 	gate.z_index = 7
 	gate.draw.connect(_draw_gate)
 	add_child(gate)
 
 func in_alley() -> bool:
-	return id == "city" and G.stage == 0
+	return id == "city" and G.step == 0
 
 func _draw_gate() -> void:
 	# a cordon of light, brighter when you lean on it
 	var c := Art.AMBER
-	var h := GATE.size.y / 2
+	var h := GATE.size.x / 2
 	for i in 4:
 		var x := (i - 1.5) * 4.0
-		gate.draw_line(Vector2(x, -h), Vector2(x, h), Color(c, .25 + .2 * sin(t * 3 + i) + .4 * maxf(0, 1 - gate_t)), 1.5)
+		gate.draw_line(Vector2(-h, x), Vector2(h, x), Color(c, .25 + .2 * sin(t * 3 + i) + .4 * maxf(0, 1 - gate_t)), 1.5)
 	for y in [-h, h]:
-		gate.draw_circle(Vector2(0, y), 7, Color(.06, .07, .1))
-		gate.draw_arc(Vector2(0, y), 7, 0, TAU, 20, c, 2, true)
+		gate.draw_circle(Vector2(y, 0), 7, Color(.06, .07, .1))
+		gate.draw_arc(Vector2(y, 0), 7, 0, TAU, 20, c, 2, true)
 	Art.halo(gate, Vector2.ZERO, 90, Color(c, .22))
 
-func _add_building(b: Dictionary, i: int) -> void:
-	var n := MeshInstance2D.new()
-	n.mesh = Build.building(b, i)
-	n.material = bmat
-	n.position = Vector2(b.x, b.y)
-	n.z_index = 10
-	add_child(n)
-	var foot := MeshInstance2D.new()
-	foot.mesh = Build.foot(b)
-	foot.material = bmat
-	foot.position = n.position
-	foot.z_index = 9
-	add_child(foot)
-	var fp := Build.footprint(b)
-	var wp := PackedVector2Array()
-	for q in fp:
-		wp.append(q + n.position)
-	solids.append(wp)
-	if b.has("bar"):
-		# too low to hide anything: it lies under every building and stays out of the sorting
-		n.z_index = 9
-		return
-	stack.add(n, Geometry2D.convex_hull(wp), b.z * (1.5 if b.z > 125 else 1.0) + 30)
-	if b.name != "":
-		var l := RoofSign.new()
-		l.setup(b)
-		l.z_index = 11
-		add_child(l)
-		stack.shapes[-1][2] = l
-		roofs.append(l)
-
-func _index_solids(bodies: bool) -> void:
-	var sb := StaticBody2D.new()
+func _index_solids() -> void:
 	for k in solids.size():
 		var p: PackedVector2Array = solids[k]
 		var bb := Rect2(p[0], Vector2.ZERO)
@@ -230,14 +174,9 @@ func _index_solids(bodies: bool) -> void:
 				if not grid.has(key):
 					grid[key] = []
 				grid[key].append(k)
-		if bodies:
-			var c := CollisionPolygon2D.new()
-			c.polygon = p
-			sb.add_child(c)
-	add_child(sb)
 
 func _build_room() -> void:
-	m = Maps.ALL[id]
+	m = Content.rooms[id]
 	accent = Color(m.col)
 	var sz := Maps.size(m)
 	var room := Room.new()
@@ -246,7 +185,6 @@ func _build_room() -> void:
 	add_child(room)
 	# walls: merge runs of cells into low extruded blocks
 	var i := 0
-	var sb := StaticBody2D.new()
 	var cs := Maps.CELL
 	for y in range(-1, sz.y + 1):
 		var x := -1
@@ -259,17 +197,10 @@ func _build_room() -> void:
 			while x1 + 1 <= sz.x and Maps.at(m, Vector2i(x1 + 1, y)) == ch:
 				x1 += 1
 			var rect := Rect2(x * cs, y * cs, (x1 - x + 1) * cs, cs)
-			var shape := RectangleShape2D.new()
-			shape.size = rect.size
-			var c := CollisionShape2D.new()
-			c.shape = shape
-			c.position = rect.get_center()
-			sb.add_child(c)
 			solids.append(Build.rect(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
 			i += 1
 			_room_block(ch, rect, i)
 			x = x1 + 1
-	add_child(sb)
 	var e := Build.new()
 	for y in sz.y:
 		for x in sz.x:
@@ -288,7 +219,7 @@ func _build_room() -> void:
 	en.material = bmat
 	en.z_index = 395
 	add_child(en)
-	_index_solids(false)
+	_index_solids()
 
 func _room_block(ch: String, r: Rect2, i: int) -> void:
 	var g := Build.new()
@@ -318,13 +249,7 @@ func _room_block(ch: String, r: Rect2, i: int) -> void:
 	stack.add(n, Build.rect(r.position.x, r.position.y, r.size.x, r.size.y), 100.0)
 
 func _build_player() -> void:
-	player = CharacterBody2D.new()
-	player.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	var c := CollisionShape2D.new()
-	var s := CircleShape2D.new()
-	s.radius = 17
-	c.shape = s
-	player.add_child(c)
+	player = Node2D.new()
 	ents_root.add_child(player)
 	hero = Node2D.new()
 	hero.draw.connect(_draw_hero)
@@ -352,6 +277,12 @@ func place(p: Vector2) -> void:
 	cam.reset_smoothing()
 	safe_t = 1.6
 	near = null
+	speed = Vector2.ZERO
+	if view and is_inside_tree():
+		view.update(0, true)
+		view.follow(cam.position)
+		crowd.reset()
+		_wake()
 
 ## The opening: nothing but the hero on black, until street() brings the city up around them.
 func alone() -> void:
@@ -387,18 +318,33 @@ func refresh() -> void:
 		var on: bool = G.cond(e.d.c) and not e.has_meta("gone")
 		if e.has_meta("force"):
 			on = true
-		e.visible = on
-		e.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
-		if e.body:
-			e.body.collision_layer = 1 if on else 0
+		e.on = on
+	if id == "city":
+		_wake()
+	else:
+		for e in ents:
+			e.wake(e.on)
 	if bad:
 		bad.queue_redraw()
 	if gate:
-		var shut: bool = G.stage == 0 and not G.flags.has("alley_clear")
-		gate.visible = shut
-		gate.collision_layer = 1 if shut else 0
-	if id == "city":
-		bmat.set_shader_parameter("power", .55 if G.stage >= 9 and G.stage < 13 else 1.0)
+		gate.visible = gate_shut()
+
+func gate_shut() -> bool:
+	return G.step == 0 and not G.flags.has("alley_clear")
+
+## In the city only what is close by is awake.
+func _wake() -> void:
+	var c := cam.position
+	for e in ents:
+		var p := e.position
+		var here := absf(p.x - c.x) < 900 and absf(p.y - c.y) < 1350
+		if e.gone_t > 0 and not here and t > e.gone_t:
+			# trouble comes back to a street, but never while you are looking
+			e.gone_t = 0
+			e.remove_meta("gone")
+			e.position = e.home
+			e.on = G.cond(e.d.c)
+		e.wake(e.on and here)
 
 func find(eid: String) -> Ent:
 	for e in ents:
@@ -407,19 +353,23 @@ func find(eid: String) -> Ent:
 	return null
 
 func door_color(e: Ent) -> Color:
-	var best := accent
-	var bd := 1e9
-	if id == "city":
-		for r in roofs:
-			var dd: float = r.base.distance_to(e.position)
-			if dd < bd:
-				bd = dd
-				best = r.col
-	return best
+	if e.d.t == "door" and Content.rooms.has(e.d.to):
+		return Color(Content.rooms[e.d.to].col)
+	return City.tint(e.position) if id == "city" else accent
 
 # ------------------------------------------------------------------ queries
 
+## The hole in the paving that somebody this wide would step into, or an empty array.
+func hole(p: Vector2, r: float) -> Array:
+	if id == "city":
+		for b in City.d.bad:
+			if absf(b[0].x - p.x) < 100 and b[0].distance_to(p) < b[1] - 8 + r and City.is_bad(b):
+				return b
+	return []
+
 func walkable(p: Vector2, r := 17.0) -> bool:
+	if not hole(p, r - 1).is_empty():
+		return false
 	var ks = grid.get(Vector2i(int(floor(p.x / 200)), int(floor(p.y / 200))), [])
 	for k in ks:
 		var poly: PackedVector2Array = solids[k]
@@ -432,44 +382,66 @@ func walkable(p: Vector2, r := 17.0) -> bool:
 
 ## How much of the world fits on the screen.
 func view_size() -> Vector2:
-	return get_viewport_rect().size / zoom
+	return (get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)) / zoom
 
 func on_screen(p: Vector2, margin := 0.0) -> bool:
 	var half := view_size() / 2 + Vector2(margin, margin)
 	return absf(p.x - cam.position.x) < half.x and absf(p.y - cam.position.y) < half.y
 
+## The same place, or as far to the side as it takes for something this wide to be on the screen.
+func fit(p: Vector2, half: float) -> Vector2:
+	var room := maxf(0, view_size().x / 2 - half)
+	return Vector2(clampf(p.x, cam.position.x - room, cam.position.x + room), p.y)
+
 func to_screen(p: Vector2) -> Vector2:
 	return get_viewport_rect().size / 2 + (p - cam.position - cam.offset) * zoom
 
-func goal_pos(all := false) -> Vector2:
-	## Nearest objective on this map, or the way out towards it.
-	var g := Data.goal_points(true) if all else Cases.points()
-	var best := Vector2.INF
-	for x in g:
-		if x[0] != id:
-			continue
-		if x[1] is String and x[1] == "":
-			return Vector2.INF   # here, but the player has to look for it
-		var p: Vector2 = Maps.marker(id, x[1]) if x[1] is String else x[1]
-		if p.distance_to(player.position) < best.distance_to(player.position):
-			best = p
-	if best == Vector2.INF and id != "city" and not g.is_empty():
-		best = Maps.marker(id, "Y" if id == "gc" and G.flags.has("gc_done") else "X")
-	if id == "city" and best != Vector2.INF:
-		# lost+found sits behind a fence: point at the gate in it first
-		var yard := Rect2(200, 3890, 380, 430)
-		if yard.has_point(player.position) != yard.has_point(best) and player.position.distance_to(Vector2(581, 4040)) > 70:
-			best = Vector2(545, 4040) if yard.has_point(player.position) else Vector2(617, 4040)
+## Where an arrow for this case points on this map, and what to call it if it is only a stop on the way.
+## [place, note], or an empty array when there is nothing to point to.
+func goal(id_: String) -> Array:
+	var best := []
+	var bd := INF
+	for d in Cases.points(id_):
+		if d.get("hidden", false) and d.m == id:
+			var h := find(d.id)
+			if h == null or h.revealed <= 0:
+				continue
+		var to = Content.towards(id, d)
+		var p: Vector2 = Maps.marker(id, "X") if to is String else spot(to)
+		var e := find(to.id) if to is Dictionary else null
+		if e:
+			p = e.position
+		var dd := p.distance_to(player.position)
+		if dd < bd:
+			bd = dd
+			best = [p, ""]
+	if id == "city" and not best.is_empty():
+		var there := by_train(best[0])
+		if there != "":
+			return [City.stop(_nearest_stop(player.position)), "train to %s" % City.info(there)[0]]
 	return best
+
+## The station to get off at, if the train is the quicker way to p. Walking towards the station never changes the answer.
+func by_train(p: Vector2) -> String:
+	var here := _nearest_stop(player.position)
+	var there := _nearest_stop(p)
+	var feet := City.stop(here).distance_to(player.position) + City.stop(there).distance_to(p)
+	return there if here != there and feet + 900 < p.distance_to(player.position) * .75 else ""
+
+func _nearest_stop(p: Vector2) -> String:
+	var b := "4"
+	for s in City.stops():
+		if City.stop(s).distance_to(p) < City.stop(b).distance_to(p):
+			b = s
+	return b
 
 func cam_clamp(p: Vector2) -> Vector2:
 	## Rooms smaller than the screen sit still in the middle of it.
 	if in_alley():
-		return Vector2(clampf(p.x, 435, 465), clampf(p.y, 1740, 1960))
+		return Vector2(clampf(p.x, 1320, 1356), clampf(p.y, 5190, 5300))
 	if id == "city":
 		# close to the east or west edge the view leans out, because a phone is narrow and there is a lot to see
-		var B := City.BOUNDS
-		return p + Vector2(100 * (smoothstep(620, 130, B.end.x - p.x) - smoothstep(620, 130, p.x - B.position.x)), 0)
+		return p + Vector2(-80 * smoothstep(620, 130, p.x - City.BOUNDS.position.x), 0)
 	var sz := Vector2(Maps.size(m)) * Maps.CELL
 	var full := view_size()
 	# taller margins, so the top of a big room clears the objective and the notch
@@ -485,56 +457,124 @@ func cam_clamp(p: Vector2) -> Vector2:
 
 func _process(dt: float) -> void:
 	t += dt
+	clock = Time.get_ticks_msec() / 1000.0 if not G.testing else clock + dt
 	safe_t = maxf(0, safe_t - dt)
 	ping_cd = maxf(0, ping_cd - dt)
+	speed = Vector2.ZERO
 	if not frozen():
 		_walk(dt)
+	if riding:
+		_ride(dt)
 	else:
-		player.velocity = Vector2.ZERO
-	var want := player.position + facing * 26 * minf(1, move.length()) if cam_to == Vector2.INF else cam_to
-	cam.position = cam.position.lerp(cam_clamp(want), 1 - exp(-dt * 6))
-	if id == "city":
-		# the city opens up as you step out of the alley
-		var z := ALLEY_ZOOM if in_alley() else .9
-		if absf(z - zoom) > .001:
-			zoom = lerpf(zoom, z, 1 - exp(-dt * 1.6)) if z < zoom else z
-			cam.zoom = Vector2(zoom, zoom)
+		var want := player.position + facing * 26 * minf(1, move.length()) if cam_to == Vector2.INF else cam_to
+		cam.position = cam.position.lerp(cam_clamp(want), 1 - exp(-dt * 6))
+		if id == "city":
+			# the city opens up as you step out of the alley
+			var z := ALLEY_ZOOM if in_alley() else .9
+			if absf(z - zoom) > .001:
+				zoom = lerpf(zoom, z, 1 - exp(-dt * 1.6)) if z < zoom else z
+				cam.zoom = Vector2(zoom, zoom)
 	gate_t += dt
 	if in_alley():
 		gate.queue_redraw()
-		if not busy and move.x > .3 and gate_t > 4 and GATE.grow(24).has_point(player.position):
+		if not busy and move.y > .3 and gate_t > 4 and GATE.grow(24).has_point(player.position):
 			gate_t = 0
 			Snd.play("block", -10)
 			G.main.toast("Not yet. The scene isn't done.")
 	shake = maxf(0, shake - dt * 14)
 	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake if G.settings.shake else Vector2.ZERO
 	bmat.set_shader_parameter("cam", cam.position)
-	for r in roofs:
-		r.follow(cam.position)
-	_sort_buildings()
+	if view:
+		bmat.set_shader_parameter("hero", player.position if not riding else Vector2(-99999, 0))
+		view.follow(cam.position)
+		awake_t -= dt
+		if awake_t <= 0:
+			awake_t = .25
+			_wake()
+	else:
+		stack.sort(cam.position)
+	for f in timers.keys():
+		timers[f] -= dt
+		if timers[f] <= 0:
+			timers.erase(f)
+			G.flags.erase(f)
+			Snd.play("block", -10)
+			refresh()
 	for p in pings:
 		p.r += dt * 520
 		_ping_hits(p)
 	pings = pings.filter(func(p): return p.r < G.PING_RANGE)
-	if m.get("sweep", false) and not frozen():
+	if m.get("sweep", "") != "" and not frozen():
 		_sweep(dt)
 	hero.queue_redraw()
 	fx.queue_redraw()
 
-func _sort_buildings() -> void:
-	stack.sort(cam.position)
-	if outside:
-		outside.sort(cam.position)
+func _exit_tree() -> void:
+	for f in timers:
+		G.flags.erase(f)
+	timers.clear()
+
+## A flag that only holds for a while, such as a door on a relay.
+func timer(f: String, s: float) -> void:
+	G.flags[f] = true
+	timers[f] = s
+	refresh()
+
+## Moves a circle out of everything it touches.
+func push_out(p: Vector2, r := 17.0) -> Vector2:
+	for pass_ in 3:
+		var hit := false
+		for k in grid.get(Vector2i(int(floor(p.x / 200)), int(floor(p.y / 200))), []):
+			var poly: PackedVector2Array = solids[k]
+			var best := Vector2.ZERO
+			var bd := INF
+			for i in poly.size():
+				var q := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
+				var dd := q.distance_squared_to(p)
+				if dd < bd:
+					bd = dd
+					best = q
+			var inside := bd < 90000 and Geometry2D.is_point_in_polygon(p, poly)
+			if inside or bd < r * r - .01:
+				var d := sqrt(bd)
+				var n := (p - best) / d if d > .01 else Vector2.UP
+				p = best + (-n if inside else n) * r
+				hit = true
+		if not hit:
+			break
+	return p
 
 func _walk(dt: float) -> void:
-	player.velocity = move * SPEED
-	player.move_and_slide()
-	for i in player.get_slide_collision_count():
-		var hit = player.get_slide_collision(i).get_collider()
-		var e = hit.get_parent() if hit is StaticBody2D else null
-		if e is Ent and e.d.t == "npc" and e.hidden_now() and e.bark_t <= 0:
-			e.bark = "Ow. Somebody's standing here."
-			e.bark_t = 2.0
+	var was := player.position
+	var step := move * SPEED * dt
+	if id != "city":
+		step += Maps.belt(Maps.at(m, Vector2i((was / Maps.CELL).floor()))) * 130 * dt
+	var p := push_out(was + step)
+	var h := hole(p, 17)
+	if not h.is_empty():
+		p = push_out(h[0] + (p - h[0]).normalized() * (h[1] + 9))
+	for e in ents:
+		if e.visible and e.d.t == "npc":
+			# nobody blocks the way: they step aside. Only somebody you can't see yet says so
+			if e.hidden_now() and e.bark_t <= 0 and p.distance_squared_to(e.position) < 1500:
+				e.bark = "Ow. Somebody's standing here."
+				e.bark_t = 2.0
+		elif e.visible and e.wide > 0:
+			var far := e.wide + 17
+			if e.d.t == "gate":
+				# a square one, so nobody squeezes past
+				var q := (p - e.position)
+				if absf(q.x) < 41 and absf(q.y) < 41:
+					if absf(q.x) > absf(q.y): p.x = e.position.x + 41 * signf(q.x)
+					else: p.y = e.position.y + 41 * signf(q.y)
+			elif p.distance_squared_to(e.position) < far * far:
+				p = e.position + (p - e.position).normalized() * far
+	if gate and gate_shut() and p.y > GATE.position.y - 17 and p.y < GATE.end.y + 40:
+		p.y = GATE.position.y - 17
+	if not walkable(p, 12):
+		p = was            # squeezed between a person and a wall
+	player.position = p
+	speed = (p - was) / maxf(dt, .0001)
 	if move.length() > .1:
 		facing = facing.lerp(move.normalized(), 1 - exp(-dt * 14))
 		steps += dt * move.length()
@@ -550,6 +590,8 @@ func _walk(dt: float) -> void:
 	near = null
 	var bd := 112.0
 	for e in ents:
+		if not e.visible:
+			continue
 		if e.can_use():
 			var dd := e.position.distance_to(player.position) - (e.r - 21)
 			if dd < bd:
@@ -559,21 +601,109 @@ func _walk(dt: float) -> void:
 				e.used_auto = true
 				interact(e)
 				return
-		elif e.d.t == "bit" and e.visible and e.revealed > 0 and e.position.distance_to(player.position) < 34:
+		elif e.d.t == "bit" and (e.revealed > 0 or not e.d.get("hidden", false)) and e.position.distance_to(player.position) < 34:
 			_take_bit(e)
-	if id == "city":
-		var d := City.district(player.position)
-		if d[0] != district_name:
-			district_name = d[0]
-			G.main.enter_district(d)
+			return
+	if id == "city" and not in_alley():
+		var s := City.sector(player.position)
+		# the lines run down the middle of avenues, so it only counts once you are across
+		if s != sector and [Vector2(100, 0), Vector2(-100, 0), Vector2(0, 100), Vector2(0, -100)].all(func(o): return City.sector(player.position + o) == s):
+			sector = s
+			G.main.enter_sector(s)
+
+# ------------------------------------------------------------------ the train
+
+var rides := {}                  # {from, to, s0, s1, v, t, stage}
+
+## Up to the train, along the real line to the other station, and down again. A tap skips it.
+func ride(from: String, to: String) -> void:
+	var a: float = traffic.along[City.d.stops[from]]
+	var b: float = traffic.along[City.d.stops[to]]
+	var d := fposmod(b - a, traffic.L)
+	if d > traffic.L / 2:
+		d -= traffic.L
+	rides = {"a": a, "d": d, "t": 0.0, "to": to, "skip": false, "said": ""}
+	riding = true
+	near = null
+	crowd.visible = false
+	for wait in 9:
+		rides.wait = float(wait)
+		if traffic.clear_way(func(k): return a + signf(d) * _along(k - 1.1 - wait, absf(d)), _go(absf(d)) + 1.5 + wait, wait):
+			break
+	while riding:
+		await get_tree().process_frame
+	crowd.visible = true
+	crowd.reset()
+
+const TOP := 1500.0
+const RAMP := 1.6
+
+func _go(way: float) -> float:
+	return way / TOP + RAMP
+
+## How far the train has come after k seconds; it eases in and out of the stations.
+func _along(k: float, way: float) -> float:
+	var go := _go(way)
+	if k <= 0: return 0.0
+	if k < RAMP: return TOP * k * k / (2 * RAMP)
+	if k < go - RAMP: return TOP * (k - RAMP / 2)
+	return way - TOP * pow(maxf(0, go - k), 2) / (2 * RAMP)
+
+func _ride(dt: float) -> void:
+	var r := rides
+	r.t += dt * (12.0 if r.skip else 1.0)
+	var way := absf(r.d)
+	var UP: float = 1.1 + r.wait
+	var go := _go(way)
+	var k: float = r.t - UP
+	var s := _along(k, way)
+	var v := signf(r.d)
+	# the train comes in once there is room for it
+	traffic.ride = {} if r.t < r.wait else {"s": r.a + v * s, "v": v, "speed": 0.0 if k < 0 else TOP * minf(1, minf(k, maxf(0, go - k)) / RAMP)}
+	var at: Array = traffic.at(r.a + v * (s - 104.0 * 1))
+	var end: float = UP + go
+	var wide := .58
+	if r.t < UP:
+		zoom = lerpf(zoom, wide, 1 - exp(-dt * 3))
+	elif r.t > end:
+		zoom = lerpf(zoom, .9, 1 - exp(-dt * 4))
+	else:
+		zoom = lerpf(zoom, wide, 1 - exp(-dt * 3))
+	cam.zoom = Vector2(zoom, zoom)
+	var target: Vector2 = at[0]
+	cam.position = cam.position.lerp(target, 1 - exp(-dt * (4.0 if r.t < UP else 14.0)))
+	player.visible = r.t < r.wait + .35
+	if r.skip and not view.ready_here():
+		view.update(20000)
+	var sec := City.sector(at[0])
+	if sec != r.said and k > .4:
+		r.said = sec
+		G.main.hud.show_place(City.info(sec)[0], City.info(sec)[1])
+	if r.t > end + .7:
+		traffic.ride = {}
+		riding = false
+		player.visible = true
+		player.position = free_spot(City.stop(r.to) + Vector2(0, 74))
+		trail.clear()
+		for i in 60:
+			trail.append(player.position)
+		sector = r.to
+		safe_t = 2.0
+		G.pos = player.position
 
 func _take_bit(e: Ent) -> void:
 	G.flags[e.d.id] = true
-	G.bits += 1
+	var c: Dictionary = Content.cases[e.d.col]
+	G.vars[e.d.col] = G.n(e.d.col) + 1
 	G.tokens += 3
 	Snd.play("coin")
-	G.main.toast("Parity bit %d of %d   +3 tokens" % [G.bits, G.BITS])
+	G.main.toast("%s: %d of %d   +3 tokens" % [c.one, G.n(e.d.col), Content.total(e.d.col)])
 	refresh()
+	Cases.check()
+	if not Content.blocks.get(e.d.s, []).is_empty():
+		busy = true
+		move = Vector2.ZERO
+		G.main.use(e)
 
 func ping() -> void:
 	if ping_cd > 0 or frozen():
@@ -633,10 +763,13 @@ func interact(e: Ent) -> void:
 			busy = false
 			if e.d.to == id:
 				G.main.go(id, e.d.at)
-			elif e.d.to == "city":
-				G.main.leave_room(true)
 			else:
-				G.main.go(e.d.to, e.d.at)
+				var b: String = e.d.get("b", e.d.to)
+				if Content.locks.has(b) and G.cond(Content.locks[b][0]):
+					busy = true
+					G.main.locked(Content.locks[b][1])
+				else:
+					G.main.go(e.d.to, e.d.at)
 			return
 	G.main.use(e)
 
@@ -645,16 +778,16 @@ func exit_check() -> String:
 	if id == "city" or busy:
 		return ""
 	var c := Maps.at(m, Vector2i((player.position / Maps.CELL).floor()))
-	return c if c == "X" or (c == "Y" and G.flags.has("gc_done")) else ""
+	return c if c == "X" else ""
 
 ## The closest place to stand: doors are set into walls, and old saves can sit where a wall is now.
 func free_spot(p: Vector2, r := 24.0) -> Vector2:
-	if walkable(p, minf(r, 17.0)):
+	if walkable(p, minf(r, 17.0)) and not (id == "city" and City.shut(p)):
 		return p
-	for ring in range(1, 40):
+	for ring in range(1, 90):
 		for i in 24:
 			var q := p + Vector2.from_angle(PI / 2 + i * TAU / 24) * ring * 8
-			if walkable(q, r) and (id == "city" or not Maps.at(m, Vector2i((q / Maps.CELL).floor())) in [" ", "X", "Y"]):
+			if walkable(q, r) and (not City.shut(q) if id == "city" else not Maps.at(m, Vector2i((q / Maps.CELL).floor())) in [" ", "X"]):
 				return q
 	return p
 
@@ -681,14 +814,14 @@ func _sweep(dt: float) -> void:
 # ------------------------------------------------------------------ drawing
 
 func _draw_hero() -> void:
-	var mv := minf(1.0, player.velocity.length() / SPEED)
+	var mv := minf(1.0, speed.length() / SPEED)
 	var bob := sin(t * 13) * 2.0 * mv
 	# followers are drawn relative to the hero
-	if G.flags.has("orphan_with") and trail.size() > 34:
-		Art.actor(hero, trail[34] - player.position + Vector2(0, sin(t * 15) * 2 * mv), Data.LOOK["CHILD"], 12, t)
+	if G.vars.has("follower") and trail.size() > 34:
+		Art.actor(hero, trail[34] - player.position + Vector2(0, sin(t * 15) * 2 * mv), Data.LOOK[G.vars.follower], 14, t)
 	if G.has_temp and trail.size() > 17:
 		var lk: Dictionary = Data.LOOK["TEMP"].duplicate()
-		lk.ctx = .99 if G.stage >= 13 and not G.flags.has("compacted") else (.08 if G.flags.has("compacted") else clampf(.3 + (G.stage - 4) * .07, .3, .95))
+		lk.ctx = clampf(.12 + G.ch() * .07, .12, .95)
 		Art.actor(hero, trail[17] - player.position + Vector2(0, -bob * 1.4), lk, 19, t)
 	Art.halo(hero, Vector2.ZERO, 150, Color(Art.BLUE, .10))
 	var tilt := facing.x * .10 * mv
@@ -699,7 +832,7 @@ func _draw_fx() -> void:
 		var a: float = 1.0 - p.r / G.PING_RANGE
 		fx.draw_arc(p.p, p.r, 0, TAU, 64, Color(Art.BLUE, a * .8), 2.5, true)
 		fx.draw_arc(p.p, p.r * .93, 0, TAU, 64, Color(Art.BLUE, a * .25), 7, true)
-	if m.get("sweep", false):
+	if m.get("sweep", "") != "":
 		if sweep_wait <= 0:
 			var w := Maps.size(m).x * Maps.CELL
 			var c := Color("b9e04f")
@@ -710,7 +843,7 @@ func _draw_fx() -> void:
 func _draw_bad() -> void:
 	var rng := RandomNumberGenerator.new()
 	const C := 14.0
-	for b in City.BAD:
+	for b in City.d.bad:
 		if not City.is_bad(b):
 			continue
 		rng.seed = int(b[0].x)

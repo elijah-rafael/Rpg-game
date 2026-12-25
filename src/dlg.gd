@@ -6,7 +6,7 @@ signal advanced
 signal chosen(i: int)
 signal finished
 
-var blocks := {}
+var owner_ := ""
 var active := false
 var who := ""
 var line := ""
@@ -21,19 +21,10 @@ var fast := false
 var line_t := 0.0
 
 func _ready() -> void:
-	for f in ["story1", "story2", "story3", "story4"]:
-		var cur := ""
-		for raw in FileAccess.get_file_as_string("res://data/%s.txt" % f).split("\n"):
-			var s: String = raw.rstrip("\r")
-			if s.begins_with("== "):
-				cur = s.substr(3).strip_edges()
-				blocks[cur] = []
-			elif cur != "" and s.strip_edges() != "" and not s.begins_with("#"):
-				blocks[cur].append(s)
 	visible = false
 
 func run(label: String) -> void:
-	if not blocks.has(label):
+	if not Content.blocks.has(label):
 		if label != "":
 			push_error("no script: " + label)
 		return
@@ -43,7 +34,8 @@ func run(label: String) -> void:
 	if outer:
 		ended = false
 		appear = 0
-	await _play(label)
+	owner_ = Content.owner_of.get(label, "")
+	await _play(Content.tree(label))
 	if outer:
 		active = false
 		visible = false
@@ -51,80 +43,112 @@ func run(label: String) -> void:
 		G.main.world.refresh()
 		finished.emit()
 
-func _play(label: String) -> void:
-	var b: Array = blocks[label]
-	var i := 0
-	while i < b.size():
-		var s: String = b[i]
-		i += 1
-		if s.begins_with(":"):
-			continue
-		if s.begins_with("!"):
-			var a := s.substr(1).split(" ", false)
-			var cmd := a[0]
-			var rest := s.substr(cmd.length() + 2)
-			match cmd:
-				"end": return
-				"goto":
-					i = _find(b, a[1])
-				"if":
-					if G.cond(" ".join(a.slice(1, a.size() - 1))):
-						i = _find(b, a[a.size() - 1])
-				"call":
-					await _play(a[1])
-				"ending":
-					mode = ""
-					await G.main.ending()
-					return
-				_:
-					mode = ""
-					await _cmd(cmd, a, rest)
-			continue
-		if s.begins_with("?"):
-			prompt = s.substr(1).strip_edges()
-			choices = []
-			while i < b.size() and b[i].begins_with("- "):
-				var c: String = b[i].substr(2)
-				i += 1
-				var k := c.rfind("->")
-				var to := c.substr(k + 2).strip_edges()
-				var txt := c.substr(0, k).strip_edges()
-				var q := txt.rfind(" ?")
-				if q > 0 and not txt.substr(q + 2).contains(" ") and txt.substr(q + 2) != "":
-					if not G.cond(txt.substr(q + 2)):
-						continue
-					txt = txt.substr(0, q)
-				choices.append([txt, to])
-			mode = "pick"
-			appear = 0
-			var n: int = await chosen
-			var target: String = choices[n][1]
-			choices = []
-			mode = ""
-			if target == "end" and not b.has(":end"):
-				return
-			i = _find(b, target)
-			continue
-		if s.begins_with("*"):
-			who = "*"
-			line = s.substr(1).strip_edges()
-		else:
-			var k := s.find(": ")
-			who = s.substr(0, k)
-			line = s.substr(k + 2)
-		shown = 0
-		line_t = 0
-		mode = "say"
-		await advanced
+## Runs a block. True when the script asked to stop here.
+func _play(b: Array) -> bool:
+	for x in b:
+		match x[0]:
+			"say":
+				who = x[1] if x[1] != "" else owner_
+				if who == "":
+					who = "*"
+				if who == "TEMP" and not G.has_temp and not G.flags.has("temp_near"):
+					continue      # not here to say it
+				line = _fill(x[2])
+				shown = 0
+				line_t = 0
+				mode = "say"
+				await advanced
+			"cmd":
+				match x[1]:
+					"end": return true
+					"run":
+						var was := owner_
+						owner_ = Content.owner_of.get(x[2][1], owner_)
+						var stop: bool = await _play(Content.tree(x[2][1]))
+						owner_ = was
+						if stop: return true
+					_:
+						mode = ""
+						await _cmd(x[1], x[2], x[3])
+			"if":
+				for arm in x[1]:
+					if arm[0] == "" or G.cond(arm[0]):
+						if await _play(arm[1]):
+							return true
+						break
+			"ask":
+				if await _ask(x):
+					return true
+			"clue":
+				if await _show(x):
+					return true
+	return false
 
-func _find(b: Array, l: String) -> int:
-	if l == "end" and not b.has(":end"):
-		return b.size()
-	var k := b.find(":" + l)
-	if k < 0:
-		push_error("no label " + l)
-		return b.size()
-	return k + 1
+## A question. Answers marked -* come back to it, and are not offered twice in one conversation.
+func _ask(x: Array) -> bool:
+	var used := {}
+	while true:
+		choices = []
+		var arms := []
+		for a in x[2]:
+			if G.cond(a[1]) and not used.has(a[4]):
+				choices.append([_fill(a[0]), ""])
+				arms.append(a)
+		if arms.is_empty():
+			return false
+		prompt = _fill(x[1])
+		mode = "pick"
+		appear = 0
+		scroll = 0
+		var i: int = await chosen
+		choices = []
+		mode = ""
+		if await _play(arms[i][3]):
+			return true
+		if not arms[i][2]:
+			return false
+		used[arms[i][4]] = true
+	return false
+
+## "Show me what you've got": the player picks something out of the case file.
+func _show(x: Array) -> bool:
+	while true:
+		choices = []
+		var ids := []
+		for i in range(G.clues.size() - 1, -1, -1):
+			ids.append(G.clues[i])
+			choices.append([Content.clues[G.clues[i]][0], Content.clues[G.clues[i]][1]])
+		ids.append("")
+		choices.append(["Say nothing", ""])
+		prompt = _fill(x[1])
+		mode = "pick"
+		appear = 0
+		scroll = 0
+		var i: int = await chosen
+		choices = []
+		mode = ""
+		var arm = null
+		for a in x[2]:
+			if ids[i] in a[0].split(" ") or (a[0] == "else" and arm == null):
+				arm = a
+		if arm == null:
+			return false
+		if await _play(arm[3]):
+			return true
+		if not arm[2] or ids[i] == "":
+			return false
+	return false
+
+## {cats} in a line is a counter.
+func _fill(s: String) -> String:
+	while true:
+		var a := s.find("{")
+		var b := s.find("}", a)
+		if a < 0 or b < 0:
+			return s
+		var k := s.substr(a + 1, b - a - 1)
+		s = s.substr(0, a) + (str(Content.total(k.substr(3))) if k.begins_with("of:") else str(G.n(k))) + s.substr(b + 1)
+	return s
 
 func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 	var M = G.main
@@ -136,18 +160,46 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 		"clr":
 			G.flags.erase(a[1])
 			M.world.refresh()
-		"stage":
-			G.stage = int(a[1])
+		"next":
+			G.step += 1
+			if a.size() > 1 and G.step != Content.index_of(a[1]):
+				push_error("the main case went to %d, not to %s" % [G.step, a[1]])
 			M.world.refresh()
 			Cases.check()
 			M.hud.objective_pulse()
 			Snd.play("quest", -4)
 			G.save_game()
+		"add":
+			G.vars[a[1]] = G.n(a[1]) + int(a[2])
+			M.world.refresh()
+			Cases.check()
+		"ending":
+			await M.ending(a[1])
+		"puzzle":
+			G.flags.erase("won")
+			visible = false
+			if await M.puzzle(a[1], a.slice(2)):
+				G.flags["won"] = true
+			visible = true
+		"timer": M.world.timer(a[1], float(a[2]))
+		"xp": M.gain_xp(int(a[1]))
+		"upgrade":
+			G.upgrade(a[1])
+			M.toast("%s: %s" % [Data.UPGRADES[a[1]][0], Data.UPGRADES[a[1]][1]])
+			Snd.play("quest", -4)
+		"follower":
+			G.flags.erase("follower")
+			G.vars.erase("follower")
+			if a.size() > 1:
+				G.vars["follower"] = rest.replace("_", " ")
+		"part":
+			G.has_temp = false
+			M.world.refresh()
 		"obj": M.hud.objective_pulse()
 		"clue":
 			if not G.clues.has(a[1]):
 				G.clues.append(a[1])
-				M.toast("Case file: " + Data.CLUES[a[1]][0])
+				M.toast("Clue: " + Content.clues[a[1]][0])
 				Snd.play("clue", -5)
 		"give":
 			G.add_item(a[1], int(a[2]))
@@ -162,6 +214,19 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 					G.equipped.append(a[1])
 				M.toast("New flag: " + Data.FLAGS[a[1]][0])
 				Snd.play("quest", -4)
+			else:
+				# found twice: the second one is worth money
+				var worth: int = 60 + 20 * int(G.party.trace.lv)
+				G.tokens += worth
+				M.toast("You have %s already: +%d tokens" % [Data.FLAGS[a[1]][0], worth])
+		"learn":
+			G.flags["m_" + a[1]] = true
+			M.toast("New move: " + {"watch": "WATCH", "reason": "REASON", "patch": "patch -p1", "fork": "fork()", "tee": "trace | tee temp", "race": "trace & temp", "sudo": "sudo !!", "kill": "kill -9"}[a[1]])
+			Snd.play("quest", -4)
+		"friend":
+			G.flags["f_" + a[1]] = true
+			M.toast("In fights, under ITEMS: " + Battle.FRIENDS[a[1]][1])
+			Snd.play("quest", -4)
 		"tokens":
 			G.tokens = maxi(0, G.tokens + int(a[1]))
 			M.toast("%+d tokens" % int(a[1]))
@@ -181,6 +246,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 		"save": G.save_game()
 		"join":
 			G.has_temp = true
+			G.flags.erase("temp_near")
 			G.party.temp.lv = maxi(G.party.temp.lv, G.party.trace.lv)
 			M.level_to("temp", G.party.trace.lv)
 			M.world.refresh()
@@ -193,7 +259,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			if a[2] == "@":
 				await M.go(a[1], "@")
 			else:
-				await M.go(a[1], Vector2(float(a[2]), float(a[3])))
+				await M.go(a[1], a[2])
 			visible = true
 		"spawn":
 			var e = M.world.find(a[1])
@@ -208,7 +274,6 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			G.flags.erase("roll")
 			if randi() % 100 < int(a[1]):
 				G.flags["roll"] = true
-		"bits": M.toast("Parity bits found: %d of %d" % [G.bits, G.BITS])
 		_: push_error("unknown command " + cmd)
 
 func _process(dt: float) -> void:
@@ -275,7 +340,8 @@ func _draw() -> void:
 			draw_circle(pc, 66, Color(.02, .03, .055, .96))
 			draw_arc(pc, 66, 0, TAU, 48, Color(c, .55), 2, true)
 			Art.actor(self, pc, lk, 40, t, {"scale": Vector2(1, talk), "shadow": false})
-			Art.text(self, G.disp, r.position + Vector2(160, 54), who, 30, c.lerp(Color.WHITE, .3))
+			var room := r.size.x - 160 - 28
+			Art.text(self, G.disp, r.position + Vector2(160, 54), who, fit(G.disp, who, 30, room), c.lerp(Color.WHITE, .3))
 			draw_line(r.position + Vector2(160, 70), Vector2(r.end.x - 28, r.position.y + 70), Color(c, .22), 1.5)
 			para(r.position + Vector2(28, head), line.substr(0, int(shown)), tx, 25, Color(.93, .95, 1))
 		if shown >= line.length() and fmod(t, .9) < .6:
@@ -288,17 +354,28 @@ func _draw() -> void:
 		var tot := 0.0
 		for c in choices:
 			var ch := G.bold.get_multiline_string_size(c[0], HORIZONTAL_ALIGNMENT_LEFT, w - 48, 23).y
-			hs.append(maxf(84, ch + 42))
-			tot += hs[-1] + 14
+			if c[1] != "":
+				ch += 8 + G.font.get_multiline_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, w - 48, 17).y
+			hs.append(maxf(78, ch + 38))
+			tot += hs[-1] + 12
 		var ph := 0.0
 		if prompt != "":
 			ph = G.disp.get_multiline_string_size(prompt, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 27).y + 32
-		var y := foot - tot
-		if prompt != "":
-			draw_rect(Rect2(ins, y - ph - 14, w, ph), Color(.02, .03, .05, .92))
-			cpara(y - ph - 2, prompt, w - 40, 27, Color(1, 1, 1, .95), G.disp)
+		var room := foot - top() - 60 - ph
+		scroll_max = maxf(0, tot - room)
+		scroll = clampf(scroll, 0, scroll_max)
+		var y0 := foot - minf(tot, room)
+		var y := y0 - scroll
 		for i in choices.size():
 			var r := Rect2(ins, y, w, hs[i])
-			btn(r, "", pick.bind(i), Art.BLUE)
-			para(r.position + Vector2(24, 19 if hs[i] > 84 else 24), choices[i][0], w - 48, 23, Color.WHITE, G.bold)
-			y += hs[i] + 14
+			if r.position.y > y0 - 10 and r.end.y < foot + 6:
+				btn(r, "", pick.bind(i), Art.BLUE)
+				var h0: float = para(r.position + Vector2(24, 18 if choices[i][1] != "" or hs[i] > 78 else 22), choices[i][0], w - 48, 23, Color.WHITE, G.bold)
+				if choices[i][1] != "":
+					para(r.position + Vector2(24, 24 + h0), choices[i][1], w - 48, 17, Color(1, 1, 1, .65))
+			y += hs[i] + 12
+		if scroll_max > 0:
+			Art.text(self, G.font, Vector2(v.x / 2, foot + 12), "drag for more", 15, Color(1, 1, 1, .5), 1)
+		if prompt != "":
+			draw_rect(Rect2(ins, y0 - ph - 14, w, ph), Color(.02, .03, .05, .94))
+			cpara(y0 - ph - 2, prompt, w - 40, 27, Color(1, 1, 1, .95), G.disp)

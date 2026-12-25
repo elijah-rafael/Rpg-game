@@ -1,32 +1,52 @@
 # Dangling Pointer
 
 A neon noir RPG set inside an ageing production server. You are TRACE, an investigator process: a blue square with a
-radar ping inside. A canary is dead in an alley, a night auditor is missing, and every billboard says 211 days without an incident.
+radar ping inside. Godot 4.6.3, GDScript, Compatibility renderer. All art is drawn in code; all audio is synthesised by
+`tools/make_audio.py`.
 
-Godot 4.6.3, GDScript, Compatibility renderer. All art is drawn in code; all audio is synthesised by `tools/make_audio.py`.
+The first, small version of the game is in [demo/](demo/README.md) as 0.x. It is retired, and has its own Android package
+and save, so both can be installed side by side. The package of this game is `com.danglingpointer.game2`: that name stays,
+or updates would no longer install over older builds.
 
-- [PLAN.md](PLAN.md): design and plot (spoilers)
-- [LOG.md](LOG.md): build log
+- [PLAN.md](PLAN.md): design, city, story (spoilers)
+- [LOG.md](LOG.md): what was built, decided and tested
 
-**Controls:** hold the phone upright. Drag anywhere to walk, tap a speech bubble to talk, tap empty ground to ping.
-In battle the left button is TRACE and the right button is TEMP: press on the beat to hit harder, block and counter.
+The story, people, puzzles, shops' prices, enemies and the city plan are text files in `data/`. The format is explained
+at the top of `src/content.gd`; `tests/content.tscn` checks it for mistakes.
 
-Fonts: JetBrains Mono and Oxanium, SIL Open Font License (see `assets/fonts/OFL.txt`).
+## Build
 
-## Build and test
+`KEYSTORE=... KEYPASS_FILE=... tools/build_apk.sh` (the key is not in this repository). Raise `version/code` in
+`export_presets.cfg` for every build you hand out. 
 
-To build the signed APK: `tools/build_apk.sh` (needs the signing key, which is not in this repository).
+After changing the city plan (`tools/city_def.gd`) run the baker, and then, also after moving or adding people or doors
+in the city, the second tool:
+
+```
+godot --headless --path . res://tools/bake.tscn      # writes data/city.dat; every line with a ! is something to put right.
+                                                     # FIT=1 in front: suggests places for buildings in blocks that have no door
+godot --headless --path . res://tools/street.tscn    # writes data/street.dat: who stands where, wild enemies, what can be reached
+```
+
+## Test
 
 ```
 godot --headless --path . --import
-godot --headless --fixed-fps 60 --path . res://tests/bot.tscn -- 1 .1 side   # plays the whole story
-godot --headless --fixed-fps 60 --path . res://tests/reach.tscn              # can every place be reached
+godot --headless --path . res://tests/content.tscn                           # mistakes in the content files
+godot --headless --path . res://tests/walk.tscn                              # can every place be reached, does anybody block a way
+godot --headless --path . res://tests/talk.tscn                              # every conversation outside the cases, to its end
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
-godot --headless --fixed-fps 60 --path . res://tests/cases.tscn              # open and close every side case
-godot --headless --path . res://tests/block.tscn                             # does anybody stand in the way
-xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn           # do buildings jump in front of each other
-godot --path . --resolution 720x1600 res://tests/touch.tscn                  # touch events only
-xvfb-run godot --fixed-fps 60 --path . --resolution 720x1280 res://tests/combat.tscn   # moves do the damage their buttons promise
-godot --headless --fixed-fps 60 --path . res://tests/balance.tscn -- 6 .07   # is any one attack always best
-tests/beta.sh 1 200 /tmp/beta   # 200 different testers play the whole game by touch, then a list of what broke
+godot --headless --fixed-fps 60 --path . res://tests/combo.tscn              # combos end with their target, the fallen leave the turn order
+godot --headless --path . res://tests/signs.tscn                             # can you see every door, and the name on its roof
+godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too
+godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 quick     # fights won at once but paid: where the XP of each level comes from
+                                                                                 # add all (every side case) or calm (nobody in the streets to fight)
+godot --headless --fixed-fps 60 --path . res://tests/balance.tscn -- 3 .08   # every encounter with three habits
+xvfb-run godot --path . --resolution 720x1600 res://tests/touch.tscn         # the opening, by touch only
+xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn -- 0/16   # do buildings pop in or jump
+xvfb-run godot --path . --resolution 720x1600 res://tests/perf.tscn          # work per frame in every sector
 ```
+
+`touch` and `perf` run in real time: start them with nothing else running.
+
+Fonts: JetBrains Mono and Oxanium, SIL Open Font License (see `assets/fonts/OFL.txt`).

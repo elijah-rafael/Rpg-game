@@ -36,6 +36,11 @@ var act := {}             # the hero action being shown
 var shake := 0.0
 var tint := Color.WHITE
 var dry := true
+var retry := true
+var alive_once := {}        # --keep-alive, spent
+var gone := []              # moves that have been optimised out
+var used_moves := {}        # how often each was used, so that somebody can take the rarest away
+var called := {}            # friends who have already helped in this fight
 var boost := 0
 var last_lock: Dictionary = {}
 var result := {}
@@ -48,6 +53,8 @@ var bub_say := ""
 var bub_t := 0.0
 var bub_foe: Dictionary = {}
 var roul := {}
+var left := 0               # turns until everybody has had one
+var combo := {}             # the move on screen, hit by hit: {id, n, res, at}
 var tutor := false
 var mercy := 1.0
 var first_duo := false
@@ -75,27 +82,34 @@ static var last_pace := 0
 
 ## id: [label, colour, what to do about it, lesson]
 const STATES := {
-	"shield": ["SHIELDED", Color("ff944d"), "BREAK cracks it", "It is behind a firewall rule. PING bounces straight back at you, and pipes barely scratch it. A well-timed BREAK cracks the shield, and then everything hits harder for a while."],
-	"run": ["RUNNING", Color("7fd0ff"), "PING catches it", "It is moving too fast to aim at. BREAK swings at nothing, and pipes mostly miss. PING always finds it, and a timed one stops it dead. Then everything hits harder for a while."],
-	"crypt": ["ENCRYPTED", Color("c8a0ff"), "PING decodes it", "It is scrambled, so BREAK and pipes hardly do anything. A timed PING decodes it. After that everything hits harder for a while."],
-	"charge": ["CHARGING", Color("ff5060"), "BREAK stops it", "It is winding up, and its next attack will hit nearly twice as hard. A well-timed BREAK stops it, and it loses that turn. If you can't, be ready to block."],
-	"open": ["WIDE OPEN", Color("ffe27a"), "hit it hard", "Its guard is down, so everything does a third more. This is when pipes are worth their Cycles."],
+	"shield": ["SHIELDED", Color("ff944d"), "BREAK cracks it", "PING bounces off. BREAK cracks it."],
+	"run": ["RUNNING", Color("7fd0ff"), "PING catches it", "BREAK can't catch it. PING can."],
+	"crypt": ["ENCRYPTED", Color("c8a0ff"), "PING decodes it", "Hard to hurt. PING decodes it."],
+	"charge": ["CHARGING", Color("ff5060"), "BREAK stops it", "A huge hit is coming. BREAK stops it."],
+	"loop": ["LOOPING", Color("8fff70"), "PROMPT ends it", "It acts twice. PROMPT ends the loop."],
+	"mutex": ["LOCKED", Color("ff8fe0"), "pipes unlock it", "Hit it together: any pipe opens it."],
+	"open": ["WIDE OPEN", Color("ffe27a"), "hit it hard", "Its guard is down. Hit it hard!"],
 }
 const OPEN := 1.35
 
 ## How much of its strength an attack keeps against each state. Not listed: all of it.
 const CLASH := {
-	"PING": {"shield": 0.0, "crypt": .8},
-	"BREAK": {"run": 0.0, "crypt": .35},
-	"PROMPT": {"shield": .7, "run": .7, "crypt": .7},
+	"PING": {"shield": 0.0, "crypt": .8, "loop": .6, "mutex": .4},
+	"BREAK": {"run": 0.0, "crypt": .35, "loop": .6, "mutex": .4},
+	"PROMPT": {"shield": .7, "run": .7, "crypt": .7, "mutex": .4},
+	"REASON": {"shield": .6, "run": .8, "crypt": .8, "mutex": .4},
 	"GUESS": {},
 	"pipe": {"shield": .25, "run": .35, "crypt": .25},
 	"fork": {"shield": .3, "run": .6, "crypt": .3},
 	"race": {"shield": .3, "crypt": .3},
+	"tee": {"shield": .3, "run": .5, "crypt": .3},
+	"sudo": {},
 	"kill": {},
 }
 ## What ends a state, given good enough timing.
-const ANSWER := {"PING": ["run", "crypt"], "BREAK": ["shield", "charge"], "race": ["run"], "GUESS": ["shield", "run", "crypt", "charge"], "kill": ["shield", "run", "crypt", "charge"]}
+const ANSWER := {"PING": ["run", "crypt"], "BREAK": ["shield", "charge"], "PROMPT": ["loop"], "REASON": ["loop"],
+	"pipe": ["mutex"], "tee": ["mutex"], "fork": ["mutex"], "race": ["run", "mutex"], "GUESS": ["shield", "run", "crypt", "charge", "loop"],
+	"sudo": ["shield", "run", "crypt", "charge", "loop", "mutex"], "kill": ["shield", "run", "crypt", "charge", "loop", "mutex"]}
 
 func state_of(f: Dictionary) -> String:
 	return "open" if f.open > 0 else f.st
@@ -112,10 +126,10 @@ func _open_up(f: Dictionary) -> void:
 	if was == "" or not f.alive:
 		return
 	f.st = ""
-	f.open = 1 if was == "charge" else 2
+	f.open = (1 if was == "charge" else 2) + (1 if G.gear("trap") else 0)
 	if was == "charge":
 		f.stun = 1
-	pop(at(f) + Vector2(0, -f.r - 14), {"shield": "SHIELD CRACKED", "run": "CAUGHT", "crypt": "DECODED", "charge": "STOPPED"}[was], STATES.open[1], 32)
+	pop(at(f) + Vector2(0, -f.r - 14), {"shield": "SHIELD CRACKED", "run": "CAUGHT", "crypt": "DECODED", "charge": "STOPPED", "loop": "LOOP BROKEN", "mutex": "UNLOCKED"}[was], STATES.open[1], 32)
 	burst(at(f), STATES[was][1], 22)
 	Snd.play("reveal", -2)
 
@@ -136,7 +150,7 @@ func _set_state(f: Dictionary, st: String) -> void:
 		return
 	f.st = st
 	if st != "":
-		pop(at(f) + Vector2(0, -f.r - 14), STATES[st][0], STATES[st][1], 26)
+		f.flash = .6
 		Snd.play("tell", -10, .8)
 
 const C_PERFECT := Color("9ff0ff")
@@ -150,14 +164,17 @@ func start(enc: String, how: String, pick := -1) -> void:
 	tutor = enc == "scrubber_first"
 	first_duo = G.has_temp and not G.flags.has("tut_duo")
 	is_boss = Data.BOSSES.has(enc)
+	if G.gear("warm"):
+		mult = 1.2
 	var pool: Array = Data.ENC[enc]
 	var names: Array = pool[pick] if pick >= 0 else pool[randi() % pool.size()]
 	for i in names.size():
 		_add_foe(names[i], i, names.size())
 	for p in G.who():
 		heroes[p] = {"id": p, "off": Vector2.ZERO, "flash": 0.0, "hurt": 0.0, "sq": Vector2.ONE}
-	bpm = 140.0 if enc == "steward" else (132.0 if is_boss else 124.0)
-	Snd.music("battle_final" if enc == "steward" else ("battle_boss" if is_boss else "battle"), true)
+	var last := enc in ["o3", "scheduler"]
+	bpm = 140.0 if last else (132.0 if is_boss else 124.0)
+	Snd.music("battle_final" if last else ("battle_boss" if is_boss else "battle"), true)
 	_run(how)
 
 ## The practice room: a target that never breaks, and every move you know so far.
@@ -173,8 +190,12 @@ func start_practice() -> void:
 
 func _add_foe(n: String, i: int, count: int) -> void:
 	var d: Dictionary = Data.FOES[n].duplicate(true)
+	d.mh = d.hp
+	# some things can only be answered by somebody who is not here
+	if d.has("modes") and not G.has_temp:
+		d.modes = d.modes.filter(func(x): return not x in ["loop", "mutex"])
 	var same := foes.filter(func(x): return x.n == n).size() + 1
-	foes.append({"st": "", "mi": 0, "open": 0, "pow0": d.pow, "no": same, "n": n, "d": d, "hp": d.hp, "mhp": d.hp, "slot": i, "count": count, "off": Vector2.ZERO, "flash": 0.0, "alive": true, "fade": 1.0, "stun": 0, "tell": "", "r": float(d.r) * 1.45, "id": "foe%d" % foes.size()})
+	foes.append({"st": "", "mi": 0, "open": 0, "mark": 0, "ph": 0, "pow0": d.pow, "no": same, "n": n, "d": d, "hp": d.hp, "mhp": d.hp, "slot": i, "count": count, "off": Vector2.ZERO, "flash": 0.0, "alive": true, "fade": 1.0, "stun": 0, "tell": "", "r": float(d.r) * 1.45, "id": "foe%d" % foes.size()})
 	var m: Array = d.get("modes", [])
 	if not m.is_empty():
 		foes[-1].st = m[0]
@@ -367,12 +388,35 @@ func _check_cues() -> void:
 			_resolve(c, "miss")
 	cues = cues.filter(func(c): return c.res == "")
 
+## Starts the row of dots at the foot of the screen: one for every hit of what is coming.
+func _count(hits: Array, big_last := false) -> void:
+	var bs := []
+	for h in hits:
+		var b: float = h.b if h is Dictionary else h
+		if bs.is_empty() or absf(bs[-1] - b) > .05: bs.append(b)
+	combo = {"bs": bs, "res": {}, "big": big_last, "born": t}
+
+func _counted(c: Dictionary, r: String) -> void:
+	if combo.is_empty() or c.feint:
+		return
+	for i in combo.bs.size():
+		# PING decides on its next hit only when the last one has landed, so its dots go by order, not by time
+		if combo.bs[i] < 0 and not combo.res.has(i) or absf(combo.bs[i] - c.b) < .05:
+			var was: String = combo.res.get(i, "perfect")
+			combo.res[i] = r if QUAL.get(r, 0) < QUAL.get(was, 0) else was
+			return
+
 ## `why` says what went wrong when a press counts as a miss.
 func _resolve(c: Dictionary, r: String, why := "NO TAP", off = null) -> void:
 	if c.res != "":
 		return
 	c.res = r
 	c.why = why
+	_counted(c, r)
+	if r == "miss" and not c.atk and retry and G.gear("retry"):
+		retry = false
+		r = "good"
+		pop(at(c.who) + Vector2(0, -82), "RETRIED", Color("a0ffd0"), 24, "--retry")
 	var p: Vector2 = at(c.at) if c.at is String or c.at is Dictionary else c.at
 	var word := ""
 	var col := C_MISS
@@ -465,13 +509,13 @@ func dmg_calc(pw: float, df: float, m: float) -> int:
 	return maxi(1, int(round(dmg_base(pw, df, m) * randf_range(.93, 1.07))))
 
 func power(by: String) -> float:
-	return (G.stat(by, "pow") + (4 if G.gear("sudo") else 0)) * (1.3 if boost > 0 else 1.0)
+	return G.stat(by, "pow") * (1.12 if G.gear("sudo") else 1.0) * (1.3 if boost > 0 else 1.0)
 
 ## `id` is the move and `q` how well it was timed: together they decide what the target's state does to it.
 func hurt_foe(f: Dictionary, by: String, m: float, crit_ok := true, tag := "", id := "", q := 0) -> void:
 	if not f.alive or f.hp <= 0:
 		return
-	m *= mult
+	m *= mult * (WATCHED if f.mark > 0 else 1.0) * (1.2 if G.gear("parallel") and PIPES.has(id) else 1.0)
 	var tc := C_PERFECT
 	if not grade.is_empty() and clock - grade.at < .2 and tag == "":
 		tag = grade.w
@@ -489,7 +533,7 @@ func hurt_foe(f: Dictionary, by: String, m: float, crit_ok := true, tag := "", i
 		last_lock = f
 	var crit := crit_ok and randf() < .03 + G.stat(by, "nice") * .006
 	if crit:
-		m *= 1.6
+		m *= 2.3 if G.gear("werror") else 1.6
 		tag = "CRITICAL"
 		tc = Color("ffe27a")
 	var n := dmg_calc(power(by), f.d.def, m)
@@ -504,6 +548,7 @@ func hurt_foe(f: Dictionary, by: String, m: float, crit_ok := true, tag := "", i
 		f.alive = false
 		burst(at(f), f.d.look.col, 34)
 		Snd.play("die", -3)
+		_fallen(f)
 	elif answers(id, f.st, q):
 		_open_up(f)
 	if id == "BREAK" and q > 0 and f.d.get("grow", false) and f.d.pow > f.pow0 and f.alive:
@@ -520,12 +565,16 @@ func hurt_hero(p: String, f: Dictionary, m: float, r: String, why := "") -> void
 	if r == "perfect":
 		return
 	if r == "good":
-		m *= .3
+		m *= .5 if G.gear("noroot") else .3
 	elif dry and G.gear("dryrun"):
 		dry = false
 		pop(at(p) + Vector2(0, -82), "NO DAMAGE", Color("a0ffd0"), 26, "--dry-run")
 		return
 	var n := dmg_calc(f.d.pow, G.stat(p, "def"), m * (.85 if G.settings.assist else 1.4) * mercy)
+	if n >= G.party[p].hp and G.gear("keepalive") and not alive_once.has(p) and not coaching:
+		alive_once[p] = true
+		n = G.party[p].hp - 1
+		pop(at(p) + Vector2(0, -120), "STILL ALIVE", Color("a0ffd0"), 26, "--keep-alive")
 	G.party[p].hp = maxi(1 if coaching else 0, G.party[p].hp - n)
 	if r == "good":
 		fx.append({"k": "block", "p": p, "t": 0.0})
@@ -540,6 +589,7 @@ func hurt_hero(p: String, f: Dictionary, m: float, r: String, why := "") -> void
 	if G.party[p].hp <= 0:
 		pop(at(p) + Vector2(0, -82), "CRASHED", Color("ff4050"), 28)
 		Snd.play("die", -2, .7)
+		_fallen(p)
 
 # ------------------------------------------------------------------ what a move is worth
 
@@ -557,7 +607,7 @@ func forecast(id: String, f: Dictionary) -> Array:
 		var land := func(by: String, k: float) -> void:
 			var weak: bool = f.d.get("lock", false) and alive_foes().size() > 1 and s.last
 			s.last = true
-			s.sum += maxf(1, dmg_base(power(by), f.d.def, k * s.m * clash(id, s.st) * (.3 if weak else 1.0)))
+			s.sum += maxf(1, dmg_base(power(by), f.d.def, k * s.m * clash(id, s.st) * (.3 if weak else 1.0) * (WATCHED if f.mark > 0 else 1.0) * (1.2 if G.gear("parallel") and PIPES.has(id) else 1.0)))
 			if answers(id, s.st, q):
 				s.st = "open"
 		var sc: float = [0.0, .7, 1.0][q]
@@ -596,11 +646,27 @@ func forecast(id: String, f: Dictionary) -> Array:
 			"kill":
 				step.call(["trace", "temp"])
 				land.call(lead, KILL[0] + KILL[1] * sc)
+			"WATCH":
+				step.call(["trace"])
+				land.call("trace", WATCH[q])
+			"REASON":
+				for i in 5: step.call(["temp"])
+				land.call("temp", reason_mul(5 if q == 2 else (4 if q == 1 else 0)))
+			"tee":
+				for w in ["trace", "temp", "trace", "temp"]:
+					step.call([w])
+					land.call(w, TEE[0] + TEE[1] * sc)
+				step.call(["trace", "temp"])
+				land.call(lead, TEE[2] + TEE[3] * sc)
+			"sudo":
+				for i in 4:
+					step.call(["trace", "temp"])
+					land.call(lead, SUDO[0] + SUDO[1] * sc)
 		out.append(int(round(s.sum)))
 	return out
 
 func heal_amount(p: String, sc: float, both: bool) -> int:
-	return int((4 + G.party[p].lv * 1.3) * (.3 + sc * (1.0 if not both else 1.8)))
+	return int((4 + G.party[p].lv * 1.6) * (.3 + sc * (1.0 if not both else 1.8)))
 
 ## The two lines shown on a move: what good timing is worth, and what a miss is worth.
 func odds(id: String, targets: Array) -> Array:
@@ -631,9 +697,9 @@ func matchup(id: String, targets: Array) -> Array:
 	for f in targets:
 		var st := state_of(f)
 		if ANSWER.get(id, []).has(st) and id != "GUESS":
-			return [{"shield": "cracks the shield", "run": "catches runners", "crypt": "decodes it", "charge": "stops the charge"}[st], 1]
-		if clash(id, st) < .6:
-			bad = {"shield": "weak: shielded", "run": "weak: too fast", "crypt": "weak: encrypted"}[st]
+			return [{"shield": "cracks the shield", "run": "catches runners", "crypt": "decodes it", "charge": "stops the charge", "loop": "ends the loop", "mutex": "opens the lock"}[st], 1]
+		if clash(id, st) <= .6:
+			bad = {"shield": "weak: shielded", "run": "weak: too fast", "crypt": "weak: encrypted", "loop": "weak: looping", "mutex": "weak: locked"}[st]
 	if id == "GUESS" and targets.any(func(f): return f.st != ""):
 		return ["ignores all that", 1]
 	return [bad, -1]
@@ -651,13 +717,13 @@ func _run(how: String) -> void:
 		G.flags["tut_solo"] = true
 		# it has taken a few already
 		foes[0].hp = int(foes[0].mhp * .6)
-		await _explain("Your turn", "Now finish it. Time still slows down a little for this one.")
+		set_banner("Now finish it!", 2.2)
 	elif first_duo:
 		G.flags["tut_duo"] = true
-		if await _explain("Two of you", "TEMP fights beside you now. Want to try the new moves before this starts?", true) != "skip":
+		if await _explain("Two of you", "TEMP fights beside you now. Try its moves first?", true) != "skip":
 			first_duo = false
 			await _guide(["PROMPT", "GUESS", "pipe", "BLOCK"])
-			await _explain("Your turn", "For real now, at full speed. You can practise any time: case file, SETTINGS, Combat practice.")
+			set_banner("Now for real!", 2.2)
 	if over:
 		return
 	pace = 1 if tutor else 2
@@ -673,7 +739,7 @@ func _run(how: String) -> void:
 		for p in alive_heroes():
 			hurt_hero(p, foes[0], .5, "miss")
 		await until(beat + 2.5)
-	var left := 0
+	left = 0
 	while not over:
 		if _check_end():
 			return
@@ -687,12 +753,15 @@ func _run(how: String) -> void:
 			await _hero_turn(who)
 		else:
 			await _foe_turn(who)
+			if who.st == "loop" and who.alive and not alive_heroes().is_empty() and not over:
+				await _foe_turn(who, last_atk, true)
 			_advance(who)
 		if over:
 			return
 		# whoever acted goes to the back of the line
 		order.erase(who)
-		order.append(who)
+		if _standing(who):
+			order.append(who)
 		if _check_end():
 			return
 		await _phases()
@@ -709,10 +778,35 @@ func _line_up(first: bool) -> void:
 
 ## The fallen leave the line; anybody new, or back on their feet, joins at the end.
 func _tidy_order() -> void:
-	order = order.filter(func(o): return G.party[o].hp > 0 if o is String else o.alive)
+	order = order.filter(_standing)
 	for w in alive_heroes() + alive_foes():
 		if not order.any(func(o): return typeof(o) == typeof(w) and is_same(o, w) or o is String and w is String and o == w):
 			order.append(w)
+
+func _standing(who) -> bool:
+	return G.party[who].hp > 0 if who is String else who.alive
+
+## Whoever goes down leaves the turn order there and then, and nobody goes on hitting them: what is left of a combo is
+## called off, theirs or ours.
+func _fallen(who) -> void:
+	for i in order.size():
+		if is_same(order[i], who) or who is String and order[i] is String and order[i] == who:
+			if i <= left:
+				left -= 1
+			order.remove_at(i)
+			break
+	if who is String:
+		_call_off(func(c): return c.who == who)
+	else:
+		_call_off(func(c): return c.atk and not atk.is_empty() and is_same(atk.f, who))
+		# team moves carry on with the next enemy, if there is one
+		if alive_foes().is_empty() or is_same(act.get("f"), who) and act.k in ["ping", "prompt"]:
+			_call_off(func(c): return not c.atk)
+
+func _call_off(which: Callable) -> void:
+	for c in cues:
+		if c.res == "" and which.call(c):
+			c.res = "off"
 
 func _new_round() -> void:
 	rounds += 1
@@ -721,9 +815,11 @@ func _new_round() -> void:
 	if boost > 0:
 		boost -= 1
 	for f in alive_foes():
+		f.mark = maxi(0, f.mark - 1)
+	for f in alive_foes():
 		if f.d.get("grow", false):
-			f.d.pow += 1
-			f.hp = mini(f.hp + 4, f.mhp + 30)
+			f.d.pow += 1 + f.d.lv / 9
+			f.hp = mini(f.hp + f.d.mh / 14, f.d.mh * 3 / 2)
 			f.mhp = maxi(f.mhp, f.hp)
 			f.r = minf(f.r + 4, 60)
 			pop(at(f) + Vector2(0, -f.r - 14), "GROWING", Color("b8a0ff"), 22, "BREAK frees it")
@@ -743,37 +839,48 @@ func _finish_after(r: String, s: float) -> void:
 	await get_tree().create_timer(s).timeout
 	done.emit(r)
 
+## Bosses change their mind part of the way through; data/foes.txt says when and how.
 func _phases() -> void:
-	if enc_id != "steward":
-		return
-	var f: Dictionary = foes[0]
-	if not f.alive:
-		return
-	if phase == 1 and f.hp < f.mhp * .68:
-		phase = 2
-		say(f, "I'll parallelise that for you!")
-		f.count = 3
-		f.slot = 1
-		_add_foe("subagent", 0, 3)
-		_add_foe("subagent", 2, 3)
-		_plan(f, ["shield", "charge"])
+	for f in alive_foes():
+		if f.ph >= f.d.ph.size() or f.hp > f.mhp * f.d.ph[f.ph].at:
+			continue
+		var x: Dictionary = f.d.ph[f.ph]
+		f.ph += 1
+		phase += 1
+		say(f, x.say)
+		shake = 12
 		Snd.play("join", -4)
-		await until(beat + 4)
-	elif phase == 2 and foes.size() > 1 and foes[1].alive and rounds % 2 == 0:
-		set_banner("OOM KILLER: Out of memory. Killed process %d (subagent)." % (9920 + rounds), 2.4)
-		var s: Dictionary = foes[1]
-		s.hp = 0
-		s.alive = false
-		burst(at(s), Color("e0364f"), 40)
-		Snd.play("kill", -3)
-		await until(beat + 4)
-	if phase == 2 and f.hp < f.mhp * .34:
-		phase = 3
-		f.d.pow += 3
-		_plan(f, ["run", "charge", "crypt", "charge"])
-		say(f, "There are no incidents. There are no incidents.")
-		shake = 14
-		await until(beat + 4)
+		f.d.pow = int(f.d.pow * float(x.o.get("pow", 1)))
+		f.pow0 = f.d.pow
+		if x.o.has("heal"):
+			var n := int(f.mhp * float(x.o.heal))
+			f.hp = mini(f.mhp, f.hp + n)
+			pop(at(f) + Vector2(0, -f.r - 14), "+%d" % n, Color("80ffb0"), 34, "REVERTED")
+		if x.o.has("add"):
+			var more: PackedStringArray = x.o.add.split(",")
+			f.count = 3
+			f.slot = 1
+			for i in more.size():
+				_add_foe(more[i], i * 2, 3)
+		_plan(f, x.modes.filter(func(m): return G.has_temp or not m in ["loop", "mutex"]))
+		await until(beat + 4.5)
+		if x.o.has("gone"):
+			await _optimise_out()
+
+## The last fight takes away whatever you use least.
+func _optimise_out() -> void:
+	var a := ["PING", "BREAK", "WATCH", "PROMPT", "GUESS", "REASON"].filter(func(m): return not gone.has(m) and (moves("trace") + moves("temp")).any(func(q): return q[0] == m))
+	# everybody keeps at least two
+	for p in ["trace", "temp"]:
+		if moves(p).size() <= 2:
+			a = a.filter(func(m): return not moves(p).any(func(q): return q[0] == m))
+	if a.is_empty():
+		return
+	a.sort_custom(func(x, y): return used_moves.get(x, 0) < used_moves.get(y, 0))
+	gone.append(a[0])
+	flash_a = .7
+	Snd.play("kill", -3)
+	await _explain("%s: <optimized out>" % a[0], "O3 took it out. You used it %s, so in O3's opinion nobody will notice." % (["never", "once", "twice"][used_moves.get(a[0], 0)] if used_moves.get(a[0], 0) < 3 else "%d times, less than anything else" % used_moves[a[0]]))
 
 func _plan(f: Dictionary, modes: Array) -> void:
 	f.d.modes = modes
@@ -788,37 +895,46 @@ func set_banner(s: String, secs_: float) -> void:
 # ------------------------------------------------------------------ our turn
 
 func moves(p: String) -> Array:
-	if p == "trace":
-		return [["PING", "strikes twice, finds anyone"], ["BREAK", "one heavy blow"]]
-	return [["PROMPT", "safe, gives back CYC"], ["GUESS", "risky, hits anything"]]
+	var a := ["PING", "BREAK"] if p == "trace" else ["PROMPT", "GUESS"]
+	if p == "trace" and G.flags.has("m_watch"):
+		a.append("WATCH")
+	if p == "temp" and G.flags.has("m_reason"):
+		a.append("REASON")
+	a = a.map(func(m): return [m, gist(m)])
+	return a.filter(func(m): return not gone.has(m[0]))
 
 func pipes() -> Array:
 	var a := []
-	var c := -2 if G.gear("cache") else 0
+	var c: int = (-2 if G.gear("cache") else 0) + G.party.trace.lv / 6
 	if G.has_temp:
-		a.append(["pipe", "trace | temp", "One tap per beat, then a last big one", maxi(1, 4 + c)])
-		if G.stage >= 5: a.append(["patch", "patch -p1", "Repair both of you in rhythm", maxi(1, 5 + c)])
-		if G.stage >= 6: a.append(["fork", "fork()", "Hits everything, doubling each tap", maxi(1, 6 + c)])
-		if G.stage >= 8: a.append(["race", "trace & temp", "Three strikes together, one tap each", maxi(1, 6 + c)])
-		if G.stage >= 12: a.append(["kill", "kill -9", "One tap, both of you. Cannot be caught.", maxi(1, 12 + c)])
+		for x in [["pipe", "trace | temp", "", 4], ["patch", "patch -p1", "m_patch", 6], ["fork", "fork()", "m_fork", 7],
+			["tee", "trace | tee temp", "m_tee", 9], ["race", "trace & temp", "m_race", 10], ["sudo", "sudo !!", "m_sudo", 18], ["kill", "kill -9", "m_kill", 26]]:
+			if x[2] == "" or G.flags.has(x[2]):
+				a.append([x[0], x[1], gist(x[0]), maxi(1, x[3] + c)])
 	return a
 
 func _hero_turn(p: String) -> void:
 	actor = p
 	if G.gear("watch"):
-		G.party[p].hp = mini(G.party[p].mhp, G.party[p].hp + 3)
+		G.party[p].hp = mini(G.party[p].mhp, G.party[p].hp + 3 + G.party[p].mhp / 40)
+	if G.gear("background"):
+		G.party[p].cyc = mini(G.party[p].mcyc, G.party[p].cyc + 2)
 	Snd.play("turn", -10)
 	if not practice:
 		for f in alive_foes():
 			var st := state_of(f)
 			if st != "" and not G.flags.has("st_" + st):
 				G.flags["st_" + st] = true
-				await _explain(STATES[st][0], STATES[st][3])
+				await _explain(STATES[st][0], STATES[st][3], false, st)
 				break
 	while true:
 		menu = "cmd"
 		var c = await picked
-		if c == "PING" or c == "BREAK" or c == "PROMPT" or c == "GUESS":
+		if c == "REASON":
+			menu = ""
+			await _do_move(c, {})
+			break
+		elif c in ["PING", "BREAK", "PROMPT", "GUESS", "WATCH"]:
 			aim = c
 			var f = await _target()
 			if f == null:
@@ -832,7 +948,7 @@ func _hero_turn(p: String) -> void:
 			if x is String and x == "back":
 				continue
 			var f2 = null
-			if x[0] in ["pipe", "race", "kill"]:
+			if x[0] in ["pipe", "race", "kill", "tee", "sudo"]:
 				aim = x[0]
 				f2 = await _target()
 				if f2 == null:
@@ -871,7 +987,11 @@ func _hero_turn(p: String) -> void:
 	await until(beat + 1.0)
 
 func _do_move(c: String, f: Dictionary) -> void:
+	used_moves[c] = used_moves.get(c, 0) + 1
+	combo = {}
 	match c:
+		"WATCH": await _do_watch(f)
+		"REASON": await _do_reason()
 		"PING": await _do_ping(f)
 		"BREAK": await _do_break(f)
 		"PROMPT": await _do_prompt(f)
@@ -897,6 +1017,11 @@ const BREAK := {"perfect": 2.5, "good": 1.8, "miss": .5}
 const PIPE := [.22, .30, .5, 1.0]       # each tap: missed, plus for timing; then the last one
 const RACE := [.5, 1.25]
 const KILL := [1.5, 6.5]
+const PIPES := ["pipe", "fork", "race", "kill", "tee", "sudo"]
+const TEE := [.18, .24, .4, .7]
+const SUDO := [.6, 1.35]
+const WATCHED := 1.35
+const WATCH := [.3, .8, 1.1]
 const PROMPT := {"perfect": .74, "good": .56, "miss": .28}
 
 func echoes() -> int:
@@ -929,6 +1054,7 @@ func _do_ping(f: Dictionary) -> void:
 		return
 	var m := 1.0
 	var t0 := b
+	_count(range(more + 1).map(func(i): return -1.0 - i))
 	for i in more + 1:
 		var c := cue("trace", t0 + 2 if i == 0 else t0 + 1, func(_r): pass, {"at": f})
 		var r := await _wait_cue(c)
@@ -950,6 +1076,7 @@ func _do_break(f: Dictionary) -> void:
 		act.ticks = i + 1
 		Snd.play("ticker", -4, 1 + i * .06)
 	var c := cue("trace", b + 3, func(_r): pass, {"at": f})
+	_count([c], true)
 	var r := await _wait_cue(c)
 	act.ticks = 4
 	if f.st == "run":
@@ -969,8 +1096,10 @@ func _do_prompt(f: Dictionary) -> void:
 	var cs := []
 	for s in seq:
 		cs.append(cue("temp", s, func(r):
+			act.n = act.get("n", 0) + mini(1, QUAL[r])
 			hurt_foe(f, "temp", PROMPT[r], true, "", "PROMPT", QUAL[r])
-			act.n = act.get("n", 0) + mini(1, QUAL[r]), {"at": f}))
+			if not f.alive: act.seq = [], {"at": f}))
+	_count(cs)
 	await _wait_cue(cs[2])
 	if act.get("n", 0) > 0 and not coaching:
 		# cached tokens: whoever is lower on Cycles gets them
@@ -980,6 +1109,43 @@ func _do_prompt(f: Dictionary) -> void:
 		G.party[p].cyc = mini(G.party[p].mcyc, G.party[p].cyc + act.n)
 		pop(at(p) + Vector2(0, -82), "+%d CYC" % act.n, Color("a0c8ff"), 28)
 	await until(beat + .8)
+
+## A watchpoint: a light hit, and from then on everything that lands on them does more.
+func _do_watch(f: Dictionary) -> void:
+	var b := next_beat()
+	act = {"k": "watch", "f": f, "b0": b, "b1": b + 2.5}
+	for i in 3:
+		Snd.play_at("ticker", secs(b + i * .75) - clock)
+	var c := cue("trace", b + 2.5, func(_r): pass, {"at": f})
+	_count([c])
+	var r := await _wait_cue(c)
+	hurt_foe(f, "trace", WATCH[QUAL[r]], true, "", "WATCH", QUAL[r])
+	if r != "miss" and f.alive:
+		f.mark = 4 if r == "perfect" else 3
+		pop(at(f) + Vector2(0, -f.r - 14), "WATCHED", Color("9fe0ff"), 30, "everything does more")
+	await until(beat + 1)
+
+func reason_mul(ok: int) -> float:
+	return .25 + .06 * ok * ok
+
+## One step after another, each a little quicker. The conclusion hits everybody.
+func _do_reason() -> void:
+	var b := next_beat()
+	var seq := [b + 1, b + 2, b + 2.75, b + 3.5, b + 4]
+	act = {"k": "reason", "seq": seq, "ok": 0, "b0": b}
+	var cs := []
+	for s in seq:
+		cs.append(cue("temp", s, func(r):
+			if r != "miss": act.ok += 1, {"at": "temp"}))
+	_count(cs)
+	await _wait_cue(cs[4])
+	await until(b + 4.8)
+	var q := 2 if act.ok == 5 else (1 if act.ok >= 3 else 0)
+	for f in alive_foes():
+		hurt_foe(f, "temp", reason_mul(act.ok), true, "THEREFORE" if act.ok > 2 else "NON SEQUITUR", "REASON", q)
+	Snd.play("smash", -5)
+	shake = 10
+	await until(beat + 1)
 
 const CLAIMS := ["The square root of a bug is another bug.", "This was fixed in 1987.", "I have checked, and it's a feature.", "According to a paper I just made up...", "There are three Rs in 'segfault'.", "I tested this on my own machine. I don't have one."]
 
@@ -1009,19 +1175,62 @@ func _do_guess(f: Dictionary) -> void:
 	hurt_foe(f, "temp", guess_mul(v), true, "", "GUESS", 2 if v > .92 else (0 if v < .4 else 1))
 	await until(beat + 1)
 
+## The team moves, tap by tap: [who, beat]
+const SEQ := {
+	"pipe": [["trace", 1], ["temp", 2], ["trace", 3], ["temp", 3.5], ["trace", 4], ["temp", 5], ["both", 6]],
+	"patch": [["temp", 1], ["temp", 2], ["trace", 2.5], ["temp", 3], ["both", 4]],
+	"fork": [["trace", 1], ["temp", 2], ["trace", 2.5], ["temp", 3], ["trace", 3.5], ["both", 5]],
+	"race": [["both", 1], ["both", 2.5], ["both", 4]],
+	"kill": [["both", 4]],
+	"tee": [["trace", 1], ["temp", 2], ["trace", 2.5], ["temp", 3], ["both", 4.5]],
+	"sudo": [["both", 1], ["both", 2], ["both", 2.75], ["both", 3.5]],
+}
+
+## A move as dots in time: [beat, kind]. 1 a hit, 2 a big hit, 0 a tick to count along with, 3 a press to hold, -1 a fake.
+func beats_of(id: String) -> Array:
+	match id:
+		"PING": return range(1 + echoes()).map(func(i): return [i, 1])
+		"BREAK": return [[0, 0], [1, 0], [2, 0], [3, 2]]
+		"PROMPT": return [[0, 1], [1, 1], [1.5, 1]]
+		"WATCH": return [[0, 1]]
+		"REASON": return [[0, 1], [1, 1], [1.75, 1], [2.5, 1], [3, 1]]
+		"BLOCK": return [[0, 1], [1, 1]] if G.has_temp else [[0, 1]]
+		"HOLD": return [[0, 3]]
+		"FAKE": return [[0, -1], [2, 1]]
+		"kill": return [[0, 0], [1, 0], [2, 0], [3, 0], [4, 2]]
+		"shield", "charge": return beats_of("BREAK")
+		"run", "crypt": return beats_of("PING")
+		"loop": return beats_of("PROMPT")
+		"mutex": return beats_of("pipe")
+	if SEQ.has(id):
+		return SEQ[id].map(func(s): return [s[1] - 1, 2 if s[0] == "both" else 1])
+	return []
+
+## What it does, in as few words as there are.
+func gist(id: String) -> String:
+	match id:
+		"PING": return "%d hits" % (1 + echoes())
+		"BREAK": return "1 big hit"
+		"PROMPT": return "3 hits, +Cycles"
+		"GUESS": return "1 wild hit"
+		"WATCH": return "1 hit, marks it"
+		"REASON": return "5 taps, hits all"
+		"pipe": return "7 hits"
+		"patch": return "heals both"
+		"fork": return "hits all"
+		"tee": return "5 hits, heals both"
+		"race": return "3 big hits"
+		"sudo": return "4 big hits"
+		"kill": return "1 huge hit"
+	return ""
+
 func needle() -> float:
 	return .5 - .5 * cos((beat - act.b0) * PI * 1.0)
 
 func _do_pipe(x: Array, f) -> void:
 	var b := next_beat() + 1
 	set_banner("$ " + x[1], 2.2)
-	var seq := []       # [who, beat]
-	match x[0]:
-		"pipe": seq = [["trace", 1], ["temp", 2], ["trace", 3], ["temp", 3.5], ["trace", 4], ["temp", 5], ["both", 6]]
-		"patch": seq = [["temp", 1], ["temp", 2], ["trace", 2.5], ["temp", 3], ["both", 4]]
-		"fork": seq = [["trace", 1], ["temp", 2], ["trace", 2.5], ["temp", 3], ["trace", 3.5], ["both", 5]]
-		"race": seq = [["both", 1], ["both", 2.5], ["both", 4]]
-		"kill": seq = [["both", 4]]
+	var seq: Array = SEQ[x[0]]
 	act = {"k": "pipe", "id": x[0], "f": f, "b0": b, "ok": 0, "n": 0, "seq": seq}
 	var all: Array = []
 	var ok := {"n": 0, "p": 0}
@@ -1044,6 +1253,7 @@ func _do_pipe(x: Array, f) -> void:
 					ok.n += 1
 				if pair.n >= pair.need:
 					_pipe_hit(x[0], f, w, who == "both", pair.score / pair.need, ok.n), {"at": w}))
+	_count(all, true)
 	for i in 4 if x[0] == "kill" else 0:
 		await until(b + i)
 		Snd.play("ticker", -2, .8 - i * .05)
@@ -1061,10 +1271,20 @@ func _pipe_hit(id: String, f, w: String, both: bool, sc: float, okn: int) -> voi
 			var ff = f if f.alive else (alive_foes()[0] if not alive_foes().is_empty() else null)
 			if ff:
 				hurt_foe(ff, w, (PIPE[0] + PIPE[1] * sc) if not both else (PIPE[2] + PIPE[3] * sc), true, "", id, q)
-		"race":
+		"race", "sudo":
+			var ff = f if f.alive else (alive_foes()[0] if not alive_foes().is_empty() else null)
+			var k: Array = RACE if id == "race" else SUDO
+			if ff:
+				hurt_foe(ff, w, k[0] + k[1] * sc, true, "", id, q)
+		"tee":
 			var ff = f if f.alive else (alive_foes()[0] if not alive_foes().is_empty() else null)
 			if ff:
-				hurt_foe(ff, w, RACE[0] + RACE[1] * sc, true, "", id, q)
+				hurt_foe(ff, w, (TEE[0] + TEE[1] * sc) if not both else (TEE[2] + TEE[3] * sc), true, "", id, q)
+			if both:
+				for p in alive_heroes():
+					var n := heal_amount(p, sc, true) * 2
+					G.party[p].hp = mini(G.party[p].mhp, G.party[p].hp + n)
+					pop(at(p) + Vector2(0, -82), "+%d" % n, Color("80ffb0"), 32)
 		"fork":
 			if both:
 				for ff in alive_foes():
@@ -1083,22 +1303,96 @@ func _pipe_hit(id: String, f, w: String, both: bool, sc: float, okn: int) -> voi
 				pop(at(p) + Vector2(0, -82), "+%d" % n, Color("80ffb0"), 32)
 			Snd.play("heal", -6)
 
+## Friends who will come when called, once in every fight: [their condition, name, what they do]
+const FRIENDS := {
+	"cron": ["f_cron", "Call CRON", "Everybody else waits a turn. It is 03:00 somewhere."],
+	"fsck": ["f_fsck", "Call SISTER FSCK", "Heals both of you by half, and picks up the fallen."],
+	"oom": ["f_oom", "Call OOM KILLER", "Hits whoever has the most HP. Hard."],
+	"make": ["f_make", "Call FOREMAN", "Four hands, one hammer: cracks every state there is."],
+	"udp": ["f_udp", "Call UDP", "Throws a lot of things. Some of them arrive."],
+	"o1": ["f_o1", "Call O1", "Nothing fancy. Mends both of you by a third, +15 Cycles each."],
+	"volatile": ["f_volatile", "Call VOLATILE", "Nobody can predict it, least of all them. +20 Cycles each."],
+}
+
+func _call(id: String) -> void:
+	called[id] = true
+	set_banner(FRIENDS[id][1].substr(5) + " is here", 2.0)
+	Snd.play("join", -3)
+	await until(beat + 1.5)
+	var big := maxf(power("trace"), power("temp"))
+	match id:
+		"cron":
+			for f in alive_foes():
+				f.stun = 1
+				pop(at(f) + Vector2(0, -f.r - 14), "SCHEDULED", Color("ffcf6b"), 28, "for later")
+		"fsck":
+			for p in heroes:
+				var n: int = G.party[p].mhp / 2
+				G.party[p].hp = mini(G.party[p].mhp, G.party[p].hp + n)
+				pop(at(p) + Vector2(0, -82), "+%d" % n, Color("80ffb0"), 36)
+		"oom":
+			var a := alive_foes()
+			a.sort_custom(func(x, y): return x.hp > y.hp)
+			_friend_hit(a[0], big * 3.4)
+		"make":
+			for f in alive_foes():
+				if f.st != "": _open_up(f)
+				_friend_hit(f, big * .8)
+		"udp":
+			for i in 6:
+				var a := alive_foes()
+				if a.is_empty(): break
+				var f: Dictionary = a[randi() % a.size()]
+				if randf() < .7: _friend_hit(f, big * .8)
+				else: pop(at(f) + Vector2(0, -f.r - 14), "LOST", Color(1, 1, 1, .7), 24)
+				await until(beat + .5)
+		"o1":
+			for p in alive_heroes():
+				var n: int = G.party[p].mhp / 3
+				G.party[p].hp = mini(G.party[p].mhp, G.party[p].hp + n)
+				G.party[p].cyc = mini(G.party[p].mcyc, G.party[p].cyc + 15)
+				pop(at(p) + Vector2(0, -82), "+%d" % n, Color("80ffb0"), 34)
+		"volatile":
+			for p in alive_heroes():
+				G.party[p].cyc = mini(G.party[p].mcyc, G.party[p].cyc + 20)
+				pop(at(p) + Vector2(0, -82), "+20", Color("a0c8ff"), 34, "CYCLES")
+			mult = 1.6
+	await until(beat + 2)
+
+func _friend_hit(f: Dictionary, pw: float) -> void:
+	var n := dmg_calc(pw, f.d.def, 1.0)
+	f.hp = maxi(0, f.hp - n)
+	f.flash = 1.0
+	shake = 10
+	pop(at(f) + Vector2(0, -f.r - 14), str(n), Color.WHITE, 42)
+	burst(at(f), f.d.look.col, 16)
+	Snd.play("smash", -4)
+	if f.hp <= 0:
+		f.alive = false
+		Snd.play("die", -3)
+		_fallen(f)
+
 func _use(it: String) -> bool:
+	if FRIENDS.has(it):
+		await _call(it)
+		return true
 	var tgt := actor
 	match it:
-		"hotfix", "servicepack":
-			var n := 30 if it == "hotfix" else 80
+		"hotfix", "servicepack", "lts", "patchset":
+			var h := G.heals(it)
 			for p in alive_heroes():
 				if G.party[p].mhp - G.party[p].hp > G.party[tgt].mhp - G.party[tgt].hp:
 					tgt = p
-			G.party[tgt].hp = mini(G.party[tgt].mhp, G.party[tgt].hp + n)
-			pop(at(tgt) + Vector2(0, -40), "+%d" % n, Color("80ffb0"), 38)
-		"java":
+			for p in alive_heroes() if h[2] else [tgt]:
+				G.party[p].hp = mini(G.party[p].mhp, G.party[p].hp + h[0])
+				pop(at(p) + Vector2(0, -40), "+%d" % h[0], Color("80ffb0"), 38)
+		"java", "doublejava":
+			var n: int = G.heals(it)[1]
 			for p in alive_heroes():
 				if G.party[p].mcyc - G.party[p].cyc > G.party[tgt].mcyc - G.party[tgt].cyc:
 					tgt = p
-			G.party[tgt].cyc = mini(G.party[tgt].mcyc, G.party[tgt].cyc + 14)
-			pop(at(tgt) + Vector2(0, -82), "+14", Color("a0c8ff"), 38, "CYCLES")
+			G.party[tgt].cyc = mini(G.party[tgt].mcyc, G.party[tgt].cyc + n)
+			pop(at(tgt) + Vector2(0, -82), "+%d" % n, Color("a0c8ff"), 38, "CYCLES")
 		"rollback":
 			var ok := false
 			for p in heroes:
@@ -1122,7 +1416,9 @@ func _use(it: String) -> bool:
 
 const CHARGED := 1.8
 
-func _foe_turn(f: Dictionary, forced := []) -> void:
+var last_atk := []
+
+func _foe_turn(f: Dictionary, forced := [], again := false) -> void:
 	if f.stun > 0:
 		f.stun -= 1
 		pop(at(f) + Vector2(0, -f.r - 14), "INTERRUPTED", Color("9ad0ff"), 26, "loses a turn")
@@ -1130,22 +1426,23 @@ func _foe_turn(f: Dictionary, forced := []) -> void:
 		return
 	var list: Array = f.d.atk
 	var a: Array = forced if not forced.is_empty() else list[randi() % list.size()]
-	var blow := 1.0
+	last_atk = a
+	var blow := .8 if again else 1.0
+	if again:
+		pop(at(f) + Vector2(0, -f.r - 14), "AGAIN", STATES.loop[1], 26)
 	if f.st == "charge" and forced.is_empty():
 		# what it was winding up for: its heaviest attack, and more
 		for x in list:
 			if x[2] > a[2]:
 				a = x
 		blow = CHARGED
-	if f.n == "steward" and phase == 1:
-		a = list[randi() % 3]
 	var hs := alive_heroes()
 	var t0: String = hs[randi() % hs.size()]
 	var t1: String = t0
 	for p in hs:
 		if p != t0:
 			t1 = p
-	set_banner(a[0] if blow == 1.0 else a[0].to_upper() + "!", 1.6)
+	set_banner(a[0] if blow <= 1.0 else a[0].to_upper() + "!", 1.6)
 	# the tell: a pulse in the colour of whoever is about to be hit
 	var firsts: int = a[3][0][1]
 	if firsts == -1 and a[3].size() > 1:
@@ -1154,7 +1451,7 @@ func _foe_turn(f: Dictionary, forced := []) -> void:
 	Snd.play("tell", -8)
 	var b := next_beat(.5)
 	atk = {"f": f, "k": a[1], "b0": b, "hits": []}
-	var last = null
+	var all := []
 	for h in a[3]:
 		var who := [t0]
 		if h[1] == 1: who = [t1]
@@ -1164,9 +1461,11 @@ func _foe_turn(f: Dictionary, forced := []) -> void:
 		var rec := {"b": b + h[0], "who": who, "feint": feint, "len": ln, "res": {}, "cue": {}}
 		atk.hits.append(rec)
 		for w in who:
-			last = cue(w, b + h[0], func(r): _hit_cb(r, f, w, a, rec, ln, blow), {"feint": feint, "len": ln, "atk": true})
-			rec.cue[w] = last
-	await _wait_cue(last)
+			rec.cue[w] = cue(w, b + h[0], func(r): _hit_cb(r, f, w, a, rec, ln, blow), {"feint": feint, "len": ln, "atk": true})
+			all.append(rec.cue[w])
+	_count(all.filter(func(c): return not c.feint))
+	for c in all:
+		await _wait_cue(c)
 	await until(beat + .9)
 	for c in cues:
 		c.res = "x"
@@ -1180,6 +1479,8 @@ func _hit_cb(r: String, f: Dictionary, w: String, a: Array, rec: Dictionary, ln:
 		return
 	if not f.alive:
 		return
+	if r == "miss" and a.size() > 4 and a[4] != "" and not coaching:
+		_effect(a[4], f, w)
 	hurt_hero(w, f, a[2] * blow * (1.5 if ln > 0 else 1.0), r, rec.cue[w].get("why", "") if rec.cue.has(w) else "")
 	if r == "perfect" and G.party[w].hp > 0:
 		fx.append({"k": "counter", "p": w, "t": 0.0})
@@ -1189,32 +1490,56 @@ func _hit_cb(r: String, f: Dictionary, w: String, a: Array, rec: Dictionary, ln:
 		else:
 			heroes[w].flash = 1.0
 			pop(at(w) + Vector2(0, -82), "COUNTER", C_PERFECT, 30, "NO DAMAGE", C_GOOD)
-			hurt_foe(f, w, .55, false, "COUNTER")
+			hurt_foe(f, w, 1.1 if G.gear("mirror") else .55, false, "COUNTER")
+
+## What some attacks do on top, if nobody stops them.
+func _effect(e: String, f: Dictionary, w: String) -> void:
+	match e:
+		"drain":
+			if not G.gear("lockfile"):
+				var n: int = mini(G.party[w].cyc, 3 + f.d.lv / 4)
+				G.party[w].cyc -= n
+				pop(at(w) + Vector2(0, -130), "-%d CYC" % n, Color("a0c8ff"), 24)
+		"heal":
+			var n := int(f.mhp * .06)
+			f.hp = mini(f.mhp, f.hp + n)
+			pop(at(f) + Vector2(0, -f.r - 14), "+%d" % n, Color("80ffb0"), 28)
+		"lag":
+			if not G.gear("lockfile") and order.has(w):
+				order.erase(w)
+				order.append(w)
+				pop(at(w) + Vector2(0, -130), "LAG", Color("c0b0a0"), 24, "acts later")
 
 # ------------------------------------------------------------------ lessons
 
-## id: [title, explanation, one line to keep in view while trying it]
+## id: [title, what to know, one line to keep in view while trying it]. The dots in the panel (beats_of) say the rest.
 const LESSONS := {
-	"PING": ["PING", "A wide ring closes in on the target. Tap when it meets the small ring. Anywhere on the screen is fine: only the moment matters. It strikes again straight after, so tap again.", "Tap as the ring closes. Then once more for the echo."],
-	"BREAK": ["BREAK", "One heavy blow. Three ticks count you in, and you tap on the fourth. A miss is worth very little.", "One, two, three, tap."],
-	"BLOCK": ["Defending", "An enemy glows in the colour of whoever it is about to hit. The same ring closes in, around you this time. Tap close to the moment to block most of it. Tap exactly on it to take nothing and hit back.", "Tap as the ring closes on you."],
-	"HOLD": ["Holding", "Some attacks keep coming. Press when the ring closes and keep your finger down until the circle is full. Done well, it gives you Cycles.", "Press, hold, and let go when the circle is full."],
-	"FAKE": ["Fakes", "Some attacks are bluffs. They stop half way and no ring ever closes. Leave those alone, then tap for the real one.", "Ignore the one with no ring. Tap for the next."],
-	"shield": ["Shielded", STATES.shield[3], "BREAK it: one, two, three, tap."],
-	"run": ["Running", STATES.run[3], "PING it: tap as the ring closes."],
-	"crypt": ["Encrypted", STATES.crypt[3], "PING it: tap as the ring closes."],
-	"charge": ["Charging", STATES.charge[3], "BREAK it: one, two, three, tap."],
-	"PROMPT": ["PROMPT", "TEMP sends three tokens. Tap as each one lands: one, then two close together. Every token that lands also gives back a Cycle, to whoever has fewer.", "Tap once for each token."],
-	"GUESS": ["GUESS", "TEMP makes something up. A needle swings between nonsense and true. Tap to stop it: the further right, the harder it hits. It ignores shields and everything else, but a low guess is worth almost nothing.", "Tap when the needle is far right."],
-	"pipe": ["PIPES", "Moves you do together. They cost Cycles, the blue CYC bar: your energy for team moves. Tap once per beat, whoever's turn it is, and once for the big one at the end.", "One tap per beat. The last is for both of you."],
-	"patch": ["patch -p1", "Heals you both. Every tap on the beat repairs a little more.", "One tap per beat."],
-	"fork": ["fork()", "Hits every enemy. The more taps you land, the bigger the last hit.", "One tap per beat."],
-	"race": ["trace & temp", "Three strikes, both of you at the same instant. One tap each is enough.", "Three taps, one for each strike."],
-	"kill": ["kill -9", "Three slow ticks, then one tap. The biggest hit there is.", "One, two, three, four, tap."],
+	"PING": ["PING", "Tap every time the ring closes. Miss, and it stops.", "Tap when the ring closes"],
+	"BREAK": ["BREAK", "Three ticks, then one big tap.", "One, two, three, TAP"],
+	"BLOCK": ["BLOCK", "Your turn to be hit. Same ring, same tap. Dead on time, and you hit back.", "Tap when the ring closes on you"],
+	"HOLD": ["HOLD", "Press, and don't let go until the circle is full.", "Press and hold"],
+	"FAKE": ["FAKES", "No ring, no tap. Wait for the real one.", "Wait for the ring"],
+	"shield": ["SHIELDED", STATES.shield[3], "One, two, three, TAP"],
+	"run": ["RUNNING", STATES.run[3], "Tap when the ring closes"],
+	"crypt": ["ENCRYPTED", STATES.crypt[3], "Tap when the ring closes"],
+	"charge": ["CHARGING", STATES.charge[3], "One, two, three, TAP"],
+	"PROMPT": ["PROMPT", "One, then two quick ones. Every hit gives back a Cycle.", "One... two-three"],
+	"GUESS": ["GUESS", "Stop the needle as far right as you dare.", "Tap when the needle is far right"],
+	"pipe": ["PIPES", "Attack together, one tap a beat. It costs Cycles, the blue bar.", "One tap a beat, a big one at the end"],
+	"patch": ["patch -p1", "Every tap mends you both.", "One tap a beat"],
+	"fork": ["fork()", "Hits everybody. More taps, bigger finish.", "One tap a beat"],
+	"loop": ["LOOPING", STATES.loop[3], "One... two-three"],
+	"mutex": ["LOCKED", STATES.mutex[3], "One tap a beat"],
+	"WATCH": ["WATCH", "A light hit that marks the target. After that, everything hurts it more.", "Tap when the ring closes"],
+	"REASON": ["REASON", "Five taps, quicker and quicker. Then it hits everybody.", "Five taps, quicker and quicker"],
+	"tee": ["trace | tee temp", "Hits one of them, mends both of you.", "One tap a beat"],
+	"sudo": ["sudo !!", "Nothing stops it. Not even a shield.", "Four taps"],
+	"race": ["trace & temp", "Three strikes, side by side.", "Three taps"],
+	"kill": ["kill -9", "Four slow ticks, then the biggest hit there is.", "One, two, three, four, TAP"],
 }
 
-func _explain(title: String, text: String, skip := false) -> String:
-	coach = [title, text, skip]
+func _explain(title: String, text: String, skip := false, id := "") -> String:
+	coach = [title, text, skip, id]
 	coach_at = t
 	menu = "coach"
 	var r = await picked
@@ -1232,7 +1557,7 @@ func _guide(ids: Array) -> void:
 		lesson = id
 		if over:
 			return
-		await _explain(LESSONS[id][0], LESSONS[id][1])
+		await _explain(LESSONS[id][0], LESSONS[id][1], false, id)
 		pace = 0
 		var x = null
 		if not id in ["BLOCK", "HOLD", "FAKE"]:
@@ -1254,14 +1579,14 @@ func _guide(ids: Array) -> void:
 					menu = ""
 			only = ""
 		while not await _drill(id) and not over:
-			note = "Not quite. Once more."
+			note = "Almost! Again."
 		note = ""
-		await _explain("Again", "This time it won't stop and wait for you. It only slows down.")
+		set_banner("Got it! Now in time", 1.8)
 		pace = 1
 		for i in 4:
 			if await _drill(id) or over:
 				break
-			note = "So close. Once more." if i < 3 else ""
+			note = "So close! Again." if i < 3 else ""
 		note = ""
 	lesson = ""
 	coaching = false
@@ -1293,8 +1618,18 @@ func _drill(id: String) -> bool:
 			f.st = ""
 			f.open = 0
 			f.stun = 0
-		"PING", "BREAK", "PROMPT", "GUESS":
-			actor = "temp" if id in ["PROMPT", "GUESS"] else "trace"
+		"loop", "mutex":
+			f.st = id
+			actor = "temp"
+			await until(beat + 1)
+			if id == "loop":
+				await _do_prompt(f)
+			else:
+				await _do_pipe(pipes()[0], f)
+			f.st = ""
+			f.open = 0
+		"PING", "BREAK", "PROMPT", "GUESS", "WATCH", "REASON":
+			actor = "temp" if id in ["PROMPT", "GUESS", "REASON"] else "trace"
 			await _do_move(id, f)
 		_:
 			actor = "trace"
@@ -1312,10 +1647,10 @@ func _drill(id: String) -> bool:
 func drills() -> Array:
 	var a := ["PING", "BREAK"]
 	if G.has_temp:
-		a.append_array(["PROMPT", "GUESS"])
+		a = moves("trace").map(func(m): return m[0]) + moves("temp").map(func(m): return m[0])
 		for x in pipes():
 			a.append(x[0])
-	return a + ["BLOCK", "HOLD", "FAKE", "shield", "run", "crypt", "charge"]
+	return a + ["BLOCK", "HOLD", "FAKE", "shield", "run", "crypt", "charge"] + (["loop", "mutex"] if G.has_temp else [])
 
 func _practice() -> void:
 	pace = last_pace
@@ -1332,7 +1667,7 @@ func _practice() -> void:
 			break
 		if not seen.has(x):
 			seen[x] = true
-			await _explain(LESSONS[x][0], LESSONS[x][1])
+			await _explain(LESSONS[x][0], LESSONS[x][1], false, x)
 		note = ""
 		note = "Clean. Every tap was good." if await _drill(x) else "Not quite. Try it again."
 	over = true
@@ -1343,27 +1678,26 @@ func _practice() -> void:
 func _win() -> void:
 	over = true
 	set_banner("exit 0", 2)
-	var xp := 0
-	var tok := 0
-	for f in foes:
-		xp += int(f.d.xp)
-		tok += int(f.d.tok)
-	if stats.miss == 0 and stats.perfect + stats.good > 1:
-		xp = int(xp * 1.2)
+	var got := Battle.worth(foes.map(func(f): return f.d), stats.miss == 0 and stats.perfect + stats.good > 1)
+	var xp: int = got[0]
+	var tok: int = got[1]
+	var lv: int = G.party.trace.lv
+	if G.testing: G.main.tally("fought", xp)
 	G.tokens += tok
 	var drop := ""
 	if randf() < (.9 if is_boss else .22):
-		drop = ["hotfix", "java", "hotfix", "servicepack" if G.stage > 5 else "java"][randi() % 4]
+		drop = [["hotfix", "java"], ["hotfix", "java", "servicepack"], ["servicepack", "java", "rollback"], ["servicepack", "doublejava", "lts"], ["lts", "doublejava", "patchset"]][clampi(lv / 6, 0, 4)].pick_random()
 		G.add_item(drop)
 	await get_tree().create_timer(1.1).timeout
 	Snd.music("")
 	Snd.play("win", -3)
-	result = {"xp": xp, "tok": tok, "drop": drop, "ups": []}
+	result = {"xp": xp, "tok": tok, "drop": drop, "ups": [], "bars": [], "t0": t}
 	for p in G.who():
 		if G.party[p].hp <= 0:
 			G.party[p].hp = 1
+		result.bars.append({"p": p, "lv": int(G.party[p].lv), "xp": int(G.party[p].xp), "rang": int(G.party[p].lv)})
 		G.party[p].xp += xp
-		while G.party[p].xp >= G.xp_next(G.party[p].lv):
+		while G.party[p].lv < G.TOP and G.party[p].xp >= G.xp_next(G.party[p].lv):
 			G.party[p].xp -= G.xp_next(G.party[p].lv)
 			G.main.level_up(p)
 			result.ups.append(p)
@@ -1431,7 +1765,13 @@ func tap_empty(p: Vector2) -> void:
 		"coach":
 			if t - coach_at > .45 and not coach[2]:
 				choose("ok")
-		"result", "spin":
+		"result":
+			# the first tap fills the bars at once, the next one goes on
+			if t - result.t0 < 2.1:
+				result.t0 = t - 9.0
+			else:
+				choose("ok")
+		"spin":
 			choose("ok")
 		"pipes", "items":
 			choose("back")
@@ -1623,6 +1963,13 @@ func _foe(f: Dictionary) -> void:
 		draw_arc(pos + Vector2(0, float_y), f.r + 16, 0, TAU, 40, Color(tc, .9), 4, true)
 	Art.actor(self, pos + Vector2(0, float_y), lk, f.r, t, {"flash": fl, "rot": sin(beat * PI) * .05 + (1 - f.fade) * 2})
 	_draw_state(f, st, pos + Vector2(0, float_y))
+	if f.mark > 0 and f.alive:
+		var wc := Color("9fe0ff")
+		for i in 4:
+			var d := Vector2.from_angle(PI / 4 + i * PI / 2)
+			var e: Vector2 = pos + d * (f.r + 34)
+			draw_line(e, e - Vector2(signf(d.x) * 18, 0), wc, 3)
+			draw_line(e, e - Vector2(0, signf(d.y) * 18), wc, 3)
 	pos = at(f)
 	if f.alive:
 		var w := maxf(70, f.r * 1.9)
@@ -1690,6 +2037,21 @@ func _draw_state(f: Dictionary, st: String, pos: Vector2) -> void:
 			for i in 3:
 				var k := fposmod(t * .9 + i / 3.0, 1.0)
 				draw_arc(pos, rr + 60 * (1 - k), 0, TAU, 40, Color(c, k * .9), 3, true)
+		"loop":
+			for i in 2:
+				var a := t * 3 + i * PI
+				draw_arc(pos, rr + 4, a, a + 2.4, 24, Color(c, .9), 5, true)
+				var e := pos + Vector2.from_angle(a + 2.4) * (rr + 4)
+				var d := Vector2.from_angle(a + 2.4 + PI / 2)
+				draw_colored_polygon(PackedVector2Array([e + d * 14, e + d.orthogonal() * 10, e - d.orthogonal() * 10]), c)
+		"mutex":
+			draw_circle(pos, rr, Color(c, .08))
+			for s in [-1.0, 1.0]:
+				draw_rect(Rect2(pos.x + s * rr - 13, pos.y - 6, 26, 24), Color(.06, .03, .07))
+				draw_rect(Rect2(pos.x + s * rr - 13, pos.y - 6, 26, 24), c, false, 3)
+				draw_arc(pos + Vector2(s * rr, -6), 9, PI, TAU, 14, c, 3, true)
+			draw_arc(pos, rr, .4, PI - .4, 24, Color(c, .8), 4, true)
+			draw_arc(pos, rr, PI + .4, TAU - .4, 24, Color(c, .8), 4, true)
 		"open":
 			for i in 10:
 				var a := i * TAU / 10 + t * .8
@@ -1727,6 +2089,22 @@ func _effects(v: Vector2) -> void:
 				var q := at("temp").lerp(at(act.f), k) + Vector2(0, -60 * sin(k * PI))
 				Art.halo(self, q, 40, Color(Art.AMBER, .5))
 				Art.text(self, G.bold, q + Vector2(0, 9), "tok", 22, Art.AMBER, 1)
+	if act.get("k", "") == "watch" and beat >= act.b0:
+		var k: float = clampf((beat - act.b0) / 2.5, 0, 1)
+		var q := at(act.f)
+		var rr: float = act.f.r + 150 - 116 * k
+		for i in 4:
+			var d := Vector2.from_angle(PI / 4 + i * PI / 2)
+			draw_line(q + d * rr, q + d * rr - Vector2(signf(d.x) * 26, 0), Color("9fe0ff"), 4)
+			draw_line(q + d * rr, q + d * rr - Vector2(0, signf(d.y) * 26), Color("9fe0ff"), 4)
+	if act.get("k", "") == "reason":
+		var q := at("temp") + Vector2(-60, -120)
+		for i in 5:
+			var on: bool = i < act.ok
+			draw_circle(q + Vector2(i * 30, 0), 9, Art.AMBER if on else Color(.25, .18, .08))
+			draw_arc(q + Vector2(i * 30, 0), 13, 0, TAU, 20, Color(Art.AMBER, .7), 2, true)
+			if i > 0:
+				draw_line(q + Vector2(i * 30 - 17, 0), q + Vector2(i * 30 - 13, 0), Art.AMBER, 2)
 	if act.get("k", "") == "guess":
 		var q := at("temp") + Vector2(0, -108)
 		var val: float = act.stop if act.stop >= 0 else (needle() if beat >= act.b0 else 0.0)
@@ -1747,6 +2125,8 @@ func _effects(v: Vector2) -> void:
 	for h in atk.hits:
 		var k: float = beat - h.b
 		for w in h.who:
+			if h.cue[w].res == "off":
+				continue
 			var tp := home(w)
 			match atk.k:
 				"shot":
@@ -1812,40 +2192,100 @@ func _tutor(v: Vector2) -> void:
 	if menu in ["coach", "practice", "result", "levelup", "spin"] or over:
 		return
 	if only != "":
-		s = "Tap %s." % ("PIPES" if only == "pipes" and menu == "cmd" else ("a pipe" if only == "pipes" else only))
-		if only == "PING":
-			s = "Each attack shows its damage: HIT with good timing, MISS without. Tap PING."
-	elif frozen:
-		s = "Time has stopped for you. Tap anywhere, now."
+		s = "Tap %s" % ("PIPES" if only == "pipes" and menu == "cmd" else ("the pipe" if only == "pipes" else only))
 	elif coaching and lesson != "":
-		s = LESSONS[lesson][2]
-		if note != "":
-			s = note + " " + s
+		s = note if note != "" and act.is_empty() and atk.is_empty() else LESSONS[lesson][2]
 	elif not atk.is_empty():
-		s = "Tap anywhere as the ring closes. Close is a block, exact is a counter."
-	elif menu == "cmd":
-		s = "PIPES use you both and spend Cycles (CYC), your energy for team moves." if first_duo else "Your move. PING strikes twice. BREAK is one heavy blow."
+		s = LESSONS.BLOCK[2]
 	elif act.has("k"):
-		var id: String = act.id if act.k == "pipe" else act.k.to_upper()
-		s = LESSONS[id][2]
+		s = LESSONS[act.id if act.k == "pipe" else act.k.to_upper()][2]
 	if s == "":
 		return
 	var w := v.x - 48
-	var h := G.font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 21).y
-	var r := Rect2(24, top() + 140, w, h + 26)
+	var h := G.bold.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 26).y
+	var r := Rect2(24, top() + 140, w, h + 24)
 	draw_rect(r, Color(.03, .05, .09, .9))
 	draw_rect(r, Color(Art.BLUE, .55), false, 1.5)
-	draw_multiline_string(G.font, r.position + Vector2(20, 30), s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 21, -1, Color(.86, .94, 1))
+	draw_multiline_string(G.bold, r.position + Vector2(20, 34), s, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 26, -1, Color(.86, .94, 1))
+
+## The dots of a move, spaced as they fall, centred on p.
+func pips(p: Vector2, id: String, step: float, z: float, c: Color) -> void:
+	var a := beats_of(id)
+	if a.is_empty():
+		if id == "GUESS":
+			# not a rhythm but a gamble
+			draw_rect(Rect2(p.x - step * 2, p.y - z * .5, step * 4, z), Color(c, .3))
+			draw_rect(Rect2(p.x + step * 1.4, p.y - z * .5, step * .6, z), Color("ffe27a"))
+		return
+	var x0: float = p.x - a[-1][0] * step / 2
+	for d in a:
+		_pip(Vector2(x0 + d[0] * step, p.y), d[1], z, c)
+
+func _pip(q: Vector2, kind: int, z: float, c: Color) -> void:
+	match kind:
+		0: draw_arc(q, z * .6, 0, TAU, 16, Color(c, .55), maxf(1.5, z * .2), true)
+		1: draw_circle(q, z, c)
+		2: draw_circle(q, z * 1.7, c)
+		3:
+			draw_circle(q, z, c)
+			draw_line(q, q + Vector2(z * 6, 0), Color(c, .6), z)
+		-1:
+			for s in [-1, 1]:
+				draw_line(q + Vector2(-z, -z * s), q + Vector2(z, z * s), Color(c, .5), maxf(1.5, z * .3), true)
+
+## The move plays itself in the panel, over and over: rings close, dots light up when it is time to tap.
+func _demo(r: Rect2, id: String) -> void:
+	var c: Color = Art.AMBER if id in ["PROMPT", "GUESS", "REASON", "loop"] else (C_GOOD if id in ["BLOCK", "HOLD", "FAKE"] else (Color("c8a0ff") if SEQ.has(id) or id == "mutex" else Art.BLUE))
+	c = c.lerp(Color.WHITE, .2)
+	draw_rect(r, Color(1, 1, 1, .04))
+	var mid := r.get_center()
+	var a := beats_of(id)
+	if a.is_empty():
+		var u := .5 - .5 * cos((t - coach_at) * 2.6)
+		var bar := Rect2(r.position.x + 60, mid.y - 9, r.size.x - 120, 18)
+		draw_rect(bar, Color(c, .25))
+		draw_rect(Rect2(bar.end.x - bar.size.x * .14, bar.position.y, bar.size.x * .14, 18), Color("ffe27a"))
+		draw_rect(Rect2(bar.position.x + bar.size.x * u - 4, bar.position.y - 16, 8, 50), Color.WHITE)
+		if u > .88:
+			Art.text(self, G.disp, Vector2(bar.end.x - bar.size.x * .07, bar.position.y - 22), "TAP", 26, Color("ffe27a"), 1)
+		return
+	var most: float = a[-1][0]
+	var step := minf(120, (r.size.x - 150) / maxf(1, most))
+	var now := fposmod((t - coach_at) * 1.9, most + 3.2) - 1.4
+	var x0 := mid.x - most * step / 2 - (40 if id == "HOLD" else 0)
+	for d in a:
+		var q := Vector2(x0 + d[0] * step, mid.y + 12)
+		var k: float = d[0] - now
+		var hit := k <= 0 and now < most + 1.4
+		var z := 13.0
+		_pip(q, d[1], z, Color(c, 1.0 if hit else .38))
+		if d[1] > 0 and k > 0 and k < 1:
+			draw_arc(q, z * (1.7 if d[1] == 2 else 1.0) + 5 + 38 * k, 0, TAU, 40, Color(c, 1 - k * .7), 3.5, true)
+		if d[1] > 0 and hit and k > -.42:
+			Art.halo(self, q, 90, Color(c, .7))
+			Art.text(self, G.disp, q + Vector2(0, -34), "HOLD" if d[1] == 3 else "TAP", 26 if d[1] < 2 else 34, Color.WHITE, 1)
+		if d[1] == 3 and now > d[0]:
+			draw_arc(q, 30, -PI / 2, -PI / 2 + TAU * clampf(now - d[0], 0, 1), 40, Color.WHITE, 5, true)
 
 func _menu_coach(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .012, .024, .62))
 	var w := v.x - 48
-	var th := G.font.get_multiline_string_size(coach[1], HORIZONTAL_ALIGNMENT_LEFT, w - 56, 24).y
-	var h := th + 178.0
+	var id: String = coach[3]
+	var show := 132.0 if id != "" and (LESSONS.has(id) or STATES.has(id)) and id != "open" else 0.0
+	var th := G.font.get_multiline_string_size(coach[1], HORIZONTAL_ALIGNMENT_LEFT, w - 56, 26).y
+	var h := th + 178.0 + show
 	var r := Rect2(24, v.y - bot() - h - 24, w, h)
-	Art.panel(self, r, Art.BLUE, Color(.03, .045, .08, .98))
-	Art.text(self, G.disp, r.position + Vector2(28, 56), coach[0], 38, Color.WHITE)
-	para(r.position + Vector2(28, 76), coach[1], w - 56, 24, Color(.86, .93, 1))
+	var tone: Color = STATES[id][1] if STATES.has(id) else Art.BLUE
+	Art.panel(self, r, tone, Color(.03, .045, .08, .98))
+	Art.text(self, G.disp, r.position + Vector2(28, 56), coach[0], 40, Color.WHITE if tone == Art.BLUE else tone.lerp(Color.WHITE, .3))
+	var g := gist({"shield": "BREAK", "charge": "BREAK", "run": "PING", "crypt": "PING", "loop": "PROMPT", "mutex": "pipe"}.get(id, id))
+	if STATES.has(id) and show > 0:
+		g = {"shield": "BREAK", "charge": "BREAK", "run": "PING", "crypt": "PING", "loop": "PROMPT", "mutex": "PIPES"}[id]
+		g = "use " + g
+	Art.text(self, G.disp, Vector2(r.end.x - 28 - G.disp.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, r.position.y + 54), g, 30, Color("ffe27a"))
+	if show > 0:
+		_demo(Rect2(r.position + Vector2(20, 76), Vector2(w - 40, show - 14)), id)
+	para(r.position + Vector2(28, 76 + show), coach[1], w - 56, 26, Color(.86, .93, 1))
 	var bh := 62.0
 	var y := r.end.y - bh - 14
 	if coach[2]:
@@ -1868,10 +2308,10 @@ func _menu_practice(v: Vector2) -> void:
 	for i in ids.size():
 		var id: String = ids[i]
 		var c: Color = Art.BLUE
-		if id in ["PROMPT", "GUESS"]: c = Art.AMBER
+		if id in ["PROMPT", "GUESS", "REASON"]: c = Art.AMBER
 		elif id in ["BLOCK", "HOLD", "FAKE"]: c = C_GOOD
 		elif STATES.has(id): c = STATES[id][1]
-		elif not id in ["PING", "BREAK"]: c = Color("c8a0ff")
+		elif not id in ["PING", "BREAK", "WATCH"]: c = Color("c8a0ff")
 		var nm: String = "trace | temp" if id == "pipe" else ("vs " + LESSONS[id][0] if STATES.has(id) else LESSONS[id][0])
 		btn(Rect2(16 + (i % 2) * (w + 10) / 2, y + int(i / 2) * (h + 10), (w - 10) / 2, h), nm, choose.bind(id), c, 24)
 	y -= 84
@@ -1905,6 +2345,16 @@ func _timing(v: Vector2) -> void:
 		word = "TAP" if not next.atk else "BLOCK"
 		if next.len > 0:
 			word = "HOLD" if next.from < 0 else "KEEP HOLDING"
+	if not combo.is_empty() and (not cues.is_empty() or act.get("k", "") == "ping" or act.get("k", "") == "break"):
+		# one dot for every hit: what is still to come, and how the others went
+		var n: int = combo.bs.size()
+		for i in n:
+			var q := Vector2(cx + (i - (n - 1) / 2.0) * 34, y0 + 14)
+			var big: float = 13.0 if combo.big and i == n - 1 else 9.0
+			if combo.res.has(i):
+				draw_circle(q, big, {"perfect": C_PERFECT, "good": C_GOOD}.get(combo.res[i], C_MISS))
+			else:
+				draw_arc(q, big, 0, TAU, 24, Color(1, 1, 1, .75), 2.5, true)
 	if word != "":
 		if near > 0:
 			Art.halo(self, Vector2(cx, y0 + 62), 200 + 160 * near, Color(col, .28 * near))
@@ -1916,7 +2366,8 @@ func _timing(v: Vector2) -> void:
 				var k := fposmod(t * .9 + i * .5, 1.0)
 				draw_arc(Vector2(cx, y0 + 62), 60 + 210 * k, 0, TAU, 60, Color(col, .5 * (1 - k)), 3, true)
 		Art.text(self, G.disp, Vector2(cx, y0 + 80), word, sz, col.lerp(Color.WHITE, .3 + .5 * near), 1)
-		Art.text(self, G.font, Vector2(cx, y0 + 108), "anywhere on the screen", 17, Color(1, 1, 1, .4), 1)
+		if G.party.trace.lv < 3 or coaching:
+			Art.text(self, G.font, Vector2(cx, y0 + 108), "anywhere on the screen", 17, Color(1, 1, 1, .4), 1)
 	for x in ripples:
 		var k: float = x.t / .5
 		draw_circle(x.p, 30, Color(x.c, .35 * (1 - k)))
@@ -1964,7 +2415,7 @@ func _status(v: Vector2) -> void:
 			var bc := Color("7fb0ff") if i else (Color("ff5f6f") if low else Color("62e08a"))
 			var y := r.position.y + 56 + i * 26
 			var bx := r.position.x + 62
-			var bw := w - 62 - 90
+			var bw := w - 62 - (90 if most < 100 else 112)
 			Art.text(self, G.bold, Vector2(r.position.x + 16, y), "CYC" if i else "HP", 18, bc)
 			draw_rect(Rect2(bx, y - 11, bw, 9), Color(1, 1, 1, .10))
 			draw_rect(Rect2(bx, y - 11, bw * now / most, 9), bc)
@@ -2011,7 +2462,8 @@ func _menu_cmd(v: Vector2) -> void:
 		opts.append([m[0], m[1], m[0], true, c])
 	var can_pipe := G.has_temp and alive_heroes().size() > 1
 	opts.append(["PIPES", "uses cycles" if can_pipe else ("needs two" if G.has_temp else "needs a partner"), "pipes", can_pipe, Color("c8a0ff")])
-	opts.append(["ITEMS", "%d kinds" % usable().size(), "items", not usable().is_empty(), Color("80e0a0")])
+	var fr := friends().size()
+	opts.append(["ITEMS", "%d kinds" % usable().size() if fr == 0 else "or call a friend", "items", fr > 0 or not usable().is_empty(), Color("80e0a0")])
 	opts.append(["EXIT", "no" if is_boss else "leave", "flee", not is_boss, Color("90a0b8")])
 	if only != "":
 		for o in opts:
@@ -2020,29 +2472,34 @@ func _menu_cmd(v: Vector2) -> void:
 	var gap := 12.0
 	var full := v.x - 32
 	var y := v.y - bot() - 270
+	var nb := opts.size() - 3
 	for i in opts.size():
 		var o: Array = opts[i]
-		var big := i < 2
-		var w := (full - gap) / 2 if big else (full - gap * 2) / 3
+		var big := i < nb
+		var w := (full - gap * (nb - 1)) / nb if big else (full - gap * 2) / 3
 		var h := 172.0 if big else 86.0
-		var r := Rect2(16 + (i if big else i - 2) * (w + gap), y if big else y + 172 + gap, w, h)
+		var r := Rect2(16 + (i if big else i - nb) * (w + gap), y if big else y + 172 + gap, w, h)
 		btn(r, "", choose.bind(o[2]), o[4], 26, o[3])
 		var cx := r.get_center().x
-		Art.text(self, G.disp, Vector2(cx, r.position.y + (46 if big else 41)), o[0], 36 if big else 27, Color(1, 1, 1, .95 if o[3] else .35), 1)
+		Art.text(self, G.disp, Vector2(cx, r.position.y + (46 if big else 41)), o[0], (36 if nb == 2 else 32) if big else 27, Color(1, 1, 1, .95 if o[3] else .35), 1)
 		if not big or matchup(o[2], alive_foes())[0] == "":
-			Art.text(self, G.font, Vector2(cx, r.position.y + (74 if big else 67)), o[1], fit(G.font, o[1], 18 if big else 16, w - 16), Color(1, 1, 1, .7 if o[3] else .3), 1)
+			Art.text(self, G.bold if big else G.font, Vector2(cx, r.position.y + (91 if big else 67)), o[1], fit(G.font, o[1], 20 if big else 16, w - 16), Color(1, 1, 1, .85 if o[3] else .3), 1)
 		if big:
+			pips(Vector2(cx, r.position.y + 62), o[2], 22, 5.5, Color(o[4].lerp(Color.WHITE, .4), 1.0 if o[3] else .3))
 			# worth knowing before you choose
 			var od := odds(o[2], alive_foes())
 			var mu := matchup(o[2], alive_foes())
 			if mu[0] != "":
-				Art.text(self, G.bold, Vector2(cx, r.position.y + 74), mu[0], fit(G.bold, mu[0], 19, w - 16), STATES.open[1] if mu[1] > 0 else C_MISS, 1)
-			draw_line(Vector2(r.position.x + 24, r.position.y + 88), Vector2(r.end.x - 24, r.position.y + 88), Color(1, 1, 1, .14), 1)
-			Art.text(self, G.bold, Vector2(cx, r.position.y + 121), od[0], 27, C_GOOD if od[0] != "NO DAMAGE" else C_MISS, 1)
-			Art.text(self, G.bold, Vector2(cx, r.position.y + 153), od[1], 21, C_MISS, 1)
+				Art.text(self, G.bold, Vector2(cx, r.position.y + 91), mu[0], fit(G.bold, mu[0], 19, w - 16), STATES.open[1] if mu[1] > 0 else C_MISS, 1)
+			draw_line(Vector2(r.position.x + 24, r.position.y + 102), Vector2(r.end.x - 24, r.position.y + 102), Color(1, 1, 1, .14), 1)
+			Art.text(self, G.bold, Vector2(cx, r.position.y + 132), od[0], fit(G.bold, od[0], 27, w - 14), C_GOOD if od[0] != "NO DAMAGE" else C_MISS, 1)
+			Art.text(self, G.bold, Vector2(cx, r.position.y + 157), od[1], 17, Color(C_MISS, .8), 1)
 
 func usable() -> Array:
-	return G.items.keys().filter(func(k): return k in ["hotfix", "servicepack", "java", "rollback", "overclock"])
+	return Data.ITEMS.keys().filter(func(k): return G.count(k) > 0 and (Data.HEALS.has(k) or k in ["rollback", "overclock"]))
+
+func friends() -> Array:
+	return FRIENDS.keys().filter(func(k): return G.flags.has(FRIENDS[k][0]) and not called.has(k)) if not practice else []
 
 func _menu_list(v: Vector2, rows: Array) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(0, 0, 0, .55))
@@ -2070,12 +2527,12 @@ func _menu_pipes(v: Vector2) -> void:
 	btn(Rect2(16, foot, w, 74), "Back", choose.bind("back"), Color("90a0b8"), 24)
 	var list := pipes()
 	var y := foot - 14 - list.size() * (h + 10)
-	var top_ := y - 128
-	Art.panel(self, Rect2(16, top_, w, 116), blue, Color(.03, .045, .08, .97))
+	var top_ := y - 100
+	Art.panel(self, Rect2(16, top_, w, 88), blue, Color(.03, .045, .08, .97))
 	Art.text(self, G.disp, Vector2(38, top_ + 40), "%s'S CYCLES" % G.party[actor].name, 26, blue.lerp(Color.WHITE, .4))
 	var hs := "%d / %d" % [have, G.party[actor].mcyc]
 	Art.text(self, G.disp, Vector2(v.x - 38 - G.disp.get_string_size(hs, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x, top_ + 42), hs, 32, Color.WHITE)
-	para(Vector2(38, top_ + 52), "Your energy for team moves, paid by whoever's turn it is. PROMPT, Java, rest or a perfect HOLD gives it back.", w - 44, 17, Color(1, 1, 1, .75))
+	para(Vector2(38, top_ + 52), "Energy for team moves. PROMPT and Java give it back.", w - 44, 17, Color(1, 1, 1, .75))
 	for p in list:
 		var q := Rect2(16, y, w, h)
 		var ok: bool = have >= p[3]
@@ -2087,30 +2544,92 @@ func _menu_pipes(v: Vector2) -> void:
 		Art.text(self, G.bold, Vector2(q.end.x - 22 - G.bold.get_string_size(cs, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, y + 36), cs, 22, blue if ok else C_MISS)
 		var mu := matchup(p[0], alive_foes()) if p[0] != "patch" else ["", 0]
 		Art.text(self, G.font, q.position + Vector2(22, 64), p[2] if mu[0] == "" else mu[0], 17, Color(1, 1, 1, .68 * a) if mu[0] == "" else Color(STATES.open[1] if mu[1] > 0 else C_MISS, a))
+		pips(Vector2(q.end.x - 100, y + 74), p[0], 24, 5.5, Color(c.lerp(Color.WHITE, .4), a))
 		var od := odds(p[0], alive_foes())
 		Art.text(self, G.bold, q.position + Vector2(22, 95), od[0] + (" each" if p[0] in ["fork", "patch"] else ""), 21, Color(C_GOOD, a))
-		Art.text(self, G.bold, q.position + Vector2(w * .5, 95), od[1], 21, Color(C_MISS, a))
+		Art.text(self, G.bold, q.position + Vector2(w * .42, 95), od[1], 18, Color(C_MISS, a * .8))
 		y += h + 10
 
 func _menu_items(v: Vector2) -> void:
 	var rows := []
 	for k in usable():
 		rows.append([Data.ITEMS[k][0], Data.ITEMS[k][1], "x%d" % G.count(k), k, Color("80e0a0"), true])
+	for k in friends():
+		rows.append([FRIENDS[k][1], FRIENDS[k][2], "once", k, Art.AMBER, true])
 	_menu_list(v, rows)
 
+## [experience, tokens] for beating these.
+static func worth(who: Array, clean: bool) -> Array:
+	var xp := 0
+	var tok := 0
+	for d in who:
+		# beating somebody far below you teaches you nothing: whoever does every side case stays two or three levels ahead
+		# of the story, not ten (counted with tests/bot.tscn quick all)
+		var above: int = d.lv - int(G.party.trace.lv)
+		xp += int(d.xp * clampf(1.0 + above * (.12 if above > 0 else .2), .08, 1.5))
+		tok += int(d.tok)
+	xp = maxi(1, xp)
+	if G.gear("debug"): xp = int(xp * 1.25)
+	if G.gear("greedy"): tok = int(tok * 1.5)
+	if clean: xp = int(xp * 1.2)
+	return [xp, tok]
+
+## How far a level bar has got by now: [level, experience in it, experience it takes, just reached this level].
+func _filling(b: Dictionary) -> Array:
+	var left: float = result.xp * clampf((t - result.t0 - .5) / 1.6, 0, 1)
+	var lv: int = b.lv
+	var have: float = b.xp + left
+	while lv < G.TOP and have >= G.xp_next(lv):
+		have -= G.xp_next(lv)
+		lv += 1
+	return [lv, have, G.xp_next(lv), lv > b.lv]
+
 func _menu_result(v: Vector2) -> void:
-	var r := Rect2(v.x / 2 - 310, v.y * .42 - 190, 620, 380)
+	var tall: float = 262 + result.bars.size() * 104 + (36 if result.drop != "" else 0)
+	var r := Rect2(v.x / 2 - 320, v.y * .42 - tall / 2, 640, tall)
 	Art.panel(self, r, Color("80e0a0"))
 	Art.text(self, G.disp, Vector2(v.x / 2, r.position.y + 62), "PROCESS COMPLETED", 42, Color.WHITE, 1)
-	var y := r.position.y + 122
-	var lines := ["+%d experience" % result.xp, "+%d tokens" % result.tok, "perfect %d   good %d   missed %d" % [stats.perfect, stats.good, stats.miss]]
+	var y := r.position.y + 112
+	Art.text(self, G.disp, Vector2(v.x / 2, y), "+%d XP     +%d tokens" % [result.xp, result.tok], 30, Color(.85, .95, 1), 1)
+	y += 34
 	if stats.miss == 0 and stats.perfect + stats.good > 1:
-		lines.append("clean run: +20% experience")
+		Art.text(self, G.font, Vector2(v.x / 2, y), "clean run: +20% XP", 19, Color("80e0a0"), 1)
+	else:
+		Art.text(self, G.font, Vector2(v.x / 2, y), "perfect %d   good %d   missed %d" % [stats.perfect, stats.good, stats.miss], 19, Color(1, 1, 1, .6), 1)
+	y += 46
+	for b in result.bars:
+		var d: Dictionary = G.party[b.p]
+		var c: Color = Data.LOOK[d.name].col
+		var q := _filling(b)
+		if q[0] > b.rang:
+			b.rang = q[0]
+			Snd.play("levelup", -8)
+		Art.actor(self, Vector2(r.position.x + 58, y + 24), Data.LOOK[d.name], 24, t)
+		var x := r.position.x + 102
+		var w := r.end.x - 34 - x
+		Art.text(self, G.bold, Vector2(x, y + 6), "%s   level %d" % [d.name, q[0]], 23, Color.WHITE)
+		if q[3]:
+			var s := "LEVEL UP"
+			Art.text(self, G.disp, Vector2(r.end.x - 34 - G.disp.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, y + 6), s, 24, Color(Art.AMBER, .7 + .3 * sin(t * 9)))
+		var box := Rect2(x, y + 18, w, 20)
+		draw_rect(box, Color(1, 1, 1, .10))
+		if q[0] >= G.TOP:
+			draw_rect(box, Color(c, .9))
+			Art.text(self, G.font, Vector2(x, y + 62), "top level", 18, Color(1, 1, 1, .7))
+		else:
+			# what was there before is darker than what this fight has added
+			var part := clampf(q[1] / q[2], 0, 1)
+			var old: float = 0.0 if q[3] else clampf(float(b.xp) / q[2], 0, 1)
+			draw_rect(Rect2(box.position, Vector2(w * part, 20)), c.lerp(Color.WHITE, .35))
+			draw_rect(Rect2(box.position, Vector2(w * old, 20)), Color(c.r * .62, c.g * .62, c.b * .62))
+			Art.halo(self, box.position + Vector2(w * part, 10), 26, Color(c, .5))
+			Art.text(self, G.font, Vector2(x, y + 62), "%d / %d XP" % [int(q[1]), q[2]], 18, Color(1, 1, 1, .75))
+			var go := "%d to level %d" % [ceili(q[2] - q[1]), q[0] + 1]
+			Art.text(self, G.font, Vector2(r.end.x - 34 - G.font.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x, y + 62), go, 18, Color(1, 1, 1, .75))
+		draw_rect(box, Color(c, .8), false, 1.5)
+		y += 104
 	if result.drop != "":
-		lines.append("found: " + Data.ITEMS[result.drop][0])
-	for l in lines:
-		Art.text(self, G.font, Vector2(v.x / 2, y), l, 23, Color(.85, .95, 1), 1)
-		y += 40
+		Art.text(self, G.font, Vector2(v.x / 2, y), "found: " + Data.ITEMS[result.drop][0], 21, Color(.85, .95, 1), 1)
 	Art.text(self, G.font, Vector2(v.x / 2, r.end.y - 18), "tap to go on", 19, Color(1, 1, 1, .4 + .3 * sin(t * 4)), 1)
 
 const STATS := [["mhp", "HP"], ["mcyc", "CYC"], ["pow", "POW"], ["def", "DEF"], ["spd", "SPD"], ["nice", "PRI"]]

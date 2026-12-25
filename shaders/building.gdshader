@@ -5,7 +5,9 @@ render_mode unshaded;
 uniform vec2 cam = vec2(0.0);
 uniform float k = 0.00105;
 uniform float power = 1.0; // district lights fail as the disk does
+uniform vec2 hero = vec2(-99999.0);
 varying vec2 lp;
+varying vec2 sp;
 
 float hash(vec2 p) { return fract(sin(dot(mod(p, 733.0), vec2(12.9898, 78.233))) * 4375.5453); }
 
@@ -13,6 +15,7 @@ void vertex() {
 	vec2 w = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	lp = VERTEX;
 	VERTEX += (w - cam) * UV.y * k;
+	sp = w + (w - cam) * UV.y * k;
 }
 
 void fragment() {
@@ -20,7 +23,11 @@ void fragment() {
 	vec3 neon = COLOR.rgb;
 	vec3 base = vec3(0.044, 0.057, 0.094);
 	if (kind > 0.98) {
-		COLOR = vec4(neon, 1.0); // paint, exactly as given
+		// paint, exactly as given: only the motorways. They thin out over the hero, so you can see where you walk
+		float d = distance(sp, hero);
+		float f = smoothstep(190.0, 330.0, d);
+		if (UV.y < 100.0) f = 1.0;
+		COLOR = vec4(neon, mix(0.10, 1.0, f));
 	} else if (kind > 0.7 && kind < 0.8) {
 		// bare concrete: pillars. Darker towards the top, where the deck shades it
 		float s = dFdx(UV.x) * dFdy(UV.y) - dFdx(UV.y) * dFdy(UV.x);
