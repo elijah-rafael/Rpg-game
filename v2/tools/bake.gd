@@ -48,6 +48,7 @@ func _ready() -> void:
 	print("blocks ", Time.get_ticks_msec() - t0, "  buildings ", buildings.size())
 	_island()
 	_motorways()
+	_verify()
 	_furniture()
 	_holes()
 	print("details ", Time.get_ticks_msec() - t0)
@@ -331,23 +332,28 @@ func _road(p: PackedVector2Array, w: float, ri: int) -> void:
 				# pulses only need the middle of the line to know where they belong
 				chunk(Crowd.at(l, L / 2)[0]).lanes.append([l, L, c, 1.0 if o > 0 else -1.0, rng.randf_range(150, 260), rng.randf() * 900, 620.0 if wide else 900.0])
 
+var names: Array = []            # the same again, for src/labels.gd
+
 func _names(rd: Array) -> void:
 	if rd[2] == "":
 		return
 	var p: PackedVector2Array = rd[0]
 	for i in p.size() - 1:
 		var L := p[i].distance_to(p[i + 1])
-		if L < 420:
+		if L < 300:
 			continue
 		var d := (p[i + 1] - p[i]) / L
-		var x := 260.0
-		while x < L - 120:
+		var x := minf(260.0, L / 2)
+		while x < L - 110:
 			var a := d.angle()
 			if a > PI / 2 + .01: a -= PI
 			if a < -PI / 2 + .01: a += PI
 			var q: Vector2 = p[i] + d * x
-			text(q + Vector2.from_angle(a).orthogonal() * -rd[1] * .32, rd[2], int(minf(30, rd[1] * .26)), Color(tint(q), .30), a)
-			x += 900
+			var at: Vector2 = q + Vector2.from_angle(a).orthogonal() * -rd[1] * .32
+			var size := int(clampf(rd[1] * .26, 20, 30))
+			text(at, rd[2], size, Color(tint(q), .42), a)
+			names.append([at, rd[2], size, tint(q), a])
+			x += 900 if rd[1] > 125 else 640
 
 # ------------------------------------------------------------------ open ground
 
@@ -541,7 +547,7 @@ func _named() -> Array:
 			var p: PackedVector2Array = roads[k][0]
 			for i in p.size() - 1:
 				var s := (p[i + 1] - p[i]).normalized()
-				if absf(s.dot(want)) > .6:
+				if absf(s.dot(want)) > .8:
 					continue
 				var c := Geometry2D.get_closest_point_to_segment(at, p[i], p[i + 1])
 				var d := c.distance_to(at)
@@ -574,11 +580,78 @@ func _named() -> Array:
 		else:
 			fp = PackedVector2Array()
 			for v in Build.footprint({"w": w, "h": dp, "s": q[9]}):
-				fp.append(c - al * v.x * signf(al.cross(n)) * 1.0 - n * v.y)
+				# the yard of a U is at the back, so the door has a wall to be in
+				fp.append(c - al * v.x * signf(al.cross(n)) - n * v.y * (-1.0 if q[9] == "U" else 1.0))
 		if Geometry2D.is_polygon_clockwise(fp):
 			fp.reverse()
-		named_.append({"id": q[0], "name": q[1], "lot": lot, "fp": fp, "z": float(q[7]), "c": q[8], "door": f - n * 6, "n": -n, "s": q[9]})
+		named_.append({"id": q[0], "name": q[1], "lot": lot, "fp": fp, "z": float(q[7]), "c": q[8], "door": f - n * 6, "n": -n, "s": q[9], "sign": -n * dp * .2 if q[9] == "U" else Vector2.ZERO})
 	return named_
+
+## How much of p lies in any of these.
+static func shared(p: PackedVector2Array, these: Array) -> float:
+	var a := 0.0
+	for q in these:
+		for x in Geometry2D.intersect_polygons(p, q):
+			a += area(x)
+	return a
+
+## A help for laying out the city: finds a place for one more building in every block that has none you can enter,
+## and wherever the next door would be a long walk away. Prints lines for CityDef.BUILDINGS (FIT=1, see README).
+func _fit(free: Array) -> void:
+	const SIZE := {"1": [320, 280, 180], "2": [260, 200, 60], "3": [320, 240, 70], "4": [240, 210, 120], "7": [300, 230, 90], "8": [280, 220, 80], "9": [200, 170, 50]}
+	var taken: Array = _named().map(func(q): return q.lot)
+	var at: Array = _named().map(func(q): return q.door)
+	var spots := []              # every place a door could be: [door, block, lot, line]
+	for k in ids:
+		var p: PackedVector2Array = roads[k][0]
+		for i in p.size() - 1:
+			var dir := (p[i + 1] - p[i]).normalized()
+			for d in range(120, int(p[i].distance_to(p[i + 1])) - 110, 45):
+				var c := p[i] + dir * d
+				var s := D.sector(c)
+				if not SIZE.has(s):
+					continue
+				for n in [dir.orthogonal(), -dir.orthogonal()]:
+					var f: Vector2 = c + n * (roads[k][1] / 2 + PAVE)
+					for scale in [1.15, 1.0, .85, .7, .55, .4]:
+						var w: float = roundf(SIZE[s][0] * scale / 10) * 10
+						var h: float = roundf(SIZE[s][1] * scale / 10) * 10
+						var lot := PackedVector2Array([f - dir * w / 2, f + dir * w / 2, f + dir * w / 2 + n * h, f - dir * w / 2 + n * h])
+						var b := -1
+						for q in free.size():
+							if Geometry2D.is_point_in_polygon(mid(lot), free[q]) and shared(lot, [free[q]]) > area(lot) * .995:
+								b = q
+						if b < 0:
+							continue
+						var side: String = ("s" if n.y > 0 else "n") if absf(n.y) > .6 else ("e" if n.x > 0 else "w")
+						spots.append([f, b, lot, '["?%s", "", %d, %d, "%s", %d, %d, %d, X, ""],' % [s, c.x, c.y, side, w, h, SIZE[s][2]], scale, s])
+						break
+	var good := func(q): return at.all(func(x): return x.distance_to(q[0]) > 260) and taken.all(func(l): return shared(q[2], [l]) < 1)
+	var put := func(q, why):
+		taken.append(q[2])
+		at.append(q[0])
+		print("FIT %s %s" % [why, q[3]])
+	var room := func(q): return minf(1100, at.map(func(x): return x.distance_to(q[0])).min()) + 500 * q[4]
+	for b in free.size():
+		if area(free[b]) < 40000 or _named().any(func(q): return Geometry2D.is_point_in_polygon(mid(q.lot), free[b])):
+			continue
+		var can := spots.filter(func(q): return q[1] == b and good.call(q))
+		if can.is_empty():
+			print("FIT none for ", mid(free[b]).round(), " ", area(free[b]))
+			continue
+		can.sort_custom(func(x, y): return room.call(x) > room.call(y))
+		put.call(can[0], "block")
+	while true:
+		var best = null
+		var far := 900.0
+		for q in spots:
+			var d: float = at.map(func(x): return x.distance_to(q[0])).min()
+			if d > far and good.call(q):
+				far = d
+				best = q
+		if best == null:
+			break
+		put.call(best, "far")
 
 func _blocks() -> void:
 	# everything that is neither street, open ground nor shore is built on
@@ -592,12 +665,14 @@ func _blocks() -> void:
 			free = minus_all(free, Art.poly(12, P.all[i][1] / 2 + PAVE, PI / 12, e))
 	for z in D.ZONES:
 		free = minus_all(free, poly_of(z[1]))
+	print("  blocks: ", free.size())
 	for s in _coast():
 		if s[0].distance_to(s[1]) < 4:
 			continue
 		var m: float = {"9": 66.0, "8": 120.0}.get(D.sector((s[0] + s[1]) / 2), 100.0)
 		var d: Vector2 = (s[1] - s[0]).normalized() * m * .6
 		free = minus_all(free, band(PackedVector2Array([s[0] - d, s[1] + d]), m)[0])
+	var free0 := free.duplicate()
 	for q in _named():
 		var a := area(q.lot)
 		var got := 0.0
@@ -608,9 +683,11 @@ func _blocks() -> void:
 		if got < a * .97 and not zone:
 			print("  ! ", q.id, " does not fit: ", int(100 * got / a), "%")
 		free = minus_all(free, q.lot)
-		var b := {"fp": q.fp, "z": q.z, "c": q.c, "name": q.name, "id": q.id, "s": q.s}
+		var b := {"fp": q.fp, "z": q.z, "c": q.c, "name": q.name, "id": q.id, "s": q.s, "sign": q.sign}
 		_building(q.fp, q.z, q.c, b)
 		doors[q.id] = [q.door, q.n]
+	if OS.has_environment("FIT"):
+		_fit(free0)
 	for f in free:
 		if area(f) > 300:
 			var s := D.sector(mid(f))
@@ -743,6 +820,14 @@ func _villa(p: PackedVector2Array, x: Array, c: Color, z: float) -> void:
 	var h: float = x[3] * rng.randf_range(.42, .54)
 	var at: Vector2 = x[0] + x[1] * x[2] * rng.randf_range(-.12, .12)
 	var fp := Transform2D(x[1].angle(), at) * Build.footprint({"w": w, "h": h, "s": ["rect", "L", "J", "cut", "U"][rng.randi() % 5]})
+	var room := Geometry2D.offset_polygon(p, -24)
+	if room.is_empty():
+		return
+	var parts := Geometry2D.intersect_polygons(fp, room[0])
+	if parts.is_empty():
+		return
+	parts.sort_custom(func(a, b): return area(a) > area(b))
+	fp = parts[0]
 	_building(fp, z, c, {"k": "villa", "yard": true})
 	# a pool or a tree in the garden
 	for i in 5:
@@ -788,7 +873,7 @@ func _building(fp: PackedVector2Array, z: float, c: Color, ex := {}) -> void:
 	ch.b.append(i)
 	var bb := box(fp)
 	buildings.append({"at": at, "hull": Geometry2D.convex_hull(fp), "high": high, "z": z, "c": c, "name": ex.get("name", ""), "s": ex.get("s", ""), "w": bb.size.x, "h": bb.size.y,
-		"v": g.v, "uv": g.uv, "col": g.col, "fp": fp, "far": far, "deck": 0})
+		"v": g.v, "uv": g.uv, "col": g.col, "fp": fp, "far": far, "deck": 0, "id": ex.get("id", ""), "sign": ex.get("sign", Vector2.ZERO)})
 
 ## Returns how high it reaches.
 func _shape(g: Build, p: PackedVector2Array, z: float, c: Color, i: int, ex: Dictionary) -> float:
@@ -1066,6 +1151,37 @@ func _rail() -> void:
 			rail.append(p1.cubic_interpolate(p2, p0, p3, k / 16.0))
 	rail.append(rail[0])
 
+## Says so when something is built where it can't be: in a street, in the water, or with its door off the wall.
+func _verify() -> void:
+	var bands := []
+	for k in ids:
+		for q in band(roads[k][0], roads[k][1] / 2 + 8):
+			bands.append([k, q, box(q)])
+	for i in buildings.size():
+		var b: Dictionary = buildings[i]
+		if b.far or b.deck:
+			continue
+		for q in bands:
+			if q[2].intersects(box(b.fp)):
+				var a := 0.0
+				for x in Geometry2D.intersect_polygons(b.fp, q[1]):
+					a += area(x)
+				if a > 40:
+					print("  ! in the road: %s %s at %s, %d of %d in %s" % [i, b.name, b.at.round(), a, area(b.fp), q[0]])
+		if b.name != "" and b.id != "kernel":
+			var d: Array = doors[b.id]
+			var near := INF
+			var off := 0.0
+			for j in b.fp.size():
+				var u: Vector2 = b.fp[j]
+				var v: Vector2 = b.fp[(j + 1) % b.fp.size()]
+				var c := Geometry2D.get_closest_point_to_segment(d[0], u, v)
+				if c.distance_to(d[0]) < near:
+					near = c.distance_to(d[0])
+					off = absf((v - u).normalized().dot(d[1]))
+			if near > 8 or off > .1:
+				print("  ! door of %s is %d from its wall, skew %.2f" % [b.id, near, off])
+
 # ------------------------------------------------------------------ lamps, bins, alleys, holes
 
 func _solid_near(p: Vector2, r: float) -> bool:
@@ -1237,6 +1353,19 @@ func _save() -> void:
 	for q in D.PIERS.slice(0, 3):
 		solids.append(Build.rect(q[0] + 165, q[1], 85, 510))
 	_index()
+	# a barrier across each street that runs on past the edge
+	var gates := []
+	for q in D.GATES:
+		var on := Vector2(q[2], q[3])
+		var w := 0.0
+		for k in ids:
+			for e in [roads[k][0][0], roads[k][0][-1]]:
+				if e.distance_to(Vector2(q[0], q[1])) < 5:
+					w = roads[k][1]
+		var at := Vector2(q[0], q[1]) - on * 60
+		var al := on.orthogonal() * (w / 2 + PAVE)
+		gates.append([at, on, w / 2 + PAVE])
+		solids.append(PackedVector2Array([at - al - on * 9, at + al - on * 9, at + al + on * 60, at - al + on * 60]))
 	# the sea is solid: everything that isn't land, cut into cells
 	for x in range(0, 27):
 		for y in range(0, 23):
@@ -1250,8 +1379,8 @@ func _save() -> void:
 	_index()
 	var out := {"rows": ra, "rown": rn, "solids": solids, "grid": solid_grid, "doors": doors, "bad": bad, "rail": rail, "stops": stops, "alleys": alleys.map(func(a): return mid(a)),
 		"roads": ids.map(func(k): return [k, roads[k][0], roads[k][1], D.sector(roads[k][0][roads[k][0].size() / 2])]), "land": land, "trees": trees,
-		"motorways": D.motorways(), "sectors": D.sectors()}
-	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "deck": b.deck} if not b.deck else {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": "", "s": "", "w": 0.0, "h": 0.0, "deck": b.deck, "reach": Geometry2D.offset_polygon(b.hull, 70)[0]})
+		"names": names, "gates": gates, "motorways": D.motorways(), "sectors": D.sectors()}
+	out.b = buildings.map(func(b): return {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": b.name, "s": b.s, "w": b.w, "h": b.h, "deck": b.deck, "sign": b.sign, "fp": b.fp} if not b.deck else {"at": b.at, "high": b.high, "z": b.z, "c": b.c, "name": "", "s": "", "w": 0.0, "h": 0.0, "deck": b.deck, "fp": b.hull, "reach": Geometry2D.offset_polygon(b.hull, 70)[0]})
 	out.map = buildings.filter(func(b): return not b.far and not b.deck).map(func(b): return [b.fp, b.c, b.name != ""])
 	out.zones = D.ZONES.filter(func(z): return z[0] in ["park", "lake", "pool", "blank"]).map(func(z): return [z[0], poly_of(z[1])])
 	var keys := []

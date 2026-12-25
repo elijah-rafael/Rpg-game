@@ -123,3 +123,11 @@
 @who SLEEPER_D hex 706890 z
 @who RECEPTION hex e8f0ff steward
 @who PID circle 90a0c0 dots
+# people in the streets and behind the newer doors
+@who SRE shield 60d0a0 eye
+@who BUTLER_1 bar d0d0e0 one
+@who GRAN pent ffb0a0 lines
+@who QUEUE_LADY pent c0a8ff one
+@who ORPHAN tri 9fd0ff one
+@who BALANCER hex 60d8e8 slash
+@who AUDITOR bar a0b0d0 eye

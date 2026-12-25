@@ -111,8 +111,6 @@ func _enemy(dt: float) -> void:
 
 func _draw() -> void:
 	if hidden_now():
-		if d.t == "npc" and bark_t > 0:
-			_say(bark)
 		return
 	var fade := 1.0
 	if d.get("hidden", false) and not moved_on():
@@ -121,8 +119,6 @@ func _draw() -> void:
 		"npc":
 			var bob := Vector2(0, sin(t * 1.6) * 1.6)
 			Art.actor(self, bob, look, r, t)
-			if bark_t > 0:
-				_say(bark)
 		"enemy":
 			var c := Color("ff3b52")
 			if stun > 0:
@@ -133,11 +129,6 @@ func _draw() -> void:
 				Art.actor(self, Vector2(0, sin(t * 4) * 2), look, 22, t, {"rot": sin(t * 2.4) * .12})
 				Art.arc(self, 33, t * .8, t * .8 + 1.2, Color(c, .55), 1.5)
 				Art.arc(self, 33, t * .8 + PI, t * .8 + PI + 1.2, Color(c, .55), 1.5)
-			if bark_t > 0:
-				Art.text(self, G.disp, Vector2(0, -40), bark, 34, c, 1)
-			else:
-				var lv := Data.enc_level(d.enc, d.pick)
-				Art.text(self, G.bold, Vector2(0, -40), "Lv %d" % lv, 17, Color(Data.level_color(lv), .95), 1)
 		"gate":
 			var c := Color(d.col)
 			draw_rect(Rect2(-24, -24, 48, 48), Color(c, .10))
@@ -155,35 +146,56 @@ func _draw() -> void:
 		"obj":
 			_obj(fade)
 
-func _say(s: String) -> void:
+## The words that belong to this, drawn by labels.gd over everything else, so that no building hides them.
+func draw_words(ci: CanvasItem) -> void:
+	match d.t:
+		"npc":
+			if bark_t > 0:
+				_say(ci, bark)
+		"enemy":
+			if hidden_now() or stun > 0:
+				return
+			if bark_t > 0:
+				Art.text(ci, G.disp, position + Vector2(0, -40), bark, 34, Color("ff3b52"), 1)
+			else:
+				var lv := Data.enc_level(d.enc, d.pick)
+				Art.text(ci, G.bold, position + Vector2(0, -40), "Lv %d" % lv, 17, Color(Data.level_color(lv), .95), 1)
+		"door":
+			if world.id == "city" and not hidden_now() and label() != "":
+				_door_name(ci)
+		"station":
+			Art.text(ci, G.disp, position + Vector2(0, 92), label(), 17, Color(world.door_color(self).lerp(Color.WHITE, .4), .9), 1)
+
+func _say(ci: CanvasItem, s: String) -> void:
 	var a := clampf(bark_t * 2, 0, 1)
-	var w := G.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 20
-	draw_rect(Rect2(-w / 2, -r - 40, w, 26), Color(.02, .03, .06, .85 * a))
-	draw_rect(Rect2(-w / 2, -r - 40, w, 26), Color(look.get("col", Color.WHITE), .5 * a), false, 1)
-	Art.text(self, G.font, Vector2(0, -r - 22), s, 15, Color(1, 1, 1, .9 * a), 1)
+	var w := G.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 20
+	var o: Vector2 = world.fit(position + Vector2(0, -r - 22), w / 2 + 6)
+	var box := Rect2(o + Vector2(-w / 2, -20), Vector2(w, 29))
+	ci.draw_rect(box, Color(.02, .03, .06, .88 * a))
+	ci.draw_rect(box, Color(look.get("col", Color.WHITE), .5 * a), false, 1)
+	Art.text(ci, G.font, o, s, 17, Color(1, 1, 1, .95 * a), 1)
+
+func _door_name(ci: CanvasItem) -> void:
+	var nm := label()
+	var out: Vector2 = d.get("out", Vector2.DOWN)
+	var w := G.disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	var o := Vector2(-w / 2, 32) if out.y > 0 else Vector2(-w / 2, -18)
+	if absf(out.x) > .7:
+		# in a wall that faces east or west: the name goes on the street side, clear of the building
+		o = Vector2(16 if out.x > 0 else -16 - w, 6)
+	ci.draw_rect(Rect2(position + o + Vector2(-6, -16), Vector2(w + 12, 22)), Color(.02, .03, .06, .62))
+	Art.text(ci, G.disp, position + o, nm, 17, Color(world.door_color(self).lerp(Color.WHITE, .4), .97))
 
 func _door() -> void:
 	var c: Color = world.door_color(self)
 	if d.t == "station":
 		_station(c)
 		return
-	var nm := label()
-	var ink := Color(c.lerp(Color.WHITE, .4), .95)
 	var out: Vector2 = d.get("out", Vector2.DOWN)
 	Art.halo(self, out * 8, 84, Color(c, .30))
 	var al := out.orthogonal()
 	draw_colored_polygon(PackedVector2Array([al * 26 - out * 10, -al * 26 - out * 10, -al * 26 + out * 4, al * 26 + out * 4]), Color(c, .28))
 	Art.line(self, al * 26 + out * 5, -al * 26 + out * 5, c, 2.5)
-	if world.id != "city" or nm == "":
-		return
-	var w := G.disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-	if absf(out.x) > .7:
-		# in a wall that faces east or west: the name goes on the street side, clear of the building
-		Art.text(self, G.disp, Vector2(16 if out.x > 0 else -16 - w, 6), nm, 17, ink)
-	elif out.y > 0:
-		Art.text(self, G.disp, Vector2(0, 32), nm, 17, ink, 1)
-	else:
-		Art.text(self, G.disp, Vector2(0, -18), nm, 17, ink, 1)
 
 ## A round of light in the paving under the line, and the lift that goes up through it.
 func _station(c: Color) -> void:
@@ -199,7 +211,6 @@ func _station(c: Color) -> void:
 		draw_circle(Vector2.from_angle(a) * 62, 7, Color(.10, .12, .17))
 		draw_circle(Vector2.from_angle(a) * 62, 3.5, Color(1, .92, .75))
 	Art.text(self, G.disp, Vector2(0, 9), "TRAIN", 26, c.lerp(Color.WHITE, .5), 1)
-	Art.text(self, G.disp, Vector2(0, 92), label(), 17, Color(c.lerp(Color.WHITE, .4), .9), 1)
 
 func _obj(fade: float) -> void:
 	match d.look:

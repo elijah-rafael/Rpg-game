@@ -576,34 +576,34 @@ phase .45 | Why? Why? WHY? WHY? ...Why? | charge,crypt,mutex,charge | pow:1.06
 @enc o3 boss o3
 
 # ---------------------------------------------------------------- loose in the streets
-@wild 4 usr1 5 past:alley
-@wild 4 usr2 7 past:bar
-@wild 4 usr3 6 past:registry
-@wild 4 usr4 5 past:flat
-@wild 7 blg1 6
-@wild 7 blg2 7
-@wild 7 blg3 6
-@wild 7 blg4 5
-@wild 8 dck1 7
-@wild 8 dck2 7
-@wild 8 dck3 6
-@wild 8 dck4 4
-@wild 9 tmp1 7
-@wild 9 tmp2 7
-@wild 9 tmp3 6
-@wild 9 tmp4 5
-@wild 1 cld1 7
-@wild 1 cld2 7
-@wild 1 cld3 6
-@wild 1 cld4 4
-@wild 2 lak1 7
-@wild 2 lak2 7
-@wild 2 lak3 6
-@wild 2 lak4 5
-@wild 3 hil1 7
-@wild 3 hil2 7
-@wild 3 hil3 6
-@wild 3 hil4 5
+@wild 4 usr1 14 past:alley
+@wild 4 usr2 11 past:bar
+@wild 4 usr3 9 past:registry
+@wild 4 usr4 8 past:flat
+@wild 7 blg1 10
+@wild 7 blg2 12
+@wild 7 blg3 11
+@wild 7 blg4 9
+@wild 8 dck1 11
+@wild 8 dck2 12
+@wild 8 dck3 11
+@wild 8 dck4 8
+@wild 9 tmp1 11
+@wild 9 tmp2 12
+@wild 9 tmp3 11
+@wild 9 tmp4 9
+@wild 1 cld1 11
+@wild 1 cld2 11
+@wild 1 cld3 10
+@wild 1 cld4 8
+@wild 2 lak1 12
+@wild 2 lak2 12
+@wild 2 lak3 11
+@wild 2 lak4 9
+@wild 3 hil1 12
+@wild 3 hil2 12
+@wild 3 hil3 11
+@wild 3 hil4 9
 @enc bo4_1 boss bo4_1
 @enc bo4_2 boss bo4_2
 @enc bo4_3 boss bo4_3

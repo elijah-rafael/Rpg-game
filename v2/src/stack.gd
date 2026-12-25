@@ -129,5 +129,5 @@ func sort(c: Vector2) -> void:
 				todo.append(b)
 	for i in all:
 		nodes[i].z_index = low + mini(layer[i], most) * step
-		if shapes[i][2]:
+		if shapes[i][2] and not part:
 			shapes[i][2].z_index = nodes[i].z_index + 1

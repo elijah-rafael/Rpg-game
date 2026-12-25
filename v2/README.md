@@ -12,7 +12,16 @@ at the top of `src/content.gd`; `tests/content.tscn` checks it for mistakes.
 ## Build
 
 `KEYSTORE=... KEYPASS_FILE=... tools/build_apk.sh` (the key is not in this repository). Raise `version/code` in
-`export_presets.cfg` for every build you hand out. After changing `data/city.txt` or `data/plans.txt` run the city baker.
+`export_presets.cfg` for every build you hand out. 
+
+After changing the city plan (`tools/city_def.gd`) run the baker, and then, also after moving or adding people or doors
+in the city, the second tool:
+
+```
+godot --headless --path . res://tools/bake.tscn      # writes data/city.dat; every line with a ! is something to put right.
+                                                     # FIT=1 in front: suggests places for buildings in blocks that have no door
+godot --headless --path . res://tools/street.tscn    # writes data/street.dat: who stands where, wild enemies, what can be reached
+```
 
 ## Test
 
@@ -20,6 +29,7 @@ at the top of `src/content.gd`; `tests/content.tscn` checks it for mistakes.
 godot --headless --path . --import
 godot --headless --path . res://tests/content.tscn                           # mistakes in the content files
 godot --headless --path . res://tests/walk.tscn                              # can every place be reached, does anybody block a way
+godot --headless --path . res://tests/talk.tscn                              # every conversation outside the cases, to its end
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too
 godot --headless --fixed-fps 60 --path . res://tests/balance.tscn -- 3 .08   # every encounter with three habits

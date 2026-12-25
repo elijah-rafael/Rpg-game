@@ -315,3 +315,148 @@ seed: 21
 @puzzle chest3 | pack | The silver cupboard | Pick a set, then a shelf. Every number has to fit, exactly.
 sizes: 8 7 6 5 4 3 2 1
 bins: 13 12 11
+
+# ================================================================ behind the other doors (doors4, doors8, doors1)
+@puzzle socks | pack | The basket | Pick a bundle, then a shelf. Every number has to fit, exactly.
+sizes: 6 5 4 3 2 2
+bins: 8 8 6
+
+@puzzle crossword | grep | Seven down | "Every bracket that opens must close again, in the right order." Tap the two that are right.
+wrong: Count them. Something's still open, or shut too soon.
++ ( [ ] ) { }
++ { ( ) [ ( ) ] }
+- ( [ ) ]
+- { ( ) ( }
+- ) (
+- [ [ ] ( )
+
+@puzzle simon | echo | I GO FIRST | Listen, and give it back.
+len: 5
+keys: 4
+seed: 52
+
+@puzzle formorder | sort | In order | Which paper do you need before which? Tap two to swap them.
++ Form 1: request for a form
++ Form 2: the form itself
++ Form 3: receipt for form 2
++ Form 4: complaint about the receipt
++ Form 5: apology for form 4
+
+@puzzle reels | sort | Six reels | What has to happen before what? Tap two to swap them.
++ They meet. He drops his hat
++ She gives him back the hat
++ He forgets the hat at her house
++ He goes back for the hat. Her brother opens the door
++ The wedding. Everybody's in a hat
++ THE END, over a hat
+
+@puzzle bookindex | grep | What's left of the index | "^p.*y$" means: starts with p, ends with y. Tap the ones that fit.
+wrong: First letter p, last letter y. Nothing else counts.
++ poetry
++ pay
++ plumbing for the lonely
+- happy
+- potato
+- psychology, lack of
+- by p. y. smith
+
+@puzzle darts | bits | A hundred and one | Come down to exactly 0. Every button is one throw.
+start: 101
+target: 0
+steps: 6
+ops: -20 -19 -5 -1
+
+@puzzle halting | lights | The last position | Every square flips its neighbours too. Light them all, and it's over.
+size: 4
+moves: 5
+seed: 40
+
+@puzzle ducts | route | A draught | Turn the ducts until the cold air reaches every fan.
+size: 5 5
+seed: 33
+
+@puzzle belts | pack | Three belts, nine jobs | Pick a job, then a belt. Every number has to fit, exactly.
+sizes: 7 6 5 4 4 3 3 2 2
+bins: 12 12 12
+
+@puzzle netmask | rules | What gets through | Go down the rules. The first one that fits decides.
+allow: Through
+deny: Net
+rules: Anything with teeth: net. ; Anything addressed to port 22: through. ; Anything nobody asked for: net. ; Everything else: through.
++ A letter to port 22
+- A shark, addressed to port 22
++ The pizza you ordered
+- A pizza you didn't order
++ A bill to port 22 that nobody asked for
+- A comb. Nobody ordered it. It has teeth
++ An answer to your question
+
+@puzzle shanty | echo | Hello, hello | The other half goes the same way. Sing it back.
+len: 6
+keys: 5
+seed: 61
+
+@puzzle knots | stack | Four ropes | Number 1 has to come free first. Lift them out in order.
+cols: 3 1 5/6 2/4 7
+cap: 4
+moves: 6
+
+@puzzle stitches | route | The scarf | Turn the pieces until the wool runs all the way through.
+size: 5 6
+seed: 88
+
+@puzzle allotments | pack | Three beds, seven families | Pick a family, then a bed. Every number has to fit, exactly.
+sizes: 6 5 4 4 3 2 1
+bins: 9 9 7
+
+@puzzle vans | pack | One street, four vans | Pick a house, then a van. Every number has to fit, exactly.
+sizes: 8 7 5 4 4 3 2 2 1
+bins: 11 10 8 7
+
+@puzzle privacy | rules | Who may know? | Go down the rules. The first one that fits decides.
+rules: About yourself: allow. ; The person said yes: allow. ; "It might be useful one day": deny. ; Everything else: deny.
++ A man asks for his own file
+- A shop wants to know what he dreams about
++ A doctor, and the patient said yes
+- An advertiser: "It might be useful one day"
++ A lady wants to see what's written about her
+- A cousin, "just curious"
++ A newspaper, and the singer said yes
+
+@puzzle price | bits | It depends | Get from 7 to 200. Every button is one option you tick.
+start: 7
+target: 200
+steps: 7
+ops: <<1 +1 -1 +10
+
+@puzzle bees | graph | The way to the clover | Find the cheapest way there. You have exactly as much as it costs.
+size: 12
+seed: 34
+
+@puzzle owls | echo | Who, who | Call back what you hear.
+len: 7
+keys: 4
+seed: 73
+
+@puzzle winerack | stack | Row four, bottom shelf | Number 1 is the oldest, and it goes out first. Lift them out in order.
+cols: 5 1/3 6 2/7 4 8
+cap: 5
+moves: 7
+
+@puzzle callers | rules | Nine callers | Go down the rules. The first one that fits decides.
+allow: Show in
+deny: Not at home
+rules: Anybody who says "Don't you know who I am?": not at home. ; Family: show in. ; Anybody with an appointment: show in. ; Everybody else: not at home.
++ An aunt, without an appointment
+- An aunt: "Don't you know who I am?"
++ The piano tuner, at three, as arranged
+- A salesman who was just passing
+- A duke with an appointment: "Don't you know who I am?"
++ A cousin nobody likes
+- A very nice stranger
++ The doctor, expected since noon
+
+@puzzle nocturne | echo | The left hand | It stops, and it waits. Play what's missing.
+len: 8
+keys: 5
+seed: 90

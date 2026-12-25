@@ -1,5 +1,25 @@
 # Build log, 2.0
 
+## 2.0.1 (code 2), 2026-12-25
+From Mislav's first walk through 2.0.0.
+
+- **Edge of the map.** 33 streets used to run off it. 27 now stop inside the city, as dead ends with buildings round the
+  end. Only the three avenues under the motorways still go on, and each of their six ends has a yellow barrier
+  (`CityDef.GATES`, `src/barriers.gd`).
+- **Buildings in the road, doors off the wall.** The baker now checks every building against every street and every door
+  against its own wall, and says so (`_verify` in `tools/bake.gd`). It found 8 buildings in the road (villas; they are
+  cut to their plot now) and 3 doors off their wall (the U-shaped buildings; their yard is at the back now).
+- **A door in every block.** 71 new buildings with a room and people in them (`data/doors*.txt`): shops, 22 puzzles, fights,
+  seven of them longer places to fight through. `_fit` in the baker finds the places (FIT=1).
+- **Somebody on every screen.** 229 people in `data/folk.txt`, placed by the new `tools/street.gd` so that, wherever you
+  stand in a street, there is somebody to talk to on the screen; a few more by hand in the corners.
+- **More trouble.** Wild enemies from 170 to about 290, spread evenly over each sector instead of by chance.
+- **Sea life.** Shoals of bits, jellyfish that ping, array rays, ethernet eels and a few whales made of old backups
+  (`src/sea_life.gd`), in the sea, the strait, the ocean and the lake.
+- **Words above buildings.** Door names, levels, what people say and building signs are drawn over all buildings
+  (`src/labels.gd`). Street names come more often, and shine through when a building or a motorway leans over them.
+- Buttons like "+8" did nothing in the number puzzles. They do now.
+
 ## 2.0.0 (code 1), 2026-12-25
 Asked by Mislav: a completely new 2.0, about ten times bigger, separate from 1.x. The full list is in PLAN.md.
 

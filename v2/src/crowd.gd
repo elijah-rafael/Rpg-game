@@ -89,7 +89,7 @@ func _process(dt: float) -> void:
 	if say_cd <= 0 and not world.busy:
 		say_cd = randf_range(5, 9)
 		for p in peds:
-			if p.pos.distance_to(pl) < 260:
+			if p.pos.distance_to(pl) < 330 and world.on_screen(p.pos, -60):
 				var pool := Content.barks(City.sector(pl))
 				if pool.is_empty():
 					break
@@ -115,10 +115,14 @@ func _draw() -> void:
 		draw_circle(p.pos + Vector2(0, p.r * .8), p.r * .7, Color(0, 0, 0, .3))
 		draw_colored_polygon(poly, Color(p.c.r * .16, p.c.g * .16, p.c.b * .18))
 		draw_polyline(Art.closed(poly), Color(p.c, .75), 1.6, true)
+
+## What one of them says, drawn by labels.gd over everything else.
+func draw_saying(ci: CanvasItem) -> void:
 	if not saying.is_empty():
 		var a := clampf(saying.t, 0, 1)
 		var s: String = saying.s
-		var o: Vector2 = saying.p.pos + Vector2(0, -34)
-		var w := G.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_rect(Rect2(o.x - w / 2 - 8, o.y - 15, w + 16, 22), Color(.02, .03, .06, .8 * a))
-		Art.text(self, G.font, o, s, 14, Color(.85, .9, 1, .85 * a), 1)
+		var w := G.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var o: Vector2 = world.fit(saying.p.pos + Vector2(0, -36), w / 2 + 16)
+		ci.draw_rect(Rect2(o.x - w / 2 - 10, o.y - 19, w + 20, 27), Color(.02, .03, .06, .88 * a))
+		ci.draw_rect(Rect2(o.x - w / 2 - 10, o.y - 19, w + 20, 27), Color(saying.p.c, .45 * a), false, 1)
+		Art.text(ci, G.font, o, s, 17, Color(.88, .93, 1, .95 * a), 1)

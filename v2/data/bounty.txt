@@ -139,7 +139,7 @@ T: Finish the sentence.
 !give servicepack 2
 * The board at the station has a new face on it: DEPENDENCY HELLHOUND, level 8. You wanted a goldfish. It needs a tank, and the tank needs a dog, and the dog needs this.
 
-@npc 7@2440,12482 DEPENDENCY_HELLHOUND =bo7_2 ? bo7_1d !bo7_2d
+@npc 7@2320,12425 DEPENDENCY_HELLHOUND =bo7_2 ? bo7_1d !bo7_2d
 "GRRR. Requires: leg, version two or higher."
 M: Nice doggy. Which version are you?
 !battle bo7_2 bo7_2d
@@ -201,7 +201,7 @@ else
   "Bounties, Docks. All goods inspected. So are you."
   * First poster: SLOW LORIS, level 10. Orders one letter at a time. Forty tables. No one else has been served since Tuesday.
 
-@npc 8@8235,12514 SLOW_LORIS =bo8_1 ? bo8 !bo8_1d
+@npc 8@8330,12440 SLOW_LORIS =bo8_1 ? bo8 !bo8_1d
 "H"
 M: ...Is that it?
 !battle bo8_1 bo8_1d

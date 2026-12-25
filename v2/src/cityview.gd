@@ -165,6 +165,7 @@ func _put(ch: Dictionary, j: int) -> void:
 		var l := RoofSign.new()
 		l.z_as_relative = false
 		l.setup(b)
+		l.z_index = Labels.Z - 1
 		ch.root.add_child(l)
 		stack.shapes[i][2] = l
 		roofs[i] = l

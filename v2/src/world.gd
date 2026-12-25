@@ -30,6 +30,7 @@ var riding := false
 var ents_root: Node2D
 var fx: Node2D
 var crowd: Node2D
+var labels: Labels
 var t := 0.0
 var move := Vector2.ZERO         # wanted direction, 0..1, from the joystick
 var facing := Vector2(0, 1)
@@ -77,6 +78,10 @@ func build(map_id: String) -> void:
 			e.setup(d, self, p)
 			ents.append(e)
 			ents_root.add_child(e)
+	labels = Labels.new()
+	labels.world = self
+	labels.z_index = Labels.Z
+	add_child(labels)
 	refresh()
 
 # ------------------------------------------------------------------ building the place
@@ -116,6 +121,14 @@ func _build_city() -> void:
 	var port := Port.new()
 	port.world = self
 	add_child(port)
+	for lake in [false, true]:
+		var life := SeaLife.new()
+		life.world = self
+		life.lake = lake
+		add_child(life)
+	var bars := Barriers.new()
+	bars.world = self
+	add_child(bars)
 	_add_gate()
 	crowd = Crowd.new()
 	crowd.world = self
@@ -360,6 +373,11 @@ func view_size() -> Vector2:
 func on_screen(p: Vector2, margin := 0.0) -> bool:
 	var half := view_size() / 2 + Vector2(margin, margin)
 	return absf(p.x - cam.position.x) < half.x and absf(p.y - cam.position.y) < half.y
+
+## The same place, or as far to the side as it takes for something this wide to be on the screen.
+func fit(p: Vector2, half: float) -> Vector2:
+	var room := maxf(0, view_size().x / 2 - half)
+	return Vector2(clampf(p.x, cam.position.x - room, cam.position.x + room), p.y)
 
 func to_screen(p: Vector2) -> Vector2:
 	return get_viewport_rect().size / 2 + (p - cam.position - cam.offset) * zoom

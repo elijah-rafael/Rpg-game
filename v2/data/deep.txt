@@ -3,17 +3,17 @@
 @who O1 hex c0c8d8 txt t:-O1
 @who PLUMBER trap 90b0c0 slash
 
-@case deep | The middle child | PLUMBER | 4 | met_plumber | There's a hatch in an alley of every sector, and somebody has been keeping the lights on down there. They've left pages of a diary behind.
+@case deep | The middle child | PLUMBER | 4 | met_plumber | There's a hatch in an alley of every sector, and somebody has been keeping the lights on down there. They've left pages of a diary behind. The further out, the worse it gets: each hatch gets its arrow when you are up to it.
 + Go down the hatch in Userland | page1 | diary1
-+ Find the hatch in the Build Works | page2 | diary2
-+ Find the hatch at the Docks | page3 | diary3
-+ Find the hatch in /tmp | page4 | diary4
-+ Find the hatch in the Cloud | page5 | diary5
-+ Find the hatch at Lakeside | page6 | diary6
-+ Find the hatch in Root Hills | done_deep | o1
++ Find the hatch in the Build Works | page2 | diary2?from:o2meet
++ Find the hatch at the Docks | page3 | diary3?from:letters
++ Find the hatch in /tmp | page4 | diary4?from:office2
++ Find the hatch in the Cloud | page5 | diary5?from:cabin
++ Find the hatch at Lakeside | page6 | diary6?from:gatehouse
++ Find the hatch in Root Hills | done_deep | o1?from:gather
 = There was a fifth one in the family. He'd only ever wanted to do the small things that were safe. | O1 comes when called, 600 tokens
 
-@npc 4@3300,7000 PLUMBER =plumber ? past:flat
+@npc 4@3740,7300 PLUMBER =plumber ? past:flat
 if done_deep
   "You MET him? What's he like?"
   T: Careful.
@@ -29,7 +29,7 @@ else
   "First hatch is in an alley, over by the market. Mind the teeth."
 
 # ---------------------------------------------------------------- 4
-@room deep4 | The Drains of /dev/null | 4fe0e6 | 081214 | heap | alley:4:16 | dark sign:Hatch
+@room deep4 | The Drains of /dev/null | 4fe0e6 | 081214 | heap | alley@3300,7850 | dark sign:Hatch
 gen kind:works len:7 marks:adbz wide:15 seed:14 foes:usr1,usr2,usr3*9
 @obj deep4.a paper =hatch4 name:Chalk_on_the_wall
 !set in4
@@ -54,7 +54,7 @@ if !page1
 M: Who's S? Who's Two? ... TRACE. Those are the O's. There's ANOTHER one?
 
 # ---------------------------------------------------------------- 7
-@room deep7 | The Old Boiler Room | ff944d | 170d08 | heap | alley:7:3 | dark sign:Hatch
+@room deep7 | The Old Boiler Room | ff944d | 170d08 | heap | alley@4940,11680 | dark sign:Hatch
 gen kind:belt len:8 marks:adbz wide:15 seed:27 foes:blg1,blg2,blg3*10
 @obj deep7.a paper =hatch7 name:Chalk_on_the_wall
 !set in7
@@ -79,7 +79,7 @@ if !page2
 T: Four per cent. And nobody missing.
 
 # ---------------------------------------------------------------- 8
-@room deep8 | The Flooded Hold | 40c0d0 | 07141a | heap | alley:8:4 | dark sign:Hatch
+@room deep8 | The Flooded Hold | 40c0d0 | 07141a | heap | alley@6855,10411 | dark sign:Hatch
 gen kind:server len:8 marks:adbz wide:16 seed:33 foes:dck1,dck2,dck3*10
 @obj deep8.a paper =hatch8 name:Chalk_on_the_wall
 !set in8
@@ -104,7 +104,7 @@ if !page3
 M: That's when he left. Isn't it? That's when I'd have left.
 
 # ---------------------------------------------------------------- 9
-@room deep9 | The Sediment | ff8fb0 | 170c12 | heap | alley:9:3 | dark sign:Hatch
+@room deep9 | The Sediment | ff8fb0 | 170c12 | heap | alley@11655,12981 | dark sign:Hatch
 gen kind:stairs len:8 marks:adbz wide:15 seed:41 foes:tmp1,tmp2,tmp3*11
 @obj deep9.a paper =hatch9 name:Chalk_on_the_wall
 !set in9
@@ -130,7 +130,7 @@ T: So that's where the rule comes from.
 M: He got it from his BROTHER. And he got it WRONG.
 
 # ---------------------------------------------------------------- 1
-@room deep1 | The Cloud, Basement | 8fc4ff | 0a1220 | heap | alley:1:3 | dark sign:Hatch
+@room deep1 | The Cloud, Basement | 8fc4ff | 0a1220 | heap | alley@460,1412 | dark sign:Hatch
 gen kind:server len:9 marks:adbz wide:16 seed:52 foes:cld1,cld2,cld3*12
 @obj deep1.a paper =hatch1 name:Chalk_on_the_wall
 !set in1
@@ -155,7 +155,7 @@ if !page5
 * I remember that bulb. It came on one morning, after two years. I'd thought it had been the landlord.
 
 # ---------------------------------------------------------------- 2
-@room deep2 | The Root Cellar | 70d080 | 0a130a | heap | alley:2:2 | dark sign:Hatch
+@room deep2 | The Root Cellar | 70d080 | 0a130a | heap | alley@10134,4300 | dark sign:Hatch
 gen kind:wood len:9 marks:adbz wide:16 seed:61 foes:lak1,lak2,lak3*12
 @obj deep2.a paper =hatch2 name:Chalk_on_the_wall
 !set in2
@@ -180,7 +180,7 @@ if !page6
 M: He knows, then. O0. He KNOWS where he is.
 
 # ---------------------------------------------------------------- 3
-@room deep3 | The Servants' Passages | ffcf6b | 17120a | heap | alley:3:2 | dark sign:Hatch
+@room deep3 | The Servants' Passages | ffcf6b | 17120a | heap | alley@11767,418 | dark sign:Hatch
 gen kind:gallery len:9 marks:adbz wide:16 seed:72 foes:hil1,hil2,hil3*12
 @obj deep3.a paper =hatch3 name:Chalk_on_the_wall
 !set in3

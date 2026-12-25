@@ -6,8 +6,10 @@ class_name Content
 ##   @room id | Name | colour | floor | music | door | options     then the map, or "like other", or "gen ..."
 ##       door: a named building, or room.marker for a room inside a room
 ##   @npc place LOOK =id name:Some_Name r:26 hidden ? cond          then what is said
+##       is:Some_Name  a name of their own, with the look of LOOK in a slightly different colour
+##   @folk sector LOOK Some_Name ? cond             somebody in the street, stood where tools/folk.tscn found room; then what is said
 ##   @obj place icon ...    @gate place colour ? cond    @foe place encounter ? cond    @col collection place ...
-##       place: room.marker  room.4,7  building+along,out  sector@x,y  alley:4:12  station:7+60,40
+##       place: room.marker  room.4,7  building+along,out  sector@x,y  alley:4:12  alley@x,y (the nearest one) station:7+60,40
 ##   @lock building ? cond                             then what happens at the door while the condition holds
 ##   @script label                                     lines without an owner
 ##   @chapter 1 NAME
@@ -19,7 +21,7 @@ class_name Content
 ##   ? question, then "- answer ?? cond" or "-* answer" (comes back to the question), each with an indented block
 ##   ?clue question, then "- clue" blocks and "- else"
 
-const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep"]
+const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "folk"]
 
 static var looks := {}
 static var rooms := {}           # id -> {name, col, floor, music, map, door, ...}
@@ -38,6 +40,7 @@ static var bark := {}
 static var clues := {}
 static var locks := {}
 static var totals := {}          # collection -> how many there are
+static var folk := {}            # sector -> how many people in the street so far
 static var errors: Array = []
 
 static func read() -> void:
@@ -91,12 +94,25 @@ static func _file(f: String, txt: String) -> void:
 		var head := s.substr(1)
 		var kind := head.get_slice(" ", 0)
 		var rest := head.substr(kind.length() + 1).strip_edges()
-		if kind in ["npc", "obj", "gate", "foe", "col", "lock", "door"]:
+		if kind in ["npc", "obj", "gate", "foe", "col", "lock", "door", "folk"]:
 			var k := rest.find(" ? ")
 			if k >= 0:
 				cond = rest.substr(k + 3).strip_edges()
 				rest = rest.substr(0, k)
 		into = ""
+		if kind == "folk":
+			var a := rest.split(" ", false)
+			var k := int(folk.get(a[0], 0))
+			folk[a[0]] = k + 1
+			var at := City.folk(a[0], k)
+			if at == Vector2.INF:
+				# more people than places
+				label = "nowhere"
+				blocks[label] = []
+				into = "script"
+				continue
+			kind = "npc"
+			rest = "%s@%d,%d %s =folk%s_%d is:%s" % [a[0], at.x, at.y, a[1], a[0], k + 1, a[2]]
 		match kind:
 			"who":
 				var a := rest.split(" ", false)
@@ -160,6 +176,17 @@ static func _file(f: String, txt: String) -> void:
 							e.id = "door_%s_%d" % [f, n]
 				for x in a.slice(from):
 					if x.begins_with("="): e.id = x.substr(1)
+					elif x.begins_with("is:"):
+						# a face of their own, so that the name over what they say is theirs too
+						e.name = x.substr(3).replace("_", " ")
+						var d: Dictionary = looks.get(e.look, {}).duplicate()
+						if d.is_empty():
+							bad("%s:%d nobody looks like %s" % [f, n, e.look])
+							continue
+						if not looks.has(e.name):
+							d.col = Color.from_hsv(fposmod(d.col.h + (hash(e.name) % 90 - 45) / 600.0, 1.0), clampf(d.col.s, .12, .7), maxf(.7, d.col.v))
+							looks[e.name] = d
+						e.look = e.name
 					elif x.begins_with("name:"): e.name = x.substr(5).replace("_", " ")
 					elif x.begins_with("r:"): e.r = float(x.substr(2))
 					elif x.begins_with("s:"): e.s = x.substr(2)
@@ -221,6 +248,10 @@ static func _place(e: Dictionary, s: String, at: String) -> void:
 	if s.begins_with("alley:"):
 		e.m = "city"
 		e.p = alley(s.get_slice(":", 1), int(s.get_slice(":", 2)))
+	elif s.begins_with("alley@"):
+		e.m = "city"
+		var q := s.substr(6)
+		e.p = _alley_at(Vector2(float(q.get_slice(",", 0)), float(q.get_slice(",", 1))))
 	elif "@" in s:
 		e.m = "city"
 		var q := s.get_slice("@", 1)
@@ -269,6 +300,14 @@ static func alley(sec: String, n: int) -> Vector2:
 			_alleys[s].append(p)
 	var a: Array = _alleys.get(sec, [])
 	return a[(n * 7) % a.size()] if not a.is_empty() else Vector2.ZERO
+
+## The alley nearest to p that you can walk into.
+static func _alley_at(p: Vector2) -> Vector2:
+	var best := Vector2.ZERO
+	for a in City.d.alleys:
+		if a.distance_squared_to(p) < best.distance_squared_to(p) and not City.shut(a):
+			best = a
+	return best
 
 static func _room_done(id: String) -> void:
 	var r: Dictionary = rooms[id]

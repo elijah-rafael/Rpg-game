@@ -57,23 +57,23 @@ static func roads() -> Dictionary:
 		"south": [P([10800, 13100, 10800, 8800, 100, 8800]), 130.0, "SOUTHBRIDGE"],
 		# 4 USERLAND
 		"path": [P([2100, 4400, 2100, 5250, 2700, 5950, 2700, 8800]), 140.0, "$PATH"],
-		"shell": [P([100, 5500, 5400, 5500]), 110.0, "shell street"],
-		"bus": [P([100, 7400, 5640, 7400]), 150.0, "SYSTEM BUS"],
-		"stdin": [P([100, 8150, 5400, 8150]), 90.0, "stdin lane"],
-		"pipe": [P([100, 6600, 5640, 6600]), 110.0, "pipe row"],
+		"shell": [P([290, 5500, 5400, 5500]), 110.0, "shell street"],
+		"bus": [P([290, 7400, 5640, 7400]), 150.0, "SYSTEM BUS"],
+		"stdin": [P([900, 8150, 5400, 8150]), 90.0, "stdin lane"],
+		"pipe": [P([270, 6600, 5640, 6600]), 110.0, "pipe row"],
 		"fork": [P([900, 4400, 900, 8800]), 90.0, "fork st"],
 		"thread": [P([1800, 5500, 1800, 8150]), 80.0, "thread st"],
 		"argv": [P([3300, 4400, 3300, 5000, 3700, 5450, 3700, 8150]), 100.0, "argv avenue"],
 		"env": [P([4600, 4400, 4600, 8150, 4500, 8300, 4500, 8800]), 90.0, "env st"],
-		"close": [P([100, 4950, 5400, 4950]), 70.0, "cron close"],
+		"close": [P([480, 4950, 5400, 4950]), 70.0, "cron close"],
 		"bank": [P([5640, 4400, 5640, 8800]), 90.0, "the embankment"],
 		# 1 THE CLOUD
-		"elastic": [P([100, 2100, 5400, 2100]), 170.0, "ELASTIC AVENUE"],
-		"uptime": [P([2600, 100, 2600, 2900, 2100, 3500, 2100, 4400]), 150.0, "uptime boulevard"],
-		"saas": [P([100, 900, 3900, 900, 4500, 700, 5400, 700]), 110.0, "as-a-service street"],
-		"region": [P([900, 100, 900, 4400]), 90.0, "region st"],
-		"invoice": [P([100, 3300, 3400, 3300, 5400, 3500]), 110.0, "invoice row"],
-		"tenant": [P([4100, 100, 4100, 3370, 4600, 3900, 4600, 4400]), 100.0, "tenant st"],
+		"elastic": [P([300, 2100, 5400, 2100]), 170.0, "ELASTIC AVENUE"],
+		"uptime": [P([2600, 520, 2600, 2900, 2100, 3500, 2100, 4400]), 150.0, "uptime boulevard"],
+		"saas": [P([900, 900, 3900, 900, 4500, 700, 5400, 700]), 110.0, "as-a-service street"],
+		"region": [P([900, 330, 900, 4400]), 90.0, "region st"],
+		"invoice": [P([290, 3300, 3400, 3300, 5400, 3500]), 110.0, "invoice row"],
+		"tenant": [P([4100, 833, 4100, 3370, 4600, 3900, 4600, 4400]), 100.0, "tenant st"],
 		"burst": [P([3300, 3300, 3300, 4400]), 80.0, "burst st"],
 		# 2 LAKESIDE
 		"branch": [P([5400, 700, 6600, 700, 7400, 1000, 8600, 950, 9600, 1100, 10800, 900]), 90.0, "branch road"],
@@ -89,48 +89,52 @@ static func roads() -> Dictionary:
 		"root": [P([10800, 900, 12000, 800, 13000, 1250, 14300, 1200, 15300, 1700]), 100.0, "root drive"],
 		"admin": [P([10800, 2400, 12200, 2500, 13300, 2300, 14500, 2700, 15400, 2600]), 110.0, "admin crescent"],
 		"keyring": [P([10800, 3700, 12000, 3900, 13300, 3700, 14600, 4000, 15300, 3900]), 90.0, "keyring road"],
-		"sudo": [P([12100, 100, 12000, 800, 12200, 2500, 12000, 3900, 12100, 5100]), 90.0, "sudo hill"],
-		"vault": [P([14300, 100, 14300, 1200, 14500, 2700, 14600, 4000, 14300, 5000]), 90.0, "vault lane"],
+		"sudo": [P([12060, 430, 12000, 800, 12200, 2500, 12000, 3900, 12100, 5100]), 90.0, "sudo hill"],
+		"vault": [P([14300, 560, 14300, 1200, 14500, 2700, 14600, 4000, 14300, 5000]), 90.0, "vault lane"],
 		"half": [P([13300, 2300, 13300, 3700, 13200, 5000]), 80.0, "chmod close"],
 		"cliff": [P([15300, 1700, 15400, 2600, 15300, 3900]), 80.0, "cliff walk"],
 		"strait": [P([10800, 4400, 11050, 4850, 12100, 5100, 13200, 5000, 14300, 5000, 15100, 4650, 15300, 3900]), 80.0, "strait view"],
 		# 7 BUILD WORKS
-		"assembly": [P([100, 9700, 6500, 9700, 7000, 9900, 10800, 9900]), 140.0, "assembly road"],
-		"pipeline": [P([100, 11100, 5400, 11100, 8200, 11200, 10800, 11200]), 150.0, "THE PIPELINE"],
-		"artifact": [P([100, 12400, 9000, 12400, 10800, 12500]), 110.0, "artifact street"],
-		"stage1": [P([800, 8800, 800, 13100]), 90.0, "stage one"],
-		"stage2": [P([2700, 8800, 2700, 11100, 2400, 11600, 2400, 13100]), 120.0, "stage two"],
-		"stage3": [P([4500, 8800, 4500, 13100]), 100.0, "stage three"],
+		"assembly": [P([270, 9700, 6500, 9700, 7000, 9900, 10800, 9900]), 140.0, "assembly road"],
+		"pipeline": [P([310, 11100, 5400, 11100, 8200, 11200, 10800, 11200]), 150.0, "THE PIPELINE"],
+		"artifact": [P([270, 12400, 9000, 12400, 10800, 12500]), 110.0, "artifact street"],
+		"stage1": [P([800, 8800, 800, 12760]), 90.0, "stage one"],
+		"stage2": [P([2700, 8800, 2700, 11100, 2400, 11600, 2400, 12400]), 120.0, "stage two"],
+		"stage3": [P([4500, 8800, 4500, 12740]), 100.0, "stage three"],
 		"lintl": [P([800, 10400, 2700, 10400]), 70.0, "lint lane"],
 		"cast": [P([3600, 9700, 3600, 12400]), 80.0, "cast street"],
 		# 8 THE DOCKS
-		"p22": [P([6400, 8800, 6400, 13100]), 90.0, "port 22 st"],
-		"p80": [P([8200, 8800, 8200, 13100]), 110.0, "port 80 st"],
-		"p443": [P([9700, 8800, 9700, 13100]), 90.0, "port 443 st"],
+		"p22": [P([6400, 8800, 6400, 12720]), 90.0, "port 22 st"],
+		"p80": [P([8200, 8800, 8200, 12400]), 110.0, "port 80 st"],
+		"p443": [P([9700, 8800, 9700, 12780]), 90.0, "port 443 st"],
 		"bind": [P([7300, 9900, 7300, 11170]), 70.0, "bind st"],
 		# 9 /tmp
 		"null": [P([10800, 9900, 11700, 9800, 12500, 10200, 13500, 10100, 14600, 10500, 15650, 10300]), 90.0, "dev null road"],
 		"swap": [P([10800, 11200, 11900, 11300, 12900, 11100, 13900, 11500, 15000, 11300, 15650, 11500]), 90.0, "swap street"],
 		"scratch": [P([10800, 12500, 12000, 12400, 13300, 12600, 14500, 12400, 15650, 12550]), 70.0, "scratch lane"],
 		"wall": [P([10800, 8800, 11600, 8250, 12900, 8400, 14200, 8200, 15500, 8700]), 80.0, "old seawall"],
-		"rm": [P([11600, 8250, 11700, 9800, 11900, 11300, 12000, 12400, 11900, 13100]), 66.0, "rm st"],
-		"evict": [P([12900, 8400, 12500, 10200, 12900, 11100, 13300, 12600, 13300, 13100]), 62.0, "eviction row"],
-		"tmpfs": [P([14200, 8200, 14600, 10500, 13900, 11500, 14500, 12400, 14600, 13100]), 62.0, "tmpfs way"],
+		"rm": [P([11600, 8250, 11700, 9800, 11900, 11300, 12000, 12400]), 66.0, "rm st"],
+		"evict": [P([12900, 8400, 12500, 10200, 12900, 11100, 13300, 12600, 13300, 12860]), 62.0, "eviction row"],
+		"tmpfs": [P([14200, 8200, 14600, 10500, 13900, 11500, 14500, 12400, 14560, 12800]), 62.0, "tmpfs way"],
 		"last": [P([15500, 8700, 15650, 10300, 15650, 11500, 15650, 12550]), 66.0, "last street"],
 		"heapl": [P([13500, 10100, 13700, 8265]), 56.0, ""],
 		# the island
 		"moat": [P([8200, 7150, 8200, 6990]), 90.0, ""],
 	}
 
+## Where a street does run on past the edge of the map, under the motorways: [where the barrier stands, which way it runs on].
+## Every other street stops short of the edge, at a building.
+const GATES := [[5400, 100, 0, -1], [10800, 100, 0, -1], [5400, 13100, 0, 1], [10800, 13100, 0, 1], [100, 4400, -1, 0], [100, 8800, -1, 0]]
+
 ## Streets nobody can walk: they carry on past the edge of the map. [points, width]
 static func outer_roads() -> Array:
 	var a := [[P([16000, 0, 0, 0, 0, 13200, 16000, 13200]), 84.0], [P([-640, -1400, -640, 14600]), 80.0], [P([-1400, -640, 16000, -640]), 80.0], [P([-1400, 13840, 16000, 13840]), 80.0]]
 	for y in [2100, 900, 3300, 4400, 4950, 5500, 6600, 7400, 8150, 8800, 9700, 11100, 12400]:
-		a.append([P([100, y, -1400, y]), 90.0])
+		a.append([P([100 if y in [4400, 8800] else 0, y, -1400, y]), 90.0])
 	for x in [900, 2600, 4100, 5400, 6900, 8200, 9500, 10800, 12100, 14300]:
-		a.append([P([x, 100, x, -1400]), 90.0])
+		a.append([P([x, 100 if x in [5400, 10800] else 0, x, -1400]), 90.0])
 	for x in [800, 2400, 4500, 5400, 6400, 8200, 9700, 10800, 11900, 13300, 14600]:
-		a.append([P([x, 13100, x, 14600]), 90.0])
+		a.append([P([x, 13100 if x in [5400, 10800] else 13200, x, 14600]), 90.0])
 	return a
 
 ## The motorways: [points, height]. The corners are square.
@@ -195,7 +199,7 @@ const BUILDINGS := [
 	["lint", "LINT", 400, 9700, "s", 230, 200, 90, ACID, ""], ["gcc", "GCC", 3150, 9700, "n", 280, 220, 100, WARM, ""], ["clang", "CLANG", 4050, 9700, "n", 280, 220, 100, VIOLET, ""],
 	["union", "UNION HALL", 1700, 11100, "n", 380, 250, 100, ROSE, ""], ["artifacts", "ARTIFACT STORE", 3000, 12400, "s", 360, 240, 90, GREEN, ""],
 	["runners", "THE RUNNERS", 4950, 9700, "s", 340, 230, 70, TEAL, ""], ["testfloor", "TEST FLOOR", 4950, 12400, "n", 420, 320, 100, GREEN, ""],
-	["osco", "O.S. & CO", 400, 12400, "n", 150, 130, 40, Color("e8f0ff"), ""], ["power", "POWER HOUSE", 400, 11100, "s", 380, 300, 130, GOLD, "round"],
+	["osco", "O.S. & CO", 400, 12400, "n", 150, 130, 40, Color("e8f0ff"), ""], ["power", "POWER HOUSE", 520, 11100, "s", 380, 300, 130, GOLD, "round"],
 	# --- 8 THE DOCKS
 	["harbour", "HARBOUR OFFICE", 7300, 8800, "s", 340, 220, 100, GOLD, ""], ["registry", "THE REGISTRY", 9000, 9900, "n", 420, 280, 130, BLUE, ""],
 	["customs", "CUSTOMS", 8200, 9350, "w", 340, 260, 100, ORANGE, ""], ["yard", "CONTAINER YARD", 8200, 10500, "w", 380, 300, 80, BLUE, ""],
@@ -218,14 +222,40 @@ const BUILDINGS := [
 	["stealth", "STEALTH STARTUP", 900, 500, "w", 280, 220, 100, Color("707890"), ""], ["chaos", "CHAOS", 3300, 3900, "e", 260, 240, 120, RED, ""], ["bluegreen", "BLUE/GREEN HOTEL", 4100, 1700, "e", 340, 300, 260, BLUE, ""],
 	["saasshop", "EVERYTHING AS A SERVICE", 1745, 900, "s", 380, 240, 130, MAG, ""], ["observe", "OBSERVABILITY DECK", 3300, 900, "n", 340, 300, 300, TEAL, "round"],
 	# --- 2 LAKESIDE
-	["museum", "LEGACY MUSEUM", 7000, 830, "n", 560, 340, 130, WARM, "U"], ["pool", "CONNECTION POOL", 6050, 3680, "n", 340, 220, 60, CYAN, ""], ["cabin", "O0'S CABIN", 9700, 1950, "e", 200, 160, 40, WARM, ""],
-	["forest", "RANDOM FOREST", 9900, 1050, "s", 360, 240, 60, GREEN, "cut"], ["nursery", "B-TREE NURSERY", 5900, 700, "s", 300, 220, 56, GREEN, ""], ["lakehouse", "THE LAKEHOUSE", 7400, 3920, "n", 340, 220, 64, BLUE, ""],
+	["museum", "LEGACY MUSEUM", 7830, 983, "s", 460, 270, 130, WARM, "U"], ["pool", "CONNECTION POOL", 6050, 3680, "n", 340, 220, 60, CYAN, ""], ["cabin", "O0'S CABIN", 9700, 1950, "e", 200, 160, 40, WARM, ""],
+	["forest", "RANDOM FOREST", 9900, 1050, "s", 360, 240, 60, GREEN, "cut"], ["nursery", "B-TREE NURSERY", 5900, 700, "s", 300, 220, 56, GREEN, ""], ["lakehouse", "THE LAKEHOUSE", 7400, 3920, "n", 340, 170, 64, BLUE, ""],
 	["ranger", "RANGER", 6000, 2300, "n", 220, 180, 50, ACID, ""], ["warehouse", "DATA WAREHOUSE", 8600, 3935, "s", 460, 260, 90, TEAL, ""], ["abtheatre", "A/B THEATRE", 9300, 3850, "n", 360, 260, 100, ROSE, ""], ["insects", "INSECT HOUSE", 9000, 1020, "n", 320, 240, 70, ACID, "round"],
 	# --- 3 ROOT HILLS
 	["gatehouse", "GATEHOUSE", 11200, 2430, "n", 220, 180, 60, GOLD, ""], ["manor", "MAINFRAME MANOR", 13700, 1220, "n", 620, 420, 130, GOLD, "U"], ["ines", "/home/ines", 14100, 5000, "s", 280, 230, 56, WARM, ""],
 	["pam", "PAM'S", 12700, 2400, "s", 240, 200, 60, ROSE, ""], ["ca", "CERTIFICATE AUTHORITY", 13000, 3750, "n", 400, 300, 120, GREEN, "cut"], ["bankvault", "THE VAULT", 14550, 3300, "w", 340, 300, 100, ICE, ""],
 	["allowlist", "THE ALLOW LIST", 11500, 850, "s", 340, 260, 80, MAG, ""], ["golden", "GOLDEN IMAGE", 12600, 1080, "n", 280, 220, 70, GOLD, ""], ["cold", "COLD STORAGE", 12600, 3800, "s", 300, 260, 70, SKY, ""],
 	["academy", "PRIVILEGE ESCALATION ACADEMY", 13900, 3850, "n", 380, 280, 90, VIOLET, ""], ["yacht", "YACHT CLUB", 14780, 4800, "n", 340, 220, 60, BLUE, ""], ["gallery", "RIGHT-CLICK GALLERY", 11500, 3800, "n", 340, 240, 80, ROSE, ""], ["spa", "IDLE SPA", 14950, 2650, "s", 320, 220, 56, TEAL, ""], ["uptimechurch", "CHURCH OF UPTIME", 12100, 1600, "w", 280, 260, 150, ICE, ""],
+	# --- one more for every block that had none (positions from _fit in tools/bake.gd)
+	["travel", "NULL ISLAND TRAVEL", 1140, 4400, "s", 280, 240, 110, CYAN, ""], ["laundry", "SPIN LOCK LAUNDRY", 1220, 7400, "n", 280, 240, 130, SKY, ""], ["hatter", "CHMOD HATTERS", 1815, 4950, "s", 280, 240, 120, GOLD, ""],
+	["kiosk0", "EARLY EDITION", 240, 4400, "s", 130, 120, 135, ORANGE, ""], ["arcade", "ECHO ARCADE", 2490, 4950, "s", 280, 240, 135, MAG, ""], ["dentist", "OVERBYTE DENTAL", 2885, 5500, "s", 280, 240, 100, ICE, "cut"],
+	["clinic", "WALK-IN CLINIC", 3300, 4700, "w", 280, 240, 95, RED, ""], ["barber", "TRUNCATE & SONS", 3529, 5257, "n", 200, 180, 150, ROSE, ""], ["gym", "SPARRING PARTNERS", 3700, 7910, "w", 240, 210, 110, RED, ""],
+	["forms", "DEPARTMENT OF FORMS", 4380, 4400, "s", 280, 240, 110, SKY, ""], ["florist", "SYNTAX TREES", 4600, 6050, "e", 280, 240, 160, GREEN, ""], ["booth", "BITMAP PORTRAITS", 4600, 7130, "e", 100, 80, 125, ROSE, ""],
+	["cinema", "THE FRAME BUFFER", 4600, 7760, "w", 280, 240, 150, VIOLET, ""], ["pets", "PET DAEMONS", 5400, 4675, "w", 280, 240, 125, ACID, ""], ["tattoo", "HARDCODED", 5400, 8455, "w", 280, 240, 135, ROSE, ""],
+	["books", "DOG-EARED POINTERS", 900, 6050, "w", 280, 240, 105, WARM, ""], ["arms", "THE PLUMBER'S ARMS", 1815, 8800, "n", 350, 260, 100, GOLD, ""], ["chess", "THE HALTING STATE", 510, 8800, "n", 350, 260, 110, ICE, "cut"],
+	["screws", "NUTS & VOLTS", 2405, 10400, "n", 350, 260, 95, ORANGE, ""], ["sandbox", "THE SANDBOX", 2700, 10720, "e", 350, 260, 105, GOLD, ""], ["fanclub", "THE FAN CLUB", 3600, 10630, "w", 350, 260, 105, SKY, "round"],
+	["scrap", "DEPRECATED PARTS", 3600, 11935, "e", 350, 260, 75, WARM, ""], ["docs7", "THE WRITE-ONLY PRESS", 4215, 12400, "n", 300, 230, 105, ICE, ""], ["timemotion", "TIME & MOTION", 4785, 8800, "s", 350, 260, 100, GOLD, ""],
+	["teahut", "TEA BREAK", 800, 10090, "e", 120, 90, 85, ORANGE, ""], ["boots", "BOOTS & LOADERS", 800, 11890, "e", 350, 260, 70, VIOLET, ""], ["nightly", "NIGHTLY BUILDS", 4930, 11100, "s", 350, 260, 110, BLUE, "J"],
+	["nets", "THE DRAGNET", 10090, 9900, "s", 320, 250, 80, TEAL, ""], ["fishmkt", "THE PHISH MARKET", 10390, 11200, "s", 320, 250, 95, ROSE, ""], ["pilots", "THE PILOTS' ROOM", 5400, 10435, "e", 320, 250, 100, BLUE, ""],
+	["baud", "THE BAUD HOUSE", 6059, 11123, "n", 320, 250, 95, MAG, ""], ["knots", "DEADLOCK KNOTS", 6645, 12400, "n", 320, 250, 100, WARM, ""], ["crates", "THE WRONG CONTAINER", 7768, 11184, "s", 320, 250, 80, ORANGE, ""],
+	["weigh", "WEIGHBRIDGE", 8200, 10090, "e", 110, 90, 95, ICE, ""], ["bait", "BAIT & SWITCH", 9015, 8800, "n", 200, 150, 80, GREEN, ""],
+	["sofa", "A SOFA TO LET", 10800, 10550, "e", 230, 200, 65, ROSE, ""], ["pies", "HOT FIX PIES", 10800, 12980, "e", 230, 200, 60, GOLD, ""], ["radio", "RADIO FREE MEMORY", 11232, 8502, "n", 230, 200, 40, MAG, ""],
+	["knits", "LINKED KNITS", 11654, 9088, "e", 230, 200, 40, ROSE, ""], ["patches", "PATCHES", 11805, 10588, "w", 230, 200, 45, ACID, ""], ["bets", "RACE CONDITIONS", 12238, 11232, "s", 230, 200, 65, RED, ""],
+	["backflow", "BACKFLOW", 12694, 10638, "w", 230, 200, 50, VIOLET, ""], ["fortune", "THE BRANCH PREDICTOR", 13863, 8251, "s", 230, 200, 55, CYAN, "round"], ["doss", "sleep(8)", 14239, 11438, "s", 230, 200, 45, VIOLET, ""],
+	["common", "COMMON GROUND", 14382, 9249, "w", 230, 200, 50, GREEN, ""], ["yesterday", "MUSEUM OF YESTERDAY", 15570, 9446, "w", 230, 200, 50, WARM, ""], ["moving", "MOVING HOUSE", 15650, 11800, "w", 230, 200, 45, ORANGE, ""],
+	["pitch", "THE ELEVATOR PITCH", 2100, 4070, "w", 370, 320, 200, SKY, ""], ["mindful", "A MINDFUL PAUSE", 2600, 2710, "w", 370, 320, 200, GREEN, "cut"], ["comply", "COMPLIANCE", 2795, 3300, "s", 370, 320, 230, ICE, ""],
+	["pricing", "THE PRICING CALCULATOR", 2910, 900, "s", 370, 320, 210, GOLD, ""], ["openplan", "OPEN PLAN", 3795, 2100, "n", 370, 320, 235, CYAN, ""], ["rebrand", "BRAND NEW BRAND", 4370, 3397, "n", 370, 320, 225, ROSE, "round"],
+	["hoodies", "HOODIE & SON", 900, 1620, "e", 320, 280, 240, Color("8090b0"), ""], ["floor13", "FLOOR 13", 4710, 700, "n", 370, 320, 210, VIOLET, ""], ["skybar", "THE SKY BAR", 5400, 2740, "w", 300, 230, 50, CYAN, ""],
+	["ices", "COLD START ICES", 7935, 4400, "n", 300, 230, 75, ICE, ""], ["pedalo", "PEDALO HIRE", 8200, 3745, "e", 140, 110, 75, BLUE, ""], ["bees", "THE SPELLING BEES", 10005, 4400, "s", 300, 230, 75, GOLD, "cut"],
+	["tearoom", "THE TEA TREE ROOMS", 6585, 4400, "s", 300, 230, 65, GREEN, ""], ["owls", "THE NIGHT OWLS", 6880, 805, "n", 300, 230, 70, VIOLET, ""], ["edgecase", "THE EDGE CASE", 10800, 220, "w", 220, 170, 60, Color("8088a0"), ""],
+	["bespoke", "BESPOKE SUITS", 10923, 4622, "e", 370, 280, 85, GOLD, ""], ["wine", "THE WINE CACHE", 11823, 5034, "s", 370, 280, 75, MAG, ""], ["grooming", "WATCHDOG GROOMING", 13232, 4582, "e", 370, 280, 65, WARM, ""],
+	["buttle", "THE BUTLER SCHOOL", 13669, 2423, "n", 370, 280, 55, ICE, "cut"], ["pianola", "THE PLAYER PIANO", 14381, 1809, "e", 370, 280, 85, SKY, ""], ["theatre3", "SECURITY THEATRE", 14807, 3970, "n", 180, 130, 90, RED, ""],
+	["secondhome", "THE SECOND HOME", 15367, 2311, "w", 320, 240, 55, VIOLET, ""],
+	["tide", "TIDE GAUGE", 5640, 6050, "w", 130, 58, 60, TEAL, ""], ["ferry", "FERRY TICKETS", 5640, 8000, "w", 150, 58, 50, BLUE, ""],
 ]
 
 ## How the nameless buildings of a sector look: lot size, longest wall before an alley, heights, colours, style

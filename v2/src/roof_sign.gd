@@ -19,10 +19,9 @@ func setup(d: Dictionary) -> void:
 	s = d.name
 	var w: float = d.w * .74
 	sz = 40
-	while sz > 11 and G.disp.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w:
+	while sz > 15 and G.disp.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w:
 		sz -= 1
-	if d.get("s", "") == "U":
-		base.y -= d.h * .30
+	base += d.get("sign", Vector2.ZERO)
 
 func follow(c: Vector2) -> void:
 	var off := base - c

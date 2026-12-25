@@ -83,6 +83,13 @@ const SHOPS := {
 	"chandler": ["CHANDLER", ["servicepack", "java", "doublejava", "rollback", "overclock"], [["lockfile", 260]], ["ram", "core"]],
 	"saas": ["EVERYTHING AS A SERVICE", ["servicepack", "lts", "patchset", "doublejava", "rollback", "overclock"], [["warm", 480], ["parallel", 520]], ["ram", "core", "sink", "bus"]],
 	"ranger": ["RANGER", ["servicepack", "lts", "doublejava", "rollback"], [["background", 560]], ["ram", "sink", "bus"]],
+	"hatter": ["UNDER THE COUNTER", ["hotfix", "java", "rollback"], [["dryrun", 140]]],
+	"screws": ["NUTS & VOLTS", ["hotfix", "servicepack", "java", "overclock"], [["force", 210]]],
+	"bait": ["THE SWITCH", ["hotfix", "servicepack", "java", "rollback"], [["recursive", 260]]],
+	"pies": ["HOT FIX PIES", ["hotfix", "servicepack", "doublejava"], [["retry", 380]]],
+	"hoodies": ["GREY, DARKER GREY", ["servicepack", "lts", "doublejava", "overclock"], [["async", 420]]],
+	"ices": ["ICES", ["servicepack", "lts", "patchset", "doublejava"], []],
+	"bespoke": ["BESPOKE", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["mirror", 820]]],
 	"allowlist": ["THE ALLOW LIST", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["werror", 900]], ["ram", "core", "sink", "bus"]],
 }
 
@@ -129,42 +136,24 @@ static func level_color(lv: int) -> Color:
 static func _extra() -> void:
 	for s in City.stops():
 		all_.append({"t": "station", "id": "station_" + s, "m": "city", "p": City.stop(s), "sec": s, "r": 60.0, "name": City.info(s)[0], "c": "", "s": "", "look": ""})
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 64
 	for s in WILD:
 		var n := 0
 		for q in WILD[s]:
 			for i in q[1]:
 				n += 1
-				all_.append({"t": "enemy", "id": "wild_%s_%d" % [s, n], "m": "city", "p": _stray(s, n, rng), "enc": q[0], "c": q[2] if q.size() > 2 else "past:alley", "s": "", "look": "", "wild": true})
+				all_.append({"t": "enemy", "id": "wild_%s_%d" % [s, n], "m": "city", "p": _stray(s, n), "enc": q[0], "c": q[2] if q.size() > 2 else "past:alley", "s": "", "look": "", "wild": true})
 	# parity bits: invisible until pinged, exactly 64 of them
 	var k := 0
 	for s in ["4", "7", "8", "9", "1", "2", "3"]:
 		for i in 10 if s == "4" else 9:
 			k += 1
 			Content.totals["parity"] = k
-			all_.append({"t": "bit", "id": "parity_%d" % k, "m": "city", "p": _stray(s, 1000 + i, rng), "col": "parity", "hidden": true, "c": "!parity_%d" % k, "s": "", "look": ""})
+			all_.append({"t": "bit", "id": "parity_%d" % k, "m": "city", "p": _stray(s, i + 1, "bits"), "col": "parity", "hidden": true, "c": "!parity_%d" % k, "s": "", "look": ""})
 	for e in all_:
 		Content.by_id[e.id] = e
 
-static var _used: Array = []
-
 ## Somewhere out of the way in a sector: an alley, or the quiet end of a street.
-static func _stray(s: String, _n: int, rng: RandomNumberGenerator) -> Vector2:
-	for tries in 200:
-		var p: Vector2
-		if rng.randf() < .55:
-			p = Content.alley(s, rng.randi() % 400)
-		else:
-			var r: Array = City.d.roads[rng.randi() % City.d.roads.size()]
-			var a := Crowd.at(r[1], rng.randf_range(80, Crowd._len(r[1])))
-			p = a[0] + a[1].orthogonal() * rng.randf_range(-.4, .4) * r[2]
-		if City.sector(p) != s or p == Vector2.ZERO or not City.BOUNDS.grow(-160).has_point(p) or World.ALLEY.grow(420).has_point(p):
-			continue
-		if _used.any(func(q): return q.distance_to(p) < 330) or City.d.doors.values().any(func(q): return q[0].distance_to(p) < 190) or City.stops().keys().any(func(q): return City.stop(q).distance_to(p) < 300):
-			continue
-		if City.d.bad.any(func(q): return q[0].distance_to(p) < q[1] + 40) or City.shut(p) or not City.roomy(p, 26):
-			continue
-		_used.append(p)
-		return p
-	return City.stop(s)
+static func _stray(s: String, n: int, what := "wild") -> Vector2:
+	City.read_street()
+	var a: Array = City.street.get(what, {}).get(s, [])
+	return a[n - 1] if n <= a.size() else City.stop(s)

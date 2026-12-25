@@ -356,8 +356,7 @@ func _new_bits() -> void:
 static func op(v: int, o: String) -> int:
 	if o == "<<1": return v << 1 & 255
 	if o == ">>1": return v >> 1
-	if o == "+1": return v + 1 & 255
-	if o == "-1": return v - 1 & 255
+	if o[0] in ["+", "-"]: return v + int(o) & 255
 	if o == "~": return ~v & 255
 	if o.begins_with("^"): return v ^ int(o.substr(1))
 	return v
@@ -394,7 +393,7 @@ func _draw_bits(b: Rect2) -> void:
 		var o: String = s.ops[i]
 		var r := Rect2(b.position.x + (i % 2) * (w + 12), b.position.y + 384 + i / 2 * 106, w, 94)
 		btn(r, "", tapped(_op.bind(o)), COL)
-		var nm: String = OPS.get(o, "xor " + o.substr(1))
+		var nm: String = OPS.get(o, {"+": "add ", "-": "take "}.get(o[0], "xor ") + o.substr(1))
 		Art.text(self, G.disp, r.get_center() + Vector2(0, 2), o if not o.begins_with("^") else "^ %s" % String.num_int64(int(o.substr(1)), 2).lpad(8, "0"), 30, Color.WHITE, 1)
 		Art.text(self, G.font, r.get_center() + Vector2(0, 32), nm, 18, Color(1, 1, 1, .6), 1)
 

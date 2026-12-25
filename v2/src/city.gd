@@ -80,13 +80,35 @@ static func stop(s: String) -> Vector2:
 static func is_bad(b: Array) -> bool:
 	return b[2] == 0 or (G.ch() >= b[2] and G.ch() < 13)
 
-## Yards without a way in. Nothing may be put there; tests/walk.tscn finds new ones.
-const SHUT := [Vector2(3242, 8568), Vector2(15451, 8229), Vector2(6974, 259), Vector2(13536, 412), Vector2(14796, 2133),
-	Vector2(3368, 305), Vector2(1853, 1395), Vector2(12751, 1483), Vector2(14482, 5535), Vector2(15279, 4921),
-	Vector2(7216, 467), Vector2(8855, 12833), Vector2(11026, 8301), Vector2(7308, 12910), Vector2(14040, 10645), Vector2(10806, 8524), Vector2(15563, 8046), Vector2(11324, 1598), Vector2(15596, 4078), Vector2(14927, 8175)]
+## What tools/street.gd worked out from the finished city: which ground you can get to, and good places for
+## people and for trouble.  reach: one bit for every STEP x STEP of the map; folk, wild: sector -> places
+static var street := {}
+const STEP := 28.0
+const WIDE := 584
 
+static func read_street() -> void:
+	if street.is_empty():
+		var f := FileAccess.open("res://data/street.dat", FileAccess.READ)
+		street = f.get_var() if f != null else {"folk": {}, "wild": {}}
+
+## Is this somewhere nobody can walk to, a yard without a way in?
 static func shut(p: Vector2) -> bool:
-	return SHUT.any(func(q): return q.distance_squared_to(p) < 22500)
+	read_street()
+	if not street.has("reach"):
+		return false
+	var c := Vector2i((p / STEP).round())
+	for x in [0, -1, 1]:
+		for y in [0, -1, 1]:
+			var k: int = (c.y + y) * WIDE + c.x + x
+			if k >= 0 and k < street.reach.size() * 8 and street.reach[k >> 3] >> (k & 7) & 1:
+				return false
+	return true
+
+## Where the k-th person in the streets of a sector stands. INF once every stretch of street has somebody.
+static func folk(s: String, k: int) -> Vector2:
+	read_street()
+	var a: Array = street.folk.get(s, [])
+	return a[k] if k < a.size() else Vector2.INF
 
 ## Can somebody this big stand here?
 static func roomy(p: Vector2, r := 17.0) -> bool:
