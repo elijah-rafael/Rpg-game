@@ -21,7 +21,7 @@ class_name Content
 ##   ? question, then "- answer ?? cond" or "-* answer" (comes back to the question), each with an indented block
 ##   ?clue question, then "- clue" blocks and "- else"
 
-const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "folk"]
+const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "doors0", "folk"]
 
 static var looks := {}
 static var rooms := {}           # id -> {name, col, floor, music, map, door, ...}

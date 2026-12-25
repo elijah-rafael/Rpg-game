@@ -595,7 +595,47 @@ else
 "You can wave at the ships. They can't wave back, it isn't in the protocol. But they blink."
 @npc 3@16245,2100 SKIPPER =corner3 is:Woman_on_the_pier
 "This is as far east as it goes. After that there's only ocean, and somebody else's problem."
-@npc 9@15060,9480 SQUATTER =corner4 is:Man_with_a_deckchair
+@npc 9@15545,9660 SQUATTER =corner4 is:Man_with_a_deckchair
 "I put it up every morning where my kitchen was. Same view. Better, really."
 @npc 2@7300,1350 FISHER =float2 is:Man_with_a_toy_whale
 "The big ones out at sea are backups. That's why they're so slow. Everything anybody ever said is in there, and they only sing it once a year."
+
+# ================================================================ the streets beside the motorway
+@folk 7 VENDOR Man_counting_lorries
+"Four thousand and ninety-five. One more and I go round to nought again. I love that bit."
+@folk 7 PAGE Woman_waiting_to_cross
+"I've been waiting for a gap in the traffic. It's a stream. There isn't supposed to be a gap."
+@folk 7 SQUEEGEE Headlight_polisher
+"The body can be any old rubbish. Nobody reads past a nice clean header."
+@folk 7 LOGROTATE Road_sweeper
+"I start at one end, and by the time I've got to the other, it's full again. So I delete the oldest bit and call it done."
+@folk 7 CHILD Boy_on_the_railing
+"I wave at the lorries! If they hoot, it's an ACK!"
+@folk 7 GUEST Man_with_a_thumb_out
+"Going anywhere. I'm just a payload."
+@folk 8 SKIPPER Lorry_driver_on_a_break
+"They've put the road down where I can see the water. Best thing they've done. I nearly didn't take the exit."
+@folk 8 VENDOR Toll_collector
+"There's no toll. I just ask. You'd be amazed."
+@folk 8 TIME_WAIT Man_by_his_broken_down_van
+"The recovery service is coming. They said it would take between one second and forever."
+@folk 8 REGEX Sign_painter
+"Arrows pointing left AND right. I asked them which. They said yes."
+@folk 3 BUTLER_1 Man_with_earplugs
+"We paid extra for a motorway view. I don't know what we were expecting."
+@folk 3 LEDGER Woman_with_a_petition
+"It's against the noise. It's also against the silence at night. One does like to be thorough."
+@folk 3 PROFESSOR Car_spotter
+once
+  "A van from the first sector, 14:02. That's all six kinds in one day!" The CAR SPOTTER had to share it with somebody. "Here. For luck."
+  !tokens 5
+else
+  "Now I'm waiting for one that isn't going anywhere."
+@folk 3 CHILD Child_with_a_toy_truck
+"Mine's faster. Mine doesn't have to look for a parking space."
+@folk 3 SMART Lady_with_a_folding_chair
+"Other people watch the sea. The sea never overtakes on the inside."
+@folk 1 BUSY_MAN Man_late_for_the_motorway
+"It's an eight-lane road, and we all use the same one, because it's the default."
+@folk 1 INTERN Woman_with_a_road_plan
+"We're adding a lane. Then there'll be more cars, so we'll add a lane. I've got a job for life."

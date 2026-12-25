@@ -88,6 +88,7 @@ func sort(c: Vector2) -> void:
 	var n := all.size()
 	var over := {}
 	var waits := {}
+	var under := {}
 	var layer := {}
 	for i in all:
 		over[i] = []
@@ -107,11 +108,31 @@ func sort(c: Vector2) -> void:
 	var k := 0
 	while left > 0:
 		if k == todo.size():
-			# a ring of buildings, each in front of the next: start with the farthest one
+			# a ring of buildings, each in front of the next. Follow what lies under what until it comes round,
+			# then start with the farthest one of the ring: anybody else would be put in the wrong place for nothing
+			if under.is_empty():
+				for i in live.size():
+					var r: Array = live[i]
+					var by: int = r[1] if rows_was[i] == 1 else r[0]
+					if not under.has(by):
+						under[by] = []
+					under[by].append(r[0] if rows_was[i] == 1 else r[1])
+			var at := -1
+			for i in all:
+				if waits[i] > 0:
+					at = i
+					break
+			var way := []
+			while not at in way:
+				way.append(at)
+				for i in under[at]:
+					if waits[i] > 0:
+						at = i
+						break
 			var pick := -1
 			var bd := -1.0
-			for i in all:
-				if waits[i] > 0 and nodes[i].position.distance_squared_to(c) > bd:
+			for i in way.slice(way.find(at)):
+				if nodes[i].position.distance_squared_to(c) > bd:
 					bd = nodes[i].position.distance_squared_to(c)
 					pick = i
 			waits[pick] = 0

@@ -1,5 +1,23 @@
 # Build log, 2.0
 
+## 2.0.2 (code 3), 2026-12-25
+From Mislav: no waterfront on the east side of sector 4, the motorway goes there instead, on the ground; the motorways
+round the map at street level too; and no street that just stops at a building.
+
+- The motorway round the city lies on the ground, with a rail, and goes into a tunnel at the ocean at either end. The one
+  down the middle comes down two ramps and runs between Modulo Avenue and the sea. The embankment and its thin row of
+  houses are gone. `CityDef.motorways()` now has a height at every point; `bake.gd` builds ramps and ground stretches,
+  `deck_cars.gd` drives on both.
+- Eight new streets run beside the motorway. Every street in the city now ends at another one, and the blocks were laid
+  out again around that. No barriers across a street any more: yellow arrow boards on the rail where a street meets the
+  motorway (`src/barriers.gd`). In places the houses back on to the motorway, so it isn't one long ring road.
+- The new streets made 17 new blocks. Each got a building with people in it (`data/doors0.txt`), six with a puzzle.
+  17 more people in the streets.
+- When buildings hide one another in a ring, the drawing order now only cuts the ring itself (`src/stack.gd`).
+- Checked: walk, talk (2,190 conversations), save, touch, content; pictures taken while walking Modulo Avenue, Northbridge,
+  Southbridge and loopback row (nothing jumps but the glow of a headlight). The bot played the main story twice, 133 and
+  146 minutes, level 30, 0 and 2 fights lost, and the side cases once with the fights skipped. Not run on a real phone.
+
 ## 2.0.1 (code 2), 2026-12-25
 From Mislav's first walk through 2.0.0.
 

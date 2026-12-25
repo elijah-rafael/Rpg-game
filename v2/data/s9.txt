@@ -315,7 +315,7 @@ if won
   !xp 150
   * At the very bottom there was a cardboard box: "do this first. TODO."
   "That's been here since before me," said the keeper. "It's quite light."
-@npc 9@12050,12100 TODO =todo2 name:TODO ? stash_seen
+@npc 9@12010,12200 TODO =todo2 name:TODO ? stash_seen
 if done_stash
   "I did it. I DID it. It took eleven minutes. I've been putting it off for nine years. I don't know who I am any more."
 else

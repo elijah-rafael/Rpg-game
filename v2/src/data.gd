@@ -87,6 +87,8 @@ const SHOPS := {
 	"screws": ["NUTS & VOLTS", ["hotfix", "servicepack", "java", "overclock"], [["force", 210]]],
 	"bait": ["THE SWITCH", ["hotfix", "servicepack", "java", "rollback"], [["recursive", 260]]],
 	"pies": ["HOT FIX PIES", ["hotfix", "servicepack", "doublejava"], [["retry", 380]]],
+	"rethreads": ["OFF A LORRY", ["hotfix", "servicepack", "java", "rollback"], []],
+	"services": ["SERVICES", ["hotfix", "servicepack", "java", "doublejava"], []],
 	"hoodies": ["GREY, DARKER GREY", ["servicepack", "lts", "doublejava", "overclock"], [["async", 420]]],
 	"ices": ["ICES", ["servicepack", "lts", "patchset", "doublejava"], []],
 	"bespoke": ["BESPOKE", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["mirror", 820]]],

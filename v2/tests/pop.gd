@@ -2,7 +2,7 @@ extends Node
 # Buildings must never appear, or jump in front of each other, while you look. Walks the length of the city at running
 # speed. Every chunk inside the view has to be complete, and whenever the drawing order changes the same view is drawn
 # in the old and in the new order: the two have to look the same.
-# xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn -- [PART/PARTS]
+# xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn -- [PART/PARTS or the names of streets]
 var M
 
 func shot() -> Image:
@@ -29,7 +29,8 @@ func _ready() -> void:
 			n.visible = false
 	Engine.time_scale = 0
 	var arg := OS.get_cmdline_user_args()
-	var part := [int(arg[0].get_slice("/", 0)), int(arg[0].get_slice("/", 1))] if arg.size() else [0, 1]
+	var only := Array(arg) if arg.size() and not arg[0].contains("/") else []
+	var part := [int(arg[0].get_slice("/", 0)), int(arg[0].get_slice("/", 1))] if arg.size() and only.is_empty() else [0, 1]
 	var seen := 0
 	var bad := 0
 	var late := 0
@@ -37,10 +38,10 @@ func _ready() -> void:
 	var i := -1
 	for r in City.d.roads:
 		var line: PackedVector2Array = r[1]
-		if Crowd._len(line) < 1500:
+		if Crowd._len(line) < 1500 and only.is_empty() or not only.is_empty() and not r[0] in only:
 			continue
 		i += 1
-		if i % 9 != 0 or (i / 9) % part[1] != part[0]:
+		if only.is_empty() and i % 9 != 0 or (i / 9) % part[1] != part[0]:
 			continue
 		var p := line[0]
 		w.cam.position = p
@@ -100,8 +101,6 @@ func _ready() -> void:
 	print("POP TEST %s: %d changes of order, worst %d pixels, %d frames with something in view still loading" % ["ok" if bad == 0 and late == 0 else "FAILED", seen, worst, late])
 	get_tree().quit()
 
+## Names are left alone: they have a layer of their own above every roof (labels.gd).
 func _z(w, k: int, z: int) -> void:
 	w.view.stack.nodes[k].z_index = z
-	var s = w.view.stack.shapes[k][2]
-	if s:
-		s.z_index = z + 1

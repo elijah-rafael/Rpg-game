@@ -460,3 +460,48 @@ rules: Anybody who says "Don't you know who I am?": not at home. ; Family: show 
 len: 8
 keys: 5
 seed: 90
+
+# ---- behind the doors of 2.0.2
+@puzzle drivinglesson | sort | The first lesson | What comes before what? Tap two to swap them.
++ Somebody plugs something in
++ The device says who it is
++ The right driver is looked up
++ The driver gets behind the wheel
++ The device does what it was bought for
++ Somebody pulls the cable out without asking
+
+@puzzle triage | rules | Who goes in? | Go down the rules. The first one that fits decides.
+allow: Go in
+deny: Wait
+rules: Anybody who is on fire: go in. ; Anybody who says "It'll only take a second": wait. ; Anybody who has waited nine years: go in. ; Everybody else: wait.
++ A lady, on fire
+- A man: "It'll only take a second"
++ A man on fire: "It'll only take a second"
+- A boy with a cough
++ An old man. He's been here nine years
+- A lady who has waited nine years: "It'll only take a second"
+- A manager. Very important. Not on fire
+
+@puzzle silverware | sort | Dinner for nine | What has to happen before what? Tap two to swap them.
++ Carry in the empty table
++ Lay the tablecloth on it
++ Put the plates on the tablecloth
++ Serve the soup on the plates
++ Clear away the soup and bring the pudding
++ Fold up the tablecloth
+
+@puzzle aria | echo | Third act, balcony | She sings. You're the echo.
+len: 8
+keys: 5
+seed: 61
+
+@puzzle hashlights | lights | Hash Street, one to a thousand | Every switch flips its neighbours too. Light the whole street.
+size: 3
+moves: 5
+seed: 11
+
+@puzzle golfhole | bits | Par five | Get from 1 to 18. Every button is one stroke.
+start: 1
+target: 18
+steps: 5
+ops: <<1 +1 -1

@@ -97,7 +97,7 @@ T: I'll write it down, then. With my eyes shut.
 !give patchset 1
 * The board at the station has a new face on it: THE ONE-LINE CHANGE, level 24. A tiny thing. Hardly worth a review. Took down half of Userland on a Friday.
 
-@npc 4@5665,8647 THE_ONE-LINE_CHANGE =bo4_5 ? bo4_4d !bo4_5d
+@npc 4@5452,8640 THE_ONE-LINE_CHANGE =bo4_5 ? bo4_4d !bo4_5d
 "It's one line. What could one line possibly do?"
 M: I'm one line. I've done LOADS.
 !battle bo4_5 bo4_5d

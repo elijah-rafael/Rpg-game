@@ -126,6 +126,10 @@ func _build_city() -> void:
 		life.world = self
 		life.lake = lake
 		add_child(life)
+	var cars := DeckCars.new()        # the ones on the ground
+	cars.world = self
+	cars.z_index = -205
+	add_child(cars)
 	var bars := Barriers.new()
 	bars.world = self
 	add_child(bars)
