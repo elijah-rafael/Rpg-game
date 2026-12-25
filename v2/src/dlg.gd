@@ -316,7 +316,7 @@ func _draw() -> void:
 		var tx := v.x - ins * 2 - 56
 		var th := G.font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, tx, 25).y
 		var told := who == "*"
-		var head := 48.0 if told else 104.0
+		var head := 48.0 if told else 116.0
 		var h := maxf(270, head + th + 44)
 		var r := Rect2(ins, foot - h + (1 - appear) * 30, v.x - ins * 2, h)
 		draw_rect(Rect2(0, foot - h - 40, v.x, v.y - foot + h + 40), Color(0, 0, 0, .35))
@@ -340,8 +340,11 @@ func _draw() -> void:
 			draw_circle(pc, 66, Color(.02, .03, .055, .96))
 			draw_arc(pc, 66, 0, TAU, 48, Color(c, .55), 2, true)
 			Art.actor(self, pc, lk, 40, t, {"scale": Vector2(1, talk), "shadow": false})
-			Art.text(self, G.disp, r.position + Vector2(160, 54), who, 30, c.lerp(Color.WHITE, .3))
-			draw_line(r.position + Vector2(160, 70), Vector2(r.end.x - 28, r.position.y + 70), Color(c, .22), 1.5)
+			var room := r.size.x - 160 - 28
+			Art.text(self, G.disp, r.position + Vector2(160, 44), who, fit(G.disp, who, 30, room), c.lerp(Color.WHITE, .3))
+			var is_: String = Content.what.get(who, "")
+			Art.text(self, G.font, r.position + Vector2(160, 70), is_, fit(G.font, is_, 18, room), Color(c.lerp(Color.WHITE, .5), .72))
+			draw_line(r.position + Vector2(160, 82), Vector2(r.end.x - 28, r.position.y + 82), Color(c, .22), 1.5)
 			para(r.position + Vector2(28, head), line.substr(0, int(shown)), tx, 25, Color(.93, .95, 1))
 		if shown >= line.length() and fmod(t, .9) < .6:
 			var q := r.end - Vector2(34, 24)

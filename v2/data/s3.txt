@@ -15,7 +15,7 @@
 @who GALLERIST chevron ff8fb0 lines
 @who COLLECTOR_3 oct ffb0d0 txt t:$
 @who MASSEUR pent 50c8c0 echo
-@who BUSY_MAN hexv d0c0a0 spin
+@who BUSY_PROCESS hexv d0c0a0 spin
 @who DEACON bar cfe6ff clock
 @who OLD_SERVER wide d0d8e8 bars
 @who HONEYPOT oct ffc040 dots
@@ -77,7 +77,7 @@ else
 
 # ---------------------------------------------------------------- side: chain of trust
 @case selfsigned | Who says so? | SELF-SIGNED | 3 | met_self | SELF-SIGNED has papers. SELF-SIGNED wrote them. Nobody in Root Hills will open the door to somebody who only has their own word for it.
-+ Learn how trust works at the CA | ca_done | calady
++ Learn how trust works at the CERTIFICATE AUTHORITY | ca_done | calady
 + Vouch, or don't | done_self | selfsigned
 = Everybody at the top of the chain signed their own papers, too. They only did it earlier. | 370 tokens
 @npc ca.c SELF-SIGNED =selfsigned
@@ -89,7 +89,7 @@ if done_self
 elif ca_done
   T: The ROOT signed its own papers too.
   "WHAT?" SELF-SIGNED looked up at the big gold frame on the wall. "Then what's the DIFFERENCE?"
-  ? CA is suddenly extremely busy with a stapler.
+  ? CERTIFICATE AUTHORITY is suddenly extremely busy with a stapler.
   - "Somebody believed them. I'll sign yours"
     "You'd put your NAME on it?" The pen was shaking. "What if I turn out to be awful?"
     T: Then it's my name too. That's how it works.
@@ -102,9 +102,9 @@ elif ca_done
 else
   !set met_self
   "I'm me! It says so HERE! I signed it myself! ... They won't even sell me a bun. 'This connection is not private,' they said. I only wanted a BUN."
-@npc ca.a CA_LADY =calady name:CA
+@npc ca.a CA_LADY =calady name:CERTIFICATE_AUTHORITY
 if done_self
-  "It's a very irregular frame," said CA. "It's straight, though."
+  "It's a very irregular frame," said CERTIFICATE AUTHORITY. "It's straight, though."
 elif met_self
   if !ca_done
     "We can't take anybody's own word. It must be signed by somebody who's been signed by somebody who's been signed. Here. If you can put the chain in order, you'll understand."
@@ -113,9 +113,9 @@ elif met_self
       !set ca_done
       !xp 36
       T: And who signed the first one?
-      "The ROOT signed itself," said CA, a little too quickly.
+      "The ROOT signed itself," said CERTIFICATE AUTHORITY, a little too quickly.
   else
-    "It's TURTLES," said CA quietly. "It's turtles, and then it's just a turtle that everybody likes."
+    "It's TURTLES," said CERTIFICATE AUTHORITY quietly. "It's turtles, and then it's just a turtle that everybody likes."
 else
   "Your papers? Valid until the ninth. Everything's valid until the ninth."
 @npc ca.b CERT =cert
@@ -126,7 +126,7 @@ else
 + Open the safe | safe_open | safe
 + Tell the manager | done_vault | vaultmanager
 = The wall was a metre thick. The lock hummed the tune. | 480 tokens
-@npc bankvault.a VAULT_MANAGER =vaultmanager name:THE_MANAGER
+@npc bankvault.a VAULT_MANAGER =vaultmanager name:VAULT_PROCESS
 if done_vault
   "I've had it changed. It doesn't hum now. It says 'ow'."
 elif safe_open
@@ -156,7 +156,7 @@ if won
 + Speak to the STYLIST | saw_stylist | stylist
 + Get the face back | done_golden | wrinkle
 = Eighty-one years, and every one of them back where it belonged. | 390 tokens
-@npc golden.b WRINKLE =wrinkle name:A_perfect_stranger
+@npc golden.b WRINKLE =wrinkle name:FACE_FILTER
 if done_golden
   "There! That one's from laughing. That one's from my brother. That one, I slept on a zip."
 elif saw_stylist
@@ -211,7 +211,7 @@ elif met_gd !cold_on
     "It's coming up. It says twelve hours. ... It says that to everybody. It's ready now."
 else
   "Mind your fingers."
-@npc cold.10,5 COBOL =grandfather name:Grandfather ? cold_on
+@npc cold.10,5 COBOL =grandfather name:COBOL_ELDER ? cold_on
 if done_cold
   "In my day we had eighty columns, and we were GRATEFUL."
 else
@@ -310,7 +310,7 @@ else
 !set saw_ape
 * It was a small monkey in a hat. It looked as though it had just been told the price.
 M: I've saved nine of them while you were reading the label.
-@npc gallery.c COLLECTOR_3 =owner3 name:THE_OWNER
+@npc gallery.c COLLECTOR_3 =owner3 name:TOKEN_OWNER
 if done_gallery
   "My sister painted me a boat. It's not worth anything. I've had it insured for a MILLION."
 elif saw_ape
@@ -319,9 +319,9 @@ elif saw_ape
   "It isn't in my HOUSE. It's in the BOOK."
   ? The owner has never actually looked at it. You can tell.
   - "Do you like it?"
-    * It took a long time. "No," said THE OWNER. "No, I don't think I do. I don't think that I like ANY of them. I like boats."
+    * It took a long time. "No," said TOKEN OWNER. "No, I don't think I do. I don't think that I like ANY of them. I like boats."
   - "Somebody liked it enough to want a copy"
-    "They did, didn't they?" THE OWNER went a bit pink. "Nobody's ever wanted anything of mine just to LOOK at."
+    "They did, didn't they?" TOKEN OWNER went a bit pink. "Nobody's ever wanted anything of mine just to LOOK at."
   !set done_gallery
   !tokens 390
   !xp 125
@@ -329,11 +329,11 @@ else
   "I own that. No, not the wall. No, not the picture. It's complicated."
 
 # ---------------------------------------------------------------- side: the idle spa
-@case spacase | How to do nothing | BUSY MAN | 3 | met_busy | A guest at the IDLE SPA has been lying down for three days and is still at a hundred per cent.
+@case spacase | How to do nothing | BUSY PROCESS | 3 | met_busy | A guest at the IDLE SPA has been lying down for three days and is still at a hundred per cent.
 + See what's keeping him busy | saw_top | busytable
 + Help him stop | done_spa | busyman
 = Nought per cent. He slept through the applause. | 385 tokens
-@npc spa.c BUSY_MAN =busyman
+@npc spa.c BUSY_PROCESS =busyman
 if done_spa
   "zzz... zero... zzz..."
 elif saw_top
@@ -448,7 +448,7 @@ else
   !xp 110
 
 # ---------------------------------------------------------------- others
-@npc gatehouse.b SUDO =sudojunior name:SUDO'S_NEPHEW
+@npc gatehouse.b SUDO =sudojunior name:JUNIOR_SUDO
 "I'm allowed to open the gate for people who are allowed to have the gate opened. I'm working up to waving."
 @npc allowlist.b DOWAGER =listdowager
 "I'm on the list. I've been on the list since there was a list. I've simply no idea what it's a list OF."

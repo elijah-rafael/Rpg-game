@@ -1,0 +1,1394 @@
+# What everybody is inside the computer: a few words under the name when they speak. Loaded by src/content.gd.
+# NAME | what it is
+10.0.0.7 | a private address
+56K DRUMMER | on a good night
+99.99 PER CENT | fifty-two minutes off a year
+A | minified
+A/B TEST | vanilla, or vanilla B
+AA | minified, second try
+ABSTAINING VOTE | also the one who counted
+ACCESS LEVELS | public, protected, private
+ACK CHAPLAIN | for all who never arrived
+ACTION ITEMS | rain: optional?
+ACTOR A | version A
+ACTOR B | version B
+ADAPTER SELLER | left, right, metric, imperial
+ADOPTED PROCESS | signed for by INIT
+AGENT 400 | nobody after it, so it did it
+AGENT ONE | breaks tea into steps
+AGENT TWO | coordinated that
+AGILE | two weeks at a time
+AIRFLOW MODEL | went to school for draughts
+ALARM FOUNDER | labels every bell
+ALARM VALVE | rings once now
+ALIAS | two names, one body
+ALSO WAITS | coatless too
+AMBIGUOUS ORDER | surprise me
+ANACRON | does the jobs that got missed
+ANCHOR TAG | four of them lead nowhere
+ANYCAST | always the nearest one
+APT | gets packages
+ARCHIVE TIER | cheap to put in
+ARROW OPERATOR | points both ways
+ASSERT | checks what must be true
+ASSERTION BOILER | switched off for release
+ASSISTANT | helpful before you ask
+AUCTIONEER | sells one-off tokens
+AUDIT TRAIL | isn't looking, is auditing
+AUDITD | the audit daemon
+AUNT SUPER | the class above
+AUTOSCALER | hires and fires servers
+B-TREE | finds its page at once
+BACK END | does the rest
+BACKBONE SMOKER | hangs it in the cable shaft
+BACKUP SPOTTER | listens to whales
+BALLOON DRIVER | grows into free memory
+BANANA BUDGET | third-largest cost
+BARISTA | serves small objects
+BARNACLE BETTY | leftovers of the last version
+BASE CLASS | everything it has, they'll have
+BASH TRAINER | stands in your corner
+BASHRC | runs at every login
+BATH GUARD | watches the data lake
+BEAN | a Java object
+BEAR TRAP | a very careful open door
+BELT LOOP | the same thing, again
+BETA DRIVER | brought in a cruise ship
+BGP | tells ships the way
+BIG-ENDIAN COUSIN | big end first, like civilised people
+BIKESHED CHAIR | four minutes for the power plant
+BILL OF LADING | allowed to hum, almost
+BINARY SEARCH | halves what's left
+BIRCH | a decision tree
+BIRD CLASSIFIER | one still howls a bit
+BIT CATCHER | fishes in a data stream
+BLACK SWAN | nobody sees it coming
+BLACK-BOX CLASSIFIER | right, but can't say why
+BLEEDER | a memory leak with teeth
+BLOCK BUFFER | leaves when it's full
+BLOCKED ON INPUT | not asleep, blocked
+BLOCKED THREAD | waiting for the tide
+BLUE-GREEN CANTEEN | one serves, one washes
+BLUE-SKY MODE | imagine there's no rain
+BOAT POOL | one hasn't come back
+BOGO SORT | right once
+BOOK BURNER | volume 10 kept them warm
+BOOT LOADER | one beep, all's well
+BOOTSTRAPPER | a boot that pulls itself up
+BORROWED CYCLES | a very long extension lead
+BORROWED IDENTITY | wears another user's name
+BOT FOLLOWING | forty thousand of the same
+BOTTLE OPENER | says nothing
+BOUNTY | pays for bugs
+BOX IN A BOX | five storeys down
+BRANCH PREDICTOR | knows which way you'll turn
+BRIDGE INTERFACE | the left bank
+BRIDGE WALKER | seven bridges, once each
+BROADCAST | anywhere but here
+BROKEN PATH | the shoes were at home
+BROKEN WINDOWS | fix one, and they start sweeping
+BROWSER VETERAN | lost both browser wars
+BUCKET | catches leaks
+BUFFER OVERFLOW | it'll fit, it'll fit
+BUG CATCHER | chases a Mandelbug
+BUILD STATUS | broken build, every day
+BUILD TARGET | up to date
+BULKHEAD | one floods, eight stay dry
+BUSY PROCESS | a hundred per cent, lying down
+BUSY SIGNAL | one line for the whole house
+BUSY WAITER | waiting very hard
+BUTLER | a background service
+BUTLER 1 | a background service
+BUTLER STACK | they bow in shifts now
+BUTTON SHOP | four sold today
+BYTE DENTIST | four bytes, no more
+CABLE GUARD | watches the sea cables
+CABLE RELAY | a string and a humming line
+CABLE UNTANGLER | eleven mice, one knot
+CACHE INVALIDATION | remembers since... when?
+CACHE LINE CALLER | sixty-four in a row
+CACHE MISS | never has it ready
+CACHED PAGE | good for eleven more minutes
+CACTUS | null-safe
+CAKE SLICER | one slice of everything
+CALLBACK | waits until it's called
+CANARY | goes first, in case
+CANDIDATE | is the leader coughing?
+CAPACITY PLANNER | always one more lane
+CARRY FLAG | passes it on to the next
+CAT | prints files, sits on them
+CAT WITH AN APPOINTMENT | cat, at 14:00
+CAUGHT INTRUDER | it was so easy
+CD-ROM | a disc looking for its track
+CDROM | reads in circles
+CELLAR CACHE | kept the crate from Wednesday
+CERT | a certificate
+CERTIFICATE AUTHORITY | signs for who you are
+CHAIN LINKER | joins things end to end
+CHAIN MESSAGE | send this to ten friends
+CHANGE REQUEST | put it in writing
+CHANGELOG | what, and why
+CHAOS | breaks things on purpose
+CHAOS MONKEY KEEPER | he's asleep
+CHAOS TEST | cuts a wire to see
+CHECKSUM | checks that nothing changed
+CHECKSUM DOCTOR | adds up all your bits
+CHESS CLOCK | knows whose fault it is
+CHESS ENGINE | thinks all night
+CHIEF FAN | twelve thousand turns a minute
+CHILD | a child process
+CHILD CLASS | would like to make a tie
+CHILD SHELL | has its own copy of everything
+CHUTE COLLECTOR | people throw everything down there
+CIRCLE INTERN | coloured it in
+CIRCULAR DEPENDENCY | leans on his, who leans on hers
+CIRCULAR REFERENCE | see page 40, see page 12
+CITY SIMULATION | every window lit
+CLANG | a polite young compiler
+CLASS DIAGRAM | one branch sawn off
+CLASS INSTANCES | counted three times
+CLEAN PROCESS | sneezed once
+CLERK OF BILLS | bills by the byte
+CLONE | an identical copy
+COAT HOLDER | one coat, nine users
+COBOL | sixty years old, still running
+COBOL ELDER | eighty columns, and grateful
+CODE GOLFER | five characters, unreadable
+COFFEE SCRIPT | serves cups with other names
+COFOUNDER | the other half of a startup
+COIN SLOT | one machine is honest
+COLD START | the first one takes ages
+COLD STORAGE | thaws by Thursday
+COLLECTOR | the garbage collector
+COMB THREAD | has the comb
+COMMAND HISTORY | remembers what you typed
+COMMENT MODERATOR | the machine ignores all of it
+COMMODORE | a 64-kilobyte legend
+COMMUTER THREAD | goes back and forth
+COMPILE-TIME FENCER | swords, on chairs
+COMPLIANCE CHECK | all in order, for once
+COMPOSITION | has a knee of its own
+COMPRESSED ARCHIVE | don't open it in here
+CONCATENATE | joins files, collects cats
+CONFUSION MATRIX | four ways to be right or wrong
+CONSENT BANNER | eleven hundred preferences
+CONSTANT WRITER | it's for life
+CONTAINER | works fine in there
+CONTAINER CRANE | there's a street in there
+CONTAINER WHALE | the size of a cat
+CONTROL Z | she's still gone
+COOK | serves the cookies
+COOLANT SENSOR | feels every drip
+COOLING TOWER | eleven thousand machines sweat
+COPIED RUMOUR | send this to ten friends
+CORE COLLECTOR | keeps what crashed left behind
+CORE CONSULTANT | four cores, four values
+CORE DUMP | let it all go on the floor
+CORRELATION | sees how they look at each other
+COST SAVER | is somebody there?
+COUNTDOWN | six minutes to relax
+CP | makes one just like it
+CRANE | lifts containers
+CRASHED TRADER | keeps the line warm
+CRATE LOADER | empties containers
+CRON | does things on time
+CROWDED BYTE | hears the neighbours
+CUSTOMER | left something running
+CUSTOMS OFFICER | inspects packets
+DAEMON KEEPER | they live in the background
+DAILY CLEAN-UP | sweeps, door or no door
+DAILY JOURNAL | there's a gap on the ninth
+DAILY STAND-UP | thirty seconds, no blockers
+DANGLING REFERENCE | the house is gone
+DARK MODE TAILOR | grey, or darker grey
+DATA LABELLER | duck, duck, not a duck
+DATA SCAVENGER | picks up what others deleted
+DATED FISH | two more tokens a crate
+DAY 366 | only wanted to try it
+DAY SHIFT WATCHER | here for the sandwiches
+DEACON | a very old daemon
+DEAD LETTER | a message without a reader
+DEAD LINK | the page has gone
+DEAD STORE | written, never read
+DEADLOCK UNPICKER | every rope holds another
+DEADLOCKED TRUCK | waits for the other one
+DEAF FITTER | WHAT?
+DEBUG STOKER | remembers ASSERT
+DECISION TREE | asks yes or no
+DEEP COPY | yours still looks at the door
+DEEP READ | deep in places
+DEEP SCAN | reads the sea bed
+DEEP SLEEPER | waits for a disk, can't be woken
+DEFAULT ROUTE | for all with nowhere else
+DEFAULT THEME | looks like everybody
+DEFAULT VANILLA | the default, renamed
+DEFRAGMENTER | packs the van properly
+DELETED REVIEW | best work, unreadable
+DELETION REQUEST | being processed
+DEMO LOCK | staff, it's a demonstration
+DEPENDENCY | needs one more thing
+DEPENDENCY CHEF | one sandwich, 1,400 ingredients
+DEPENDENCY INJECTOR | hold out your arm
+DEPRECATED | perfectly functional, struck through
+DEPRECATED FAN | wants the swan anyway
+DEPTH SENSOR | something's under there
+DERIVED LORD | found a missing ancestor
+DEV NULL | welcome to nothing
+DEVICE DRIVER | one aboard every ship
+DIAL-UP MODEM | sings to the telephone
+DIJKSTRA | knows the shortest way
+DIRECT CALL | rang the gardener
+DIRECTOR | runs an A/B test
+DIRECTOR OF GRAPHS | directed, no cycles
+DISABLED CHECK | looks the other way
+DISK DOCTOR | checks the old drives
+DISK SLEEPER | can't be woken
+DIVER | looks after the sea cable
+DO NOT DISTURB | there's nothing playing
+DOCENT | explains the old machines
+DOCKER | packs containers
+DOCKHAND | loads and unloads
+DOMAIN SQUATTER | sit, and it's yours
+DOOR CRAWLER | tries every door in town
+DOOR DRAWER | a door in the door
+DOTFILE | hidden, and full of settings
+DOUBLE BUFFER | shows one, paints the other
+DOUBLE FREE | let go twice
+DOUBLE POINTER | points at other pointers
+DOWAGER | an old base class
+DRAIN PLUMBER | does the pipes down here
+DRIVER INSTALLER | mirror, signal, handler
+DROPPED ROW | back in the second act
+DUCK CLIENT | has it all explained to a duck
+DUCK DEBUGGER | tells its troubles to ducks
+DUCK LANDLORD | tell it to the duck
+DUCK TYPER | if it quacks like one
+DUMP | a crash report
+DUPLICATE QUESTION | closed, asked in 2009
+DUST BUNNY KEEPER | up to Fluff Nineteen
+DUSTY FILTER | dot allergic
+DYNAMIC PROGRAM | works out smaller dinners
+DYNAMO | power for the works
+EAGER AGENT | you're absolutely right!
+EAGER ASSISTANT | what a great silence!
+EARLY CHECKOUT | leaves before arriving
+EARLY EDITION | news before it happens
+ECHO | says it back
+ECHO CHAMBER | it's still coming back
+ECHO REPLY | ...lovely... lovely...
+EDGE CASE | nought, minus one, an apostrophe
+EDGE NODE | as far out as it goes
+EDGE SWEEPER | stops at the last address
+EGREP | finds patterns
+EIGHT-BIT TRAINER | its limit is 255
+EIGHT-LANE BUS | a very wide road
+ELECTED LEADER | two votes out of three
+ELEVATOR ALGORITHM | only does up
+ELEVENTH STARTUP | mostly this conversation
+EMPTY REFERENCE | expecting somebody
+END OF FILE | a rope has to end
+ENDLESS STREAM | any moment now
+ENTOMOLOGIST | collects bugs
+ENUM COLLECTOR | has all six kinds
+ENV | knows where everything is
+EPHEMERAL INK | lasts until you sleep
+EPOCH | since the first of January 1970
+ESCAPE SEQUENCE | you go in, you get out
+ESTIMATE | two weeks, always
+EVANGELIST | sells the new version
+EVENT LISTENER | waits for something to happen
+EVENT PUMP | sleeps until called
+EVENT-DRIVEN HORSE | waits to be told
+EVENTUAL ONE | six. No, five
+EVENTUAL THREE | will get back to you
+EVENTUAL TWO | four
+EVICTION POLICY | out goes the one nobody asked for
+EXCEPTION SWALLOWER | catches and does nothing
+EXECUTABLE BIT | plays one note
+EXECUTIVE MEETING | this is a meeting
+EXIT CODE 139 | leaned on the wrong wall
+EXIT CODE ZERO | nought means all is well
+EXIT FEE | could leave any time
+EXIT STRATEGY | a fifth of every drink
+EXPIRED SESSION | the name's off the door
+EXPIRY DATE | valid until midnight
+EXPIRY LABEL | four days, then out
+EXPLORE OR EXPLOIT | what if I pick the wrong one?
+EXPONENTIAL BACKOFF | next try in August
+EXPORT COMMAND | puts the colon in now
+EXPRESSION KEEPER | has regulars
+FACE FILTER | every line taken out
+FAILING TEST | eleven times, too honest
+FAKE FOREMAN | an impostor process
+FALSE | that's not my brother
+FALSE POSITIVE | was cleared, unfairly
+FALSE SHARER | not even dancing together
+FAMILY THUMBNAIL | a very small picture
+FAST THREAD | doesn't look for parking
+FAT CLIENT | carries everything along
+FEATURE | a bug with a badge
+FEATURE EXTRACTOR | there's a swan in there
+FEATURE FAN | this one's not a bug
+FEATURE FLAGS | turns things on for some
+FENCED PROCESS | likes the hole in the wall
+FENCING TOKEN | sews numbers in with red thread
+FGREP | finds exactly what you say
+FINISHED PROCESS | done, but still listed
+FIREWALL | lets nobody through
+FIREWALL RULE | the size of the holes
+FIRST BUG | very much in favour of the lamp
+FIRST COMMENT | first!
+FIRST IN LINE | the head of a queue
+FIRST PROGRAM | hello world!
+FIRST SEA CABLE | spoke for three weeks
+FISHBONE DIAGRAM | every bone is a cause
+FIVE NINES | sold the east wing for it
+FIXME | broken since 1989
+FLAKY TEST | sometimes comes out right
+FLIPPED BIT | the one by the window
+FLIPPED SAILOR | likes jazz now
+FLOOR MIGRATION | it takes a weekend
+FLOPPY | a retired disk
+FLOPPY DISK | 1.44 megabytes of the past
+FLUFF FOUR | a dust bunny
+FOLLOWER ONE | aye
+FOLLOWER TWO | what he said, in order
+FOREMAN | runs the build
+FOREST SERVICE | looks after the trees
+FORGOTTEN INSTANCE | one lamp, left on in March
+FORK GARDENER | plant one, get two
+FORK NANNY | eleven children, none its own
+FORK RESULT ZERO | I'm zero
+FOUNDER | a startup
+FOUR HERTZ | the pitch of the pipes
+FRAGILE CRATE | says so itself
+FRAGMENTED FILE | two halves, two streets
+FRAGMENTED PACKET | never again
+FRAME COUNTER | saw all twenty-four
+FRAME DRAWER | paints the windows
+FREE AND EASY | clears houses to the very end
+FREE LIST | four hundred very thin rooms
+FREE TIER | the first year's free
+FREE TIER CLERK | free for twelve months
+FREE TRIAL | it never stops
+FREE TWICE | let go one time too many
+FREED BLOCK | sits where its kitchen was
+FRESH ALLOCATION | moved in, or out
+FRESH PHISH | caught this morning
+FRIDAY DEPLOY | all green? on a Friday?
+FROZEN OBJECT | will never be anything else
+FULL RECEIVER | less, thank you
+FULL REWRITE | six months, tops
+FUNCTION CONDUCTOR | eleven singers, no arguments
+FURNACE GAUGE | forty years of warm readings
+FUZZED INPUT | came in with two eyebrows
+FUZZER | throws things at your face
+GALLERIST | sells tokens as art
+GARBAGE COLLECTOR | asks who still needs this
+GARBAGE-FREE ZONE | nothing in, nothing out
+GARDENER | keeps the trees balanced
+GC PAUSE | two hundred milliseconds of calm
+GCC | a strict old compiler
+GENERIC HATTER | a hat of T
+GET REQUEST | and they got it
+GOLD PLATER | don't press that button
+GOLDEN MASTER | the first perfect copy
+GRADIENT DESCENT | always downhill
+GRAN REFCOUNT | counts who still needs you
+GRAN'S HELPER | hands out warm references
+GRANDCHILD | a process of a process
+GRANDDAUGHTER | inherits from an old program
+GRAPH KEEPER | keep off
+GREEDY ALGORITHM | takes the biggest first
+GREEDY MATCH | takes too much
+GREP | finds text
+GROUP MEMBER | has permission, of course
+GROWING HEAP | never gives any of it back
+GROWTH CHART | up and to the right
+GRUFF COMPILER | lists what you did wrong
+GUEST | a guest account
+GUEST ACCOUNT | two tickets, one coat
+HALF A TRANSACTION | what if the lights go out?
+HALF DUPLEX ONE | talks, then listens. Over
+HALF DUPLEX TWO | waits for "over"
+HALF-OPEN CONNECTION | hand out since Monday
+HALF-OPEN KNOCK | knocks and runs away
+HALFWAY HOUSE | half of what's left
+HALTING PROBLEM | sit and wait, dear
+HALVING SEARCH | only works in a sorted line
+HAND DELIVERY | carries one message at a time
+HAND LABELLER | between two and nine fingers
+HAND PROBLEM | ducks don't have hands
+HASH COLLISION | two potatoes, one hash
+HASH COOK | you can't get the potato back
+HAT OF HATS | only a matter of time
+HAT TOKEN | swapped an umbrella for it
+HAT VENDOR | hard hats, soft hats
+HEAD | only looks at the first ten
+HEAD COUNTER | the sums don't add up
+HEAD LABELLER | sticks a name on everything
+HEAD SERVICE | answers on port 443
+HEADER LIFTER | carries packets
+HEADER POLISHER | nobody reads the body
+HEADGARDENERIMPL | works for an interface
+HEALTH CHECK | says that everything's fine
+HEAP LOCKERS | gives you a locker, not a list
+HEAP REFEREE | threw away the rule book
+HEAP SOMMELIER | the oldest at the bottom
+HEARTBEAT | says that it's still there
+HEDGE EDITOR | it keeps becoming a swan
+HEDGE FUND | the rest is in privet
+HEDGE SORT | n squared, with lunch
+HEDGE TRIMMER | told him that it grows
+HEDGED BET | never once wrong
+HEIR | inherits everything
+HEISENBERG CRITIC | worked perfectly on the matinee
+HEISENBUG WATCHMAKER | only ticks if you look
+HELLO WORLD TEACHER | everybody's first program
+HELM CHART | was making the tea
+HELMSMAN | steers a hundred containers
+HELPFUL SUBAGENT | splits everything into steps
+HIDDEN FILE | starts with a dot
+HIDDEN PROCESS | you haven't seen it
+HISTORY | remembers every command
+HIVE CLUSTER | nobody tells them what to do
+HONEYPOT TRAP | suspiciously open
+HOOKED INBOX | believes in princes
+HORIZONTAL SCALING | build another one
+HOT FUNCTION | forty per cent on dates
+HOT ROUTER | everything here is fried
+HOT SOUP | it is hot
+HOT STANDBY | half a second behind
+HOTFIX SELLER | not tested, but hot
+HOUSEHOLD SERVICE | out of truffles
+HUM | hmmmmmm
+HUM FILTER | fifty hertz, and rain
+HUMAN IN THE LOOP | not actually human
+ICE CREAM PARSER | chocolate and strawberry with what?
+ICEMAN | runs cold storage
+IDENTICAL CLONE | a copy of a process
+IDLE | process zero
+IDLE DRIVER | looks as if it might drive
+IDLE PROCESS | what runs when nothing does
+IMAGE COMPRESSOR | eight pixels by eight
+IMAGE GENERATOR | five feet? that's fine
+IMMUTABLE GARDENER | version four thousand
+IMPATIENT CLIENT | now? now? now?
+IMPLEMENTATION DETAIL | opens the curtain
+IMPOSTOR | not the process it says it is
+INACTIVE SESSION | not inactive, moved
+INCREASE REQUEST | a form about the forms
+INDENTATION FAN | stands carefully in line
+INDEX SCAVENGER | any old index?
+INDEX ZERO | they started serving from one
+INFINITE FEED | couldn't tell you what it was
+INFINITE LOOP | if I stop, she stops
+INFINITE SCROLL | stops at eight now
+INHERITED CLASS | got everything from its parent
+INIT | process one, starts everybody
+INK SUPPLY | cancelled, and danced
+INNER JOIN | two tables, one key
+INTERFACE | only said what it should do
+INTERFACE RIVET | has the number on its glove
+INTERN | works for coffee
+INTERNEE | a build worker on shift
+INTERRUPT | never lets you fin
+INVITE LIST | two hundred, by hand
+INVOICE DOCTOR | reads what you're charged for
+JAIL SERVICE | there's nothing out there, sir
+JAILED PROCESS | bought a bun outside
+JITTER | waits a little, at random
+JOB DISPATCHER | there goes another one
+JOGGER | runs, gets nowhere
+JOINED THREAD | waited for the other one
+JOURNAL | writes everything down
+JUNIOR | a new developer's first contract
+JUNIOR SERVICE | does the photocopying
+JUNIOR SPARK | minds race conditions
+JUNIOR SUDO | may open the gate
+JUST ONE MORE | just one more
+KEEP-ALIVE | keeps the beds warm
+KEEPALIVE | rings every two hours
+KEEPER | looks after chaos monkeys
+KERNEL | the centre of everything
+KETTLE THREAD | the one that whistles
+KETTLE'S OPPONENT | nine defeats
+KEY PAIRS | public one, private one
+KEY TAILOR | cuts to your exact size
+KEYNOTE | one more thing
+KITCHEN SCRIPT | sends flowers up in the bucket
+KITE LOG | nine hundred in the lake
+KNOWN ISSUES | number 406: list too long
+KPI GALLERY | a line that goes up
+KRAKEN | a flood of requests
+LAB TECH | trains the models
+LABEL SWAPPER | happiest night of its life
+LADY ALLOC | lends out what she must get back
+LADY HEAP'S MALLET | the only one that ever hit
+LAKE QUERY | swims in the data lake
+LAKE READER | swims in raw data
+LAMPLIGHTER | keeps the beacon on
+LANDED PAGE | asked for somewhere quiet
+LANDING | a cable's end
+LANDLORD | charges for memory
+LANYARD | gets you into the building
+LAST BYTE | number five hundred and twelve
+LAST HOP | a packet that's nearly expired
+LAST IN THE BACKLOG | made it! for what?
+LAST LAMP | occupied, stubborn
+LAST NODE | holds on to nobody
+LAST PROGRAM | goodbye, cruel world
+LATE JOB | catches up on missed work
+LATE PATCH | only one tiny line
+LATHE | turns source into parts
+LAW OF DEMETER | only talks to close friends
+LEAF NODE | the end of many trees
+LEAK | a memory leak
+LEAK BUCKET | the bucket leaks too
+LEAK COUNTER | eleven million and... oh
+LEAKED KEY | in nine newspapers since
+LEAKING PROCESS | forty keys, never gave one back
+LEAKY VALVE | in a good way
+LEAN-TO MODULE | built on, and on
+LEAP SECOND | everybody panics, then it goes home
+LEAST RECENTLY USED | please ask for it
+LEFT PAD | eleven lines, holds up the world
+LEGACY CARER | you can't just switch them off
+LEGACY DEALER | everything in here still works
+LEGAL NOTICE | off the record
+LET GO | a freed balloon
+LEVEL 256 | there is no 257
+LIBFOO | a shared library
+LICENCE AUDIT | borrows your watch
+LICENSE | the small print
+LIFE SUPPORT | keeps old software running
+LIGHT SLEEPER | wakes up for every signal
+LIMITED ACCESS | a pass for the lobby
+LINE OF BEST FIT | nearly through all the points
+LINE TRIMMER | cuts after eighty characters
+LINKER | joins names to addresses
+LINT | sees small mistakes
+LINT ROLLER | hates trailing whitespace
+LIST HEAD | start with any of us
+LISTEN BACKLOG | room for 128
+LISTENING SOCKET | shhh
+LITTLE FORK | a fork bomb, still small
+LITTLE-ENDIAN COOK | breaks the egg at the small end
+LIVE MIGRATION | paused, moved, carried on
+LOAD BALANCER | sends you to the emptiest floor
+LOAD SENSOR | everybody weighs their number
+LOAD TEST | in, out, eleven thousand times
+LOADER | extract, transform, load
+LOCAL MINIMUM | uphill from here
+LOCAL SCOPE | in charge of four lines
+LOCAL SUCCESS | all anybody knows
+LOCAL VARIABLE | only exists in here
+LOCALE | comma, or point?
+LOCALHOST | there's no place like it
+LOCK FILE | its owner crashed a week ago
+LOCK ORDER | always in the same order
+LOCKED ACCOUNT | goes to the bakery on foot
+LOCKED INSTRUMENT | plays D now, too
+LOCKSMITH | makes key pairs
+LOG READER | there's somebody in there
+LOG ROTATION | deletes the oldest bit
+LOGIN PASSWORD | the first thing you know
+LOGO GENERATOR | what if it was a circle?
+LOGROTATE | sweeps the logs
+LONELY NODE | one connection, but a good one
+LONG CALL | not over until it returns
+LONG CLASS NAME | SeniorLeadManagerFactory
+LONG COMPILE | twenty minutes, nine times a day
+LONG MEETING | standing since nine
+LONG STRING | more or less fits
+LONG UPTIME | eleven years without a restart
+LONG WAIT | sent for a tin of striped paint
+LONG-RUNNING JOB | needs ten days, has nine
+LOOP COUNTER | can't stop counting
+LOOPED SAMPLE | with the mistake left in
+LOOSE PAYLOAD | needs a lift
+LORD GOLDFISH | reads to a small memory
+LOREM | placeholder text
+LOREM IPSUM | filler text
+LOST PACKETS | number five always turns up
+LOST PROPERTY | remembers every umbrella
+LOST REQUEST | looking for localhost
+LOST SINCE 2011 | can't find the door
+LOST+FOUND | mostly the second
+LOW LATENCY | a request in a hurry
+LOW PRIORITY | after you
+LOW RESOLUTION | didn't move, honestly
+LOW-PRIORITY ALERT | is it on fire?
+LUCKY HASH | double top, once
+MACRO HYGIENE | always put brackets round it
+MADAME PROTOCOL | one says HELO
+MAILER-DAEMON | returns what can't be delivered
+MAINFRAME | the oldest machine here
+MAINFRAME JOB | WILL OUTLIVE US ALL
+MAINTENANCE JOB | starts again at the beginning
+MALLOC | gives out memory
+MALWARE KEEPER | one bear is loose
+MAN | the manual page
+MANGLED SYMBOL | not missing, just renamed
+MANY POINTERS | one dog, many leads
+MANY TO MANY | four couples, six yachts
+MARIA | nine years of waiting messages
+MASKED INTERRUPT | can't hear a thing
+MASSEUR | teaches processes to idle
+MASTER OVERFIT | don't sit down in it
+MASTER UNDERFIT | everybody gets a sack
+MATE | works on a container ship
+MAYBE | there's no third one, they say
+MEAN VALUE | thrillingly half a point off
+MEETING MINUTES | writes down the pauses
+MEMOISER | the answer is ready already
+MEMORY PAGE | moved out and back in
+MEMORY TAP | you pay by the drop
+MEMORY TENANT | the mattress is the wall
+MERGE COMMIT | goes where nobody wanted
+MERGE CONFLICT | one half of a quarrel
+MERGE WINDOW | open two weeks
+MERKLE | a tree of hashes
+MESSAGE BROKER | sorts messages in bottles
+METHOD OVERRIDE | painted over somebody
+METRIC | only believes numbers
+MICROCONTAINER | two fingers will do
+MIDNIGHT COMMANDER | two panes, all blue
+MINIFIED PAGE | everything unneeded taken out
+MINUS NOUGHT | nothing, but negative
+MIRRORED SPRITE | half the paint
+MISREAD SIGN | only wanted the toilet
+MISSING CHILD PROCESS | still searching for one
+MOCK OBJECT | says yes to everything
+MODEL DUCK | four thousand hours of posing
+MODEL IN TRAINING | has seen ten thousand ducks
+MODEM CHOIR | sings the old handshake
+MOUNT POINT | mind how you unmount
+MOUSE DRAGGER | used the mouse, once
+MOVED SHAREHOLDER | it goes up
+MRS HEAP | a heap with rooms to let
+MRS NULL | it's a real name
+MRS ROM | remembers before, forgets now
+MRS VOLATILE | looks again every time
+MULTI-TENANT | nine strangers, one ride
+MUTED CHANNEL | hears nothing, happily
+MUTEX | one at a time
+MV | afterwards there's still one
+NAMELESS INODE | ...
+NAMING CONVENTION | called the cat cat1
+NANNY | a parent process
+NAT | many behind one address
+NEAREST FIRST | won a bottle
+NEARLY EIGHT | 7.997 years old
+NEIGHBOUR | the next address
+NEIGHBOUR ANNA | you are who you stand by
+NEIGHBOUR BOB | used to be a dentist
+NESTED BOX | something looks out
+NETCAT | carries anything to anyone
+NETCAT OWNER | the Swiss army cat
+NETWORK BRIDGE | two spades, flood
+NETWORK HUB | tells everybody everything
+NEVER DELETES | you never know
+NEW DEPLOY | has the production password
+NEW USER | created this morning
+NEWBIE | a new user, stuck in an editor
+NEWKEY | a fresh key
+NEXT ADDRESS | lives beside the gap
+NEXT HOP | next stop: the next stop
+NEXT WORD | most likely "word"
+NEXT-WORD MODEL | they all bend the same way
+NIGHT CLERK | gives out process ids
+NIGHT TERMINAL | a screen that stays awake
+NIGHT TRANSFER | doesn't look in the back
+NIGHT WATCHER | writes down every hoo
+NIGHTLY BUILD CREW | builds it all from nothing
+NIGHTLY JOB | runs while you sleep
+NIGHTLY MATRON | built at two, gone by breakfast
+NIGHTLY REMINDER | slept until noon
+NINTH BIT | fine, just wet
+NINTH PITCH | took the idea out
+NINTH THREAD | eight seats, nine drivers
+NO BACKUP | tomorrow
+NO PERMISSIONS | triple nought
+NOBODY | the user with no rights
+NOISE FILTER | paid extra for the view
+NONSTOP PIPELINE | can't talk
+NULL | nothing, politely
+NULL GUEST | there's no sofa
+NULL TERMINATOR | every string comes to an end
+NULL VALUE | nothing, politely
+NUMBER 65536 | one too many for the machine
+NURSE | treats sick programs
+NURSE ROLLBACK | back to yesterday
+O'FAST | breaks rules to be faster
+O.S. | runs the place
+O0 | no optimisation at all
+O1 | does the small optimisations
+O2 | optimises almost everything
+O3 | optimises too much
+OAK | a decision tree
+OBSERVABILITY | logs, metrics, and you
+OBSERVED VALUE | was fine until you came in
+OBSERVER | something's stirring
+OFF BY ONE | a counting mistake
+OFF-BY-ONE COBBLER | forty-one, or forty-three
+OFF-BY-ONE PARTNER | the third of two
+OFFLINE COMMENT | can we take this offline?
+OLD ADDRESS SPACE | 32 bits, all of them seen
+OLD BUILD | on strike against regressions
+OLD COMMENT | true in 2006
+OLD DAEMON | nine thousand days up
+OLD DEBT | stuck underneath every ship
+OLD GREP | founded the search shop
+OLD QUEUE HAND | bring a sandwich
+OLD REFLEX | still ducks
+OLD ROUTER | from before there were maps
+OLD SERVER | never been switched off
+OLD SNAPSHOT | in great shape in version 2
+ON CALL | awake in case it breaks
+ON READ | sorts data coming out
+ON WRITE | sorts data going in
+ON-CALL ENGINEER | it's water
+ON-CALL PAGER | awake so you needn't be
+ONE-TIME BUYER | one lawn mower, many offers
+ONES' COMPLEMENT | the opposite of you
+OOM KILLER | ends programs when memory is full
+OPEN COMPLAINT | it's on the menu now
+OPEN HANDLE | a foot in the door for three years
+OPEN PLAN | no walls, many headphones
+OPEN PORT | talks to whoever listens
+OPEN QUERY | gets the whole lake
+OPTIONAL FEE | just asks
+ORCHESTRATOR | plays nothing, replaces everybody
+ORPHAN PROCESS | adopted by INIT
+ORPHAN REAPER | everybody belongs to somebody
+OTHER ALIAS | same body, other name
+OTHER DEADLOCKED TRUCK | after you
+OTHER DEPENDENCY | don't say the word
+OTHER FALSE SHARER | hasn't touched anybody
+OTHER INTERFACE | the right bank
+OTHER REGION | lives in tomorrow
+OTHER SANDBOX | only in the castle
+OTHER TEMP | no relation
+OTHER TIME SHARE | not budging before noon
+OTHER ZERO-DAY | hands out permissions
+OURS | one side of a merge conflict
+OUT-OF-ORDER MAIL | first "love", then "help"
+OUTFLOW MONITOR | smells the sea again
+OUTLIER WATCHER | likes the lonely dots
+OVERDESIGNED SHED | only wanted to store a mower
+OVERFLOW CRITIC | a finish that doesn't finish
+OVERFLOWING COUNTER | goes back to nought
+OVERFLOWN COUNTER | did one more, back at nothing
+OVERRIDE PERCIVAL | has overridden the knee
+PACKAGE MANAGER | delivers software
+PACKAGE WALKER | walks its dependencies
+PACKET FEEDER | throws again if nobody says thanks
+PACKET SHUFFLER | now you see it
+PADDING | it's fashion
+PAGE | a page of memory
+PAGE ELEVEN | always crossed out
+PAIR DRIVER | does the hands
+PAIR NAVIGATOR | are you sure?
+PAIR OF TEMP FILES | only until Sunday
+PAM | checks who's logging in
+PAPER VALUATION | worth nine figures, on paper
+PARANOID SETTING | says that it's saying nothing
+PARENT PROCESS | if I go, everybody goes
+PARITY | counts whether it's even
+PARITY BIT | makes it an even number
+PARTIAL WRITE | half a haircut
+PARTNER | writes contracts
+PASSWORD SMITH | don't tell it yours
+PATCH MAKER | a patch on a patch
+PATCHED PROGRAM | new knee
+PATIENT NOUGHT | it's not a title you apply for
+PATTERN LIBRARY | there are twenty-three
+PATTERN SPRAYER | a regex with a spray can
+PAY AS YOU GO | only the light you see
+PEEPHOLE | a tiny optimiser
+PEEPHOLE OPTIMISER | sees a few steps at a time
+PEER ONE | two tins and a string
+PEER TWO | WHAT?
+PENDING DOWNLOAD | waiting for the glass
+PEPPER | won't say where it lives
+PERMANENT TODO | was meant to be temporary
+PERMISSION HATTER | seven, five, five round the brim
+PHILOSOPHER | waits for a fork
+PHISHER | fishes for passwords
+PHISHING KIT | sells very fresh bait
+PIANO TUNER | knows about the varnish
+PICKET | a build on strike
+PID | a process number
+PIPELINE FLUSH | threw out fourteen marbles
+PITCH DECK | a startup before lunch
+PIVOT | changes direction at a run
+PLAIN TEXT | no secrets, no volume control
+PLAYER TWO | still deals three hands
+PLUG-IN SELLER | thoughts, prayers, plug-ins
+PLUMBER | connects pipes
+POET OF /TMP | writes on what gets wiped
+POINTER BREEDER | you say where, he points
+POLITE COMPILER | suggests what you meant
+POLITE REQUEST | would you be so kind
+POLLING CAPTAIN | has he scored?
+POLLING LOOP | now? now? now?
+POND CACHE | eleven fish, thirty seconds each
+PORT 49152 | lost a lovely spot
+PORT LIGHT | red for left, green for right
+PORT LOG | writes down who came in
+PORT MONITOR | counts blinking ships
+PORT NOUGHT | gives you whatever's free
+PORT SCANNER'S EYE | reads what's on the crates
+POST-MORTEM | nobody did it
+POSTMASTER | runs the mail server
+POWER OF TWO | doubles every bush
+POWER SUPPLY | three phases
+PREALLOCATION | eleven rooms, in case
+PREDICTED BRANCH | here, as foretold
+PREMIUM TIER | nothing has a price
+PRESS | release notes
+PRESS RELEASE | news about new versions
+PRICING CALCULATOR | nobody's meant to get it right
+PRIMARY SERVER | fine, thank you
+PRINT STATEMENT | a debugger's oldest friend
+PRINTER DRIVER | passed! why the looks?
+PRINTF | debugs by talking
+PRIVATE MEMBER | friends only
+PRIVILEGE CLERK | no boats without rights
+PRIVILEGE LADDER | it's not for the wall
+PROCESS 4011 | its parent forked off
+PROCESS 4070 | started just before TRACE
+PROCESS TREE | parent, and parent's parent
+PRODUCTIVITY METRIC | counts, never asks
+PROFESSOR | teaches system administration
+PROFILER | it's never what you think
+PROGRESS SPINNER | everybody waits for something
+PROTECTED MEMBER | children may, on Sundays
+PROXY RUNNER | runs on your behalf
+PUPIL | learns to count from nought
+PURE FUNCTION | no side effects
+QUARANTINE GUARD | took the gate off
+QUARTERMASTER | counts resources
+QUAY PERFORMANCE | nobody may know the number
+QUERY CASTER | throws in a question, waits
+QUERY GUARD | no joins without an index
+QUERY MISTRESS | select the swans
+QUEUED PAGE | waits for a gap in the stream
+QUORUM | five of us, three's enough
+QUOTA | four smiles left this month
+RACE A | half of a race condition
+RACE B | half of a race condition
+RACE BOOKMAKER | two threads, no lock
+RADAR CAT | marked it acceptable
+RAFT CONSENSUS | it's unanimous
+RANDOM FOREST | painted without looking
+RANDOM GUESS | not very random
+RANDOM SEED | always starts the same way
+RANGER ROWE | keeps rows in order
+RATE LIMIT | you've got ninety-seven left
+RATION SCRIPT | hands out resources
+RAW POINTER | it's not loaded
+READ-ONLY FILE | doesn't change for anybody
+READ-ONLY GUARD | the puddle is an original
+READING SERVICE | does the voices
+README | please read it
+README FILE | says "simply" too often
+RECOMMENDER | people like you had cake
+RECRUITER | sorts code into teams
+RECURSION | a village in the village
+RED BLACK | a self-balancing tree
+RED DASHBOARD | it's always red
+RED-BLACK TREE | always in balance
+REDACTOR | crosses names out
+REDIRECT 302 | tells you the new address
+REDUNDANT CLERK ONE | forty-two
+REDUNDANT CLERK TWO | also forty-two
+REDUNDANT INTERN | seven spares
+REEL READER | one track after the other
+REFERENCE COUNT | forty, and it has slept
+REFERENCE SELLER | every book points at another
+REFERER | says where you came from
+REFERRER | says where it came from
+REFUSED CERTIFICATE | signed its own invitation
+REGEX | a pattern in person
+REGEX OTTO | reads the same both ways
+REGRESSION | an old bug, back again
+REGRESSION TEST | twice, or it's luck
+RELATION BROKER | one to one? one to many?
+RELEASE EDITOR | prints at three, ready or not
+REPEATED CALL | have I told you about the yacht?
+REPLICA | one of many copies
+REPLICA ONE | one of several
+REPLICA TWO | one second behind
+REQUEST CLERK | grants requests to make requests
+RESERVED SEAT | a ticket, and no boat
+RESOLVER | turns names into addresses
+RESOURCE COUNTER | signs things in and out
+RESTART NURSE | turns you off and on
+RESTORE TEST | tries the backup on Sundays
+RESTORED COPY | looks surprised
+RETARGETED USER | looked at a hat once
+RETIRED ADMIN | once had root
+RETRY | sorry, that didn't work
+RETRY UNTIL GREEN | mark it as passed
+RETURN VALUE | gets the bucket back
+RETURN VALUE SOPRANO | called, and returns
+REUSED ID | the number is still warm
+REUSED OBJECT | the cup was a hat this morning
+REUSED PASSWORD | the cat's name, for everything
+REUSED PID | a second-hand process id
+REVEREND TARGET | go in peace, link statically
+RIGHT PAD | no call for it
+RIVET | holds the build together
+RIVET TOOL | joins two pieces
+RM | doesn't make anything, love
+ROLLED-BACK PATIENT | the same birthday, four times
+ROLLING UPDATE | never stops running
+ROLLOUT GROUP | has a rounder door
+ROOT CAUSE BRIAN | not in trouble
+ROOT CERTIFICATE | where trust begins
+ROTATED LOG | writes on walls these days
+ROUND ROBIN | sends each one to the next door
+ROUTE PLANNER | sells trips to nought, nought
+ROUTE TRACER | marks every hop
+ROUTE UPDATE | changes its mind for everybody
+ROUTED PACKET | has been in every port
+RUNNER | runs the jobs
+RUNWAY TIMER | three and a half months left
+SAD SCREEN | :(
+SAFE STOVE | misses the inspector
+SALES | sells five nines
+SALT | always salt your hash
+SALT DISPENSER | a different pinch for each
+SAME ADDRESS | walked nine hours, still here
+SAMPLER THREAD | one, two, skip a few
+SAND SERVER | it's down now
+SANDBOX KEEPER | let them delete the world
+SANDBOX NURSE | it can't get out
+SANDBOX ROOT | root, in the castle
+SANDBOX USER | has root in the sand
+SCAB LEADER | leads the replacement builds
+SCHEDULE OPTIMISER | no second left empty
+SCHEDULED SUNRISE | nobody has started it yet
+SCHEDULER | decides whose turn it is
+SCHEMA ON READ | finds out when it's hungry
+SCHEMA ON WRITE | labels first, eats later
+SCISSORS THREAD | scissors first, then comb
+SCRATCH DISK | listen to that hiss
+SCREEN WIPER | clears old pixels
+SCRUBBER | wipes things clean
+SCRUM MASTER | keeps the meeting short
+SCRUM YOGA | still thinks it's yoga
+SEA LOOP | a short one, but good
+SEA MONITOR | sees fish where there were none
+SEAL OF APPROVAL | signs certificates
+SEARCH RESULT | was having a picnic
+SECOND FACTOR | the tune you hum
+SECOND FORK | one of us should be the parent
+SECOND MOCK | it's not being nasty
+SECOND PROGRAM | still hello world
+SECOND SINGLETON | he's the copy
+SECOND-HAND DRIVE | one picture still on it
+SECRET MANAGER | it expires at nine
+SECRET STORE | full, so it says it's empty
+SECURE CONNECTION | only takes the locked lift
+SECURITY COACH | any known vulnerabilities?
+SECURITY THEATRE | did you feel safer?
+SEED FUND | forty companies, one survivor
+SELF | stores your self
+SELF-HOSTED COMPILER | built itself
+SELF-SIGNED | vouches for itself
+SELF-SIGNED BADGE | vouches for itself
+SEMAPHORE | wake me when it's free
+SEMICOLON | people pause here
+SEQUENCE CHECKER | one, two, five, four
+SERVERLESS | there aren't any waiters
+SERVICE COUNTER | four hundred running
+SERVICE IN TRAINING | learning to cough
+SESSION TATTOO | the same name, every night
+SEWAGE FILTER | clear to the bottom
+SHALLOW COPY | it was the cheap brother
+SHARED ADDRESS | two hundred behind one door
+SHARED BLANKET | two threads, one resource
+SHARED LIBRARY | lends out its good sheet
+SHARED RESOURCE | everybody's, so it waters it
+SHARED RESPONSIBILITY | you do the hard half
+SHARK MONITOR | it tickles them
+SHEBANG | first line, first word
+SHEEP COUNTER | on the second flock
+SHELLEY | a shell
+SHIM | fills the gap between two parts
+SHIP IT | we'll fix it in the field
+SHIP'S PACKAGES | sells what ships depend on
+SHIPPING MANIFEST | returned, empty
+SHOPPING CART | came for milk
+SHORT FUNCTION | is that my time already
+SHORT LEASE | until the next restart
+SHORT-SIGHTED WELDER | better without the glass
+SHORTEST PATH | home by eight
+SIDE EFFECT | answers twice, answers twice
+SIGNAL WATCHER | listens for old signals
+SIGNAL WICK | sees it from here
+SIGNATURE LIST | against noise and silence
+SIGNATURE MAKER | signs every sign
+SIGNED INTEGER | lost the top bit
+SILENT HOP | ...
+SINGLE POINT OF FAILURE | four hundred floors, one door
+SINGLE SIGN-ON | signs you out of everything
+SINGLETON | there's only one
+SISTER FSCK | mends broken file systems
+SISTER INODE | numbers, where the names were
+SIT-IN PROCESS | eleven months, same place
+SIX O'CLOCK TUBA | a rare notification
+SKIP LIST | sings the names in order
+SKIPPER | captain of a container
+SKIPPING RECORD | never gets to the end
+SLEEP 3600 | not sleepy, it's different
+SLEEP SERVICE | eight hours, or eight seconds
+SLEEP TIMER | one second, more or less
+SLEEPER | a sleeping process
+SLEEPER D | sleeps, can't be woken
+SLEEPLESS THREAD | slept at last
+SLIDING WINDOW | bigger? smaller?
+SLOW DOWNLOAD | half full since October
+SMALL ACK | waves back when it arrives
+SMALL BUFFER | holds one jellyfish
+SMALL CACHE | remembers the last thing only
+SMALL CLASS | six instances
+SMALL MUTEX | holds it so nobody gets wet
+SMALL ORPHAN PROCESS | INIT knows the birthday
+SMALL PACKET SHIP | on a very short string
+SMALL PAYLOAD | carried on horseback
+SMALL PEEK | looks over the wall
+SMALL POINTER | points at TRACE
+SMALL POLL | are we there yet?
+SMALL READER | and then?
+SMALL SEGMENT | a young piece of memory
+SMALLEST MUSEUM | two visitors, both you
+SMART | a disk that tests itself
+SMOOTH SCROLLER | down, then up
+SNEAKERNET | data that travels by truck
+SNOWFLAKE | stores everything exactly once
+SNOWFLAKE SERVER | can't be rebuilt
+SOCK MATCHER | pairs every socket
+SOCKET WRENCH | bind before you listen
+SOME USERS | that's the one
+SORTED TRAY | every fork in its place
+SOUND CHIP | sixteen bits of music
+SOUP LADY | serves /dev/zero
+SOUP SERVER | counts the empty places
+SOURCE OF TRUTH | still true
+SPACES | two, four, six, eight
+SPADE PROVIDER | has a spade
+SPAM | unwanted mail
+SPAM MAIL | congratulations!
+SPARE PARTS | everybody's for parts
+SPARE POD | the fourth of three
+SPARK | a small burst of current
+SPEAR PHISHER | one letter, one big fish
+SPECULATION | guesses ahead
+SPELL CHECKER | found one on page 611
+SPINLOCK | is it free now?
+SPINNING DISK | can only go round
+SPLIT BRAIN | left, right, left, right
+SPOOFED SENDER | not who it says
+SPRITE PAINTER | sixteen by sixteen
+SQUARE WAVE | high, low, high, low
+SQUATTER | sits in freed memory
+SQUEEGEE | cleans screens
+SSH | a secure way in
+STACK OVERFLOW | not even supposed to be here
+STACK TRACE | explains until it clicks
+STALE | out of date
+STALE CACHE | yesterday's answer
+STALE COPY | had a sip in June
+STANDBY BAND | on in five minutes since June
+STAR | the star in a schema
+STAR RATING | four and a half, or four point six
+STARTUP SCRIPT | runs once at every login
+STARVED PROCESS | goes up a bit every year
+STASH KEEPER | holds unfinished changes
+STASHED CHANGES | put aside, half forgotten
+STATUS CODE | two hundred, all fine
+STATUS PAGE | some users may be experiencing
+STEWARD | a very helpful assistant
+STICKY BIT | only the owner may take it away
+STICKY SESSION | the hand stayed on the wall
+STOWAWAY | a packet without papers
+STRCPY | copies without looking
+STREAM WATCHER | prefers trucks to the sea
+STRING MENDER | somebody forgot the nought
+STRING QUARTET PROCESS | until somebody logs out
+STUB | like a mock, but doesn't care
+STUCK FITTER | ...oh. Excuse me
+STUCK LOOP | on the same line for a week
+STUDENT | isn't root yet
+STUMP | a tree with one leaf
+STYLE CHECKER | a linter
+STYLE SHEET | decides how you look
+STYLIST | a style sheet
+SUBAGENT | an agent's agent
+SUBAGENT 4 | an agent's agent
+SUBJECT | waves, now and then
+SUBNET MENDER | nothing but holes, tied together
+SUBSCRIBER | has been trying to cancel
+SUDO | the power to do anything
+SUDO MISHAP | leant on a wall in 2003
+SUNNY FORECAST | waited nineteen years
+SUNSET NOTICE | support ends at sundown
+SUPERNODE | connected to everybody
+SUPERUSER | no longer needs "please"
+SUPERUSER'S REST | won't touch the light switch
+SUSPENDED DRIVER | wake for pudding
+SWAMP THING | data nobody labelled
+SWAP FILE | keeps a copy, just in case
+SWAP MOVER | moves things to the slow side
+SWAP PORTER | carries memory to the disk
+SWAP SPACE | slow, but it comes back
+SWAPPED POINTER | got somebody else's shirt
+SWAPPINESS | likes moving things out
+SWITCH SELLER | forty-eight ports
+SWITCHED USER | the soup is still in blue
+SYMBOL SEARCH | everybody's looking for somebody
+SYMLINK | only points at the real thing
+SYNTAX CHECKER | one line looks wrong
+SYNTAX TREE GROWER | one comma missing at the root
+SYSLOG | the system log
+SYSTEM CLOCK | tick, tick, tick
+SYSTEM IDLE | somebody has to do nothing
+TAB JOINER | eight spaces isn't a tab
+TABLE LEG | three so far
+TABLES | firewall rules
+TABS | one press, any width
+TAIL | only sees how things end
+TAP DEVICE | one thing, eleven taps
+TAPE RUNNER | awful latency, great bandwidth
+TARGET IS BUSY | can't come down
+TASK BOARD | moves tasks to Done
+TAXI SCHEDULER | decides who rides next
+TCP | sends and makes sure
+TCP PACKET | checks that you got it
+TEA REQUEST | an ordinary cup, finally
+TEA URN | not a teapot
+TEACHER | explains how to start
+TEAPOT | error 418
+TEARDOWN SCRIPT | put the yellow boards up
+TEE | a pipe with two ends
+TELNET | talks without encryption
+TEMP | a temporary variable
+TEMP AGENCY | variables for an hour
+TEMP DIRECTORY | unpacked once
+TEMP FILE | here for the afternoon
+TEMPFILE | deleted soon
+TEMPORARY FIX | nine years old by now
+TEMPORARY FORK | it isn't stealing
+TENANT | rents some memory
+TENURED GENERATION | the '98 asked after you
+TERMS AND CONDITIONS | a licence nobody reads
+TERMS OF SERVICE | changed since you came in
+TEST SAMPLE | blames the bolt last
+TESTER | runs the test floor
+TEXT SEARCH | finds too much
+THE SCHEDULER | decides whose turn it is
+THEATRE DIRECTOR | the locks are painted on
+THEIRS | the other side of it
+THIN CLIENT COACH | leave it on the server
+THIRD-PARTY COOKIE | follows you home
+THRASHING | fetch it, bring it, fetch it
+THREAD FITTER | yours looks worn
+THREAD ONE | wants to finish, not win
+THREAD POOL | eight threads take turns
+THREAD SCHEDULER | one coat, nine turns
+THREE-SCOOP STACK | eats the top one first
+THREE-WAY HANDSHAKE | a firm grip, a clean number
+TIME SHARE | half a sofa, midnight to noon
+TIME TO LIVE | down to three
+TIMED-OUT VAN | help is one second away, or never
+TIMEOUT | nearly gives up
+TIRED EVENT | will tell you when
+TMPWATCH | clears out old files
+TO-DO LIST | a list nobody finishes
+TODO | work for later
+TOKEN COLLECTOR | only wants the only one
+TOKEN OWNER | owns the only one
+TOKENIZER | cuts text into tokens
+TOP ANSWER | one vote, its own
+TOP FLOOR SERVER | doesn't look down
+TOP LABELLER | may write "not sure" now
+TOP OF THE HEAP | until somebody else is
+TOP OF THE STACK | can see quite far
+TOUCH | makes files look new
+TOWEL | a reserved seat
+TOWEL API | the API's me
+TOY MODEL | a thousand times smaller
+TRACE | a private debugger
+TRACE-MINI | a smaller, cheaper TRACE
+TRACEROUTE | marks every hop
+TRACEROUTE BAR | request timed out, kidding
+TRACKING COOKIE | take one, just one
+TRAFFIC TASTER | this one's a break-up
+TRAILING COMMA | one too many
+TRANSACTION LOG | writes it down before doing it
+TRANSITIVE DEPENDENCY | depends on another rope
+TRANSPARENT SPRITE | nobody's noticed
+TRAVELLING SALESMAN | thirty towns, shortest way
+TREE CLIMBER | the root is at the top
+TREE PRUNER | cuts what won't generalise
+TRIAGE QUEUE | everybody's urgent
+TRUCK COUNTER | a very small integer
+TRUCK DRIVER ROUTINE | likes the new sea view
+TRUE | always tells the truth
+TRUE FAN | came for /bin/true
+TRUE PRINCE | really has four million tokens
+TRUNCATED STRING | they only had a short box
+TRUSTING TRUST | who compiled the compiler?
+TRY AND CATCH | you throw, it catches
+TTL | has a few hops left
+TUG COORDINATOR | one captain at a time
+TUNNEL | a game inside a game
+TURTLE STACK | on a turtle, on a turtle
+TUX | runs the entire place
+TWELVE-BIT COUNTER | goes round at 4096
+TWO-MAN RULE | one has the bell, one the clapper
+TWO-PIZZA TEAM | any bigger and it argues
+TWO-STRING ARRAY | most of punk
+TYPE CAST | widens sixteen-bit coats
+TYPE CHECKER | you're a square
+TYPEFACE | friendly but serious
+UDP | sends and hopes
+UDP DARTS | throw, don't look
+UDP PACKET | throws and forgets
+UMBRELLA DEBUGGER | mends what won't open
+UMBRELLA VENDOR | sells nearly whole ones
+UNCLAIMED SPACE | it's nobody's rock
+UNCLOSED BRACKET | dreams about it
+UNDEFINED DIRECTOR | no script, no plan
+UNDELIVERED REPLY | has a candle
+UNDO TREE | every you that you didn't become
+UNDOCUMENTED FEATURE | now officially supported
+UNHANDLED EXCEPTION | if only somebody had caught it
+UNIT TESTED | perfect, one by one
+UNLINKED FILE | exists while the door is open
+UNMOUNTED DRIVE | not before coffee
+UNQUOTED VARIABLE | beaten by a space
+UNSAFE BLOCK | nobody checks in here
+UNSIGNED INTEGER | can never be negative
+UNSIGNED UNION | none of us is negative
+UNSORTED TRAY | it is an order
+UNSTABLE BUILD | can fly, tonight only
+UNTOUCHED CODE | cleans all round it
+UNUSED LICENCE | paid for, never launched
+UNUSED PORT | number 51413
+US-EAST-ISH | half the world lives here
+USAGE METER | charges by the second
+USER MANUAL | nine hundred pages, unread
+UTF-8 | a word for everything
+VALET | a background service
+VAN LOG | four, white, no lights
+VARIABLE CADDIE | carries one-letter names
+VARIOUS FIXES | was tired
+VAULT PROCESS | guards the keys
+VC | venture capital
+VENDOR LOCK-IN | free to move in
+VENUS FLYTRAP | swallows exceptions
+VERSION FOUR | the coat was version one
+VERSION RESTORER | every plank replaced
+VERTICAL SCALING | make it bigger
+VIEW CONTROLLER | has the library turned round
+VIRUS SCANNER | cured of nothing
+VOICE OF /TMP | no licence, no roof
+VOLATILE | can change at any moment
+VOLATILE NEPHEW | told her again today
+VOTE FOR GREEN | green
+VOTE FOR OTHER GREEN | not that green
+WAIT INSTRUCTION | breathes when told
+WAITER | serves requests
+WAITING CHILD | a child process
+WAITING MESSAGE | wants to be delivered
+WAITS FOR THE COAT | coatless
+WALL OF NAMES | written twice, to be safe
+WARM POOL | drew lots for your hat
+WASTE HEAT | the Cloud's warm water
+WATCHDOG | barks when something stops
+WATCHDOG GROOMER | pat him every ten seconds
+WATCHDOG TIMER | barks if you go quiet
+WATCHPOINT | rings when the wipers come
+WATERMARK | a slightly different comma
+WC | counts your words
+WEATHER MODEL | rain tomorrow, thanks
+WEEKLY REMINDER | four of us, three cups
+WELDER | joins modules
+WELDING ROUTINE | joins modules for good
+WET SOCKET | honestly wet
+WHILE TRUE | quiet at last
+WHOLE DEPARTMENT | sales, support and plants
+WIDOW | waits for a connection to close
+WILDCARD | a regular expression
+WILLOW | a decision tree
+WILSON | a ball with an open port
+WINDOW BREAKER | it was the wind
+WINDOW DRAWER | doesn't do doors
+WIPE JOB | now skips birthdays
+WIRELESS MOUSE | can't believe it
+WOKEN THREAD | best lie-in of its life
+WOOL BUFFER | both arms full
+WORKS THROTTLE | eleven per cent faster
+WORM SCANNER | asks you to wash your inputs
+WORRIED HANDLE | it was so brave
+WRITE-AHEAD LOG | writes it down first
+WRONG TAPE | there and back
+X86 BELIEVER | has a cousin on ARM
+YES | a command that only says y
+YESTERDAY'S BACKUP | keeps it for one day
+YOUNG DAEMON | doesn't need anybody
+YOUNG LANGUAGE MODEL | eleven words, ten are duck
+YOUR HALF | it's their pipe, your drip
+ZED | a zombie process
+ZERO INDEX | starts counting at nought
+ZERO-DAY | nought days old
+ZERO-DAY MINDER | don't tell anybody
+ZIP ARCHIVE | gets unpacked at every gate
+A NOTE ON THE WALL | a comment somebody left
+BIT ROT | data that slowly goes off
+BLACK BOX | says no, never why
+CA LADY | a certificate authority
+CASCADING FAILURE | one falls, all fall
+COLD STARTER | needs a moment, every time
+COLLECTOR 3 | buys the only one
+COMMENTED OUT | code that's still there
+COPYPASTA | text that gets passed on
+DANGLING ELSE | belongs to somebody's if
+DEFAULT PASSWORD | admin, admin
+DEPENDENCY HELLHOUND | needs a version you haven't got
+FAT FINGER | the wrong button
+FISHER | asks the data lake
+GOD OBJECT | does everything, badly
+HALLUCINATION | sure of it, and wrong
+HEISENBUG | gone when you look
+HONEYPOT | open, so you'd come in
+LEGACY SYSTEM | nobody dares to touch it
+NOISY NEIGHBOUR | uses your half too
+OUTLIER | far from everybody
+P-HACKER | tries until it's significant
+PING OF DEATH | one very long hello
+PORT SCANNER | tries every door
+REPLAY ATTACKER | says what you said yesterday
+SHOP CAT | a cat, not for sale
+SIMON MACHINE | repeats, and wants you to
+SLOW LORIS | keeps the line open forever
+STACK SMASHER | writes over the way back
+TAB MIXER | tabs and spaces, together
+TECHNICAL DEBT | to be paid next quarter
+THE CURSE | too many dimensions
+THE ONE-LINE CHANGE | what could it possibly do?
+THE ROOT CAUSE | behind all the others
+THE SEGFAULT | touched the wrong memory
+TIP | a loose word from a riddle
+USE AFTER FREE | still has the old key
+VANISHING GRADIENT | gets quieter and quieter
+VAULT MANAGER | looks after the keys
+VENDOR LOCK | easy to enter
+WORKS ON MY MACHINE | a bug that only you have
+WRINKLE | a picture without a filter
+ZERO DAY | a hole nobody knows yet

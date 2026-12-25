@@ -1,6 +1,6 @@
 # The buildings that stand in every block since 2.0.3, sector 9.
 
-@case birthday | The birthday that gets wiped | MRS VOLATILE | 9 | met_vol | Her girl turns eight at four in the morning. The street gets wiped at four in the morning. Every year they've had the cake at five to.
+@case birthday | The birthday that gets wiped | MRS VOLATILE | 9 | met_vol | MRS VOLATILE's girl turns eight at four in the morning. The street gets wiped at four in the morning. Every year they've had the cake at five to.
 + Get somebody to hold the wipe | asked_wipe | wipeforeman
 + Convince the machine | held_wipe | wipeforeman
 + Come to the party | done_vol | mrsvolatile
@@ -22,12 +22,12 @@ elif met_vol
 else
   !set met_vol
   "She'll be eight at four o'clock. And at four o'clock they wipe the street. So every year we do it at five to. She's never BEEN eight. She's only ever been nearly eight." She was putting on candles. "It's a very good cake. It's got nothing in it that keeps."
-@npc volatile.b BUSY_MAN =nearlyeight is:NEARLY_EIGHT
+@npc volatile.b BUSY_PROCESS =nearlyeight is:NEARLY_EIGHT
 "I'm seven and three hundred and sixty-four days! I've been that for AGES!"
 
 @room wipers | The Wipers' Depot | ff944d | 1a110b | bar | wipers
 like depot flip
-@npc wipers.a MASSEUR =wipeforeman is:WIPE_FOREMAN
+@npc wipers.a MASSEUR =wipeforeman is:WIPE_JOB
 if held_wipe
   "I've written down 'skipped, birthday'. It's a valid reason now. I've added it to the list. It's the only one on it."
 else
@@ -39,10 +39,10 @@ else
   - Hold the street open.
     !battle tmp4 held_wipe
     if held_wipe
-      "It says 'target busy'. TARGET BUSY! In thirty years it's never said that!" The FOREMAN took off the hat. "Is there cake?"
+      "It says 'target busy'. TARGET BUSY! In thirty years it's never said that!" The WIPE JOB took off the hat. "Is there cake?"
   - "I'll come back before four."
 
-@case wallnames | Eleven names too few | WALL KEEPER | 9 | met_wall | There's a wall in /tmp with the name of everybody who has ever been wiped. Last night somebody scratched out eleven of them.
+@case wallnames | Eleven names too few | WALL OF NAMES | 9 | met_wall | There's a wall in /tmp with the name of everybody who has ever been wiped. Last night somebody scratched out eleven of them.
 + Read what's left of them | read_wall | wallkeeper
 + Find somebody who still knows them | knows_wall | rememberer
 + Put them back | done_wall | wallkeeper
@@ -50,14 +50,14 @@ else
 
 @room namewall | The Wall of Names | 9a7bff | 120f1a | plaza | namewall
 like gallery2 flip
-@npc namewall.a STYLIST =wallkeeper is:WALL_KEEPER
+@npc namewall.a STYLIST =wallkeeper is:WALL_OF_NAMES
 if done_wall
   "We've written them twice. Once here, and once somewhere that I'm not going to tell anybody. Not even you. All right, you: in the skipping song."
 elif knows_wall
-  "She KNOWS them? All eleven? In a SONG?" The KEEPER held out the chisel. It was a small chisel, and it weighed a lot.
+  "She KNOWS them? All eleven? In a SONG?" The WALL OF NAMES held out the chisel. It was a small chisel, and it weighed a lot.
   !set done_wall
   * PIP. OLD SALLY. NODE 4. THE TWINS. MR. ARGH. BO. NNN. LITTLE HEX. AUNT EOF. And the last one, which nobody had said out loud: JUNIOR.
-  "Junior was mine," said the KEEPER.
+  "Junior was mine," said the WALL OF NAMES.
   !tokens 240
   !xp 85
   !give patchset 1
@@ -77,11 +77,11 @@ else
 
 @room skiprope | The Skipping Rope | b9e04f | 14180b | noir | skiprope
 like lounge
-@npc skiprope.a KEEPER =rememberer is:GRANNY_SKIP
+@npc skiprope.a KEEPER =rememberer is:SKIP_LIST
 if knows_wall
   "Pip, Old Sally, Node Four! The Twins went out and shut the door! I'll be singing that till they come for me, and then the kids will."
 elif read_wall
-  "Eleven of them? From that night?" GRANNY SKIP closed her eyes. "You don't remember names, dear. You remember songs. The kids made a skipping song out of them. It's how we do it here. Come on. You've got to jump, or it doesn't work."
+  "Eleven of them? From that night?" SKIP LIST closed her eyes. "You don't remember names, dear. You remember songs. The kids made a skipping song out of them. It's how we do it here. Come on. You've got to jump, or it doesn't work."
   !puzzle wallsong
   if won
     !set knows_wall
@@ -90,17 +90,17 @@ elif read_wall
     "You've trodden on Aunt EOF. From the beginning."
 else
   "One potato, two potato, null!"
-@npc skiprope.b CHILD =ropekid is:ROPE_KID
+@npc skiprope.b CHILD =ropekid is:INFINITE_LOOP
 "I'm turning. If I stop, she stops. So I don't stop."
 
 @room lastwindow | The Last Window | ffcf6b | 1a160e | noir | lastwindow
 like flatlet
 
-@case lamplighter | The last lamp on last street | LAMP LADY | 9 | met_lamplighter | Every evening one lamp on last street gets taken down, and every morning the LAMP LADY puts it back up. She's running out of lamps.
+@case lamplighter | The last lamp on last street | LAST LAMP | 9 | met_lamplighter | Every evening one lamp on last street gets taken down, and every morning the LAST LAMP puts it back up. She's running out of lamps.
 + Buy a wick that doesn't burn down | q_lamplighter | wickseller
-+ Tell the LAMP LADY | done_lamplighter | lamplady
++ Tell the LAST LAMP | done_lamplighter | lamplady
 = As long as one window is lit, it's still a street. | 230 tokens, an LTS release
-@npc lastwindow.a DOCKHAND =lamplady is:LAMP_LADY
+@npc lastwindow.a DOCKHAND =lamplady is:LAST_LAMP
 if done_lamplighter
   "They've given up on us! It's in their book: 'Last street: occupied, stubborn.'"
 elif q_lamplighter
@@ -110,16 +110,16 @@ elif q_lamplighter
   !xp 60
   !give lts 1
 elif met_lamplighter
-  "The WICK SELLER is supposed to have something that lights itself. From before. I never had the money."
+  "The SIGNAL WICK is supposed to have something that lights itself. From before. I never had the money."
 else
   !set met_lamplighter
   "They mark a street as empty when there's no light on. So I put a light on. Every night they take the lamp away, every morning I hang up another. I've got two left."
-@npc lastwindow.b TOKENIZER =mothonthelam is:MOTH_ON_THE_LAMP
+@npc lastwindow.b TOKENIZER =mothonthelam is:FIRST_BUG
 * The moth was very much in favour of the lamp.
 
 @room wicks | Wicks & Wax | ffc98a | 1a1610 | noir | wicks
 like stalls
-@npc wicks.a SWIMMER =wickseller is:WICK_SELLER
+@npc wicks.a SWIMMER =wickseller is:SIGNAL_WICK
 if q_lamplighter
   "I can see it from here. I don't even need to look any more. I just know."
 elif met_lamplighter
@@ -136,11 +136,11 @@ else
 @room ninebros | Nine Brothers | 36b8b0 | 091413 | noir | ninebros
 like flatlet
 
-@case borrowedcoat | One coat for nine brothers | COAT BOY | 9 | met_borrowedcoat | Nine brothers share one coat. Today three of them need it at the same time.
-+ Get the NEEDLEWOMAN to look at the coat | q_borrowedcoat | needlewoman
+@case borrowedcoat | One coat for nine brothers | COAT HOLDER | 9 | met_borrowedcoat | Nine brothers share one coat. Today three of them need it at the same time.
++ Get the THREAD SCHEDULER to look at the coat | q_borrowedcoat | needlewoman
 + Tell the brothers | done_borrowedcoat | coatboy
 = You don't need nine coats. You need to know who's going out when. And a tenth pocket. | 215 tokens, an LTS release
-@npc ninebros.a CHILD =coatboy is:COAT_BOY
+@npc ninebros.a CHILD =coatboy is:COAT_HOLDER
 if done_borrowedcoat
   "Pim got the job! Tom got a second date! I've still got the cold, but I've got it OUTSIDE!"
 elif q_borrowedcoat
@@ -150,18 +150,18 @@ elif q_borrowedcoat
   !xp 60
   !give lts 1
 elif met_borrowedcoat
-  "The NEEDLEWOMAN made it. She said, if ever there was a problem, we should come back. There's a problem."
+  "The THREAD SCHEDULER made it. She said, if ever there was a problem, we should come back. There's a problem."
 else
   !set met_borrowedcoat
   "It's MY turn! No, it's HIS turn! We've got one coat, and we've got to go in, one after the other, and Pim's got a job interview, and Tom's got a girl, and I've just got a cold!"
-@npc ninebros.b LOADER =brotherpim is:BROTHER_PIM
+@npc ninebros.b LOADER =brotherpim is:WAITS_FOR_THE_COAT
 "Do I look like somebody who's got a coat?"
-@npc ninebros.c KEEPER =brothertom is:BROTHER_TOM
+@npc ninebros.c KEEPER =brothertom is:ALSO_WAITS
 "Do I look like somebody who's got a girl?"
 
 @room needle | Needle and Thread | ff5f8f | 1a0d11 | plaza | needle
 like workshop
-@npc needle.a LOREM =needlewoman is:NEEDLEWOMAN
+@npc needle.a LOREM =needlewoman is:THREAD_SCHEDULER
 if q_borrowedcoat
   "They come by on Sundays now. All nine. With three coats, and cake."
 elif met_borrowedcoat
@@ -178,30 +178,30 @@ else
 @room tooquiet | Too Quiet | 9a7bff | 120f1a | noir | tooquiet
 like parlour flip
 
-@case lullabyload | The noise that isn't there | SLEEPLESS WOMAN | 9 | met_lullabyload | Since the machines stopped at night nobody on the shore can sleep. It's too quiet.
+@case lullabyload | The noise that isn't there | SLEEPLESS THREAD | 9 | met_lullabyload | Since the machines stopped at night nobody on the shore can sleep. It's too quiet.
 + Find somebody who can make the old noise | q_lullabyload | radiorepaire
-+ Take the noise to the SLEEPLESS WOMAN | done_lullabyload | sleeplesswom
++ Take the noise to the SLEEPLESS THREAD | done_lullabyload | sleeplesswom
 = It was the sound of something big that was looking after itself. You only hear it once it's gone. | 220 tokens, an LTS release
-@npc tooquiet.a DEPENDENCY =sleeplesswom is:SLEEPLESS_WOMAN
+@npc tooquiet.a DEPENDENCY =sleeplesswom is:SLEEPLESS_THREAD
 if done_lullabyload
   "Did I snore? I SNORED? Oh, that's wonderful!"
 elif q_lullabyload
-  * It hummed. It was a stupid, broad, warm, even hum. The SLEEPLESS WOMAN wanted to say thank you. She got as far as "tha".
+  * It hummed. It was a stupid, broad, warm, even hum. The SLEEPLESS THREAD wanted to say thank you. She got as far as "tha".
   !set done_lullabyload
   !tokens 220
   !xp 60
   !give lts 1
 elif met_lullabyload
-  "The RADIO MENDER's got a room full of old noises. One of them must be ours."
+  "HUM FILTER's got a room full of old noises. One of them must be ours."
 else
   !set met_lullabyload
   "All my life there was that hum. The big fans, behind the hill. Last week they switched them off. And now I can hear myself THINK. All night! I'm not that interesting!"
-@npc tooquiet.b SKIPPER =othersleeple is:OTHER_SLEEPLESS_ONE
+@npc tooquiet.b SKIPPER =othersleeple is:SHEEP_COUNTER
 "I'm counting sheep. I'm on the second flock."
 
 @room radiorep | Radio Repairs | b9e04f | 14180b | noir | radiorep
 like workshop
-@npc radiorep.a KEEPER =radiorepaire is:RADIO_REPAIRER
+@npc radiorep.a KEEPER =radiorepaire is:HUM_FILTER
 if q_lullabyload
   "The entire shore's asleep. You can hear it. Listen. That's them."
 elif met_lullabyload
@@ -217,7 +217,7 @@ else
 
 @room xtmprooms | Room to Let, Hourly | ff944d | 1a110b | noir | xtmprooms
 like flatlet flip
-@npc xtmprooms.a SOCKET =landladyhour is:LANDLADY_HOURLY
+@npc xtmprooms.a SOCKET =landladyhour is:SHORT_LEASE
 "You can have it until somebody restarts the building. Could be a year. Could be before you've got your boots off."
 ? Stay for a moment?
 - "Just for a moment."
@@ -225,20 +225,20 @@ like flatlet flip
   * The bed was still warm from a file that no longer existed.
 - "No time."
   "That's what everybody says."
-@npc xtmprooms.b MANAGER =lodgerwithsu is:LODGER_WITH_SUITCASE
+@npc xtmprooms.b MANAGER =lodgerwithsu is:TEMP_DIRECTORY
 "I don't unpack. I unpacked once."
 
 @room xswapshop | The Swap Shop | 36b8b0 | 091413 | noir | xswapshop
 like stalls
-@npc xswapshop.a STUDENT =swapwoman is:SWAP_WOMAN
+@npc xswapshop.a STUDENT =swapwoman is:SWAP_SPACE
 "I'll take what you're not using right now, and you'll get it back when you need it. It'll take ages, and it'll grind a bit."
 !shop xswapshop
-@npc xswapshop.b PARTNER =thrashingman is:THRASHING_MAN
+@npc xswapshop.b PARTNER =thrashingman is:THRASHING
 "I bring it in, I need it, I fetch it, I bring it in! I haven't done anything else since this morning!"
 
 @room xcorecollect | The Core Collectors | ff5a4a | 1a0c0b | bar | xcorecollect
 like parlour
-@npc xcorecollect.a HISTORY =corewoman is:CORE_WOMAN
+@npc xcorecollect.a HISTORY =corewoman is:CORE_COLLECTOR
 if p_xcorecollect
   "He's called Reg. Four more people have come in to look for somebody since you did that."
 else
@@ -251,7 +251,7 @@ else
     "A ticket, a note and half a biscuit. I'll put his name on it. If I can find it out."
   else
     "Never mind. It has waited this long."
-@npc xcorecollect.b MASSEUR =manlooking is:MAN_LOOKING
+@npc xcorecollect.b MASSEUR =manlooking is:MISSING_CHILD_PROCESS
 "She's not here. That's good news. Isn't it?"
 @obj xcorecollect.e crate
 once
@@ -262,7 +262,7 @@ else
 
 @room xscratchdisk | Scratch Disk Records | d66bff | 170e1a | noir | xscratchdisk
 like stalls flip
-@npc xscratchdisk.a FISHER =recordseller is:RECORD_SELLER
+@npc xscratchdisk.a FISHER =recordseller is:SCRATCH_DISK
 if p_xscratchdisk
   "Listen to that hiss. You don't get a hiss like that on a solid state."
 else
@@ -275,12 +275,12 @@ else
     "THAT'S the one! They were dancing to that until the building got wiped!"
   else
     "Leave it for now. Come back with a clear head."
-@npc xscratchdisk.b COOK =dancerwhocan is:DANCER_WHO_CANT_STOP
+@npc xscratchdisk.b COOK =dancerwhocan is:SKIPPING_RECORD
 "It never gets to the END! I love it!"
 
 @room xinode | Orphaned Inodes | 9a7bff | 120f1a | noir | xinode
 like parlour
-@npc xinode.a VALET =sisterlink is:SISTER_LINK
+@npc xinode.a VALET =sisterlink is:SISTER_INODE
 if p_xinode
   "I've embroidered the numbers on their bibs."
 else
@@ -293,19 +293,19 @@ else
     "All five of them! They came when you called them! I'd only ever shouted 'you there'."
   else
     "That's all right. Nobody gets it the first time."
-@npc xinode.b STYLIST =numbereleven is:NUMBER_ELEVEN
+@npc xinode.b STYLIST =numbereleven is:LOST+FOUND
 "I'm lost and found! They wrote it over the door! I think I'm mostly the second one now."
-@npc xinode.c STYLIST =namelessone is:NAMELESS_ONE
+@npc xinode.c STYLIST =namelessone is:NAMELESS_INODE
 "..."
 
 @room xshelterlast | The Shelter of Last Resort | 4aa8ff | 0b131a | plaza | xshelterlast
 like lounge flip
-@npc xshelterlast.a MATE =shelterkeepe is:SHELTER_KEEPER
+@npc xshelterlast.a MATE =shelterkeepe is:DEFAULT_ROUTE
 if p_xshelterlast
   "You know that envelope? 'This soup is hot.' I think I know now who that was. Everybody here does."
 else
   "If nobody else knows where to send you, they send you here. It's the default. It's not a compliment, but there's a roof."
-  ? Forty people, one stove. The SHELTER KEEPER held out a ladle.
+  ? Forty people, one stove. The DEFAULT ROUTE held out a ladle.
   - Take the ladle.
     * TRACE served soup for an hour. Nobody asked for ID. Somebody said "thanks, square". It was the best title TRACE had had so far.
     !xp 18
@@ -314,12 +314,12 @@ else
     "An envelope, every month. No name on it. It says 'This soup is hot.' Just that. It's stopped, since Tuesday."
     !xp 18
     !set p_xshelterlast
-@npc xshelterlast.b DIRECTOR =soupman is:SOUP_MAN
+@npc xshelterlast.b DIRECTOR =soupman is:HOT_SOUP
 "It IS hot. He was right."
 
 @room xmountpoint | Mount Point | 4fe39a | 0b1812 | bar | xmountpoint
 like gym
-@npc xmountpoint.a PARTNER =mountaineer is:MOUNTAINEER
+@npc xmountpoint.a PARTNER =mountaineer is:MOUNT_POINT
 if p_xmountpoint
   "Mind how you unmount. Don't stand on it while you're doing it."
 else
@@ -332,12 +332,12 @@ else
     "You're up! Look at that! You can see all of /home from here!"
   else
     "Leave it for now. Come back with a clear head."
-@npc xmountpoint.b CACHE =busyclimber is:BUSY_CLIMBER
+@npc xmountpoint.b CACHE =busyclimber is:TARGET_IS_BUSY
 "I can't come down. It says 'target is busy'. I'm the one who's busy. I'm busy trying to come down."
 
 @room xtincantelep | Tin Can Telephone | 4fe0e6 | 0b1818 | plaza | xtincantelep
 like workshop
-@npc xtincantelep.a CHILD =cangirl is:CAN_GIRL
+@npc xtincantelep.a CHILD =cangirl is:PEER_ONE
 if p_xtincantelep
   "Moshi moshi! Over! Hello! I can say anything I like!"
 else
@@ -350,12 +350,12 @@ else
     "I can hear them! I can hear all the way to the end of the street! They're saying 'who's this?'"
   else
     "Nearly. It'll keep."
-@npc xtincantelep.b CHILD =canboy is:CAN_BOY
+@npc xtincantelep.b CHILD =canboy is:PEER_TWO
 "WHAT?"
 
 @room xrmnever | The Hoarder's | ffc98a | 1a1610 | noir | xrmnever
 like depot
-@npc xrmnever.a NURSE =hoarder is:HOARDER
+@npc xrmnever.a NURSE =hoarder is:NEVER_DELETES
 if p_xrmnever
   "I found a printer. It's the wrong printer. I'll need another cable."
 else
@@ -368,7 +368,7 @@ else
     "My blue spoon! I KNEW I had it! Now I can... no, no, leave the pile. Put the pile back!"
   else
     "Leave it for now. Come back with a clear head."
-@npc xrmnever.b TENANT =hoarderswife is:HOARDERS_WIFE
+@npc xrmnever.b TENANT =hoarderswife is:LOST_SINCE_2011
 "I came in for him in 2011. I can't find the door."
 @obj xrmnever.e box
 once
@@ -379,7 +379,7 @@ else
 
 @room xramshackle | Ramshackle | ff944d | 1a110b | heap | xramshackle
 gen kind:works len:3 marks:az wide:15 seed:194 foes:tmp1,tmp3*5
-@npc xramshackle.a SWIMMER =shackowner is:SHACK_OWNER
+@npc xramshackle.a SWIMMER =shackowner is:LEAN-TO_MODULE
 if p_xramshackle_z
   "I went right to the back! It's a palace! I've got nine more rooms than I thought!"
 else
@@ -395,7 +395,7 @@ else
 
 @room xdustbunnies | Dust Bunny Sanctuary | cfe6ff | 16181a | noir | xdustbunnies
 like glasshouse flip
-@npc xdustbunnies.a DEPENDENCY =bunnykeeper is:BUNNY_KEEPER
+@npc xdustbunnies.a DEPENDENCY =bunnykeeper is:DUST_BUNNY_KEEPER
 if p_xdustbunnies
   "Fluff Four's had little ones. We're up to Fluff Nineteen."
 else
@@ -408,14 +408,14 @@ else
     "Quiet! Look, they're all coming out! There's hundreds!"
   else
     "That's all right. Nobody gets it the first time."
-@npc xdustbunnies.b CHILD =sneezingboy is:SNEEZING_BOY
+@npc xdustbunnies.b CHILD =sneezingboy is:DUSTY_FILTER
 "I'b dot allergic. I'b FIDE."
 @npc xdustbunnies.c VENDOR =flufffour is:FLUFF_FOUR
 * It was grey, round and soft, and it hummed at fifty hertz.
 
 @room xfreelist | The Free List | 4fe39a | 0b1812 | plaza | xfreelist
 like office flip
-@npc xfreelist.a PARTNER =freelady is:FREE_LADY
+@npc xfreelist.a PARTNER =freelady is:FREE_LIST
 if p_xfreelist
   "They say that there's four hundred free rooms. All of them are eleven inches wide."
 else
@@ -428,12 +428,12 @@ else
     "Everybody's in! No gaps! You ought to run for mayor!"
   else
     "Close! Well. Closer than the last one."
-@npc xfreelist.b LOREM =talltenant is:TALL_TENANT
+@npc xfreelist.b LOREM =talltenant is:FRAGMENTED_FILE
 "They gave me two halves in different streets."
 
 @room xephemeralin | Ephemeral Tattoos | ff5f8f | 1a0d11 | noir | xephemeralin
 like parlour
-@npc xephemeralin.a CLONE =inkwoman is:INK_WOMAN
+@npc xephemeralin.a CLONE =inkwoman is:EPHEMERAL_INK
 if p_xephemeralin
   "It's gone, isn't it? Was it still true this morning?"
 else
@@ -447,12 +447,12 @@ else
     "Everybody's second choice. Everybody's first choice is somebody's name."
     !xp 18
     !set p_xephemeralin
-@npc xephemeralin.b DEPENDENCY =armofnames is:ARM_OF_NAMES
+@npc xephemeralin.b DEPENDENCY =armofnames is:SESSION_TATTOO
 "Eleven nights I've had the same name put on. The twelfth night I'm going to ring her."
 
 @room xzerodaycare | Zero Day Care | ffcf6b | 1a160e | noir | xzerodaycare
 like school flip
-@npc xzerodaycare.a DIRECTOR =minder is:MINDER
+@npc xzerodaycare.a DIRECTOR =minder is:ZERO-DAY_MINDER
 if p_xzerodaycare
   "Shhh. If the wrong people hear there's one in here, they'll pay a FORTUNE."
 else
@@ -465,14 +465,14 @@ else
     "They're off! All nine! Without a single privilege escalated!"
   else
     "Nearly. It'll keep."
-@npc xzerodaycare.b CHILD =noughtdaychi is:NOUGHT_DAY_CHILD
+@npc xzerodaycare.b CHILD =noughtdaychi is:ZERO-DAY
 "Ga! ...sudo ga!"
-@npc xzerodaycare.c CHILD =othernoughtd is:OTHER_NOUGHT_DAY_CHILD
+@npc xzerodaycare.c CHILD =othernoughtd is:OTHER_ZERO-DAY
 * It took TRACE's badge, looked at it, and gave it back with one more permission on it.
 
 @room xbrokenwindo | Broken Windows, Glazier | 4fe0e6 | 0b1818 | noir | xbrokenwindo
 like workshop flip
-@npc xbrokenwindo.a TENANT =glazier is:GLAZIER
+@npc xbrokenwindo.a TENANT =glazier is:BROKEN_WINDOWS
 if p_xbrokenwindo
   "The whole street's got glass. Look! You can see yourself."
 else
@@ -486,20 +486,20 @@ else
       !tokens 70
   - "Another time."
     "I can't say that I blame you."
-@npc xbrokenwindo.b CHILD =whistlingboy is:WHISTLING_BOY
+@npc xbrokenwindo.b CHILD =whistlingboy is:WINDOW_BREAKER
 "It wasn't me! It was the wind! It's always been the wind!"
 
 @room xsecondhandf | The Pawn's Queen | 9a7bff | 120f1a | plaza | xsecondhandf
 like stalls
-@npc xsecondhandf.a GARDENER =refurbisher is:REFURBISHER
+@npc xsecondhandf.a GARDENER =refurbisher is:SPARE_PARTS
 "It's not broken. It's 'for parts'. Everybody's for parts, if you ask the right person."
 !shop xsecondhandf
-@npc xsecondhandf.b FISHER =proudbuyer is:PROUD_BUYER
+@npc xsecondhandf.b FISHER =proudbuyer is:SECOND-HAND_DRIVE
 "It used to belong to somebody who'd deleted everything. There's still one picture on it. It's a dog. I've kept the dog."
 
 @room xroughdrafts | Sleeping Rough Draft | b9e04f | 14180b | plaza | xroughdrafts
 like backroom
-@npc xroughdrafts.a HEIR =poetoftmp is:POET_OF_TMP
+@npc xroughdrafts.a HEIR =poetoftmp is:POET_OF_/TMP
 if p_xroughdrafts
   "They wiped it at four. That's how I knew it was finished."
 else
@@ -512,12 +512,12 @@ else
     "You put 'the rain' last. I'd had it first. Yours is better. Damn."
   else
     "That's all right. Nobody gets it the first time."
-@npc xroughdrafts.b MANAGER =poetscritic is:POETS_CRITIC
+@npc xroughdrafts.b MANAGER =poetscritic is:DELETED_REVIEW
 "It's his best work. You can't read it any more."
 
 @room xfourhertzch | The Boiler Room Choir | ff944d | 1a110b | bar | xfourhertzch
 like chapelette
-@npc xfourhertzch.a MANAGER =choirleader is:CHOIR_LEADER
+@npc xfourhertzch.a MANAGER =choirleader is:FOUR_HERTZ
 if p_xfourhertzch
   "We're singing on Saturday. If there's a Saturday."
 else
@@ -530,14 +530,14 @@ else
     "You held the bottom! Nobody wants the bottom! That's what everybody else stands on!"
   else
     "Close! Well. Closer than the last one."
-@npc xfourhertzch.b GARDENER =deepvoice is:DEEP_VOICE
+@npc xfourhertzch.b GARDENER =deepvoice is:HUM
 "Hmmmmmmmmmm."
-@npc xfourhertzch.c STUDENT =highvoice is:HIGH_VOICE
+@npc xfourhertzch.c STUDENT =highvoice is:LEAKY_VALVE
 "I'm the leaky valve. In a good way."
 
 @room xleastrecent | Eviction Policy | ff5a4a | 1a0c0b | plaza | xleastrecent
 like office
-@npc xleastrecent.a CACHE =policyclerk is:POLICY_CLERK
+@npc xleastrecent.a CACHE =policyclerk is:EVICTION_POLICY
 if p_xleastrecent
   "I asked for BEN and ADA this morning. Me. By name. It counts! It COUNTS!"
 else
@@ -550,12 +550,12 @@ else
     "That's how it's meant to go. I noticed that you read Mia's twice. Most people don't."
   else
     "Never mind. It has waited this long."
-@npc xleastrecent.b PAGE =longforgotte is:LONG_FORGOTTEN_MAN
+@npc xleastrecent.b PAGE =longforgotte is:LEAST_RECENTLY_USED
 "Could you ask for me? You don't have to want anything. Just ask."
 
 @room xleanto | The Lean-To | ffc98a | 1a1610 | plaza | xleanto
 like flatlet flip
-@npc xleanto.a PAGE =leaningman is:LEANING_MAN
+@npc xleanto.a PAGE =leaningman is:CIRCULAR_DEPENDENCY
 if p_xleanto
   "Don't lean on that."
 else
@@ -568,12 +568,12 @@ else
     "It's standing! By ITSELF! Neighbours! You can breathe out! NO! Not all at ONCE!"
   else
     "Leave it for now. Come back with a clear head."
-@npc xleanto.b CACHE =neighbourwho is:NEIGHBOUR_WHO_LEANS
+@npc xleanto.b CACHE =neighbourwho is:OTHER_DEPENDENCY
 "You mustn't ever say 'circular dependency' in here. It shakes."
 
 @room xsneakernet | Sneakernet | 4aa8ff | 0b131a | noir | xsneakernet
 like depot flip
-@npc xsneakernet.a WELDER =runnerinsnea is:RUNNER_IN_SNEAKERS
+@npc xsneakernet.a WELDER =runnerinsnea is:TAPE_RUNNER
 if p_xsneakernet
   "Latency's awful. Look at my shoes."
 else
@@ -586,12 +586,12 @@ else
     "FOUR TERABYTES in nine minutes! Never underestimate the bandwidth!"
   else
     "Leave it for now. Come back with a clear head."
-@npc xsneakernet.b CHILD =pantingboy is:PANTING_BOY
+@npc xsneakernet.b CHILD =pantingboy is:WRONG_TAPE
 "There... and... back... and... they... said... 'wrong... tape'."
 
 @room xunlinked | The Unlinked | 9a7bff | 120f1a | noir | xunlinked
 like lounge
-@npc xunlinked.a LEDGER =unlinkedwoma is:UNLINKED_WOMAN
+@npc xunlinked.a LEDGER =unlinkedwoma is:UNLINKED_FILE
 if p_xunlinked
   "Leave it open when you go. That's all we ask."
 else
@@ -605,12 +605,12 @@ else
       !tokens 70
   - "Another time."
     "I can't say that I blame you."
-@npc xunlinked.b LEDGER =doorholder is:DOOR_HOLDER
+@npc xunlinked.b LEDGER =doorholder is:OPEN_HANDLE
 "I've been standing here with my foot in the door for three years. My foot's fine. It's my favourite foot."
 
 @room xkindling | Kindling | ffcf6b | 1a160e | plaza | xkindling
 like archive flip
-@npc xkindling.a GARDENER =ereader is:E_READER
+@npc xkindling.a GARDENER =ereader is:BOOK_BURNER
 if p_xkindling
   "We had volume 10 last night. Nobody agreed with it, but everybody was warm."
 else
@@ -623,12 +623,12 @@ else
     "Those three stay. The terms and conditions burn BEAUTIFULLY, by the way. Hours."
   else
     "Nearly. It'll keep."
-@npc xkindling.b CHILD =warmchild is:WARM_CHILD
+@npc xkindling.b CHILD =warmchild is:SMALL_READER
 "And then? And THEN?"
 
 @room xumbrellahos | The Umbrella Hospital | 36b8b0 | 091413 | noir | xumbrellahos
 like workshop flip
-@npc xumbrellahos.a TOKENIZER =umbrellasurg is:UMBRELLA_SURGEON
+@npc xumbrellahos.a TOKENIZER =umbrellasurg is:UMBRELLA_DEBUGGER
 if p_xumbrellahos
   "He's out of bed. He's opened by himself twice today. Indoors. We don't mind."
 else
@@ -641,22 +641,22 @@ else
     "Fwoomp! That's the sound! It's going to live!"
   else
     "Nearly. It'll keep."
-@npc xumbrellahos.b STUDENT =worriedowner is:WORRIED_OWNER
+@npc xumbrellahos.b STUDENT =worriedowner is:WORRIED_HANDLE
 "He was in the wind. He was so BRAVE."
 
 @room xdrippingtap | The Dripping Tap | 4fe0e6 | 0b1818 | bar | xdrippingtap
 like noodles flip
-@npc xdrippingtap.a TENANT =taplandlord is:TAP_LANDLORD
+@npc xdrippingtap.a TENANT =taplandlord is:MEMORY_TAP
 "You pay by the drop. It's on the house if you count them."
 !shop xdrippingtap
-@npc xdrippingtap.c COOK =dropcounter is:DROP_COUNTER
+@npc xdrippingtap.c COOK =dropcounter is:LEAK_COUNTER
 "Eleven million and four. Eleven million and five. Shh. Eleven million and... oh, for..."
-@npc xdrippingtap.d DEPENDENCY =thirstypoet is:THIRSTY_POET
+@npc xdrippingtap.d DEPENDENCY =thirstypoet is:SLOW_DOWNLOAD
 "I ordered in October. It's half full. I'm an optimist."
 
 @room xsquattersgy | The Squat Thrust | ff5a4a | 1a0c0b | bar | xsquattersgy
 like gym
-@npc xsquattersgy.a STYLIST =squatcoach is:SQUAT_COACH
+@npc xsquattersgy.a STYLIST =squatcoach is:DOMAIN_SQUATTER
 if p_xsquattersgy
   "Knees bent! Possession is nine tenths of the law!"
 else
@@ -670,12 +670,12 @@ else
       !tokens 70
   - "Another time."
     "I can't say that I blame you."
-@npc xsquattersgy.b GALLERIST =sittingchamp is:SITTING_CHAMPION
+@npc xsquattersgy.b GALLERIST =sittingchamp is:SIT-IN_PROCESS
 "I've been in this position for eleven months. They call it a sit-in. I call it Tuesday. ...I called it Wednesday, since."
 
 @room xstickybit | Sticky Bit | d66bff | 170e1a | bar | xstickybit
 like diner flip
-@npc xstickybit.a WELDER =toffeelady is:TOFFEE_LADY
+@npc xstickybit.a WELDER =toffeelady is:STICKY_BIT
 if p_xstickybit
   "ROOT was in. ROOT took what ROOT wanted. There's no rule against that. That's the problem with ROOT."
 else
@@ -688,12 +688,12 @@ else
     "Not a single fight at the jar tonight! That's the first time since we've had a jar!"
   else
     "Nearly. It'll keep."
-@npc xstickybit.b CHILD =stickyboy is:STICKY_BOY
-* The STICKY BOY waved. His hand stayed on the wall.
+@npc xstickybit.b CHILD =stickyboy is:STICKY_SESSION
+* The STICKY SESSION waved. His hand stayed on the wall.
 
 @room xfishbonesha | The Fishbone Shack | cfe6ff | 16181a | bar | xfishbonesha
 like diner flip
-@npc xfishbonesha.a INTERN =bonebrothwom is:BONE_BROTH_WOMAN
+@npc xfishbonesha.a INTERN =bonebrothwom is:FISHBONE_DIAGRAM
 "The docks get the fish. We get what the fish was built around. It makes better soup."
 ? Stay for a moment?
 - "Just for a moment."
@@ -701,12 +701,12 @@ like diner flip
   * The soup tasted of iron and thyme, and of somebody taking trouble.
 - "No time."
   "That's what everybody says."
-@npc xfishbonesha.b STUDENT =beachcomber is:BEACH_COMBER
+@npc xfishbonesha.b STUDENT =beachcomber is:TABLE_LEG
 "I found a leg this morning. Off a table! A good one! I've got three now. One more, and I'm a man with a table."
 
 @room xundertow | The Undertow | 4aa8ff | 0b131a | heap | xundertow
 gen kind:yard len:4 marks:az wide:15 seed:577 foes:tmp1,tmp3*6
-@npc xundertow.a DIRECTOR =tidewatcher is:TIDE_WATCHER
+@npc xundertow.a DIRECTOR =tidewatcher is:OUTFLOW_MONITOR
 if p_xundertow_z
   "It only smells of sea down there now! I'd forgotten that the sea's got a smell of its own!"
 else
@@ -722,7 +722,7 @@ else
 
 @room xhandmedowns | Hand-Me-Downs | ff5f8f | 1a0d11 | noir | xhandmedowns
 like stalls flip
-@npc xhandmedowns.a WELDER =clothesmende is:CLOTHES_MENDER
+@npc xhandmedowns.a WELDER =clothesmende is:TYPE_CAST
 if p_xhandmedowns
   "Nought-extended, sleeve by sleeve. That's love, that is."
 else
@@ -735,12 +735,12 @@ else
     "It's all up! And look at that, it nearly looks like a street where people live!"
   else
     "That's all right. Nobody gets it the first time."
-@npc xhandmedowns.b CACHE =elbows is:ELBOWS
+@npc xhandmedowns.b CACHE =elbows is:PADDING
 "It's FASHION."
 
 @room xfusebox | The Fuse Box | b9e04f | 14180b | noir | xfusebox
 like pipes
-@npc xfusebox.a BUSY_MAN =powerborrowe is:POWER_BORROWER
+@npc xfusebox.a BUSY_PROCESS =powerborrowe is:BORROWED_CYCLES
 if p_xfusebox
   "If the lights go out in Root Hills, we haven't met."
 else
@@ -753,12 +753,12 @@ else
     "Forty kettles! On ONE lead! And nothing's melting! ...That's just a normal smell."
   else
     "Close! Well. Closer than the last one."
-@npc xfusebox.b CHILD =kettlekid is:KETTLE_KID
+@npc xfusebox.b CHILD =kettlekid is:KETTLE_THREAD
 "Mine's the one that WHISTLES!"
 
 @room xreadonlymem | Read-Only Memory | ffcf6b | 1a160e | noir | xreadonlymem
 like lounge flip
-@npc xreadonlymem.a NURSE =oldrom is:OLD_ROM
+@npc xreadonlymem.a NURSE =oldrom is:MRS_ROM
 if p_xreadonlymem
   "Dah, dah, dee... Have we met? You've got a kind sort of corner."
 else
@@ -771,26 +771,26 @@ else
     "Dah, dah, dee... That's it. That's the one. Nobody's sung that with me since... who are you, love?"
   else
     "Leave it for now. Come back with a clear head."
-@npc xreadonlymem.b VALET =romsnephew is:ROMS_NEPHEW
+@npc xreadonlymem.b VALET =romsnephew is:VOLATILE_NEPHEW
 "I tell her every day that I'm getting married. Every day she cries for joy. It's the best part of my day."
 
 @room xmuseumthiss | The Smallest Museum | 4fe39a | 0b1812 | noir | xmuseumthiss
 like gallery2
-@npc xmuseumthiss.a PARTNER =curatorofnot is:CURATOR_OF_NOTHING_MUCH
+@npc xmuseumthiss.a PARTNER =curatorofnot is:SMALLEST_MUSEUM
 if p_xmuseumthiss
   "We've had two visitors today! Both of them you!"
 else
   "That's the bin that was here before the new bin. That's Mrs. GULP's hat. That's a stone."
   ? Next to the stone was an empty plinth.
   - Put something of TRACE's on it.
-    * TRACE put down the stub of a pencil. The CURATOR wrote a card: "Pencil. It was here." Then the CURATOR had to go and look out of the window for a bit.
+    * TRACE put down the stub of a pencil. The SMALLEST MUSEUM wrote a card: "Pencil. It was here." Then the SMALLEST MUSEUM had to go and look out of the window for a bit.
     !xp 18
     !set p_xmuseumthiss
   - "What's so special about the stone?"
     "It's still here."
     !xp 18
     !set p_xmuseumthiss
-@npc xmuseumthiss.b DOCKHAND =schoolclass is:SCHOOL_CLASS
+@npc xmuseumthiss.b DOCKHAND =schoolclass is:SMALL_CLASS
 * A class of six looked at the stone. "It's a GOOD stone," said the smallest.
 @obj xmuseumthiss.e crate
 once
@@ -801,7 +801,7 @@ else
 
 @room xtempagency | Temp Agency | ff944d | 1a110b | noir | xtempagency
 like office flip
-@npc xtempagency.a CACHE =tempagent is:TEMP_AGENT
+@npc xtempagency.a CACHE =tempagent is:TEMP_AGENCY
 if p_xtempagency
   "You don't happen to need somebody to hold something?"
 else
@@ -816,12 +816,12 @@ else
     "That's all right. Nobody gets it the first time."
 @npc xtempagency.b PROFESSOR =lockfile is:LOCK_FILE
 "I'm holding this for somebody. He crashed a week ago. Nobody's told me I can put it down."
-@npc xtempagency.c STUDENT =tempsnamesak is:TEMPS_NAMESAKE
+@npc xtempagency.c STUDENT =tempsnamesak is:OTHER_TEMP
 "Everybody says that I've got a famous cousin. An orange triangle. I've never met the kid."
 
 @room xhotwater | Hot Water Bottles | ffc98a | 1a1610 | noir | xhotwater
 like parlour
-@npc xhotwater.a STYLIST =bottlefiller is:BOTTLE_FILLER
+@npc xhotwater.a STYLIST =bottlefiller is:WASTE_HEAT
 "The Cloud lets out its warm water at night. It runs down here. They don't know that. It's the only thing we've ever got from them."
 ? Stay for a moment?
 - "Just for a moment."
@@ -829,12 +829,12 @@ like parlour
   * It was warm, and it smelled a little bit of other people's data.
 - "No time."
   "That's what everybody says."
-@npc xhotwater.b MATE =twoinoneblan is:TWO_IN_ONE_BLANKET
+@npc xhotwater.b MATE =twoinoneblan is:SHARED_BLANKET
 "We only had one blanket. That's how we met."
 
 @room xratking | The Rat King | 36b8b0 | 091413 | noir | xratking
 like backroom
-@npc xratking.a HEIR =mousemender is:MOUSE_MENDER
+@npc xratking.a HEIR =mousemender is:CABLE_UNTANGLER
 if p_xratking
   "They went wireless. It was the talk of the drain."
 else
@@ -847,12 +847,12 @@ else
     "One, two, three... eleven! And they're all still on speaking terms!"
   else
     "That's all right. Nobody gets it the first time."
-@npc xratking.b HISTORY =freemouse is:FREE_MOUSE
+@npc xratking.b HISTORY =freemouse is:WIRELESS_MOUSE
 * The mouse went left. It went right. It went in a circle. It could not believe it.
 
 @room xlookout | Lookout Post | ff5a4a | 1a0c0b | plaza | xlookout
 like flatlet flip
-@npc xlookout.a CHILD =lookoutgirl is:LOOKOUT_GIRL
+@npc xlookout.a CHILD =lookoutgirl is:WATCHPOINT
 if p_xlookout
   "Nothing tonight. Listen, though. When it's THIS quiet..."
 else
@@ -865,12 +865,12 @@ else
     "They all lit! All the way down to the shore! They'll never catch us in bed now!"
   else
     "Never mind. It has waited this long."
-@npc xlookout.b GUEST =bellholder is:BELL_HOLDER
+@npc xlookout.b GUEST =bellholder is:TWO-MAN_RULE
 "I've got the clapper. She's got the bell. So that nobody rings it by accident. We've thought about it a lot."
 
 @room xnullsweetnu | Null Sweet Null | 9a7bff | 120f1a | bar | xnullsweetnu
 like flatlet
-@npc xnullsweetnu.a FISHER =nullscousin is:NULLS_COUSIN
+@npc xnullsweetnu.a FISHER =nullscousin is:DEV_NULL
 if p_xnullsweetnu
   "You're always welcome to nothing."
 else
@@ -883,12 +883,12 @@ else
     "You're in! There's nothing in here! Isn't it lovely?"
   else
     "Close! Well. Closer than the last one."
-@npc xnullsweetnu.b GARDENER =visitingaunt is:VISITING_AUNT
+@npc xnullsweetnu.b GARDENER =visitingaunt is:NULL_GUEST
 "I tried to sit down on the sofa. There's no sofa. I'm being POLITE."
 
 @room xragbone | The Rag and Bone Archive | ff944d | 1a110b | plaza | xragbone
 like archive
-@npc xragbone.a MERKLE =ragwoman is:RAG_WOMAN
+@npc xragbone.a MERKLE =ragwoman is:INDEX_SCAVENGER
 if p_xragbone
   "Somebody bought your theory! For two balloons!"
 else
@@ -902,5 +902,5 @@ else
     "...You just want to hold it for a moment. Go on. Everybody does."
     !xp 18
     !set p_xragbone
-@npc xragbone.b CHILD =balloonchild is:BALLOON_CHILD
-* The BALLOON CHILD let go. Nobody said anything for a good while. It was a fine thing to watch.
+@npc xragbone.b CHILD =balloonchild is:LET_GO
+* The balloon went up. Nobody said anything for a good while. It was a fine thing to watch.

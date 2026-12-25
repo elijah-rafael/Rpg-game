@@ -22,7 +22,7 @@ elif met_spoon
 else
   !set met_spoon
   "One lends a spoon. One doesn't ask for it back, that would be common. And then it's Saturday, there are forty guests, and one has got one spoon." LADY ALLOC leaned forward. "If this gets out, I'll be stirring with a FORK, detective."
-@npc silverspoon.b VENDOR =spoonbutler is:COUNTING_BUTLER
+@npc silverspoon.b VENDOR =spoonbutler is:REFERENCE_COUNT
 if done_spoon
   "Reference count: forty, my lady. I may say that I've slept."
 elif met_spoon
@@ -33,7 +33,7 @@ else
 
 @room freeeasy | Free & Easy, House Clearance | ff944d | 1a110b | heap | freeeasy
 gen kind:gallery len:4 marks:az wide:15 seed:890 foes:hil2*6
-@npc freeeasy.a PROFESSOR =clearman is:CLEARANCE_MAN
+@npc freeeasy.a PROFESSOR =clearman is:FREE_AND_EASY
 if p_freeeasy_z
   "You've been right down to the end? And you've brought it back up? There's a first. People usually only free it a second time. Then there's a bang."
 elif saw_spoon
@@ -49,19 +49,19 @@ once
 else
   * TRACE had already been through it.
 
-@case ancestor | The ancestor who never was | YOUNG LORD | 3 | met_anc | There's a gap in the portrait gallery, between the eleventh lord and the thirteenth. Nobody in the family wants to talk about it. The YOUNG LORD would like to know whom he's called after.
+@case ancestor | The ancestor who never was | DERIVED LORD | 3 | met_anc | There's a gap in the portrait gallery, between the eleventh lord and the thirteenth. Nobody in the family wants to talk about it. The DERIVED LORD would like to know whom he's called after.
 + Look behind the wallpaper | saw_anc | younglord
 + Ask the one who painted him out | knows_anc | overpainter
-+ Tell the YOUNG LORD | done_anc | younglord
++ Tell the DERIVED LORD | done_anc | younglord
 = The twelfth lord gave away the house, and went to live in /tmp. They painted a vase over him. | 540 tokens, three LTS releases
 
 @room ancestors | The Portrait Room | 9a7bff | 120f1a | plaza | ancestors
 like gallery2 flip
-@npc ancestors.a FISHER =younglord is:YOUNG_LORD
+@npc ancestors.a FISHER =younglord is:DERIVED_LORD
 if done_anc
   "I've hung him up again. In the middle. Aunt Super walks past with her eyes shut. I've been to /tmp twice. They still talk about him there. They say that I've got his ears."
 elif knows_anc
-  "He gave it AWAY? All of it? And he was... HAPPY?" The YOUNG LORD looked at the vase for a long time.
+  "He gave it AWAY? All of it? And he was... HAPPY?" The DERIVED LORD looked at the vase for a long time.
   ? "What would you do with him?"
   - "Hang him up."
     !set done_anc
@@ -89,7 +89,7 @@ else
   !set met_anc
   "Eleventh lord. Thirteenth lord. Nobody ever says anything. I asked at dinner once, and they all began to talk about the weather. It's rained every day since there's been a sky! What is there to SAY about it?"
   "I'm the fourteenth. I'm called after the twelfth. That's all I've been told. It was by accident."
-@npc ancestors.b BUSY_MAN =auntsuper is:AUNT_SUPER
+@npc ancestors.b BUSY_PROCESS =auntsuper is:AUNT_SUPER
 if done_anc
   "He used to bring me toffee. From DOWN THERE. It was the best toffee that I've ever had. ...I've got something in my eye. It's the lamp."
 else
@@ -97,12 +97,12 @@ else
 
 @room overpaint | Overpainters, Ltd. | ff5a4a | 1a0c0b | noir | overpaint
 like workshop
-@npc overpaint.a HEIR =overpainter is:OLD_OVERPAINTER
+@npc overpaint.a HEIR =overpainter is:METHOD_OVERRIDE
 if knows_anc
   "I painted the vase a bit crooked. On purpose. I hoped that somebody would straighten it one day, and look."
 elif saw_anc
   !set knows_anc
-  "The twelfth. Yes. That was me. I was sixteen." The PAINTER wiped a brush that was already clean. "He opened the gates one morning, and he said: 'There's four hundred rooms in here and nobody in them, and down there it's the other way round.' He gave it all away. Then he went down himself. The family had him painted over within the week. With a VASE."
+  "The twelfth. Yes. That was me. I was sixteen." METHOD OVERRIDE wiped a brush that was already clean. "He opened the gates one morning, and he said: 'There's four hundred rooms in here and nobody in them, and down there it's the other way round.' He gave it all away. Then he went down himself. The family had him painted over within the week. With a VASE."
   T: What became of him?
   "He ran a soup kitchen. He was happy as a lark. I know, because I used to go there. The paint paid badly."
   !xp 50
@@ -112,11 +112,11 @@ else
 @room musicroom | The Music Room | ff5f8f | 1a0d11 | plaza | musicroom
 like theatre flip
 
-@case silentpiano | The piano nobody may play | LADY AT THE PIANO | 3 | met_silentpiano | In the music room there's a piano with a sign on it: "Do not touch". Nobody remembers why. The LADY AT THE PIANO would so like to.
+@case silentpiano | The piano nobody may play | LOCKED INSTRUMENT | 3 | met_silentpiano | In the music room there's a piano with a sign on it: "Do not touch". Nobody remembers why. The LOCKED INSTRUMENT would so like to.
 + Find the PIANO TUNER, who put up the sign | q_silentpiano | pianotuner
-+ Tell the LADY AT THE PIANO | done_silentpiano | pianolady
++ Tell the LOCKED INSTRUMENT | done_silentpiano | pianolady
 = The sign had been meant for one afternoon, while the varnish dried. That was in her grandmother's time. | 530 tokens, two LTS releases
-@npc musicroom.a PAGE =pianolady is:LADY_AT_THE_PIANO
+@npc musicroom.a PAGE =pianolady is:LOCKED_INSTRUMENT
 if done_silentpiano
   "I've learnt a second one. It's called D."
 elif q_silentpiano
@@ -130,7 +130,7 @@ elif met_silentpiano
 else
   !set met_silentpiano
   "It's been standing here since before I was born, and one mustn't touch it. It says so. I dust round it. I've dreamt of the C."
-@npc musicroom.b GALLERIST =dustingmaid is:DUSTING_MAID
+@npc musicroom.b GALLERIST =dustingmaid is:UNTOUCHED_CODE
 "I dust round it. There's a very clean floor, and then there's a piano."
 
 @room perfpitch | Perfect Pitch | ffcf6b | 1a160e | plaza | perfpitch
@@ -152,11 +152,11 @@ else
 @room persistence | Persistence | ff944d | 1a110b | noir | persistence
 like lounge flip
 
-@case goldfish | A fish called Persistent | GOLDFISH LORD | 3 | met_goldfish | A lord on the hill has lost his goldfish. It's the eleventh one that he's called Persistent.
-+ Ask the POND KEEPER where they go | q_goldfish | pondkeeper
+@case goldfish | A fish called Persistent | LORD GOLDFISH | 3 | met_goldfish | A lord on the hill has lost his goldfish. It's the eleventh one that he's called Persistent.
++ Ask the POND CACHE where they go | q_goldfish | pondkeeper
 + Tell the lord | done_goldfish | goldfishlord
 = They hadn't died. They'd got out into the big pond, one after another, and they were doing splendidly. | 525 tokens, two LTS releases
-@npc persistence.a PROFESSOR =goldfishlord is:GOLDFISH_LORD
+@npc persistence.a PROFESSOR =goldfishlord is:LORD_GOLDFISH
 if done_goldfish
   "I read by the pond now. They come to the edge for chapter four."
 elif q_goldfish
@@ -170,12 +170,12 @@ elif met_goldfish
 else
   !set met_goldfish
   "Every evening I put him in the bowl. Every morning the bowl's empty. Persistent the Eleventh, detective. I read to him."
-@npc persistence.b NURSE =readingbutle is:READING_BUTLER
+@npc persistence.b NURSE =readingbutle is:READING_SERVICE
 "On Thursdays I do the voices, sir."
 
 @room pondhouse | The Pond House | 36b8b0 | 091413 | bar | pondhouse
 like glasshouse flip
-@npc pondhouse.a WIDOW =pondkeeper is:POND_KEEPER
+@npc pondhouse.a WIDOW =pondkeeper is:POND_CACHE
 if q_goldfish
   "Number twelve's arrived. He brought a bookmark."
 elif met_goldfish
@@ -192,11 +192,11 @@ else
 @room ballroom | The Empty Ballroom | 9a7bff | 120f1a | noir | ballroom
 like gym
 
-@case lastletter | The invitation without a date | LORD WITH A PEN | 3 | met_lastletter | A lord wants to invite everybody on the hill to a ball, and wants to be sure that every single one has got the letter before he opens the door.
-+ Ask the INK MAKER how one can ever be sure | q_lastletter | inkmaker
+@case lastletter | The invitation without a date | INVITE LIST | 3 | met_lastletter | A lord wants to invite everybody on the hill to a ball, and wants to be sure that every single one has got the letter before he opens the door.
++ Ask the INK SUPPLY how one can ever be sure | q_lastletter | inkmaker
 + Tell the lord | done_lastletter | letterlord
 = You can't be certain that they know that you know that they know. You open the door, and you put the lights on. | 520 tokens, two LTS releases
-@npc ballroom.a DOCKHAND =letterlord is:LORD_WITH_A_PEN
+@npc ballroom.a DOCKHAND =letterlord is:INVITE_LIST
 if done_lastletter
   "There were two hundred of them! And three who hadn't got a letter at all! They were the nicest ones!"
 elif q_lastletter
@@ -206,16 +206,16 @@ elif q_lastletter
   !xp 110
   !give lts 2
 elif met_lastletter
-  "INK & PATIENCE sells me the ink. By the barrel. The INK MAKER must know how others do it."
+  "INK & PATIENCE sells me the ink. By the barrel. The INK SUPPLY must know how others do it."
 else
   !set met_lastletter
   "I write to them. They write back 'got it'. Then I've got to write that I've got their 'got it'. Otherwise they won't come, in case I didn't get it. I've been writing since the summer. The ballroom's EMPTY."
-@npc ballroom.b LOREM =bandleaderin is:BAND_LEADER_IN_WAITING
+@npc ballroom.b LOREM =bandleaderin is:STANDBY_BAND
 "We've been on in five minutes since June."
 
 @room inkshop | Ink & Patience | 4aa8ff | 0b131a | noir | inkshop
 like archive
-@npc inkshop.a BUSY_MAN =inkmaker is:INK_MAKER
+@npc inkshop.a BUSY_PROCESS =inkmaker is:INK_SUPPLY
 if q_lastletter
   "He's cancelled the ink. I went to the ball instead. I DANCED."
 elif met_lastletter
@@ -231,12 +231,12 @@ else
 
 @room xsingleton | The Singleton Residence | ffcf6b | 1a160e | noir | xsingleton
 like lounge
-@npc xsingleton.a MANAGER =theone is:THE_ONE
+@npc xsingleton.a MANAGER =theone is:SINGLETON
 if p_xsingleton
   "You may only visit once. This is that visit."
 else
   "There is only one of me. I saw to that personally."
-  ? A second door opened. In it stood THE ONE, in a different dressing gown.
+  ? A second door opened. In it stood SINGLETON, in a different dressing gown.
   - "And who's that?"
     "That's... nobody. That's a race condition. We went through the same door at the same time. We don't talk about it."
     !xp 35
@@ -245,12 +245,12 @@ else
     * Both of them nodded, at exactly the same time, and both of them looked annoyed about it.
     !xp 35
     !set p_xsingleton
-@npc xsingleton.b VALET =theotherone is:THE_OTHER_ONE
+@npc xsingleton.b VALET =theotherone is:SECOND_SINGLETON
 "He's the copy."
 
 @room xabstractgar | Abstract Factory Garden | 4fe39a | 0b1812 | noir | xabstractgar
 like glasshouse flip
-@npc xabstractgar.a DOCKHAND =headgardener is:HEAD_GARDENER_IMPL
+@npc xabstractgar.a DOCKHAND =headgardener is:HEADGARDENERIMPL
 if p_xabstractgar
   "It's lovely, isn't it? It's the only thing in the entire garden that you can smell."
 else
@@ -263,12 +263,12 @@ else
     "A FLOWER! It's concrete! It's got PETALS! Don't tell Her Ladyship, she'll want an interface for it!"
   else
     "Nearly. It'll keep."
-@npc xabstractgar.b LEDGER =undergardene is:UNDERGARDENER
+@npc xabstractgar.b LEDGER =undergardene is:SPADE_PROVIDER
 "I've got a spade. It's called ISpadeProvider."
 
 @room xinjections | The Dependency Injection Clinic | ff5f8f | 1a0d11 | plaza | xinjections
 like parlour
-@npc xinjections.a GARDENER =doctorwhobri is:DOCTOR_WHO_BRINGS
+@npc xinjections.a GARDENER =doctorwhobri is:DEPENDENCY_INJECTOR
 "You mustn't get what you need for yourself, dear. How common. You hold out your arm, and somebody gives it to you."
 ? Stay for a moment?
 - "Just for a moment."
@@ -276,12 +276,12 @@ like parlour
   * Somebody brought a pillow. TRACE hadn't asked. TRACE had only looked like something that needed one.
 - "No time."
   "That's what everybody says."
-@npc xinjections.b PAGE =ladywitharmo is:LADY_WITH_ARM_OUT
+@npc xinjections.b PAGE =ladywitharmo is:INTERFACE
 "I don't know what's in it. I've only specified what it should DO."
 
 @room xpollingclub | Polo with Polling | ff944d | 1a110b | noir | xpollingclub
 like gym
-@npc xpollingclub.a STYLIST =polocaptain is:POLO_CAPTAIN
+@npc xpollingclub.a STYLIST =polocaptain is:POLLING_CAPTAIN
 if p_xpollingclub
   "Has he scored? Has he scored?"
 else
@@ -295,12 +295,12 @@ else
       !tokens 170
   - "Another time."
     "I can't say that I blame you."
-@npc xpollingclub.b GARDENER =polohorse is:POLO_HORSE
-* The horse looked at the CAPTAIN, then at TRACE. It was an event-driven sort of horse.
+@npc xpollingclub.b GARDENER =polohorse is:EVENT-DRIVEN_HORSE
+* The horse looked at the POLLING CAPTAIN, then at TRACE. It was an event-driven sort of horse.
 
 @room xjailbutnice | The Gilded Cage | ffcf6b | 1a160e | noir | xjailbutnice
 like flatlet
-@npc xjailbutnice.a LOREM =chrootheir is:CHROOT_HEIR
+@npc xjailbutnice.a LOREM =chrootheir is:JAILED_PROCESS
 if p_xjailbutnice
   "I went out this morning. I bought a bun. I was HAGGLED with!"
 else
@@ -313,12 +313,12 @@ else
     "There's MORE? It goes ON? There's a STREET? With people in it who don't work for me?"
   else
     "Leave it for now. Come back with a clear head."
-@npc xjailbutnice.b PAGE =chrootbutler is:CHROOT_BUTLER
+@npc xjailbutnice.b PAGE =chrootbutler is:JAIL_SERVICE
 "I've been told to say that there's nothing out there, sir. I've been here for nine years. I believe there used to be a coast."
 
 @room xsupernode | Champagne Supernode | cfe6ff | 16181a | plaza | xsupernode
 like theatre
-@npc xsupernode.a WELDER =hostesssuper is:HOSTESS_SUPERNODE
+@npc xsupernode.a WELDER =hostesssuper is:SUPERNODE
 if p_xsupernode
   "Do you know each other? Of course you do. Through me."
 else
@@ -336,7 +336,7 @@ else
 
 @room xbutleroverf | The Butler Overflow | 4aa8ff | 0b131a | noir | xbutleroverf
 like office flip
-@npc xbutleroverf.a COOK =headbutler2 is:HEAD_BUTLER
+@npc xbutleroverf.a COOK =headbutler2 is:BUTLER_STACK
 if p_xbutleroverf
   "We bow in shifts now."
 else
@@ -349,12 +349,12 @@ else
     "Every one of them indoors! And one could still open a door! You're wasted on murder, sir."
   else
     "That's all right. Nobody gets it the first time."
-@npc xbutleroverf.b WELDER =overflownbut is:OVERFLOWN_BUTLER
+@npc xbutleroverf.b WELDER =overflownbut is:STACK_OVERFLOW
 "I'm not supposed to be in this room. I'm not even supposed to be in this HOUSE."
 
 @room xinheritance | Heirs of Inheritance | 9a7bff | 120f1a | noir | xinheritance
 like archive
-@npc xinheritance.a GUEST =grandmotherc is:GRANDMOTHER_CLASS
+@npc xinheritance.a GUEST =grandmotherc is:BASE_CLASS
 if p_xinheritance
   "They're all abstract until they've had to work."
 else
@@ -367,14 +367,14 @@ else
     "Percival! From nothing at all, by way of an animal! I've always suspected it."
   else
     "Never mind. It has waited this long."
-@npc xinheritance.b VALET =percival is:PERCIVAL
+@npc xinheritance.b VALET =percival is:OVERRIDE_PERCIVAL
 "I've overridden the knee."
-@npc xinheritance.c INTERN =adoptedgrand is:ADOPTED_GRANDSON
+@npc xinheritance.c INTERN =adoptedgrand is:COMPOSITION
 "I'm only here by composition. I've got my own knee. It's a very good one."
 
 @room xobservers | The Observer Pattern | 4fe0e6 | 0b1818 | noir | xobservers
 like cron flip
-@npc xobservers.a GUEST =chiefobserve is:CHIEF_OBSERVER
+@npc xobservers.a GUEST =chiefobserve is:OBSERVER
 if p_xobservers
   "Something's stirring behind the curtain. It's another observer."
 else
@@ -387,12 +387,12 @@ else
     "A HOLE! In the HEDGE! And 'Duke'! I'll have to notify everybody! In no particular order!"
   else
     "Close! Well. Closer than the last one."
-@npc xobservers.b PARTNER =ladyobserved is:LADY_OBSERVED
+@npc xobservers.b PARTNER =ladyobserved is:SUBJECT
 "I wave now and then. It keeps them in work."
 
 @room xmemoized | Memoirs, Inc. | ffc98a | 1a1610 | plaza | xmemoized
 like archive
-@npc xmemoized.a SKIPPER =ghostwriter is:GHOSTWRITER
+@npc xmemoized.a SKIPPER =ghostwriter is:MEMOISER
 if p_xmemoized
   "Ask me about the yacht. Go on. It comes out exactly the same."
 else
@@ -405,12 +405,12 @@ else
     "That's it, with the little laugh at the end! He doesn't even need to be in the room!"
   else
     "Close! Well. Closer than the last one."
-@npc xmemoized.b CLONE =oldadmiral is:OLD_ADMIRAL
+@npc xmemoized.b CLONE =oldadmiral is:REPEATED_CALL
 "Have I told you about the yacht? I have. I've got it here. It was very funny."
 
 @room xprivatememb | Private Members | ff5a4a | 1a0c0b | noir | xprivatememb
 like gateway flip
-@npc xprivatememb.a CACHE =doormanpriva is:DOORMAN_PRIVATE
+@npc xprivatememb.a CACHE =doormanpriva is:PRIVATE_MEMBER
 if p_xprivatememb
   "You're a friend. It's a declared relationship. One doesn't have to like you."
 else
@@ -423,12 +423,12 @@ else
     "One had to throw out a LORD. I've waited for that my entire life."
   else
     "Never mind. It has waited this long."
-@npc xprivatememb.b MERKLE =protectedaun is:PROTECTED_AUNT
+@npc xprivatememb.b MERKLE =protectedaun is:PROTECTED_MEMBER
 "I'm protected. My children may see me. On Sundays."
 
 @room xgrandcru | The Wine Seller's Heap | d66bff | 170e1a | heap | xgrandcru
 gen kind:gallery len:4 marks:az wide:15 seed:866 foes:hil1,hil3*6
-@npc xgrandcru.a HISTORY =winekeeperg is:WINE_KEEPER_G
+@npc xgrandcru.a HISTORY =winekeeperg is:TENURED_GENERATION
 if p_xgrandcru_z
   "You went right down to the tenured ones! And came back with your hat on! The '98's asked after you!"
 else
@@ -444,7 +444,7 @@ else
 
 @room xyachtrelati | Yacht Brokers | 36b8b0 | 091413 | noir | xyachtrelati
 like gallery2 flip
-@npc xyachtrelati.a LEDGER =yachtseller is:YACHT_SELLER
+@npc xyachtrelati.a LEDGER =yachtseller is:RELATION_BROKER
 "Sail, engine, or both? One to one, sir? Or one to many?"
 !shop xyachtrelati
 @npc xyachtrelati.b LOREM =manytomany is:MANY_TO_MANY
@@ -452,7 +452,7 @@ like gallery2 flip
 
 @room ximmutableto | The Immutable Gardeners | b9e04f | 14180b | bar | ximmutableto
 like glasshouse
-@npc ximmutableto.a LOADER =topiarist is:TOPIARIST
+@npc ximmutableto.a LOADER =topiarist is:IMMUTABLE_GARDENER
 if p_ximmutableto
   "That's version four thousand of that swan. All the others still exist. Somewhere. Looking at us."
 else
@@ -465,7 +465,7 @@ else
     "All the old hedges, out of the way! One can see the SEA! I'd no idea there was a sea!"
   else
     "That's all right. Nobody gets it the first time."
-@npc ximmutableto.b STUDENT =hedgeswan is:HEDGE_SWAN
+@npc ximmutableto.b STUDENT =hedgeswan is:FROZEN_OBJECT
 * It was a hedge. It was a swan. It would never be anything else.
 
 @room xprotocolsch | Etiquette of Protocol | ffcf6b | 1a160e | noir | xprotocolsch
@@ -483,14 +483,14 @@ else
     "ENCHANTED! Two hundred and fifty! That means 'how perfectly all right'!"
   else
     "That's all right. Nobody gets it the first time."
-@npc xprotocolsch.b CHILD =crudeboy is:CRUDE_BOY
+@npc xprotocolsch.b CHILD =crudeboy is:GET_REQUEST
 "I just said 'GET'. And they GOT me something. It works."
-@npc xprotocolsch.c CHILD =propergirl is:PROPER_GIRL
+@npc xprotocolsch.c CHILD =propergirl is:POLITE_REQUEST
 "Would you be so kind as to consider GET?"
 
 @room xcr0quet | The Croquet Lawn | 4fe39a | 0b1812 | noir | xcr0quet
 like gym
-@npc xcr0quet.a CACHE =croquetmarsh is:CROQUET_MARSHAL
+@npc xcr0quet.a CACHE =croquetmarsh is:HEAP_REFEREE
 if p_xcr0quet
   "We've thrown away the rule book. Lady Heap's crying. She's never won before."
 else
@@ -503,25 +503,25 @@ else
     "ALL of them? You... walked round the back? There's a BACK?"
   else
     "No hurry. It isn't going anywhere, and neither am I."
-@npc xcr0quet.b PROFESSOR =ladyheapsmal is:LADY_HEAPS_MALLET
+@npc xcr0quet.b PROFESSOR =ladyheapsmal is:LADY_HEAP'S_MALLET
 * It was leaning on the wall. It was the only one here that'd ever hit anything.
 
 @room xheaphallann | Heap Hall Annexe | ff5f8f | 1a0d11 | noir | xheaphallann
 like parlour flip
-@npc xheaphallann.a SOCKET =guesthouseke is:GUEST_HOUSEKEEPER
+@npc xheaphallann.a SOCKET =guesthouseke is:PREALLOCATION
 "We've eleven bedrooms ready, in case eleven guests come. They never do. Every evening I turn down eleven beds, and every morning I turn them up again."
 ? Stay for a moment?
 - "Just for a moment."
   !heal
-  * TRACE was the first guest in nineteen years. The HOUSEKEEPER brought a second pillow, and then a third.
+  * TRACE was the first guest in nineteen years. The PREALLOCATION brought a second pillow, and then a third.
 - "No time."
   "That's what everybody says."
-@npc xheaphallann.b LOADER =chambermaid is:CHAMBERMAID
+@npc xheaphallann.b LOADER =chambermaid is:WARM_POOL
 "We've drawn lots for who may iron your hat."
 
 @room xrestorefrom | Fine Art Restoration | ff944d | 1a110b | noir | xrestorefrom
 like gallery2
-@npc xrestorefrom.a PAGE =restorer is:RESTORER
+@npc xrestorefrom.a PAGE =restorer is:RESTORE_TEST
 if p_xrestorefrom
   "We test the backup every Sunday now. We put on gloves for it."
 else
@@ -534,22 +534,22 @@ else
     "It restored! She's got her smile back! Do you know how often that works the first time? NEVER!"
   else
     "Leave it for now. Come back with a clear head."
-@npc xrestorefrom.b MASSEUR =ownerwithout is:OWNER_WITHOUT_BACKUP
+@npc xrestorefrom.b MASSEUR =ownerwithout is:NO_BACKUP
 "I'll do it tomorrow."
-@npc xrestorefrom.c MASSEUR =shoeboxmadon is:SHOE_BOX_MADONNA
+@npc xrestorefrom.c MASSEUR =shoeboxmadon is:RESTORED_COPY
 * She looked at TRACE. She looked surprised, but that was the restoration.
 
 @room xteaat9999 | Tea at Four Nines | cfe6ff | 16181a | bar | xteaat9999
 like diner
-@npc xteaat9999.a SKIPPER =teahostess is:TEA_HOSTESS
+@npc xteaat9999.a SKIPPER =teahostess is:99.99_PER_CENT
 "Tea is served all year, sir, apart from fifty-two minutes and thirty-five seconds. We never say when."
 !shop xteaat9999
-@npc xteaat9999.b MATE =fifthnine is:FIFTH_NINE
+@npc xteaat9999.b MATE =fifthnine is:FIVE_NINES
 "I've asked for a fifth nine. They've sent me the bill for it. I've sold the east wing."
 
 @room xdemeterdeme | The Law Firm of Demeter | 4aa8ff | 0b131a | noir | xdemeterdeme
 like office
-@npc xdemeterdeme.a MASSEUR =demeteresq is:DEMETER_ESQ
+@npc xdemeterdeme.a MASSEUR =demeteresq is:LAW_OF_DEMETER
 if p_xdemeterdeme
   "We're suing the hat."
 else
@@ -562,12 +562,12 @@ else
     "No." In only four weeks! That's a landmark ruling!
   else
     "Nearly. It'll keep."
-@npc xdemeterdeme.b SKIPPER =demeterjunio is:DEMETER_JUNIOR_ESQ
+@npc xdemeterdeme.b SKIPPER =demeterjunio is:DIRECT_CALL
 "I rang the gardener directly. Father hasn't spoken to me since. He's told my brother to tell me so."
 
 @room xsunsetclaus | Sunset Clause | ff944d | 1a110b | bar | xsunsetclaus
 like grep flip
-@npc xsunsetclaus.a LOREM =sunsetbarman is:SUNSET_BARMAN
+@npc xsunsetclaus.a LOREM =sunsetbarman is:SUNSET_NOTICE
 if p_xsunsetclaus
   "Tomorrow it's round doorknobs."
 else
@@ -581,12 +581,12 @@ else
     * TRACE came back with wet knees. The telephone still had half its battery. Somebody at the back began, very slowly, to clap.
     !xp 35
     !set p_xsunsetclaus
-@npc xsunsetclaus.b LOADER =deprecatedge is:DEPRECATED_GENTLEMAN
+@npc xsunsetclaus.b LOADER =deprecatedge is:DEPRECATED
 "I'm still perfectly functional. There's just a line through me."
 
 @room xsecretsmana | Secrets Management | 9a7bff | 120f1a | plaza | xsecretsmana
 like vaultlet
-@npc xsecretsmana.a SWIMMER =keeperofsecr is:KEEPER_OF_SECRETS
+@npc xsecretsmana.a SWIMMER =keeperofsecr is:SECRET_MANAGER
 if p_xsecretsmana
   "I know what you did at the Docks. It's quite all right. It expires at nine."
 else
@@ -599,12 +599,12 @@ else
     "Changed, and nobody's noticed! That's all that I ever ask of an evening!"
   else
     "Close! Well. Closer than the last one."
-@npc xsecretsmana.b LOADER =gossip is:GOSSIP
+@npc xsecretsmana.b LOADER =gossip is:LEAKED_KEY
 "I found one in a public garden. It's been in nine newspapers since. 'Rotate it,' they told her. She turned it ROUND."
 
 @room xsudoplease | The Quiet Room | ffcf6b | 1a160e | bar | xsudoplease
 like lounge
-@npc xsudoplease.a CLONE =quietlady is:QUIET_LADY
+@npc xsudoplease.a CLONE =quietlady is:SUPERUSER'S_REST
 "On this hill, everybody can do anything. So nobody dares to touch the light switch. I come in here to sit on something that I can't break."
 ? Stay for a moment?
 - "Just for a moment."
@@ -612,12 +612,12 @@ like lounge
   * It was a very ordinary chair. Four people had fallen in love with it.
 - "No time."
   "That's what everybody says."
-@npc xsudoplease.b PROFESSOR =carefullord is:CAREFUL_LORD
+@npc xsudoplease.b PROFESSOR =carefullord is:SUDO_MISHAP
 "I leant on a wall in 2003. That was my brother's bank."
 
 @room xconsensus | The Second Opinion | 4fe0e6 | 0b1818 | plaza | xconsensus
 like theatre
-@npc xconsensus.a TOKENIZER =speakeroffiv is:SPEAKER_OF_FIVE
+@npc xconsensus.a TOKENIZER =speakeroffiv is:QUORUM
 if p_xconsensus
   "All in favour? Three. The other two are only late."
 else
@@ -640,15 +640,15 @@ else
 
 @room xgenerichats | Millinery of Types | ff5f8f | 1a0d11 | noir | xgenerichats
 like stalls flip
-@npc xgenerichats.a TENANT =milliner is:MILLINER
+@npc xgenerichats.a TENANT =milliner is:GENERIC_HATTER
 "It's a hat of T. What's T? Whatever you are, sir. For a square it's a square hat. For a duck, a hat of duck. We don't make hats. We make the IDEA."
 !shop xgenerichats
-@npc xgenerichats.b LOADER =hatofhat is:HAT_OF_HAT
+@npc xgenerichats.b LOADER =hatofhat is:HAT_OF_HATS
 "I'm a hat for hats. It was only a matter of time."
 
 @room xepochsons | The Long Now Clockmakers | ffc98a | 1a1610 | bar | xepochsons
 like cron flip
-@npc xepochsons.a STYLIST =clockmakerep is:CLOCKMAKER_EPOCH
+@npc xepochsons.a STYLIST =clockmakerep is:EPOCH
 if p_xepochsons
   "You've still got a few years. Use them."
 else
@@ -666,7 +666,7 @@ else
 
 @room xmarblepipel | Marble Run | 36b8b0 | 091413 | noir | xmarblepipel
 like workshop flip
-@npc xmarblepipel.a TOKENIZER =younglordpip is:YOUNG_LORD_PIPE
+@npc xmarblepipel.a TOKENIZER =younglordpip is:SPECULATION
 if p_xmarblepipel
   "I guessed wrong this morning. Nobody's supposed to know. But the marbles had been in the parlour. You could tell."
 else
@@ -679,12 +679,12 @@ else
     "Not one marble in the wrong lane! Speculation's allowed when you're this good!"
   else
     "Nearly. It'll keep."
-@npc xmarblepipel.b NANNY =nanny2 is:NANNY
+@npc xmarblepipel.b NANNY =nanny2 is:PIPELINE_FLUSH
 "He had to throw out fourteen marbles that hadn't even happened."
 
 @room xsinglesourc | The Fountain of Truth | 8fc4ff | 11151a | noir | xsinglesourc
 like chapelette flip
-@npc xsinglesourc.a SKIPPER =fountainprie is:FOUNTAIN_PRIEST
+@npc xsinglesourc.a SKIPPER =fountainprie is:SOURCE_OF_TRUTH
 if p_xsinglesourc
   "It only says 'still true' today. That's rather a lot, these days."
 else
@@ -697,12 +697,12 @@ else
     "ASSERT was sent for." It's never said that before. It isn't "ASSERT left", then. Somebody SENT for him.
   else
     "Close! Well. Closer than the last one."
-@npc xsinglesourc.b VENDOR =thirstycopy is:THIRSTY_COPY
+@npc xsinglesourc.b VENDOR =thirstycopy is:STALE_COPY
 "I had a sip in June. I've been telling people about it since. It's become a different story."
 
 @room xdeepcopypor | Deep Copy, Portraits | d66bff | 170e1a | noir | xdeepcopypor
 like gallery2
-@npc xdeepcopypor.a GARDENER =portraitpain is:PORTRAIT_PAINTER_D
+@npc xdeepcopypor.a GARDENER =portraitpain is:DEEP_COPY
 if p_xdeepcopypor
   "I've still got yours. It's looking at the door. It's always looking at the door."
 else
@@ -715,7 +715,7 @@ else
     "There. Every face lit. And there's one behind it, and one behind that."
   else
     "Close! Well. Closer than the last one."
-@npc xdeepcopypor.b MERKLE =scratchedlad is:SCRATCHED_LADY
+@npc xdeepcopypor.b MERKLE =scratchedlad is:SHALLOW_COPY
 "It was the cheap brother."
 @obj xdeepcopypor.e paper
 once
@@ -726,7 +726,7 @@ else
 
 @room xunsafe | The Escape Hatch | ff5a4a | 1a0c0b | noir | xunsafe
 like backroom flip
-@npc xunsafe.a STYLIST =unsafelady is:UNSAFE_LADY
+@npc xunsafe.a STYLIST =unsafelady is:UNSAFE_BLOCK
 if p_xunsafe
   "It's my ten minutes. Would you hold my pearls?"
 else
@@ -736,16 +736,16 @@ else
   - "Leave this to me."
     !battle hil2 p_xunsafe
     if p_xunsafe
-      "You HIT it! In front of me! With your actual... may I have a go? * The LADY kicked what was left of it. 'Oh, that's MARVELLOUS.'"
+      "You HIT it! In front of me! With your actual... may I have a go? * The UNSAFE BLOCK kicked what was left of it. 'Oh, that's MARVELLOUS.'"
       !tokens 170
   - "Another time."
     "I can't say that I blame you."
-@npc xunsafe.b LOADER =manwithrawpo is:MAN_WITH_RAW_POINTER
+@npc xunsafe.b LOADER =manwithrawpo is:RAW_POINTER
 "It's not loaded."
 
 @room xdesignpatte | The Pattern Library | cfe6ff | 16181a | plaza | xdesignpatte
 like archive flip
-@npc xdesignpatte.a NURSE =patternlibra is:PATTERN_LIBRARIAN
+@npc xdesignpatte.a NURSE =patternlibra is:PATTERN_LIBRARY
 if p_xdesignpatte
   "Somebody's just asked for a twenty-fourth. I've sent for tea."
 else
@@ -758,12 +758,12 @@ else
     "It's a shed! It's STILL a shed! With a visitor, a bridge and a façade, but you can get the mower in!"
   else
     "No hurry. It isn't going anywhere, and neither am I."
-@npc xdesignpatte.b VENDOR =shedowner is:SHED_OWNER
+@npc xdesignpatte.b VENDOR =shedowner is:OVERDESIGNED_SHED
 "I only wanted somewhere to put the mower. It's now a MowerStorageStrategy."
 
 @room xlocalhut | Beach Hut No. 1 | 4fe0e6 | 0b1818 | bar | xlocalhut
 like flatlet flip
-@npc xlocalhut.a TOKENIZER =hutowner is:HUT_OWNER
+@npc xlocalhut.a TOKENIZER =hutowner is:LOCALHOST
 "There's no place like it. Same address as everybody else's, and everybody thinks theirs is the only one. Come in, wipe your feet."
 ? Stay for a moment?
 - "Just for a moment."
@@ -771,12 +771,12 @@ like flatlet flip
   * Sand on the floor, the sea outside. For nine minutes it was nobody's case.
 - "No time."
   "That's what everybody says."
-@npc xlocalhut.b CHILD =hutchild is:HUT_CHILD
+@npc xlocalhut.b CHILD =hutchild is:SAND_SERVER
 "I built a server out of sand! It's DOWN now."
 
 @room xwakeupcall | The Wake | 9a7bff | 120f1a | plaza | xwakeupcall
 like theatre
-@npc xwakeupcall.a BARISTA =widowofathre is:WIDOW_OF_A_THREAD
+@npc xwakeupcall.a BARISTA =widowofathre is:JOINED_THREAD
 if p_xwakeupcall
   "He slept in this morning. I woke him up just to see it."
 else
@@ -790,12 +790,12 @@ else
     * He sat up. So did eleven others that nobody'd known about, at the back, under the coats. It became rather a good party.
     !xp 35
     !set p_xwakeupcall
-@npc xwakeupcall.b VENDOR =formerlylate is:FORMERLY_LATE_MAN
+@npc xwakeupcall.b VENDOR =formerlylate is:WOKEN_THREAD
 "Best lie-in of my life. You should've heard the speeches!"
 
 @room xhedgesort | Topiary Sort | b9e04f | 14180b | noir | xhedgesort
 like workshop
-@npc xhedgesort.a PARTNER =sortinggarde is:SORTING_GARDENER
+@npc xhedgesort.a PARTNER =sortinggarde is:HEDGE_SORT
 if p_xhedgesort
   "They've sent me to the next garden. It's bigger. n squared, they say. I've packed a lunch."
 else
@@ -808,5 +808,5 @@ else
     "I'd have been at it until autumn! I'm going to go home and... what do people DO at home?"
   else
     "Nearly. It'll keep."
-@npc xhedgesort.b CHILD =gardenersboy is:GARDENERS_BOY
+@npc xhedgesort.b CHILD =gardenersboy is:BOGO_SORT
 "I put them in any old order and look if it's right. It was right ONCE. It was the best day of my life."

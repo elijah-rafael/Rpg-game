@@ -3,7 +3,7 @@
 @who ENTOMOLOGIST pent b9e04f eye
 @who BATH_GUARD shield ff7060 cross
 @who TOWEL bar ffd0a0 z
-@who BATHER circle 80d0ff echo
+@who LAKE_QUERY circle 80d0ff echo
 @who GARDENER trap 70c070 chain
 @who RED_BLACK tri ff4a5f x
 @who VENUS_FLYTRAP star ff70a0 spin
@@ -17,7 +17,7 @@
 @who ACTOR_A tri ff8fb0 txt t:A
 @who ACTOR_B tri_down 8fb0ff txt t:B
 @who FEATURE hex b9e04f spin
-@who STUCK_MAN bar c0b0a0 q
+@who STUCK_LOOP bar c0b0a0 q
 @who FISHER trap 70a0b0 echo
 @who LOADER oct 90a8a8 arrow
 
@@ -60,7 +60,7 @@ else
   "Everybody wants them GONE. Nobody ever asks what they were doing there. I'd like to have one of each, in a book. There are ten kinds round this lake."
 @npc insects.b FEATURE =feature
 "I'm not a bug. I'm a FEATURE. I've got papers. Somebody complained about me in 1998, and so many people had got used to me by then that they wrote me into the manual."
-@npc insects.c STUCK_MAN =beetleman
+@npc insects.c STUCK_LOOP =beetleman
 "It was between the contacts of a relay, the very first one. A moth. She taped it into the logbook. I think about that moth a lot."
 @col bugs alley:2:1
 @col bugs alley:2:2
@@ -110,18 +110,18 @@ else
     "Don't," said the towel. "We don't talk about that."
   !tokens 295
   !xp 110
-@npc pool.4,8 BATHER =bather
+@npc pool.4,8 LAKE_QUERY =bather
 if done_pool
   "It's WET! I'd forgotten the main thing about it!"
 else
   "I'm next. I've been next since Whitsun."
 
 # ---------------------------------------------------------------- side: rubber duck
-@case duckcase | Talk to the duck | STUCK MAN | 2 | met_stuck | A man on the shore has been stuck on the same line for a week. He doesn't need an answer. He needs a duck.
+@case duckcase | Talk to the duck | STUCK LOOP | 2 | met_stuck | A loop on the shore has been stuck on the same line for a week. It doesn't need an answer. It needs a duck.
 + Find a duck by the lake | item:duck / done_duck | duckfisher
 + Bring it to him | done_duck | stuckman
 = He explained it to the duck. The duck didn't say anything. That was the clever part. | 280 tokens
-@npc 2@6300,3350 STUCK_MAN =stuckman name:A_man_with_a_notebook
+@npc 2@6300,3350 STUCK_LOOP =stuckman name:DUCK_CLIENT
 if done_duck
   "We're on chapter two! He's a wonderful listener. He never interrupts. He's got one eyebrow, and he uses it."
 elif item:duck
@@ -137,7 +137,7 @@ elif item:duck
 else
   !set met_stuck
   "It should work. I've read it four hundred times. It SHOULD work. Could you... no. No, I'd have to explain the whole thing."
-@npc 2@7400,3500 FISHER =duckfisher name:FISHERMAN
+@npc 2@7400,3500 FISHER =duckfisher name:QUERY_CASTER
 if done_duck
   "Queries, mostly. You throw in a question, you wait a bit, and up comes everything that's ever been thrown away. Today: nine boots."
 elif met_stuck !item:duck
@@ -248,7 +248,7 @@ else
 + Look for the thing in the reeds | saw_swamp | swampthing
 + Help it | done_swamp | swampthing
 = You could see right to the bottom. There was a bicycle, a love letter and the year 2006. | 300 tokens
-@npc ranger.b RANGER_ROWE =ranger name:RANGER
+@npc ranger.b RANGER_ROWE =ranger name:FOREST_SERVICE
 if done_swamp
   "Clear as glass. I put up a sign: 'If you throw something in, say what it is.' People DO. They stand there and tell the lake."
 else

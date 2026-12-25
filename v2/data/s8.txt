@@ -283,7 +283,7 @@ else
   !xp 50
 
 # ---------------------------------------------------------------- side: time wait
-@case timewait | Two more minutes | WIDOW | 8 | met_widow | A lady in the SAILORS' MISSION is waiting for somebody who has already said goodbye.
+@case timewait | Two more minutes | WIDOW | 8 | met_widow | Somebody in the SAILORS' MISSION is waiting for somebody who has already said goodbye.
 + Sit with her | done_widow | widow
 = You wait a little longer than you need to. In case there was one more thing. | --priority, 50 tokens
 @npc mission.c WIDOW =widow
@@ -360,7 +360,7 @@ else
 !xp 7
 
 # ---------------------------------------------------------------- others
-@npc chandler.a APT =chandler name:CHANDLER
+@npc chandler.a APT =chandler name:SHIP'S_PACKAGES
 "Rope, lamps, bearings, patience. We're out of patience. What can I get you?"
 !shop chandler
 @npc chandler.b LICENSE =licence
@@ -372,7 +372,7 @@ else
   "Every image, every tag. 'latest' is the popular one. It isn't the latest. It never is. It only means that nobody wrote anything else on it."
 @npc registry.b SQUATTER =registrysquat
 "I've registered four thousand names, and I'm not using any of them. One day somebody will want 'leftpad' very badly."
-@npc http.a TEAPOT =httpteapot name:TEAPOT'S_COUSIN
+@npc http.a TEAPOT =httpteapot name:STATUS_CODE
 "Two hundred! That means it's all fine. Four hundred is your fault. Five hundred is mine. I say five hundred quite a lot, but I say it with a smile."
 @npc http.c REFERER =referer
 "Somebody spelled me wrong on my first day, and it's in the standard now. I've got it on my passport."

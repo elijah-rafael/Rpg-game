@@ -600,7 +600,7 @@ func _walk(dt: float) -> void:
 
 var rides := {}                  # {from, to, s0, s1, v, t, stage}
 
-## Up to the platform, along the real line to the other station, and down again. A tap skips it.
+## Up to the train, along the real line to the other station, and down again. A tap skips it.
 func ride(from: String, to: String) -> void:
 	var a: float = traffic.along[City.d.stops[from]]
 	var b: float = traffic.along[City.d.stops[to]]
@@ -632,7 +632,7 @@ func _ride(dt: float) -> void:
 		elif k < go - ramp: s = TOP * (k - ramp / 2)
 		else: s = way - TOP * pow(maxf(0, go - k), 2) / (2 * ramp)
 	var v := signf(r.d)
-	traffic.ride = {"s": r.a + v * (s + 60 * smoothstep(0, 1, k) * 0), "v": v}
+	traffic.ride = {"s": r.a + v * s, "v": v, "speed": 0.0 if k < 0 else TOP * minf(1, minf(k, maxf(0, go - k)) / ramp)}
 	var at: Array = traffic.at(r.a + v * (s - 104.0 * 1))
 	var end: float = UP + go
 	var wide := .58

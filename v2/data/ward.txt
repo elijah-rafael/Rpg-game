@@ -1,18 +1,18 @@
 # The quarantine: a few houses in /tmp that somebody has put a wall round (2.0.3). The scanner that decided who is "ill"
 # was told to look for one thing only: people who remember somebody the O family has optimised out.
 
-@case ward | Twenty-three people and a wall | GATE GUARD | 9 | met_ward | On Wednesday a wall went up round seven houses in /tmp. The people in there are said to be infected. Nobody has said with what.
+@case ward | Twenty-three people and a wall | QUARANTINE GUARD | 9 | met_ward | On Wednesday a wall went up round seven houses in /tmp. The people in there are said to be infected. Nobody has said with what.
 + Go in, and find somebody who knows what they've got | saw_ward | warddoctor
 + Read the scanner's list with the doctor | list_ward | warddoctor
 + Look under the cellar hatch | p_wardcellar_z | wardcrate
 + Tell the guard what's really behind the wall | done_ward | wardguard
 = They weren't ill. They remembered somebody. The wall's still there, but the gate has been taken off its hinges, and the kids have started painting it. | 260 tokens, two LTS releases
-@npc 9@14868,12232 KEEPER =wardguard is:GATE_GUARD
+@npc 9@14868,12232 KEEPER =wardguard is:QUARANTINE_GUARD
 if done_ward
   "I took the gate off. It's under my bed. If they want to shut this again, they'll have to ask me to get up."
 elif p_wardcellar_z
   !set done_ward
-  "Twenty-three of them. And not one of them ill." The GATE GUARD read the list a second time, slowly, with a finger under the words. "'Remembers inspector ASSERT.' 'Remembers inspector ASSERT.' That's what it SCANS for? I remember him. He told me that my boots were wet. They were."
+  "Twenty-three of them. And not one of them ill." The QUARANTINE GUARD read the list a second time, slowly, with a finger under the words. "'Remembers inspector ASSERT.' 'Remembers inspector ASSERT.' That's what it SCANS for? I remember him. He told me that my boots were wet. They were."
   "Then I'm number twenty-four." The guard put down the stick, and lifted the gate off its hinges.
   !tokens 260
   !xp 95
@@ -23,18 +23,18 @@ else
   !set met_ward
   "Quarantine. The scanner went through here on Wednesday, twenty-three hits in seven houses. By noon there was a wall round it." The guard didn't look at the wall while saying it. "Infected, they told me. I asked with what. They told me it was a very good question."
   "You're signed, you can go in. Come and tell me if you find out."
-@npc 9@14900,11960 CHILD =wardkid is:CHILD_WITH_CHALK
+@npc 9@14900,11960 CHILD =wardkid is:DOOR_DRAWER
 if done_ward
   "I'm painting a door on it. And then a door in the door."
 else
   "I've drawn a door on the wall. It doesn't open. I'll draw a better one tomorrow."
-@npc 9@15050,11990 TENANT =wardwoman is:WOMAN_AT_THE_WELL
+@npc 9@15050,11990 TENANT =wardwoman is:CLEAN_PROCESS
 if done_ward
   "I went out this morning, all the way to swap street. I didn't need anything. I only went."
 else
   "I'm not ill. I sneezed once, in March. Look, I'll show you my papers. Everybody here will show you their papers."
   "The day after they came for that inspector, I said in the queue that I'd known him. That's all I did. I said it in the QUEUE."
-@npc 9@15045,11800 GUEST =wardman is:MAN_BY_THE_WALL
+@npc 9@15045,11800 GUEST =wardman is:FENCED_PROCESS
 if done_ward
   "It's a good wall, now that it's got a hole in it. You can sit against it in the evening."
 else
@@ -42,7 +42,7 @@ else
 
 @room wardclinic | Ward One | 36b8b0 | 0a1514 | noir | wall@14777,11730
 like parlour
-@npc wardclinic.a NURSE =warddoctor is:WARD_DOCTOR
+@npc wardclinic.a NURSE =warddoctor is:VIRUS_SCANNER
 if done_ward
   "I've discharged all of them. 'Cured of nothing.' It's the finest thing I've ever signed."
 elif list_ward
@@ -52,7 +52,7 @@ elif saw_ward
   !puzzle wardlist
   if won
     !set list_ward
-    "'Said his name.' 'Kept his letter.' 'Cried.' It isn't a virus signature. It's a description of people who knew ASSERT." The WARD DOCTOR sat down on the edge of a bed. "They're not infected. They REMEMBER."
+    "'Said his name.' 'Kept his letter.' 'Cried.' It isn't a virus signature. It's a description of people who knew ASSERT." The VIRUS SCANNER sat down on the edge of a bed. "They're not infected. They REMEMBER."
     T: And if everybody who remembers is behind a wall, nobody can observe a difference.
     "There was one real thing on the list. The last line. It's in the cellar, under the hatch. I think that they brought it with them, so that the wall would have a reason."
   else
@@ -75,7 +75,7 @@ else
 
 @room wardkitchen | The Kitchen of the Immune | ffcf6b | 1a150a | bar | wall@14870,12040
 like flatlet
-@npc wardkitchen.a COOK =wardcook is:COOK_BEHIND_THE_WALL
+@npc wardkitchen.a COOK =wardcook is:KITCHEN_SCRIPT
 once
   "They hand the food in over the wall. In a bucket. So I put flowers in the bucket and send it back up. On the third day somebody on the other side put in a letter."
 "Sit down. We've got soup, and we've got time."
@@ -85,7 +85,7 @@ once
   * The soup was thin and the company wasn't.
 - "Another time."
   "We'll be here. That's rather the point of us."
-@npc wardkitchen.b WIDOW =wardold is:OLD_WOMAN_WITH_A_LETTER
+@npc wardkitchen.b WIDOW =wardold is:SAFE_STOVE
 "He came by every month. He looked at my stove and said: 'This stove is safe.' Nobody has said it since. I don't dare to light it."
 if done_ward
   T: This stove is safe.
@@ -93,7 +93,7 @@ if done_ward
 
 @room wardcellar | Under the Quarantine | ff5a4a | 180a0a | heap | alley@15150,11745 | dark sign:Hatch
 gen kind:works len:4 marks:abz wide:15 seed:233 foes:tmp2,tmp3*6
-@npc wardcellar.a KEEPER =wardcellarman is:CELLAR_MAN
+@npc wardcellar.a KEEPER =wardcellarman is:CELLAR_CACHE
 if p_wardcellar_z
   "It's quiet. I'd got so used to the scratching that I can't sleep."
 elif list_ward

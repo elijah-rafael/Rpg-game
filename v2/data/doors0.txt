@@ -4,7 +4,7 @@
 # ================================================================ 4 USERLAND
 @room driving | Device Driving School | b9e04f | 121608 | noir | driving
 like grep
-@npc driving.a MANAGER =instructor is:DRIVING_INSTRUCTOR
+@npc driving.a MANAGER =instructor is:DRIVER_INSTALLER
 if p_driving
   "Mirror, signal, handler. You've got it. I've had pupils here since 1998 who still go straight to the horn."
 else
@@ -18,28 +18,28 @@ else
     "THERE. Now, was that so hard? For them it is."
   else
     "Never mind. Everybody stalls the first time."
-@npc driving.b CHILD =learner is:LEARNER
+@npc driving.b CHILD =learner is:PRINTER_DRIVER
 "I passed! I'm a printer driver! ...Why is everybody looking at me like that?"
 
 # ================================================================ 7 BUILD WORKS
 @room rethreads | The Rethreader | ff944d | 170f0a | noir | rethreads
 like apt
-@npc rethreads.a LOADER =tyreman is:TYRE_FITTER
+@npc rethreads.a LOADER =tyreman is:THREAD_FITTER
 once
-  "You've got a worn thread there. No? That's a shame. I do lovely threads." The TYRE FITTER looked at our feet anyway. "Lorries come in off the motorway with sixteen of them, all pulling in different directions. I put a lock on. Then they stand still. Can't please anybody."
+  "You've got a worn thread there. No? That's a shame. I do lovely threads." The THREAD FITTER looked at our feet anyway. "Lorries come in off the motorway with sixteen of them, all pulling in different directions. I put a lock on. Then they stand still. Can't please anybody."
 "Something to keep you going? It all fell off a lorry. I mean it. It's loud out there."
 !shop rethreads
-@npc rethreads.b VENDOR =trucker7 is:LORRY_DRIVER
+@npc rethreads.b VENDOR =trucker7 is:DEADLOCKED_TRUCK
 "I've been told to wait till the other lorry's done. He's been told to wait till I am. We've been here since Thursday. Nice fellow."
-@npc rethreads.c INTERN =trucker8 is:OTHER_LORRY_DRIVER
+@npc rethreads.c INTERN =trucker8 is:OTHER_DEADLOCKED_TRUCK
 "After you."
 
 @room signs | Signs, Signed | ffcf6b | 17130a | noir | signs
 like press flip
-@npc signs.a PAGE =signmaker is:SIGN_MAKER
+@npc signs.a PAGE =signmaker is:SIGNATURE_MAKER
 once
   "All those arrows by the motorway? Mine! I sign every one. If a sign isn't signed, how do you know the bend's really there?"
-  ? The SIGN MAKER had one left over: two arrows, pointing at each other.
+  ? The SIGNATURE MAKER had one left over: two arrows, pointing at each other.
   - "What does that one mean?"
     "Merge conflict."
     !xp 11
@@ -51,35 +51,35 @@ once
     !xp 14
 else
   "Mind the wet paint. It says WET PAINT, but that's just what the sign says."
-@npc signs.b CLONE =unsigned is:UNSIGNED_LAD
+@npc signs.b CLONE =unsigned is:UNSIGNED_INTEGER
 "I'm not signed. It means that I can never be negative. It's lovely, until somebody takes one away from nothing. Then I'm four billion."
 
 # ================================================================ 8 THE DOCKS
 @room services | Motorway Services | 36b8b0 | 0a1614 | bar | services
 like noodles
-@npc services.a BARISTA =services is:LADY_AT_THE_COUNTER
+@npc services.a BARISTA =services is:SERVICE_COUNTER
 once
   "Welcome to Services! Which one do you want? We've got four hundred running, and nobody remembers what half of them are for."
   M: What happens if you switch one off?
   "We tried that once. All the lights went off in a dentist's in Userland."
 "Tea's hot, sandwiches are from the last major version."
 !shop services
-@npc services.b SKIPPER =nighttruck is:NIGHT_DRIVER
+@npc services.b SKIPPER =nighttruck is:NIGHT_TRANSFER
 once
-  "I drive the white ones. For the Cloud. I don't look in the back, it's in the contract." The NIGHT DRIVER turned the cup round and round. "They're lighter on the way home. I've started to notice that. I wish I hadn't."
+  "I drive the white ones. For the Cloud. I don't look in the back, it's in the contract." The NIGHT TRANSFER turned the cup round and round. "They're lighter on the way home. I've started to notice that. I wish I hadn't."
   T: Lighter by how much?
   "By about the weight of one person's things."
   !xp 19
 else
   "I've asked for days. They said it doesn't make any difference, there aren't any windows."
-@npc services.c CHILD =arewethere is:CHILD_IN_THE_BACK
+@npc services.c CHILD =arewethere is:SMALL_POLL
 "Are we there yet? Are we there yet? Are we there yet? ...My dad says it's called polling."
-@npc services.d GUEST =arewedad is:TIRED_FATHER
+@npc services.d GUEST =arewedad is:TIRED_EVENT
 "I told him, I'll TELL you when we're there. He says he doesn't trust events."
 
 @room motel | The Halfway House | d66bff | 150b1a | noir | motel
 like pidhotel flip
-@npc motel.a RECEPTION =nightclerk is:NIGHT_CLERK
+@npc motel.a RECEPTION =nightclerk is:HALFWAY_HOUSE
 once
   "Halfway to where? Well, that's just it. You drive half of the way, and stop here. Then you drive half of what's left, and there's another one of ours. We've got an infinite number of branches. Lovely business."
   ? A key lay on the counter. It said ROOM 1/2.
@@ -91,15 +91,15 @@ once
 else
   "Room's free if you want to put your feet up."
   !heal
-@npc motel.b BUSY_MAN =salesman8 is:TRAVELLING_SALESMAN
+@npc motel.b BUSY_PROCESS =salesman8 is:TRAVELLING_SALESMAN
 "Thirty towns, and I want to see each one once and take the shortest way home. I've worked it out for eleven of them. The sun'll go out before I've done the rest. So I sell brushes."
-@npc motel.c GUEST =samebed is:MAN_WITH_A_SUITCASE
+@npc motel.c GUEST =samebed is:EARLY_CHECKOUT
 "I always check out before I check in. That way I'm never here."
 
 # ================================================================ 9 /tmp
 @room prioq | The Waiting Room | 9a7bff | 100c1c | plaza | prioq
 like gateway flip
-@npc prioq.a RECEPTION =triage is:TRIAGE_NURSE
+@npc prioq.a RECEPTION =triage is:TRIAGE_QUEUE
 if p_prioq
   "Look at that, the chairs are empty! I didn't know that they were green."
 else
@@ -112,15 +112,15 @@ else
     "And nobody shouted. Well. He shouted, but he shouts anyway."
   else
     "Now they're ALL number one. I'll make another pot."
-@npc prioq.b SMART =starved is:PATIENT_PATIENT
+@npc prioq.b SMART =starved is:STARVED_PROCESS
 "There's always somebody more important. I don't mind. I've been here nine years. They say that you go up a bit for every year, so I'm nearly at 'mild'."
 
 @room thumbs9 | Thumb & Drive | ff5f8f | 190c12 | bar | thumbs9
 like tty
-@npc thumbs9.a VENDOR =hitcher is:HITCHHIKER
+@npc thumbs9.a VENDOR =hitcher is:SNEAKERNET
 once
   "You stand by the road, you put your thumb out, and somebody carries your data home. Two hundred metres a minute, eight terabytes in my pocket! Beat THAT with a cable!"
-  ? The HITCHHIKER held out a little thumb-shaped thing. "Found it in the car park. Plug it in?"
+  ? The SNEAKERNET held out a little thumb-shaped thing. "Found it in the car park. Plug it in?"
   - "Never plug in what you find in a car park"
     "...You're the first one who's got that right. It bites." It did bite. It bit the table.
     !xp 24
@@ -131,12 +131,12 @@ once
     !xp 10
 else
   "Still here! Nobody's stopped since Tuesday. They look at my thumb and they lock their doors."
-@npc thumbs9.b PASSENGER =neverleft is:GIRL_WITH_A_CARDBOARD_SIGN
+@npc thumbs9.b PAGE =neverleft is:BROADCAST
 "It says ANYWHERE BUT HERE. A lorry did stop. But then the driver asked which anywhere."
 
 @room kites | Kite Repairs | ff944d | 170f0a | noir | kites
 like pawn flip
-@npc kites.a TEMPFILE =kitelady is:KITE_MENDER
+@npc kites.a TEMPFILE =kitelady is:STRING_MENDER
 if kite_ok
   "Mind the string! It's one long string, and it's got no end. I mean it, somebody forgot the nought at the end of it. If you follow it, you come out in somebody else's kitchen."
 else
@@ -151,13 +151,13 @@ else
     !xp 26
   - "I'm in a hurry"
     "Everybody is. It'll be here."
-@npc kites.b CHILD =kiteboy is:KITE_TESTER
+@npc kites.b CHILD =kiteboy is:REGRESSION_TEST
 "It's got to go up, and it's got to come down, and it's got to do it TWICE. Once is just luck."
 
 # ================================================================ 1 THE CLOUD
 @room carpool | The Pool | 8fc4ff | 0d1420 | plaza | carpool
 like socket flip
-@npc carpool.a VALET =poolboss is:CAR_POOL_MANAGER
+@npc carpool.a VALET =poolboss is:THREAD_POOL
 once
   "Welcome to the pool! We've got eight threads, and they take it in turns to drive. Nobody owns one. You ask, you get, you bring it back WARM."
   T: And if all eight are out?
@@ -166,14 +166,14 @@ once
   !tokens 90
 else
   "All eight are out. They're all looking for somewhere to park."
-@npc carpool.b MANAGER =poolrider is:MAN_BY_THE_LIFT_SHARE_BOARD
+@npc carpool.b MANAGER =poolrider is:MULTI-TENANT
 "I'm sharing a ride with nine strangers, and none of them can see me. It's called multi-tenant. One of them hums."
-@npc carpool.c ON_CALL =pooldriver is:DRIVER_NUMBER_NINE
+@npc carpool.c ON_CALL =pooldriver is:NINTH_THREAD
 "There are eight threads and nine of us. I've never driven. I've had the cap since May."
 
 @room runway | Runway | ff5f8f | 190c12 | noir | runway
 like opt flip
-@npc runway.a FOUNDER =runwayman is:FOUNDER_WITH_A_STOPWATCH
+@npc runway.a FOUNDER =runwayman is:RUNWAY_TIMER
 once
   "We've got four months of runway!" He looked at the clock. "Three and a half."
   M: Where's the plane?
@@ -190,13 +190,13 @@ once
     !xp 36
 else
   "Three months! It's going brilliantly! Don't stand on the runway."
-@npc runway.b INTERN =runwaygirl is:EMPLOYEE_NUMBER_TWO
+@npc runway.b INTERN =runwaygirl is:WHOLE_DEPARTMENT
 "I do sales, and support, and the plants. He does the vision. We did ask if the vision could answer the phone."
 
 # ================================================================ 3 ROOT HILLS
 @room hedge | Hedge & Partners | 4fe39a | 0b1710 | noir | hedge
 like ledger
-@npc hedge.a PARTNER =hedger is:HEDGE_FUND_MANAGER
+@npc hedge.a PARTNER =hedger is:HEDGE_FUND
 once
   "It's a hedge fund. We've got forty thousand tokens in box, and the rest in privet." He showed us a graph. It was a photograph of a hedge.
   ? "The clever thing is, you ask twice. Two of the same question, to two different people, and you take the first answer that comes. What do you think it costs?"
@@ -212,12 +212,12 @@ once
     !tokens 160
 else
   "It's up nine per cent! It rained."
-@npc hedge.b HEIR =trimmer is:GARDENER
+@npc hedge.b HEIR =trimmer is:HEDGE_TRIMMER
 "He wants it flat on top, all the way to the sea. I told him it grows. He said, by how much, and can he borrow against it."
 
 @room nanny | The Nanny Process | ff8fb0 | 180d12 | plaza | nanny
 like mail flip
-@npc nanny.a BUTLER_1 =nannyp is:NANNY
+@npc nanny.a BUTLER_1 =nannyp is:FORK_NANNY
 once
   "Shoes off. Hands. Thank you." She counted heads. "I've got eleven children, and I didn't have any of them. The parents fork, and then they go to a party."
   T: And who waits for them?
@@ -225,14 +225,14 @@ once
   !xp 45
 else
   "Quiet, please. Nine are asleep, and two are pretending."
-@npc nanny.b CHILD =child3a is:ELDEST_CHILD
+@npc nanny.b CHILD =child3a is:PARENT_PROCESS
 "I'm number one. I've got to look after the others. If I go, everybody goes."
-@npc nanny.q FORKLING =child3b is:YOUNGEST_CHILD
+@npc nanny.q FORKLING =child3b is:SLEEP_3600
 "I'm NOT sleepy. I'm sleep(3600). It's DIFFERENT."
 
 @room familytree | Family Trees | ffcf6b | 17130a | noir | familytree
 like archive flip
-@npc familytree.a HISTORY =genealogist is:GENEALOGIST
+@npc familytree.a HISTORY =genealogist is:PROCESS_TREE
 once
   "Everybody in the Hills wants to come from somebody. So I look it up. I go to the parent, and to the parent's parent, and so on, and do you know where I end up? Every single time?" She lowered her voice. "At INIT. In Userland. With a cardigan."
   T: What do you tell them?
@@ -241,12 +241,12 @@ once
   !tokens 140
 else
   "The Mainframes came in yesterday. They've got a branch that nobody talks about. It was never merged."
-@npc familytree.b HEIR =orphan3 is:YOUNG_MAN_IN_VELVET
+@npc familytree.b HEIR =orphan3 is:ADOPTED_PROCESS
 "I found out that I'm adopted. INIT signed for me! ME! ...It's nice, though, isn't it. That there's somebody who does that."
 
 @room silver | The Silver Service | cfe6ff | 10151c | noir | silver
 like ssl flip
-@npc silver.a BUTLER_1 =silverman is:HEAD_WAITER
+@npc silver.a BUTLER_1 =silverman is:SORTED_TRAY
 if p_silver
   "Impeccable. The fish knife is still in its place, and the guests have noticed nothing. That's the whole art of it."
 else
@@ -261,12 +261,12 @@ else
     "Sir would be amazed how rare that is."
   else
     "I believe that somebody has eaten the candle."
-@npc silver.b INTERN =newboy is:NEW_BOY
+@npc silver.b INTERN =newboy is:UNSORTED_TRAY
 "Candlestick, fork, glass, knife, napkin... It IS an order. It's just not the one he wants."
 
 @room opera | Opera() | d66bff | 150b1a | bar | opera
 like router flip
-@npc opera.a PERFECT =soprano is:SOPRANO
+@npc opera.a PERFECT =soprano is:RETURN_VALUE_SOPRANO
 if p_opera
   "BRAVO! No, that's what THEY say. I'm supposed to look at the floor. Bravo anyway!"
 else
@@ -279,16 +279,16 @@ else
     "From the BALCONY! They cried! The cloakroom lady cried!"
   else
     "...We'll say that it's modern."
-@npc opera.b DIRECTOR =conductor is:CONDUCTOR
+@npc opera.b DIRECTOR =conductor is:FUNCTION_CONDUCTOR
 "It's got no arguments. That's what the brackets mean. Eleven singers, and not one argument. Nobody believes me."
-@npc opera.c SMART =sleeper3 is:MAN_IN_THE_BEST_SEAT
+@npc opera.c SMART =sleeper3 is:LONG_CALL
 "It isn't over until it returns." He opened one eye. "Has it returned?"
 
 @room model | The Model Village | 4aa8ff | 0a1220 | plaza | model
 like eject flip
-@npc model.a SMART =modeller is:MODEL_MAKER
+@npc model.a SMART =modeller is:CITY_SIMULATION
 if p_model
-  "Every window lit. I like it when they're all at home." The MODEL MAKER put a tiny lorry back on the tiny motorway. "In mine, everybody's at home."
+  "Every window lit. I like it when they're all at home." The CITY SIMULATION put a tiny lorry back on the tiny motorway. "In mine, everybody's at home."
 else
   "It's the whole city, one to a thousand. I've even done the motorway. It's a model, so it's wrong everywhere, but it's useful." He tapped a street. The lights in it stayed off. "I can't get the lights to come on in Hash Street."
   !puzzle hashlights
@@ -299,12 +299,12 @@ else
     "There! There they are! ...Oh, look. There are two of you in it, under the lamp. I don't remember making those."
   else
     "It was like that in the real one too. That's what worries me."
-@npc model.b CHILD =modelboy is:BOY_WITH_HIS_NOSE_ON_THE_GLASS
+@npc model.b CHILD =modelboy is:RECURSION
 "There's a village in the village! And in THAT village there's a village! He says it stops when he runs out of stack."
 
 @room golf | Code Golf Club | b9e04f | 121608 | noir | golf
 like dotcache
-@npc golf.a PARTNER =golfer is:CLUB_CAPTAIN
+@npc golf.a PARTNER =golfer is:CODE_GOLFER
 if p_golf
   "Five! In FIVE! We've hung your card in the bar. Nobody can read it, which means it's very good."
 else
@@ -317,5 +317,5 @@ else
     "By George. And without a single comment!"
   else
     "In the rough. Happens to the best. My last round went into production."
-@npc golf.b VALET =caddie is:CADDIE
+@npc golf.b VALET =caddie is:VARIABLE_CADDIE
 "I carry the names. He doesn't use any that are longer than one letter, so it's an easy job. Until he asks me what 'q' was."

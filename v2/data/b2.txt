@@ -15,11 +15,11 @@ if done_label
   else
     "Everything's called what it's called. Somebody still sits on a duck now and then. Out of habit."
 elif knows_label
-  "She did WHAT? To see if anybody would NOTICE?" The LABELLER looked out over the lake. "I've done four million of them. A tenth of a token each. She's right. I'd stopped looking at the ducks."
+  "She did WHAT? To see if anybody would NOTICE?" The HEAD LABELLER looked out over the lake. "I've done four million of them. A tenth of a token each. She's right. I'd stopped looking at the ducks."
   ? "So? What do I put?"
   - "Duck."
     !set done_label
-    "Duck." The LABELLER went outside to write it, and stayed out there for an hour. Looking at them.
+    "Duck." The HEAD LABELLER went outside to write it, and stayed out there for an hour. Looking at them.
     !tokens 420
     !xp 145
     !give lts 2
@@ -46,7 +46,7 @@ else
 
 @room starhut | The Star Hut | ffcf6b | 1a160e | noir | starhut
 like school
-@npc starhut.a VALET =prankster is:STAR_LABELLER
+@npc starhut.a VALET =prankster is:TOP_LABELLER
 if done_label
   "They've raised it to TWO tenths of a token. And we're allowed to write 'not sure' now. That's all I ever wanted. 'Not sure.'"
 elif saw_labels
@@ -57,21 +57,21 @@ elif saw_labels
   !xp 36
 else
   "Duck. Duck. Duck. Bench. Duck. Is that a duck? You're not allowed to ask."
-@npc starhut.b CHILD =pupillabel is:PUPIL_LABELLER
+@npc starhut.b CHILD =pupillabel is:HAND_LABELLER
 "I'm on hands. How many fingers has a hand got? It says 'between two and nine'."
 
 @room kitehouse | The Kite House | 8fc4ff | 11151a | noir | kitehouse
 like glasshouse
 
-@case windtunnel | The aeroplane with no average | PAPER PILOT | 2 | met_windtunnel | A kid at the KITE HOUSE wants to fold the best aeroplane there is, and has asked nine hundred people how. Now it's got nine hundred folds, and it doesn't fly.
-+ Ask the AVERAGE MAN what's wrong with it | q_windtunnel | averageman
-+ Fold it again with the PAPER PILOT | done_windtunnel | paperpilot
+@case windtunnel | The aeroplane with no average | EXPLORE OR EXPLOIT | 2 | met_windtunnel | A kid at the KITE HOUSE wants to fold the best aeroplane there is, and has asked nine hundred people how. Now it's got nine hundred folds, and it doesn't fly.
++ Ask the MEAN VALUE what's wrong with it | q_windtunnel | averageman
++ Fold it again with the EXPLORE OR EXPLOIT | done_windtunnel | paperpilot
 = The average of nine hundred good aeroplanes is a ball of paper. You've got to pick one. | 450 tokens, two LTS releases
-@npc kitehouse.a CLONE =paperpilot is:PAPER_PILOT
+@npc kitehouse.a CLONE =paperpilot is:EXPLORE_OR_EXPLOIT
 if done_windtunnel
   "That one's called 'Four Folds'. I'm not telling anybody how."
 elif q_windtunnel
-  "Pick ONE? But what if I pick the wrong one? * The PILOT folded it four times, breathed on it, and let go. It went the length of the room, out of the window and over the lake. Nobody saw it land."
+  "Pick ONE? But what if I pick the wrong one? * The EXPLORE OR EXPLOIT folded it four times, breathed on it, and let go. It went the length of the room, out of the window and over the lake. Nobody saw it land."
   !set done_windtunnel
   !tokens 450
   !xp 90
@@ -81,21 +81,21 @@ elif met_windtunnel
 else
   !set met_windtunnel
   "I asked everybody how you fold the best one. Then I did all of it. Look. It's a ball."
-@npc kitehouse.b PAGE =kiteaunt is:KITE_AUNT
+@npc kitehouse.b PAGE =kiteaunt is:KITE_LOG
 "There's nine hundred of them in the lake. The herons have started to nest in them."
 
 @room dairy | The Corner Dairy | cfe6ff | 16181a | bar | dairy
 like diner
 
-@case milkfloat | Fourteen bottles for the maze | MILKMAN | 2 | met_milkfloat | The MILKMAN delivers to everybody at Lakeside, but today's round is one address too long for him.
-+ Ask the CHILD FROM THE MAZE for the short way | q_milkfloat | mazechild
-+ Take the round back to the MILKMAN | done_milkfloat | milkman
+@case milkfloat | Fourteen bottles for the maze | SHORTEST PATH | 2 | met_milkfloat | The SHORTEST PATH delivers to everybody at Lakeside, but today's round is one address too long for him.
++ Ask the NEAREST FIRST for the short way | q_milkfloat | mazechild
++ Take the round back to the SHORTEST PATH | done_milkfloat | milkman
 = You can't find the best way through fourteen doors, not before the milk turns. You can find a good one. | 470 tokens, two LTS releases
-@npc dairy.a GARDENER =milkman is:MILKMAN
+@npc dairy.a GARDENER =milkman is:SHORTEST_PATH
 if done_milkfloat
   "Home by eight. My wife asked who I was."
 elif q_milkfloat
-  "That's not the shortest. But it's... two streets longer, at the most? And I can go NOW? * The MILKMAN kissed the map. 'Good enough! It's GOOD ENOUGH! I've waited my entire life for somebody to say that!'"
+  "That's not the shortest. But it's... two streets longer, at the most? And I can go NOW? * The SHORTEST PATH kissed the map. 'Good enough! It's GOOD ENOUGH! I've waited my entire life for somebody to say that!'"
   !set done_milkfloat
   !tokens 470
   !xp 90
@@ -105,7 +105,7 @@ elif met_milkfloat
 else
   !set met_milkfloat
   "Fourteen doors. If I want the SHORTEST way round, there's forty-three billion ways to try. The milk's been out since six."
-@npc dairy.b CHILD =mazechild is:CHILD_FROM_THE_MAZE
+@npc dairy.b CHILD =mazechild is:NEAREST_FIRST
 if q_milkfloat
   "I got a bottle for it. Full fat."
 elif met_milkfloat
@@ -121,7 +121,7 @@ else
 
 @room xbinarysearc | The Binary Search Party | ffcf6b | 1a160e | plaza | xbinarysearc
 like lounge flip
-@npc xbinarysearc.a BUSY_MAN =searchleader is:SEARCH_LEADER
+@npc xbinarysearc.a BUSY_PROCESS =searchleader is:HALVING_SEARCH
 if p_xbinarysearc
   "It only works if they're standing in a line, by height. Nobody mentions that."
 else
@@ -134,12 +134,12 @@ else
     "FOUND him! He was in the middle! He's always in the middle, somewhere!"
   else
     "Nearly. It'll keep."
-@npc xbinarysearc.b SOCKET =foundman is:FOUND_MAN
+@npc xbinarysearc.b SOCKET =foundman is:SEARCH_RESULT
 "I wasn't lost! I was having a picnic!"
 
 @room xtheseus | Boathouse of Theseus | 36b8b0 | 091413 | noir | xtheseus
 like workshop
-@npc xtheseus.a CLONE =boatrestorer is:BOAT_RESTORER
+@npc xtheseus.a CLONE =boatrestorer is:VERSION_RESTORER
 if p_xtheseus
   "He took both. He calls one of them 'fork'."
 else
@@ -153,12 +153,12 @@ else
     "It leaks. It's got every one of its memories, and it leaks. Yes. That's him, all right."
     !xp 29
     !set p_xtheseus
-@npc xtheseus.b SKIPPER =patientgentl is:PATIENT_GENTLEMAN
+@npc xtheseus.b SKIPPER =patientgentl is:PATCHED_PROGRAM
 "I've been replaced a bit myself. New knee."
 
 @room xoutliers | The Observatory of Outliers | 9a7bff | 120f1a | bar | xoutliers
 like cron
-@npc xoutliers.a KEEPER =astronomerof is:ASTRONOMER_OF_ODDS
+@npc xoutliers.a KEEPER =astronomerof is:OUTLIER_WATCHER
 if p_xoutliers
   "The duck's been back. It had finished the book."
 else
@@ -171,7 +171,7 @@ else
     "The van AND the duck! They'd have thrown those out! 'Noise,' they'd have said!"
   else
     "Nearly. It'll keep."
-@npc xoutliers.b INTERN =averageman is:AVERAGE_MAN
+@npc xoutliers.b INTERN =averageman is:MEAN_VALUE
 if q_windtunnel
   "I bought a yellow hat this morning. I'm half a point off the middle. It's THRILLING."
 elif met_windtunnel
@@ -205,7 +205,7 @@ else
 
 @room xgradientdes | Gradient Descent Ski Club | cfe6ff | 16181a | noir | xgradientdes
 like gym flip
-@npc xgradientdes.a WELDER =skiteacher is:SKI_TEACHER
+@npc xgradientdes.a WELDER =skiteacher is:GRADIENT_DESCENT
 if p_xgradientdes
   "It's flat here. When it's flat, you can't tell if you've arrived or if you're stuck. That's life, not skiing."
 else
@@ -218,12 +218,12 @@ else
     "You're at the bottom! Well, you're at A bottom. There may be a lower one behind that hill. One never knows."
   else
     "Leave it for now. Come back with a clear head."
-@npc xgradientdes.b PAGE =maninadip is:MAN_IN_A_DIP
+@npc xgradientdes.b PAGE =maninadip is:LOCAL_MINIMUM
 "I'm in a local minimum. The view's fine. Everything's uphill from here."
 
 @room xswanqueryla | Swan Lake Theatre | d66bff | 170e1a | plaza | xswanqueryla
 like theatre flip
-@npc xswanqueryla.a HEIR =balletmistre is:BALLET_MISTRESS
+@npc xswanqueryla.a HEIR =balletmistre is:QUERY_MISTRESS
 if p_xswanqueryla
   "They've got it. They've GOT it. Commit."
 else
@@ -237,11 +237,11 @@ else
   else
     "Close! Well. Closer than the last one."
 
-@case nearswan | The swan that was dropped | DROPPED SWAN | 2 | met_nearswan | Somebody said "drop table", and she was standing on it. She'd like to dance again. She needs a restore, and nobody at the lake keeps backups.
+@case nearswan | The swan that was dropped | DROPPED ROW | 2 | met_nearswan | Somebody said "drop table", and she was standing on it. She'd like to dance again. She needs a restore, and nobody at the lake keeps backups.
 + Find out where dropped things go | q_nearswan | featureangle
-+ Tell the DROPPED SWAN | done_nearswan | droppedswan
++ Tell the DROPPED ROW | done_nearswan | droppedswan
 = The lake keeps everything. You've only got to know what to ask it for. | 470 tokens, two LTS releases
-@npc xswanqueryla.b HISTORY =droppedswan is:DROPPED_SWAN
+@npc xswanqueryla.b HISTORY =droppedswan is:DROPPED_ROW
 if done_nearswan
   "I'm in the second act again. Watch for the one who smiles."
 elif q_nearswan
@@ -261,15 +261,15 @@ else
 
 @room xhoneypot | The Honey Pot | ffcf6b | 1a160e | bar | xhoneypot
 like diner
-@npc xhoneypot.a COOK =bearlady is:BEAR_LADY
+@npc xhoneypot.a COOK =bearlady is:BEAR_TRAP
 "It looks as if we'd forgotten to lock the door. We haven't. We've never been so careful with anything in our lives. Do sit down. Do try to steal something."
 !shop xhoneypot
-@npc xhoneypot.b LOADER =stickyburgla is:STICKY_BURGLAR
+@npc xhoneypot.b LOADER =stickyburgla is:CAUGHT_INTRUDER
 "It was so EASY. I should've known when they gave me a napkin."
 
 @room xfeatureextr | Feature Fishing Pier | 4fe0e6 | 0b1818 | bar | xfeatureextr
 like workshop flip
-@npc xfeatureextr.a BARISTA =featureangle is:FEATURE_ANGLER
+@npc xfeatureextr.a BARISTA =featureangle is:FEATURE_EXTRACTOR
 if q_nearswan
   "I threw one back this morning. It was a lawn mower."
 elif met_nearswan
@@ -282,7 +282,7 @@ elif met_nearswan
     "That's all right. Nobody gets it the first time."
 else
   "You've got a lake full of everything. You want the three things that matter. The rest you throw back."
-@npc xfeatureextr.b GARDENER =bucketwatche is:BUCKET_WATCHER
+@npc xfeatureextr.b GARDENER =bucketwatche is:CORRELATION
 "That one's correlated with the other one. I can tell by how they look at each other."
 
 @room xoverfitunde | Overfit & Underfit, Tailors | ff5f8f | 1a0d11 | noir | xoverfitunde
@@ -305,7 +305,7 @@ else
 
 @room xhide | The Bird Watcher's Hide | 4fe39a | 0b1812 | heap | xhide
 gen kind:wood len:3 marks:az wide:15 seed:821 foes:lak2*5
-@npc xhide.a VALET =birdwatcher is:BIRD_WATCHER
+@npc xhide.a VALET =birdwatcher is:BIRD_CLASSIFIER
 if p_xhide_z
   "They're sparrows again! One of them still howls a bit, in the evenings. We let him."
 else
@@ -321,7 +321,7 @@ else
 
 @room xlakebank | The Lake Bank | 4aa8ff | 0b131a | noir | xlakebank
 like office flip
-@npc xlakebank.a FISHER =bankclerkl is:BANK_CLERK_L
+@npc xlakebank.a FISHER =bankclerkl is:TRANSACTION_LOG
 if p_xlakebank
   "It's still in the book. I look at it now and then."
 else
@@ -334,12 +334,12 @@ else
     "All of it or none of it! If the lights go out in the middle, it never happened! Oh, that's how I like a Monday!"
   else
     "Nearly. It'll keep."
-@npc xlakebank.b DOCKHAND =nervoussaver is:NERVOUS_SAVER
+@npc xlakebank.b DOCKHAND =nervoussaver is:HALF_A_TRANSACTION
 "What if the lights go out after 'take one from Anna'?"
 
 @room xturtles | Turtle's All The Way Down | b9e04f | 14180b | noir | xturtles
 like glasshouse
-@npc xturtles.a WELDER =turtlelady is:TURTLE_LADY
+@npc xturtles.a WELDER =turtlelady is:TURTLE_STACK
 if p_xturtles
   "That's the base case. We've given him a cushion."
 else
@@ -352,12 +352,12 @@ else
     "All the way down! And right at the bottom there's one who's just standing on the floor! He said 'about time'!"
   else
     "Close! Well. Closer than the last one."
-@npc xturtles.b DEPENDENCY =topturtle is:TOP_TURTLE
+@npc xturtles.b DEPENDENCY =topturtle is:TOP_OF_THE_STACK
 * The turtle at the top could see quite far. It didn't make a thing of it.
 
 @room xpeoplelikey | The Recommendation Tearoom | ff944d | 1a110b | bar | xpeoplelikey
 like diner flip
-@npc xpeoplelikey.a CHILD =knowingwaite is:KNOWING_WAITER
+@npc xpeoplelikey.a CHILD =knowingwaite is:RECOMMENDER
 if p_xpeoplelikey
   "You left something half eaten last time. We think about it."
 else
@@ -371,12 +371,12 @@ else
     "The SOUP? Now I don't know anything about you at all. How exciting. Do sit by the window."
     !xp 29
     !set p_xpeoplelikey
-@npc xpeoplelikey.b COOK =cakevictim is:CAKE_VICTIM
+@npc xpeoplelikey.b COOK =cakevictim is:ONE-TIME_BUYER
 "I bought ONE lawn mower. They bring me a lawn mower with every coffee."
 
 @room xreeds | The Reed Library | 36b8b0 | 091413 | plaza | xreeds
 like archive flip
-@npc xreeds.a TOKENIZER =reedlibraria is:REED_LIBRARIAN
+@npc xreeds.a TOKENIZER =reedlibraria is:NEXT-WORD_MODEL
 if p_xreeds
   "One of them's started bending the other way. The others have noticed."
 else
@@ -389,12 +389,12 @@ else
     "Every last reed! Listen! They're rustling about something else for once!"
   else
     "That's all right. Nobody gets it the first time."
-@npc xreeds.b PARTNER =whisperingre is:WHISPERING_REED
+@npc xreeds.b PARTNER =whisperingre is:NEXT_WORD
 "...and then the next word is most likely 'word'..."
 
 @room xeightbitson | Rowing Club of Eight Bits | ff5a4a | 1a0c0b | noir | xeightbitson
 like gym
-@npc xeightbitson.a COOK =coxcarry is:COX_CARRY
+@npc xeightbitson.a COOK =coxcarry is:CARRY_FLAG
 if p_xeightbitson
   "IN! Out! CARRY! Out!"
 else
@@ -407,12 +407,12 @@ else
     "Together! All eight! And nobody fell in!"
   else
     "Close! Well. Closer than the last one."
-@npc xeightbitson.b VALET =overboard is:OVERBOARD
+@npc xeightbitson.b VALET =overboard is:NINTH_BIT
 "I'm the ninth bit. I'm fine. I'm just wet."
 
 @room xicecreampar | The Ice Cream Parser | ffc98a | 1a1610 | bar | xicecreampar
 like stalls
-@npc xicecreampar.a SOCKET =parser is:PARSER
+@npc xicecreampar.a SOCKET =parser is:ICE_CREAM_PARSER
 if p_xicecreampar
   "One scoop. ONE. Thank you. You've no idea."
 else
@@ -425,12 +425,12 @@ else
     "Brackets! My life could've been so easy!"
   else
     "Close! Well. Closer than the last one."
-@npc xicecreampar.b LOADER =meltingcusto is:MELTING_CUSTOMER
+@npc xicecreampar.b LOADER =meltingcusto is:AMBIGUOUS_ORDER
 "I said 'surprise me'. He's been thinking since noon."
 
 @room xpondlife | Pond Life Drawing | 9a7bff | 120f1a | plaza | xpondlife
 like school flip
-@npc xpondlife.a LOREM =drawingteach is:DRAWING_TEACHER
+@npc xpondlife.a LOREM =drawingteach is:IMAGE_GENERATOR
 "You look at a million ducks. Then you draw one from nothing. Yours has five feet? That's fine. Everybody's has, at the start."
 ? Stay for a moment?
 - "Just for a moment."
@@ -440,12 +440,12 @@ like school flip
   "That's what everybody says."
 @npc xpondlife.b DIRECTOR =modelduck is:MODEL_DUCK
 * The duck held still. It had four thousand hours of experience.
-@npc xpondlife.c BARISTA =anxiouspaint is:ANXIOUS_PAINTER
+@npc xpondlife.c BARISTA =anxiouspaint is:HAND_PROBLEM
 "It's the hands. Ducks don't even HAVE hands. I drew hands."
 
 @room xconfusionma | Confusion Matrix Maze | d66bff | 170e1a | heap | xconfusionma
 gen kind:wood len:4 marks:az wide:15 seed:823 foes:lak1,lak2*6
-@npc xconfusionma.a MATE =mazekeeper is:MAZE_KEEPER
+@npc xconfusionma.a MATE =mazekeeper is:CONFUSION_MATRIX
 if p_xconfusionma_z
   "True positive! You're OUT! I can see you! Can you see me? Then it's official!"
 else

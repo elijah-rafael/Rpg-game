@@ -25,6 +25,7 @@ class_name Content
 const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "doors0", "b4", "b7", "b8", "b9", "b1", "b2", "b3", "ward", "folk"]
 
 static var looks := {}
+static var what := {}            # name -> what that is in a computer, in a few words (data/what.txt)
 static var rooms := {}           # id -> {name, col, floor, music, map, door, ...}
 static var order: Array = []
 static var ents: Array = []
@@ -48,6 +49,9 @@ static func read() -> void:
 	if not rooms.is_empty():
 		return
 	City.read()
+	for l in FileAccess.get_file_as_string("res://data/what.txt").split("\n"):
+		if " | " in l and not l.begins_with("#"):
+			what[l.get_slice(" | ", 0)] = l.get_slice(" | ", 1)
 	for f in FILES:
 		var path := "res://data/%s.txt" % f
 		if FileAccess.file_exists(path):

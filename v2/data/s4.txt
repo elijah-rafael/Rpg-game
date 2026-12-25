@@ -490,7 +490,7 @@ T: No.
 "I said a password out loud on the street in 1989 and they've had me in here ever since. EVERYBODY did it. I was only the loudest."
 @npc agency.a SUBAGENT =queue_agent ? pre:agency
 "We're just opening! Great question, though, whatever it is!"
-@npc 4@2580,6700 IDLE =idle name:Cab_driver
+@npc 4@2580,6700 IDLE =idle name:TAXI_SCHEDULER
 if past:epilogue
   "Evening, TRACE. My daughter says hello. She's drawn you. You're a square."
 elif past:office2

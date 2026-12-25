@@ -8,7 +8,7 @@
 @who BUCKET trap 36b8b0 dots
 @who STASH_KEEPER oct 50c0b8 hash
 @who NOBODY circle 8088a0 -
-@who WATCHWOMAN square d090a0 clock
+@who WATCHDOG square d090a0 clock
 @who LANDLORD trap ffcf6b hash
 @who COPYPASTA wide d8e8a0 lines
 @who SQUEEGEE bar 90b0d0 slash
@@ -331,7 +331,7 @@ else
   !set done_stash
   !tokens 175
   !xp 65
-@npc stash.b COPYPASTA =copypasta name:A_loud_man r:22 ? !done_copy
+@npc stash.b COPYPASTA =copypasta name:CHAIN_MESSAGE r:22 ? !done_copy
 !set met_copy
 "SEND THIS TO TEN FRIENDS OR YOUR HARD DRIVE WILL"
 ? He has a queue of eleven people behind him, all of them writing it down.
@@ -349,7 +349,7 @@ else
   !set copy_quiet
 !tokens 125
 !xp 50
-@case copycase | Forward this to ten friends | COPYPASTA | 9 | met_copy | There's a man in STASH who says something terrible will happen if you don't pass it on.
+@case copycase | Forward this to ten friends | COPYPASTA | 9 | met_copy | A chain letter in STASH says something terrible will happen if you don't pass it on.
 + Make him stop | done_copy | copypasta
 = Nothing happened. Nothing went on happening. It was wonderful. | 125 tokens
 
@@ -385,7 +385,7 @@ else
   "You found it? Nobody finds it. It isn't on anything. I was having a cup of tea, and somebody took the sign off the front, and since then nobody's ever knocked."
   T: Who lives here?
   "Nobody," said NOBODY. "It's just my name. It got to be a bit of a joke."
-@npc watch.a WATCHWOMAN =watchwoman
+@npc watch.a WATCHDOG =watchwoman
 if met_nobody !asked_watch
   !set asked_watch
   "Ten days," said the woman with the clock. "If nobody's touched it for ten days, I strike it off. It isn't personal. I'm the calendar."
@@ -403,7 +403,7 @@ else
 @npc malloc.b TENANT =tenant
 "I asked for sixteen feet. He gave me thirty-two, and said the rest was for alignment. I'm not complaining. I keep a bicycle in it."
 @who TENANT circle b0a0e0 dots
-@npc oomhq.b NEWBIE =oomclerk name:TRAINEE
+@npc oomhq.b NEWBIE =oomclerk name:JUNIOR_SERVICE
 "I just do the photocopying. They all come in alive, and I think, well, he'll look them in the eye. He does, you know. Every one."
 @npc lost.c CHILD =lostchild
 if past:office2

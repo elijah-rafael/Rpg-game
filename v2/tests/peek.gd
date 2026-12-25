@@ -94,6 +94,22 @@ func _ready() -> void:
 				main.world.ride(n[0], n[1])
 			await get_tree().create_timer(float(n[2])).timeout
 			await _wait(1)
+		elif q.begins_with("meet:"):
+			# meet:-1.2  two trains, so many seconds before or after they are level with each other
+			G.flags["alley_clear"] = true
+			var tr = main.world.traffic if main.world and main.world.id == "city" else null
+			if tr == null:
+				main._swap("city", City.stop("4"))
+				tr = main.world.traffic
+			var when: float = .37 * tr.L / tr.BACK / (tr.SPEED * 1.9)
+			var spot: Vector2 = tr.at(when * tr.SPEED - 156)[0]
+			main.world.player.position = main.world.free_spot(spot + Vector2(330, 0))
+			main.world.cam.position = spot
+			main.world.bmat.set_shader_parameter("cam", spot)
+			main.world.set_process(false)
+			main.world.view.update(0, true)
+			main.world.clock = when + float(q.substr(5))
+			await _wait(3)
 		elif q == "train":
 			main.screens.open("train", {"here": "4"})
 			await _wait(4)

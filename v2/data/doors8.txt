@@ -3,7 +3,7 @@
 # ================================================================ 8 THE DOCKS
 @room nets | The Dragnet | 36b8b0 | 0a1614 | noir | nets
 like spool
-@npc nets.b LOADER =netmender is:NET_MENDER
+@npc nets.b LOADER =netmender is:SUBNET_MENDER
 if p_net
   "Not one hole that isn't supposed to be there! A net's nothing but holes, you know, tied together."
 else
@@ -16,12 +16,12 @@ else
     "NOW it'll hold. The good go through and the bad stay in, or the other way round, I'd have to look."
   else
     "I'll have the birthday card, at least."
-@npc nets.a MATE =netboy is:DECKHAND
+@npc nets.a MATE =netboy is:FIREWALL_RULE
 "The mesh has got to be the right size. Too small and you catch everybody. That's called a policy."
 
 @room fishmkt | The Phish Market | ff8fb0 | 180d12 | bar | fishmkt
 like casino flip
-@npc fishmkt.a VENDOR =fishwife is:PHISHWIFE
+@npc fishmkt.a VENDOR =fishwife is:PHISHING_KIT
 "Lovely fresh bait! Straight off the wire! 'Your parcel is waiting!' Three for a token!"
 ? She was holding one up by the tail. It smelled of my own bank.
 -* "Who falls for that?"
@@ -33,14 +33,14 @@ like casino flip
   once
     !xp 12
     !tokens 40
-@npc fishmkt.b IMPOSTOR =prince8 is:A_PRINCE
+@npc fishmkt.b IMPOSTOR =prince8 is:TRUE_PRINCE
 "I really AM a prince. I really HAVE got four million tokens and nowhere to put them. I've been trying to give it away for thirty years."
-@npc fishmkt.c NOBODY =whaler is:WHALER
+@npc fishmkt.c NOBODY =whaler is:SPEAR_PHISHER
 "I only go after the big ones. One letter, very polite, to one very important person. Took me a year to write. He'd left the company."
 
 @room pilots | The Pilots' Room | 4aa8ff | 0a1220 | noir | pilots
 like flats flip
-@npc pilots.a HARBOUR_SEAL =pilotess is:HEAD_PILOT
+@npc pilots.a HARBOUR_SEAL =pilotess is:DEVICE_DRIVER
 once
   "Every ship that comes through the strait has one of us aboard. It's narrow. One at a time. If we all went at once it would be quicker for exactly one second."
   T: You see everything that comes in, then.
@@ -48,14 +48,14 @@ once
   !xp 14
 else
   "Back off, wait a bit, try again, and wait twice as long. That's not cowardice, that's the rule of the sea."
-@npc pilots.b SLEEPER =pilot2 is:PILOT_ASLEEP
+@npc pilots.b SLEEPER =pilot2 is:SUSPENDED_DRIVER
 * There was a note pinned to the blanket. "Wake me for anything over nine metres, or if there's pudding."
-@npc pilots.d MATE =pilot3 is:YOUNG_PILOT
+@npc pilots.d MATE =pilot3 is:BETA_DRIVER
 "I brought a cruise ship in yesterday. Nobody aboard except a string quartet. They hadn't been told. They were rather good."
 
 @room baud | The Baud House | d66bff | 150b1a | bar | baud
 like socket flip
-@npc baud.a BAUD =shanty is:SHANTY_SINGER
+@npc baud.a BAUD =shanty is:MODEM_CHOIR
 if p_shanty
   "All together now! Kssshhh, bee-dong, bee-dong!"
 else
@@ -67,15 +67,15 @@ else
     !xp 22
     * For a moment nobody in the room moved. Then an old woman at the back said, very clearly: "CONNECT."
   else
-    "No carrier," said the SINGER sadly. "It's a lovely tune, though."
-@npc baud.b WIDOW =oldmodem is:OLD_WOMAN_AT_THE_BACK
+    "No carrier," said the MODEM CHOIR sadly. "It's a lovely tune, though."
+@npc baud.b WIDOW =oldmodem is:BUSY_SIGNAL
 "You couldn't ring anybody while your mother was on the line. We all had more time. We didn't like it. But we HAD it."
-@npc baud.c DOCKHAND =drummer is:DRUMMER
+@npc baud.c DOCKHAND =drummer is:56K_DRUMMER
 "Fifty-six K, on a good night. On a bad night you could go and make supper between the verses."
 
 @room knots | Deadlock Knots | c0a080 | 15110c | noir | knots
 like pipes
-@npc knots.a DOCKHAND =ropewoman is:ROPE_MAKER
+@npc knots.a DOCKHAND =ropewoman is:DEADLOCK_UNPICKER
 if p_knots
   "Loose! Every one! And you didn't even use the axe."
 else
@@ -89,14 +89,14 @@ else
     "I can feel my FINGERS!"
   else
     "Well, I'm not going anywhere."
-@npc knots.b STALE =knotman is:MAN_TIED_TO_A_CHAIR
+@npc knots.b STALE =knotman is:DEMO_LOCK
 "No, no, I'm staff. It's a demonstration."
-@npc knots.c MATE =bosun is:BOSUN
+@npc knots.c MATE =bosun is:LOCK_ORDER
 "First rule: always pick up your ropes in the same order as everybody else. Second rule: there isn't one. The first rule's enough."
 
 @room crates | The Wrong Container | ff944d | 170f09 | noir | crates
 gen kind:yard len:5 marks:abcz wide:15 seed:92 foes:dck1,dck2*5
-@npc crates.a DOCKER =wrongdocker is:CRANE_DRIVER
+@npc crates.a DOCKER =wrongdocker is:CONTAINER_CRANE
 once
   "It says 'one container' on the paper. I open the door, and there's a whole street in there. With its own weather!"
   T: And you've been in?
@@ -115,30 +115,30 @@ else
 
 @room weigh | The Weighbridge | cfe6ff | 0f141d | noir | weigh
 like eject
-@npc weigh.a HARBOUR_SEAL =weigher is:WEIGHMASTER
+@npc weigh.a HARBOUR_SEAL =weigher is:LOAD_SENSOR
 once
-  "Step on. Thank you. You're four thousand and seventy-one." The WEIGHMASTER wrote it down. "Everybody weighs their number. It's not a flattering scale."
+  "Step on. Thank you. You're four thousand and seventy-one." The LOAD SENSOR wrote it down. "Everybody weighs their number. It's not a flattering scale."
   M: Do me! Do ME!
   "And that one weighs nothing at all until it opens its mouth."
   !tokens 30
 else
   "A truck went over last night. White, no lights. Empty in, forty lighter out. You tell me how something empty gets lighter."
-@npc weigh.b NAT =smallweight is:MAN_WITH_A_SUITCASE
+@npc weigh.b NAT =smallweight is:COMPRESSED_ARCHIVE
 "It's compressed. Whatever you do, don't let me open it in here."
 
 @room bait | Bait & Switch | 62e08a | 0b150f | plaza | bait
 like pawn
-@npc bait.a VENDOR =baitman is:BAIT_SELLER
+@npc bait.a VENDOR =baitman is:SWITCH_SELLER
 once
   "The BAIT is out the front. What you actually get is the SWITCH. It's a very good switch. It has got forty-eight ports."
 !shop bait
-@npc bait.b SWIMMER =hub is:MAN_WITH_A_HUB
+@npc bait.b SWIMMER =hub is:NETWORK_HUB
 "I bought the cheap one. It tells everybody everything. I ask it for the salt, and the whole street knows I've got the salt."
 
 # ================================================================ 9 /tmp
 @room sofa | A Sofa to Let | ff5f8f | 170b10 | noir | sofa
 like flats
-@npc sofa.a TENANT =sofalady is:LADY_WITH_A_SOFA
+@npc sofa.a TENANT =sofalady is:TIME_SHARE
 once
   "It's the left half. The right half's taken from midnight to noon. The cushions are extra. You're not allowed to dream, the last one's dreams are still in it."
   ? There was a kettle on, all the same.
@@ -150,18 +150,18 @@ once
     !tokens 40
 else
   "It's still free. The left half. If you hear of anybody."
-@npc sofa.c SQUATTER =righthalf is:THE_RIGHT_HALF
+@npc sofa.c SQUATTER =righthalf is:OTHER_TIME_SHARE
 "I've got it till noon, and I'm not budging before noon. I've had a contract. It was on the wall. The wall moved."
 
 @room pies | Hot Fix Pies | ffb545 | 180f08 | bar | pies
 like noodles
-@npc pies.a COOK =pieman is:PIE_MAN
+@npc pies.a COOK =pieman is:HOTFIX_SELLER
 once
   "Hot fixes! Get them while they're hot! They're not tested, but they ARE hot!"
 !shop pies
-@npc pies.b TENANT =pieeater is:REGULAR
+@npc pies.b TENANT =pieeater is:OPEN_COMPLAINT
 "There was a finger of steel in mine. I complained, and he put it on the menu."
-@npc pies.d GRANDCHILD =pierunner is:PIE_RUNNER
+@npc pies.d GRANDCHILD =pierunner is:ROLLING_UPDATE
 "I bring them round while people are still running! You mustn't stop. If you stop, that's called downtime."
 
 @room radio | Radio Free Memory | ff6fd0 | 180b14 | bar | radio
@@ -172,7 +172,7 @@ once
   ? The microphone was a tin with a string in it.
   - "If you've forgotten somebody, it isn't your fault"
     * It was very quiet in the little room. Outside a window opened, and then another one.
-    "...You heard the man," said the VOICE.
+    "...You heard the man," said the VOICE OF /TMP.
     !xp 24
   - "Is this on?"
     "That's what we all wonder, my friend. That's what we all wonder."
@@ -182,12 +182,12 @@ once
     !xp 12
 else
   "Next: the weather. It's going to be deleted from the west."
-@npc radio.b YES =sound is:SOUND_ENGINEER
+@npc radio.b YES =sound is:CABLE_RELAY
 "The string goes to the roof, over the wall and down to a lady in Userland who hums it to her neighbours. We've got a listenership of about NINE."
 
 @room knits | Linked Knits | ffb0c0 | 180f12 | plaza | knits
 like fork flip
-@npc knits.b MRS_HEAP =knitter is:FIRST_LADY
+@npc knits.b MRS_HEAP =knitter is:LIST_HEAD
 if p_knits
   "It goes all the way round now. You can start with any of us."
 else
@@ -201,28 +201,28 @@ else
     * They left one chair empty, between the third and the fourth, and passed the wool across it.
   else
     "We'll knit round it. We always do."
-@npc knits.a WIDOW =knitter2 is:LAST_LADY
+@npc knits.a WIDOW =knitter2 is:LAST_NODE
 "I'm at the end. I'm not holding on to anybody. It's a great responsibility. If I ever took somebody's hand by mistake, we'd go round for ever."
-@npc knits.q GRANDCHILD =woolball is:WOOL_HOLDER
-"I'm the buffer," said the WOOL HOLDER with both arms full. "Don't make me laugh, or I'll overflow."
+@npc knits.q GRANDCHILD =woolball is:WOOL_BUFFER
+"I'm the buffer," said the WOOL BUFFER with both arms full. "Don't make me laugh, or I'll overflow."
 
 @room patches | Patches | b9e04f | 131708 | plaza | patches
 like cache
-@npc patches.a STYLIST =mender is:MENDER
-? "Hold still," said the MENDER. "You're coming apart at the elbow."
+@npc patches.a STYLIST =mender is:PATCH_MAKER
+? "Hold still," said the PATCH MAKER. "You're coming apart at the elbow."
 - Hold still
   !heal
   "It's not pretty. But nobody ever tore along a patch."
 - "It's an old coat"
   "I can see that. There's a patch on a patch on a patch. Whoever did the first one loved you, dear."
   T: I don't remember who it was.
-  "No," said the MENDER, and looked at the stitches for a bit longer. "It's a very small hand."
-@npc patches.b CHILD =patchkid is:CHILD_IN_A_BIG_COAT
+  "No," said the PATCH MAKER, and looked at the stitches for a bit longer. "It's a very small hand."
+@npc patches.b CHILD =patchkid is:VERSION_FOUR
 "It was my brother's. It was his brother's before that. I'm version four!"
 
 @room bets | Race Conditions | ff5a4a | 180c0a | bar | bets
 like casino
-@npc bets.a GAMBLER =bookie is:BOOKMAKER
+@npc bets.a GAMBLER =bookie is:RACE_BOOKMAKER
 "Two runners, one track, no lock. Whoever gets there first. Ten tokens on the nose?"
 ? Two little lights were jumping up and down behind the glass.
 - "Ten on THREAD ONE" ?? tokens>=10
@@ -243,14 +243,14 @@ like casino
     "They BOTH got there. At once. That's a loss, I'm afraid. It says so on the wall, very small."
 - "I only bet on sure things"
   "Then have I got news for you about the universe."
-@npc bets.b SKIPPER =loser9 is:MAN_WITH_A_SYSTEM
+@npc bets.b SKIPPER =loser9 is:HEDGED_BET
 "I've got a system. I bet on both. I lose half of it every time, but I've never once been WRONG."
 @npc bets.c RACE_A =thread1 is:THREAD_ONE
 "I don't actually want to win. I only want to finish before somebody changes the finish."
 
 @room backflow | Backflow | 9a7bff | 120e1b | noir | backflow
 gen kind:works len:4 marks:abz wide:15 seed:19 foes:tmp1,tmp2*5
-@npc backflow.a PLUMBER =plumber9 is:PLUMBER_S_SISTER
+@npc backflow.a PLUMBER =plumber9 is:DRAIN_PLUMBER
 once
   "My brother does the pipes in Userland. I do them here. He gets a van." She held up a bucket. "Somebody has thrown a rag into the main, three rooms down. I'd go myself, but it has started to growl."
 else
@@ -286,26 +286,26 @@ once
   !xp 22
 else
   "Same as last time. It's nearly always the same as last time. That's the whole of my art."
-@npc fortune.b PAGE =believer is:BELIEVER
+@npc fortune.b PAGE =believer is:PREDICTED_BRANCH
 "She said that I'd be here today! And here I am!"
 
 @room doss | sleep(8) | 7a70b0 | 100e18 | noir | doss
 like swap
-@npc doss.a SWAP_PORTER =dossman is:NIGHT_PORTER
+@npc doss.a SWAP_PORTER =dossman is:SLEEP_SERVICE
 ? "Eight hours, no more, no less. It's in the name. Do you want one?"
 - Lie down for a bit
   !heal
-  * I closed my eyes. I opened them, and it was eight hours later, or eight seconds. The NIGHT PORTER said it depends who you ask.
+  * I closed my eyes. I opened them, and it was eight hours later, or eight seconds. The SLEEP SERVICE said it depends who you ask.
 - "Who's staying?"
   "They don't say. They sign with a cross. This morning I'd nine crosses and eight beds slept in, and one of them was still warm."
-@npc doss.c SLEEPER_D =dosser1 is:SLEEPER_IN_ROOM_ONE
+@npc doss.c SLEEPER_D =dosser1 is:UNCLOSED_BRACKET
 "...no, mum, I DID close the brackets..."
 @npc doss.d SLEEPER =dosser2 is:LIGHT_SLEEPER
 "I wake up at every little thing. Then I check that it wasn't for me, and then I go back to sleep. It's killing me."
 
 @room common | Common Ground | 4fe39a | 0a150f | plaza | common
 like opt flip
-@npc common.a GARDENER =allotment is:ALLOTMENT_KEEPER
+@npc common.a GARDENER =allotment is:SHARED_RESOURCE
 once
   "It belongs to everybody, so nobody waters it. That's a famous tragedy, that is. So I water it. That's not famous at all."
   !give servicepack 1
@@ -319,29 +319,29 @@ else
       !set p_beds9
       !tokens 95
       !xp 34
-      "BEANS," said the KEEPER, with feeling.
+      "BEANS," said the SHARED RESOURCE, with feeling.
     else
       "It'll grow anyway. It'll just grow crooked."
-@npc common.b GRAN =beanlady is:LADY_WITH_A_BEAN
+@npc common.b GRAN =beanlady is:LONG-RUNNING_JOB
 "They'll clear us in nine days, and the bean takes ten. I planted it anyway. What would YOU do?"
 
 @room yesterday | Museum of Yesterday | d8cba8 | 15130f | noir | yesterday
 like archive flip
-@npc yesterday.a HISTORY =keeper9 is:CURATOR_FOR_NOW
+@npc yesterday.a HISTORY =keeper9 is:YESTERDAY'S_BACKUP
 once
   "Everything in here is from yesterday. We can't keep it longer than that. This is a cup of tea somebody didn't finish. Look, you can still see where they were going to sit back down."
 else
   "Tomorrow we'll have today. I'm quite excited."
-@npc yesterday.b CHILD =schooltrip is:SCHOOL_TRIP
+@npc yesterday.b CHILD =schooltrip is:CLASS_INSTANCES
 "Is it true they had different neighbours yesterday? Our teacher says that they didn't. She's counted us three times, and she's gone pale."
-@npc yesterday.c SQUEEGEE =guard9 is:MUSEUM_GUARD
+@npc yesterday.c SQUEEGEE =guard9 is:READ-ONLY_GUARD
 "Don't touch the puddle, sir. It's an original."
 @npc yesterday.d TODO =note9 is:A_NOTE_ON_THE_WALL
 * "Come back for this." There was an arrow. It pointed at the wall, where there was a lighter patch the shape of a person.
 
 @room moving | Moving House | e0a878 | 16110c | noir | moving
 like spool flip
-@npc moving.b LOADER =mover is:MOVER
+@npc moving.b LOADER =mover is:DEFRAGMENTER
 if p_moving
   "It all went in! I've got a van and a half left over! I don't know what to DO with half a van!"
 else
@@ -354,5 +354,5 @@ else
     "You ever want a job, it's heavy, it's badly paid, and you never see the same street twice."
   else
     "Never mind. There's always the roof."
-@npc moving.a NEWBIE =oldaddress is:MAN_WITH_A_FORWARDING_ADDRESS
+@npc moving.a NEWBIE =oldaddress is:REDIRECT_302
 "I live at the new place now. But everybody still goes to the old one. So I sit there and I tell them. I haven't really moved, have I?"
