@@ -1,8 +1,0 @@
-.godot/
-build/
-*.apk
-*.jks
-*.keystore
-keystore*
-android/
-.env*

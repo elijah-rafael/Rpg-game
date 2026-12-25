@@ -4,9 +4,9 @@ android/
 *.apk
 *.idsig
 # signing material never goes in git
-*.keystore
 *.jks
+*.keystore
 *.p12
-keystore*.txt
+keystore*
 export_credentials.cfg
-.env
+.env*

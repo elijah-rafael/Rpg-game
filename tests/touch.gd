@@ -71,7 +71,8 @@ func talk(limit := 60.0) -> void:
 
 func _go() -> void:
 	var v := get_viewport().get_visible_rect().size
-	await wait(1.0)
+	while M.screens.hits.is_empty() or M.screens.art.t < 2.4:
+		await wait(.1)
 	await tap(M.screens.hits[0][0].get_center())
 	await wait(2.0)
 	check(M.world != null, "New case starts the game")
@@ -122,114 +123,119 @@ func _go() -> void:
 	if M.btl == null:
 		await _alley()
 	if M.btl == null:
-		await tap(M.hud.hits[0][0].get_center())
-		await wait(.4)
-		check(M.menu != null, "the case file opens")
-		if M.menu:
-			await tap(M.menu.hits[1][0].get_center())
-			await wait(.2)
-			check(M.menu.tab == "party", "the tabs switch")
-			# the case log: the list, one case in detail, a long one scrolled end to end
-			var had: Array = G.clues.duplicate()
-			var st: int = G.stage
-			var made := ["orphan_with", "phil_known", "duck_known", "tcp_job", "lp_done"]
-			G.clues.assign(Data.CLUES.keys())
-			G.stage = 10
-			for f in made:
-				G.flags[f] = true
-			Cases.check(true)
-			await tap(M.menu.hits[0][0].get_center())
-			await wait(.1)
-			var pane: Control = M.menu.pane
-			var mid := pane.position + pane.size / 2
-			check(M.menu.rows.filter(func(r): return r[0] == "case").size() == 5, "the open cases are listed")
-			await snap("log_list")
-			await tap(M.menu.hits[8][0].get_center())
-			await wait(.1)
-			var gone: Array = M.menu.rows.filter(func(r): return r[0] == "case")
-			check(gone.size() == 1 and gone[0][2] == "lp", "closed cases have their own list")
-			await tap(M.menu.hits[7][0].get_center())
-			await wait(.1)
-			await tap(pane.position + Vector2(200, 44 + 60))
-			await wait(.1)
-			check(M.menu.case == "main", "tapping the main case opens it")
-			check(pane.visible and M.menu.scroll_max > 0, "a full case scrolls")
-			check(pane.clip_contents and Rect2(Vector2.ZERO, v).encloses(pane.get_rect()) and pane.get_rect().end.y < M.menu.tabs_y(), "the log stays between its buttons and the tabs")
-			await flick(mid, -30, 8)
-			check(M.menu.scroll > 100, "dragging moves the log")
-			await snap("log_mid")
-			await tap(M.menu.hits[2][0].get_center())
-			await wait(.1)
-			check(not pane.visible and M.menu.scroll == 0, "switching tabs takes the log away")
-			await snap("log_flags")
-			await tap(M.menu.hits[0][0].get_center())
-			await wait(.1)
-			check(pane.visible and M.menu.scroll == 0 and M.menu.case == "", "coming back starts at the list")
-			M.menu._read("main")
-			await wait(.1)
-			for i in 30:
-				await flick(mid, -40, 8)
-			await wait(.6)
-			check(absf(M.menu.scroll - M.menu.scroll_max) < 1, "a case stops at its last clue")
-			await snap("log_end")
-			for i in 30:
-				await flick(mid, 40, 8)
-			await wait(.6)
-			check(M.menu.scroll == 0, "and at its first line")
-			await tap(M.menu.hits[7][0].get_center())
-			await wait(.1)
-			check(M.menu.case == "", "All cases goes back to the list")
-			M.menu._read("phil")
-			await wait(.1)
-			await tap(M.menu.hits[8][0].get_center())
-			await wait(.1)
-			check(Cases.following() == "phil" and M.world.goal_pos() == Vector2(1715, 2102), "following a side case moves the arrow")
-			await tap(M.menu.hits[8][0].get_center())
-			await wait(.1)
-			check(Cases.following() == "main", "and it can be switched back")
-			for f in made:
-				G.flags.erase(f)
-			G.stage = st
-			Cases.check(true)
-			G.clues.assign(had)
-			await tap(M.menu.hits[M.menu.TABS.size()][0].get_center())
-			await wait(.4)
-			check(M.menu == null, "the case file closes")
-		M.battle("tmp1", "", -1)
+		await _case_file()
+		M.battle("usr1", "", -1)
 		await wait(1.2)
 	await _touch_fight(v)
+
+# presses the button that calls this function
+func press(ui, f: String, arg = null) -> bool:
+	for h in ui.hits:
+		if h[1].get_method() == f and (arg == null or h[1].get_bound_arguments().has(arg)):
+			await tap(h[0].get_center())
+			await wait(.2)
+			return true
+	return false
+
+func _open_case(id: String) -> void:
+	for f in String(Content.cases[id].open).split("/")[0].split(" ", false):
+		if f.is_valid_identifier():
+			G.flags[f] = true
+
+func _case_file() -> void:
+	await talk()
+	await wait(.6)
+	await tap(M.hud.hits[0][0].get_center())
+	await wait(.4)
+	check(M.menu != null, "the case file opens")
+	if M.menu == null: return
+	var m = M.menu
+	var had := [G.step, G.clues.duplicate(), G.flags.duplicate()]
+	G.step = 40
+	G.clues.assign(Content.clues.keys())
+	for id in Content.cases:
+		var f := G.flags.duplicate()
+		_open_case(id)
+		if Cases.state(id) != "open": G.flags = f
+	Cases.check(true)
+	var pane: Control = m.pane
+	var mid := pane.position + pane.size / 2
+	for i in 2:
+		await flick(mid, -30, 8)
+	check(m.scroll_max > 0 and m.scroll > 100, "a long main case scrolls")
+	await snap("log_main")
+	check(await press(m, "_follow", "main") and not G.follow_main and M.world.goal("main") != null, "the main arrow switches off")
+	check(not Cases.followed().has("main"), "and no arrow points to the main case")
+	await press(m, "_follow", "main")
+	check(G.follow_main, "and on again")
+	check(await press(m, "_shelve", "side"), "side cases have their own shelf")
+	await snap("log_side")
+	var rows: Array = m.rows.filter(func(r): return r[0] == "case")
+	check(rows.size() > 1, "open side cases are listed")
+	if rows.size() > 1:
+		await tap(pane.position + Vector2(200, 50))
+		await wait(.2)
+		check(m.case == rows[0][2], "tapping a card opens the case")
+		await snap("log_one")
+		check(await press(m, "_follow", m.case) and G.follow == m.case and Cases.followed() == ["main", m.case], "one side case can have an arrow too")
+		await press(m, "_read", "")
+		check(m.case == "", "back to the list")
+		await tap(pane.position + Vector2(200, 50 + rows[0][1]))
+		await wait(.2)
+		await press(m, "_follow", m.case)
+		check(Cases.followed().size() == 2 and G.follow == rows[1][2], "a second one takes its place")
+		await press(m, "_read", "")
+	check(await press(m, "_shelve", "col"), "collections have their own shelf")
+	await snap("log_find")
+	G.step = had[0]
+	G.clues.assign(had[1])
+	G.flags = had[2]
+	G.follow = ""
+	G.follow_main = true
+	G.case_order.clear()
+	Cases.check(true)
+	for i in m.TABS.size():
+		await tap(m.hits[i][0].get_center())
+		await wait(.2)
+		check(m.tab == m.TABS[i][0], "tab " + m.TABS[i][1])
+		await snap("tab_" + m.TABS[i][0])
+	await tap(m.hits[m.TABS.size()][0].get_center())
+	await wait(.4)
+	check(M.menu == null, "the case file closes")
 
 # the opening alley: no way out until everything in it is done
 func _alley() -> void:
 	var w = M.world
 	check(w.zoom > 1.5, "the alley starts zoomed in")
-	w.player.position = Vector2(505, 1838)
+	w.player.position = Vector2(1338, 5370)
 	var o := Vector2(300, 700)
 	touch(o, true)
-	drag(o + Vector2(90, 0), Vector2(90, 0))
+	drag(o + Vector2(0, 90), Vector2(0, 90))
 	await wait(1.0)
 	await snap("gate")
-	touch(o + Vector2(90, 0), false)
-	check(w.player.position.x < 540, "the cordon holds")
-	for id in ["auditd", "body", "tag"]:
-		if M.btl or w.find(id) == null or G.flags.has({"auditd": "met_auditd", "body": "clue_body", "tag": "clue_exit"}[id]):
+	touch(o + Vector2(0, 90), false)
+	check(w.in_alley(), "the cordon holds")
+	for q in ["body", "tag", "auditd"]:
+		var e = w.find(q)
+		if M.btl or e == null or G.cond({"body": "seen_body", "tag": "clue:tag", "auditd": "met_auditd"}[q]):
 			continue
-		w.player.position = w.find(id).position + (Vector2(60, -10) if id == "body" else Vector2(0, 62))
+		w.player.position = w.free_spot(e.position + Vector2(-12, 14 if q == "tag" else 50), 17)
 		await wait(.3)
 		await tap(M.hud.bubble.get_center())
 		await wait(.3)
 		await talk()
 		await wait(.3)
-	w.player.position = Vector2(445, 1850)
-	await wait(.4)
+	check(G.cond("seen_body") and G.cond("clue:tag") and G.cond("met_auditd"), "the scene is looked over")
+	w.player.position = Vector2(1338, 5250)
+	await wait(.5)
 	check(M.hud.waved and M.hud.tip.contains("ping"), "it asks for a ping")
 	await snap("askping")
 	await tap(Vector2(560, 900))
 	await wait(1.0)
-	check(Data.token_seen(), "one tap pings and shows the hidden thing")
+	var b = w.find("badge")
+	check(b != null and b.revealed > 0, "one tap pings and shows the hidden thing")
 	await snap("pinged")
-	check(G.stage == 0, "still in the first case")
-	w.player.position = Data.TOKEN + Vector2(0, 50)
+	w.player.position = b.position + Vector2(-30, 30)
 	await wait(.3)
 	await tap(M.hud.bubble.get_center())
 	await wait(.3)
@@ -241,16 +247,16 @@ func _alley() -> void:
 	await wait(1.0)
 	await talk()
 	await wait(1.0)
-	check(G.stage == 1 and G.flags.has("tut_solo"), "the case moves on")
-	w.player.position = Vector2(505, 1838)
+	check(G.step == 1, "the case moves on")
+	w.player.position = Vector2(1338, 5370)
 	touch(o, true)
-	drag(o + Vector2(90, 0), Vector2(90, 0))
+	drag(o + Vector2(0, 90), Vector2(0, 90))
 	await wait(1.0)
-	touch(o + Vector2(90, 0), false)
-	check(w.player.position.x > 560, "the cordon is gone")
+	touch(o + Vector2(0, 90), false)
+	check(not w.in_alley(), "the cordon is gone")
 	await wait(2.0)
 	check(w.zoom < 1.0, "and the view opens up")
-	w.player.position = Vector2(700, 1838)
+	await snap("street")
 
 func _touch_fight(v: Vector2) -> void:
 	# fight it by touch: ping, then press on every cue

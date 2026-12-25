@@ -1,125 +1,174 @@
-# Log
-## 2026-12-24
-- Researched Superstar Saga (Mario Wiki, Wikipedia): button-per-character, timed second hit, hammer shake timing, spiked/flying rules, BP combos, dodge/counter, first strikes, level-up bonus.
-- Chose Godot 4.6.3 (mature patch release) with the Compatibility renderer, for the widest range of phones. Checksums of editor and templates verified.
-- Read "touchpad wherever you press appears" as a floating joystick. A quick tap (no drag) is the radar ping.
-- Built the whole game: city of seven districts plus a kernel ring, 17 interiors, about 70 townsfolk, five chapters, an epilogue and two endings, side jobs, shops, buses, levelling, ten equippable flags.
-- Automated playthroughs (`tests/bot.tscn`) found and fixed: fights that never handed control back, a blocked corridor in the kernel, a side item nobody could reach. Fights were too easy, so enemies got more HP and hit harder.
-- Added a tutorial to the first fight: time slows near each press, with one line of help.
-- Closing the game during the ending now replays the ending instead of losing it.
-- Touch-only test (`tests/touch.tscn`) caught that an invisible layer swallowed every tap. Fixed before the first APK went out.
-- Tests at 1.0.0: story finishes with both endings, saves reload at six points, every place reachable (two spots open only in chapter 4), touch test passes at 20:9 and 4:3.
-- **1.0.0 (version code 1)**: first signed APK. Not yet run on a real phone.
+# Build log
 
-## Portrait (1.1.0)
-- Mislav asked for portrait instead of landscape, so every screen was laid out again rather than rotated.
-- World: camera shows a tall slice of the city; all 17 interiors redrawn tall and narrow so rooms fit the phone's width. The dungeons now climb (or, in the Garbage Collection plant, descend) and the sweep runs top to bottom.
-- Fights: enemies up the screen, TRACE bottom left and TEMP bottom right, each straight above their own button. Attacks travel up and down.
-- Menus, shops, bus and choices sit at the bottom, within reach of one thumb. Dialogue text wraps in a full-width box with the speaker standing on its edge.
-- The layout leaves room for a camera notch and the gesture bar.
-- Saves from 1.0 still load; if one was made indoors you start at that room's door, because the walls moved.
-- Version code 2, same signing key, so it installs over 1.0.
-- Replays showed loose timing could get stuck on the final boss, so it hits less hard, and every retry of any fight starts at full health against enemies that hit 12% softer than the last time.
+**Renumbered on 2026-12-25.** What was called 2.0.0 to 2.0.5 is now 1.0.0 to 1.0.5, and the "2" is gone from the name. The first,
+small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
+still show the old numbers.
 
-## Traffic under glass (1.2.0)
-- Mislav: cars and trains on the hero's level felt like GTA, as if you should be able to use them. Asked for another layer, or off the street, and to try several ideas.
-- Tried in the real game: traffic under a street grating (deep, but every road looked like a railway), flying overhead (faded near the hero, still clutter in front), pulses of light in the road (clean, but no trains left), and a glass road over an underpass. Glass won: the traffic is still there, clearly out of reach, and can never cover anyone.
-- New `src/traffic.gd` and `shaders/underpass.gdshader`: the lower level drops away from the kerbs as the camera moves. Cars are smaller and dimmer, one speed per lane. System Bus shows its eight lines under the tram.
-- Bus stops still work as fast travel.
+## 1.0.5 (code 7), built again, 2026-12-25
+- Same game as the build below, with its new number and name. Package id (`com.danglingpointer.game2`) and key are the same
+  on purpose: it installs over 2.0.5 and keeps the save. The code goes up by one for every build, whatever the version says.
+- The title screen says POINTER, without the 2. The project now sits at the top of the repository instead of in `v2/`.
 
-## Clearer fights (1.3.0)
-- Mislav's notes on 1.2.0: no way to know an attack's damage, unclear whether the timing buttons matter, unexplained cycles, overlapping numbers, unclear hits and blocks, cars still on the hero's level, odd case log when full. Also asked for a thematic name for NICE and real switches for flags.
-- Damage: every attack and pipe shows HIT (good to perfect timing) and MISS before you pick, worked out against the enemies present, then per enemy when choosing a target. Enemies show HP numbers. `tests/combat.tscn` plays all nine moves three ways at two levels and compares promise with result.
-- With numbers on show, BREAK turned out no better than PING, so it is now the bigger gamble: more on a hit, less on a miss.
-- Timing: only the buttons count. One wide button alone, one each with a partner. The one you need lights up and says TAP, BLOCK, HOLD or STOP, then says how it went. Tapping elsewhere does nothing except point at the buttons.
-- Cycles: number and label on each card, balance and explanation above the pipe list, "needs N" when short.
-- Floating text stacks instead of overlapping. Blocks raise a green shield, counters a ring, hits a red mark with the reason (too early, too late, no press).
-- NICE is now PRI (priority) and --polite is --priority. Saves keep the old internal names, so values carry over.
-- Flags and settings use sliding switches.
-- Traffic, third go: glass roads are gone and so are cars. Streets carry pulses of light in channels (System Bus has its eight), and trams run on a slim monorail above the rooftops, leaning with height like the buildings. It never runs along a street and goes see-through near the hero.
-- Case log: the list is now truly clipped between the question and the tabs, flicks, fades at the edges and shows the clue count. The touch test scrolls a full log at three screen shapes.
+## 1.0.5 (code 6), 2026-12-25
+From Mislav: names that make no sense in a computer; ways that are hard to get through; trains that would collide; the
+station; and a nicer splash screen, home screen and icon.
 
-## Tap anywhere, and a tutorial alley (1.4.0)
-- Mislav: on-screen timing buttons were confusing. A tap anywhere now counts for whoever's moment it is, and one tap covers both when they act together.
-- Feedback: the word (PERFECT, GOOD, TOO EARLY, TOO LATE, NO TAP) large at the foot of the screen, the screen's edges in the same colour, a ripple where the finger was, and a bar showing how early or late the tap was.
-- The opening alley is the tutorial: zoomed in, a checklist, and a cordon across the way out until AUDITD, the body, the tag, the hidden token and the fight are done. If the player hasn't pinged, it shows them how.
-- The first fight teaches PING, BREAK and defending. Time stops at each moment until you tap, then the same again slowed down. The first fight with TEMP offers the same for the shared moves, and can be skipped.
-- Settings has Combat practice: every move known so far, alone or with TEMP, at three speeds. No XP, and health, Cycles and items are put back afterwards.
-- Cars are back where nobody can walk: a motorway round the outside of the map. Cargo ships and ferries sail past the ports.
-- The bus screen has a simplified map with the stops numbered like their buttons, where you are, and where the case leads. Stops on the map can be tapped.
-- Tests: `touch.gd` now plays the alley and first fight by touch; `combat.gd` runs every practice drill at every speed.
+- **Names.** About 1,100 people are now called what they are as a program (EDGE NODE, STUCK LOOP, WATCHDOG...), and lines
+  that only a human would say were changed. `tools/what.txt` says for every name what it is; it is a note for us and is
+  not shown in the game.
+- **Ways.** Nobody blocks the way: people step aside when you walk into them (`_make_room` in `src/ent.gd`). Trees, stalls,
+  tables, rocks and scrap stand against a wall or have at least 56 pixels round them, or are left out (`_prop`). Rocks on
+  the shore lie in the water. Alleys are widened to 70, cracks are filled up to the walls (`_plug`). Holes in the paving
+  are real holes now, lie against one wall and leave a wide lane; boards close them off completely.
+  `tools/street.tscn` lists every narrow place: none left.
+- **Monorail.** Trains run both ways. When two meet, one swings under the rail and hangs there until the other has gone over
+  it (`hanging` in `src/traffic.gd`). The hero's train always stays on top. `tests/trains.tscn` rides every route.
+- **Station.** No platforms; rail and trains are nearly see-through while you are at a station.
+- **Splash, title, icon.** `tools/icon/make.py` draws the icon and the splash; `src/title_art.gd` is the title screen, which
+  starts from the same picture as the splash. The R of POINTER hangs loose.
+- **Checked.** Content, talk, walk, signs, trains, pop and save pass; the bot finished the main story at level 30 in
+  118 minutes without losing a fight. Not run on a real phone.
 
-## Reading the enemy (1.5.0)
-- Mislav: fights came down to pipes, then PING. In Superstar Saga height decides which attack fits; here it is what the enemy is doing. Four states, drawn on the enemy and named under its health: SHIELDED (PING bounces, BREAK cracks it), RUNNING (BREAK misses, PING catches it), ENCRYPTED (only PING decodes it), CHARGING (next attack nearly doubled, BREAK stops it). Answering one leaves it WIDE OPEN: a third more damage for a while, which is when pipes pay off.
-- Every enemy has its own round of states and they change as it takes turns. Null Mites have none, guards shield, Race Conditions run, cookies and worms encrypt, sweepers charge, LOGROTATE cycles through three, the STEWARD changes habits each phase. Memory Leaks grow until a BREAK frees them.
-- TEMP: PROMPT is safe and gives Cycles back; GUESS ignores every state but is worth little when low.
-- Pipes are weaker each, and much weaker against a guarded enemy. "trace & temp" catches runners. kill -9 ignores everything. SPD now also builds the clock bonus faster.
-- The buttons say what fits ("cracks the shield", "weak: too fast") and their numbers include it. First meeting with a state gets one card of explanation, and Combat practice has a drill for each.
-- Enemies have more health so there is time for all this, and hit about a fifth harder (some bosses less).
-- `tests/balance.tscn` plays every fight with six habits. Reading the enemy needed 95 turns where pipes-then-PING needed 134, only PING 176 and only BREAK 172.
-- Levels: next to each enemy's name in a fight and above enemies on the street, coloured by how they compare with yours.
-- Turn order: everybody standing is always in it. Whoever acts goes to the back, and nothing is reshuffled, so it is a promise. Two of a kind are numbered.
+## 1.0.4 (code 5), 2026-12-25
+From Mislav: the highways between the sectors hide too much; and the names at the doors are the names on the roofs again.
 
-## Beta testers (1.5.0)
-- Mislav was moved to lost+found instead of walking. The script did that after the Collector. Now the plant has a back door, you walk down to the fence, and its gate has opened.
-- Leaving a room now always puts you at that room's street door. Before, the yard, the plant and the kernel let you out at whichever door you had used last. The sweep in the plant no longer drags you back to a pad; it only costs health.
-- `tests/beta.gd` plays the whole game through touch events with a personality from its seed: timing, curiosity, carelessness, menus, side jobs, walking away, closing the app at any moment. It reports jumps, walls, frozen screens, buttons that overlap or leave the screen, bad saves, wrong music and script errors.
-- Found and fixed: the first lesson froze for good after a tap just before time stopped; two fingers on a fight menu at once could stop the fight; closing the case file while practice was opening froze the game; an enemy catching you as you went through a door left the city black; the wrong music stayed on after some scenes; closing the app in the alley lost what you had done there.
+- **Highways** only run round the edge of the city, on the ground. The raised ones between sectors, their pillars and
+  ramps are gone. At a corner the edge highway turns 90 degrees and runs off the map; no tunnels there.
+- **Sector 4 east.** The highway beside the water stays and goes into a tunnel under the city at both ends
+  (`TUNNELS` in `tools/city_def.gd`, `_portal` in `tools/bake.gd`, the dark over the cars in `src/deck_cars.gd`).
+- **A new sector** is only told by the pop-up, once you are clearly across the avenue, so it doesn't flicker on the line.
+- **Outside the edge** the streets have light pulses too.
+- **One name per building**, on its roof. At the door there is only a small picture of what is inside. 82 roofs had a joke
+  name while the door had another one; the roof now has the name that people and the case log use.
+- Names on roofs are broken into lines and placed by the baker (`_sign`): as big as fits, off the monorail, and on the
+  screen when you stand at the door. `tests/signs.tscn` looks at all 477 doors and names from the street.
+- **Buildings** that lean over each other in a ring are now sorted by what really overlaps on the screen (`_meet` in
+  `src/stack.gd`); one house on Modulo Avenue used to jump.
+- Nobody stands in the gap beside a hole in the paving any more (`tools/street.gd`).
+- **Checked.** Content, walk, save, touch, signs and pop (Modulo, Northbridge, chmod close) pass. The bot finished the main
+  story twice at level 30, 116 and 127 minutes. Not run on a real phone.
 
-## Motorway corners and a new icon (1.5.0)
-- The motorway round the map now has square 90 degree corners. Each lane is its own path: straight, a tight turn, straight again. Before, cars followed a wide polygon arc and jerked at each of its segments. Both axles are placed on the lane, so trucks swing round. Cars ease off before the corner. Lanes are a little wider apart.
-- Icon: a neon fedora on a pointer that dangles over an empty dashed slot, with the city behind. It replaces the hero's square. Three ideas were drawn; this one stayed readable at 36 px. Sources are the SVGs in `tools/icon/`, rendered by `tools/icon/render.js`. Everything that matters is inside the part Android never crops. There is a one-colour version for phones with themed icons.
+## 1.0.3 (code 4), 2026-12-25
+From Mislav: eight messages after 1.0.2, about streets, doors, collections, danger lines, a walled quarter, levels.
 
-## Final checks for 1.5.0
-- 240 full games on the final game code (seeds 1001 to 1240): 239 finished, about 40 minutes of game time each, about 5,200 fights, no bugs reported. Before that, about 140 warm-up games found the bugs listed above.
-- Seed 1055 crashed once inside the engine (`malloc(): smallbin double linked list corrupted`). The same seed then finished 4 of 4 times, and a fifth time under valgrind with no invalid reads or writes. A sound stress test (about 250,000 plays and music changes) also survived. Cause unknown.
-- Three seeds stood next to a spot they could not stand on and searched for a path forever. That was the tester, not the game; it now gives up on such spots.
-- Balance after softening three bosses (2 fights each, 23 encounters, good timing): reading the enemy 94 turns, pipes then PING 137, only BREAK 172, only PING 185, GUESS 192, best number on the buttons 93.
-- Touch (three screen shapes), combat, save and reach tests pass. Not run on a real phone.
+- **Doors.** 197 enterable doors became 487. Before, a third of all places in the streets had no door on the screen; now 3%
+  have none (the middle of the park, the lake shore) and 88% have two or more. Every hatch sits in a wall. Doors have an
+  awning, lamps and light on the paving, and a sign with a picture of what is inside: talk, puzzle, fight, rest, shop.
+  An arrow over the door until you have been in. The rooms are in `data/b1.txt` to `data/b9.txt`.
+- **100 side cases** (68 before) and 8 collections. 241 puzzles, 501 rooms, about 1,400 people.
+- **Quarantine.** Seven houses in /tmp behind a wall that went up on Wednesday; the case is "Twenty-three people and a
+  wall" (`data/ward.txt`).
+- **Yellow danger lines** only at four building sites, demolished plots, a few holes and the quarantine gate
+  (`_hazard` in `tools/bake.gd`, drawn by `src/barriers.gd`). Where a street meets the motorway there is a kerb, a
+  pavement, trees and a wall instead.
+- **Streets.** No road runs along the boundary motorway, inside or outside. Roads outside have lamps and people. Sector 3
+  has a promenade by the sea, sector 9 a shore of rocks and scrap. Gaps between houses are either wide enough to walk
+  through or closed with a low bar (`_open_up`); what is left is cracks of 28 pixels at most.
+- **Collections** are spread out, show up in the log from the first find, with a count, and say so when you haven't met
+  the collector. Once you have them all, the log tells you who is asking for you. Timing offset shows its default.
+- **After a fight** a bar per person fills up with the XP: level, XP so far, and how much to the next level. One tap fills
+  it at once.
+- **Levels.** Counted per level with the bot (new: `quick`, `calm`, and a table of where the XP came from):
 
-# 1.6.0
-## A closed city edge
-- You could walk round the outside of the city behind the outermost buildings. Now the outermost buildings stand on the edge itself with no gaps (`City.edge()`): a terrace along /home, blocks either side of the kernel, slanted ones in the heap, and low portals where streets run out of the city. The ring road is a horseshoe, because the kernel's north wall is the edge.
-- The motorway sits directly behind those buildings, so it is the edge of the map.
-- `tests/reach.tscn` now fails if any walkable spot touches the edge.
-## One harbour
-- The sea is one sheet of water from the quay to the horizon, and the piers are longer. The working side of each pier is fenced off for cranes.
-- `src/port.gd`: a ship comes in from the sea, turns into its berth and ties up. A crane moves its 12 boxes to the pier one by one, loads 12 others, and the ship backs out, turns and sails off. While the berth is empty the crane moves what came in to the row that goes out next. A ferry does the same with passengers. Only one ship at a time moves near the piers.
-## Case log
-- Looked at how other RPG quest logs work: main and side quests apart, active and completed apart, the broad goal plus its small steps (Skyrim), newest movement first, and a way to track one quest.
-- The CASES tab lists the main case and side cases, open or closed. Tapping one opens it: what it is about, what to do now with ticks for the small jobs, what is done, how it ended and what it paid, and the evidence. "Follow" points the arrow, the objective line and the bus map at that case.
-- `src/cases.gd` works everything out from the story flags, so old saves get a correct log.
-## Streets instead of gaps
-- Buildings used to stand apart, so you could cut through anywhere. Now they share side walls in blocks (`City.strip()`), and the only ways through are main streets, side streets and about thirty narrow alleys. Alleys are darker, with a gutter, bins, puddles and a lamp (`Streets._alleys()`). The heap keeps its crooked shapes, but they touch.
-- Seven bus stops, one per district, at least 1,100 units apart. Before, three of the five were on the same street.
-## Opening and title screen
-- The game opens on black with only TRACE and the narration. Then the alley, the rain and the HUD fade in. TRACE starts in the middle of the alley, out of reach of the cat.
-- Chapter cards are gone. Chapters now exist only as headings inside the main case.
-- The title screen lost its subtitle, and shows TEMP next to TRACE once the saved game has them.
-- The tester's "frozen fight" alarm was a mistake: it counted several quick turns in a row as one long silence.
+  | player | levels | fights | per level |
+  |---|---|---|---|
+  | main story, some street fights | 30 at chapter 12 | 105 | 1 to 8 |
+  | main story, no street fights at all | 30 at chapter 12 | 62 | 0 to 5 |
+  | everything | 30 at chapter 11 | 259 up to level 30, 418 in all | 1 to 32 |
 
-# 1.7.0
-## Inside the buildings
-- Every building with a name has a door now: 24 new rooms in `src/maps.gd`, on top of the 16 there were. Doors are on the wall that faces a street or an alley; the ones in side walls have `side` set, so their name is drawn on the street and not under the building.
-- People who used to wait outside a named building moved into it (GREP, MAN, PAWN, SOCKET, TEE, SSH, TELNET, POSTMASTER, LEDGER and others), and about 35 new characters keep them company. Their lines are in `data/story4.txt`.
-- Seven new side cases: room 2207 (PID reuse), a fork bomb, `yes | head`, a payroll in floating point, spam at the post office, Heartbleed, and an expired certificate (the ACME HTTP challenge). Four have a fight, with new enemies.
-- .cache, the tmpfs flats and EJECT have wandering enemies.
-- `tests/cases.tscn` opens and closes all 15 side cases by going only where the case log points.
+  Side cases used to promise so much XP that the game had to cut it to 4% for anybody ahead of the story. Now they pay
+  about a fight's worth and mean it: never less than 40% of what is written. Enemies below your level pay less than
+  before. So whoever does everything is one to five levels ahead and
+  reaches 30 one chapter before the others, not two; nearly all of the fights over 10 are inside side cases. No enemies had to be added or taken away: there are 42 or
+  so in each sector, they come back after 7 minutes, and the main story never needs more than 8 for a level.
+- Fixed on the way: two cases whose arrow pointed at the person in the cellar instead of at what lay at the back of it;
+  one case that named the wrong client.
+- **Fight tutorial** cut from a dozen paragraphs to one short line a move. A moving picture in each panel shows when to
+  tap. Every move shows its hits as dots, on its button and at the foot of the screen while it runs: PING two (three from
+  level 5), BREAK three ticks and one big one (`beats_of`, `gist`, `pips` in `src/battle.gd`).
+- **Whoever goes down leaves the turn order at once**, and a combo stops with its target, ours and theirs. Team moves go
+  on with the next enemy if there is one (`_fallen`, `tests/combo.tscn`).
+- Checked: walk, talk (4,056 conversations), content, save, touch and combo tests. The bot played the main story four
+  times with real fights (121 to 134 minutes, level 30; 0, 0, 0 and 2 fights lost) and everything once with the fights won at
+  once: every side case closed; four collections stayed open because the bot's coarse map can't get into a few narrow
+  lanes that the walk test does reach. A frame costs about 10% more to draw than in 1.0.2, because of the new doors and
+  signs. Not run on a real phone.
 
-# 1.7.1
-- Buildings popped over each other while walking, which showed once they touched. They were sorted by the distance to their middle, eight times a second. Now every pair that can overlap has a line between them, and the camera's side of the line decides (`World._sort_buildings()`). The order only swaps when neither covers the other. The glow at a building's foot is on the ground layer, and roof lines stay inside the edge. `tests/pop.tscn` compares pictures before and after every swap.
-- BREAK's four dots go above the name, the speech bubble or any floating text over the enemy.
-- The duck floats in the pool, and leaves the map when picked up. Conditions like `!item:duck` were read as a story flag, so they were always true.
-- LIFEGUARD, REGEX and four people indoors no longer cut a passage in two (`tests/block.tscn`). DOTFILE still does, on purpose, until you talk to them; then they step aside. Walking into them gets an "Ow".
-- The body, the tag, AUDITD and the cordon disappear while the first fight is on screen. AUDITD leaves the matchbook with a note in it.
-- Exactly 20 parity bits (`G.BITS`), counted as "x of 20". There were 25. Saves that hold a bit that is gone still end on exactly 20 (`tests/save.tscn`).
-- The streets are one joined surface (`src/pave.gd`): one outline round all of them, paint and light channels cut at every junction, the same centre dashes everywhere, zebras on the arms, rounded ends and corners. Streets end on the middle line of the one they meet. Two lanes added in /var so journal walk joins something.
-- Bad sectors sat under the new buildings. Now 34 in the open street, 20 of them from the start, with a cut edge. They never block. `tests/reach.tscn` checks that each is in the open and that nobody stands in one.
-- Pedestrians turn round at the end of a street instead of jumping to the other end.
+## 1.0.2 (code 3), 2026-12-25
+From Mislav: no waterfront on the east side of sector 4, the motorway goes there instead, on the ground; the motorways
+round the map at street level too; and no street that just stops at a building.
 
-# 1.8.0
-- The motorway stands on pillars at roof height (`Outskirts.RISE`), built as one mesh with the building shader, so it leans with the roofs. A street runs underneath it, and a soft shadow shows how high it is.
-- Past it the city goes on (`src/outskirts.gd`, `City.outer_*`): streets that continue the ones in town, and nameless buildings. Nobody lives there and nothing is solid. The harbour side stays sea.
-- Streets that leave town end at a low barrier instead of a block, so you can see them carry on. That is the place to open if the hero ever gets to go under (`City.PORTALS`).
-- Near the east and west edge the camera leans out a little, because a phone is narrow (`World.cam_clamp()`). `tests/reach.tscn` checks that no spot in town has a view past the last building, on a tall phone and on a wide one.
-- The drawing order of buildings moved to `src/stack.gd`, used for the town and the outskirts. `tests/pop.tscn` covers both.
+- The motorway round the city lies on the ground, with a rail, and goes into a tunnel at the ocean at either end. The one
+  down the middle comes down two ramps and runs between Modulo Avenue and the sea. The embankment and its thin row of
+  houses are gone. `CityDef.motorways()` now has a height at every point; `bake.gd` builds ramps and ground stretches,
+  `deck_cars.gd` drives on both.
+- Eight new streets run beside the motorway. Every street in the city now ends at another one, and the blocks were laid
+  out again around that. No barriers across a street any more: yellow arrow boards on the rail where a street meets the
+  motorway (`src/barriers.gd`). In places the houses back on to the motorway, so it isn't one long ring road.
+- The new streets made 17 new blocks. Each got a building with people in it (`data/doors0.txt`), six with a puzzle.
+  17 more people in the streets.
+- When buildings hide one another in a ring, the drawing order now only cuts the ring itself (`src/stack.gd`).
+- Checked: walk, talk (2,190 conversations), save, touch, content; pictures taken while walking Modulo Avenue, Northbridge,
+  Southbridge and loopback row (nothing jumps but the glow of a headlight). The bot played the main story twice, 133 and
+  146 minutes, level 30, 0 and 2 fights lost, and the side cases once with the fights skipped. Not run on a real phone.
+
+## 1.0.1 (code 2), 2026-12-25
+From Mislav's first walk through 1.0.0.
+
+- **Edge of the map.** 33 streets used to run off it. 27 now stop inside the city, as dead ends with buildings round the
+  end. Only the three avenues under the motorways still go on, and each of their six ends has a yellow barrier
+  (`CityDef.GATES`, `src/barriers.gd`).
+- **Buildings in the road, doors off the wall.** The baker now checks every building against every street and every door
+  against its own wall, and says so (`_verify` in `tools/bake.gd`). It found 8 buildings in the road (villas; they are
+  cut to their plot now) and 3 doors off their wall (the U-shaped buildings; their yard is at the back now).
+- **A door in every block.** 71 new buildings with a room and people in them (`data/doors*.txt`): shops, 22 puzzles, fights,
+  seven of them longer places to fight through. `_fit` in the baker finds the places (FIT=1).
+- **Somebody on every screen.** 229 people in `data/folk.txt`, placed by the new `tools/street.gd` so that, wherever you
+  stand in a street, there is somebody to talk to on the screen; a few more by hand in the corners.
+- **More trouble.** Wild enemies from 170 to about 290, spread evenly over each sector instead of by chance.
+- **Sea life.** Shoals of bits, jellyfish that ping, array rays, ethernet eels and a few whales made of old backups
+  (`src/sea_life.gd`), in the sea, the strait, the ocean and the lake.
+- **Words above buildings.** Door names, levels, what people say and building signs are drawn over all buildings
+  (`src/labels.gd`). Street names come more often, and shine through when a building or a motorway leans over them.
+- Buttons like "+8" did nothing in the number puzzles. They do now.
+
+**Playthroughs of 1.0.1 by the bot** (on foot, real fights). Main story: 131 minutes, 111 fights, level 30, none lost.
+Every side case, twice: 7 h 10 min and 7 h 57 min, about 475 fights each, 0 and 8 lost. Those two closed 74 of 76 cases.
+The other two: the bot dithered between walking and the train for one parity bit (fixed in the bot), and "A page is
+missing" moved its log on before STRCPY had owned up (fixed in the game). A quick run with skipped fights then closed
+both. Old saves that would now be inside a new building or a closed yard are moved to the nearest street.
+Not run on a real phone.
+
+## 1.0.0 (code 1), 2026-12-25
+Asked by Mislav: a completely new game (then 2.0), about ten times bigger, separate from 0.x. The full list is in PLAN.md.
+
+**City.** Seven sectors, each the size of the whole 0.8 map, in a C around an inland sea with an island; boats use the
+strait in the east. About 2,700 buildings, baked by a tool into `data/city.dat` and loaded in chunks around the hero.
+Raised motorways run on every sector line and you walk underneath. One station a sector; the monorail loop is a real
+track with bends, and a ride really goes along it (tap to skip).
+
+**Story.** 12 chapters, 61 steps, three endings, each with its own last page. 68 side cases, 8 collections (one a
+sector, plus 64 parity bits everywhere), 44 puzzles of ten kinds, about 330 people, 123 rooms and dungeons.
+The hatches (seven optional dungeons) and the bounty boards (35 wanted bugs) were added after the first full
+playthroughs turned out too short.
+
+**Case log.** Main, side and collections on separate shelves. The main arrow can be switched off, and one side case can
+have an arrow of its own.
+
+**Levels.** Enemies have fixed levels up to 30. Each sector shows its range on the map and when you enter, and the tip
+says so when it is far above you. Experience slows down when you are ahead of the story and speeds up when behind.
+
+**Decisions.** People in 1.0 share names with 0.x only where the plan says so. Upgrades that last (RAM, core, heat sink,
+bus) give tokens a use late in the game. Tokens from side cases were cut by 40% after a playthrough ended with 17,000.
+
+**Found by testing and fixed.**
+- near a station the arrow flipped between "take the train" and "walk"
+- 18 people, pickups and enemies stood in yards without a way in
+- a shop with twelve things in it wrote over its own frames
+- loading a save inside a room failed
+- the packaged game had left the city file out, so the save and touch tests now also run on what comes out of the APK
+- the arrow for the hatches pointed back out of the hatch if you had not read the chalk on the wall
+
+**Playthroughs by the bot** (on foot, real fights, reads everything quickly): main story 110 to 130 minutes with 80 to 90
+fights; with every side case about five hours with 240 fights. A person reads, looks around and gets lost, so the guess
+is 4 to 5 hours for the main story and 10 or more for everything. Not run on a real phone.
