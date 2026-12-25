@@ -109,7 +109,7 @@ func finish(how: String) -> void:
 	for id in Content.case_ids:
 		var s := Cases.state(id)
 		if s == "closed": st.closed += 1
-		else: st[s].append(id)
+		else: st[s].append("%s %d" % [id, Cases.step(id)])
 	say("side cases and collections: %d closed, open %s, not found %s" % [st.closed, st.open, st[""]])
 	set_process(false)
 	get_tree().quit()

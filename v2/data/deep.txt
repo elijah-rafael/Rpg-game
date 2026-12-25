@@ -4,13 +4,13 @@
 @who PLUMBER trap 90b0c0 slash
 
 @case deep | The middle child | PLUMBER | 4 | met_plumber | There's a hatch in an alley of every sector, and somebody has been keeping the lights on down there. They've left pages of a diary behind.
-+ Go down the hatch in Userland | page1 | to_deep4?!in4 diary1?in4
-+ Find the hatch in the Build Works | page2 | to_deep7?!in7 diary2?in7
-+ Find the hatch at the Docks | page3 | to_deep8?!in8 diary3?in8
-+ Find the hatch in /tmp | page4 | to_deep9?!in9 diary4?in9
-+ Find the hatch in the Cloud | page5 | to_deep1?!in1 diary5?in1
-+ Find the hatch at Lakeside | page6 | to_deep2?!in2 diary6?in2
-+ Find the hatch in Root Hills | done_deep | to_deep3?!in3 o1?in3
++ Go down the hatch in Userland | page1 | diary1
++ Find the hatch in the Build Works | page2 | diary2
++ Find the hatch at the Docks | page3 | diary3
++ Find the hatch in /tmp | page4 | diary4
++ Find the hatch in the Cloud | page5 | diary5
++ Find the hatch at Lakeside | page6 | diary6
++ Find the hatch in Root Hills | done_deep | o1
 = There was a fifth one in the family. He'd only ever wanted to do the small things that were safe. | O1 comes when called, 600 tokens
 
 @npc 4@3300,7000 PLUMBER =plumber ? past:flat

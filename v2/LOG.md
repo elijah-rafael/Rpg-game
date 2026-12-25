@@ -27,6 +27,8 @@ bus) give tokens a use late in the game. Tokens from side cases were cut by 40% 
 - 18 people, pickups and enemies stood in yards without a way in
 - a shop with twelve things in it wrote over its own frames
 - loading a save inside a room failed
+- the packaged game had left the city file out, so the save and touch tests now also run on what comes out of the APK
+- the arrow for the hatches pointed back out of the hatch if you had not read the chalk on the wall
 
 **Playthroughs by the bot** (on foot, real fights, reads everything quickly): main story 110 to 130 minutes with 80 to 90
 fights; with every side case about five hours with 240 fights. A person reads, looks around and gets lost, so the guess
