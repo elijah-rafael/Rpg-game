@@ -326,7 +326,7 @@ static var _alleys := {}
 ## numbered from 1 upwards ends up spread over the whole sector.
 static func alley(sec: String, n: int) -> Vector2:
 	if not _alleys.has(sec):
-		var from: Array = City.d.alleys.filter(func(p): return City.sector(p) == sec and not City.shut(p))
+		var from: Array = City.d.alleys.filter(func(p): return City.sector(p) == sec and not City.shut(p) and not World.QUIET.grow(30).has_point(p))
 		var far: Array = from.map(func(p): return p.distance_to(City.stop(sec)))
 		var a := []
 		while a.size() < mini(16, from.size()):

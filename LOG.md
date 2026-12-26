@@ -4,6 +4,16 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.18 (code 20), 2026-12-26
+
+- **A quiet spot for the opening.** The dark city of 1.0.17 is gone again. Instead there is nothing around the alley to read,
+  enter or talk to, wherever you walk in it: The Core Dump now stands next door to the east, HEAP LOCKERS and BASH BROS on the
+  streets beside it, and street names, people and things to find keep out of what the camera can reach from there (`World.QUIET`).
+  Passers-by come back when the scene is done. The monologue is still only TRACE and the words. `tests/alley.tscn` walks the
+  whole alley on seven shapes of screen and lists whatever can be seen.
+- The city was baked again, so houses without a name have moved a little everywhere. Old saves that end up in a wall step out
+  of it, now never across the motorway.
+
 ## 1.0.17 (code 19), 2026-12-26
 
 - **The opening.** During the monologue there is nothing but TRACE and the words: roof names, door signs and trains were drawn

@@ -59,7 +59,8 @@ func _look_round() -> void:
 				if l[4] == "prom":
 					near.append(l)          # that's where they all want to be
 				break
-	many = int(lerpf(6, MANY, life(c)))
+	# nobody walks past the opening scene: they come back into the streets when it is done
+	many = 0 if world.in_alley() else int(lerpf(6, MANY, life(c)))
 	sitting.clear()
 	for i in City.d.loaf.size():
 		if here.has_point(City.d.loaf[i][0]):
@@ -159,7 +160,7 @@ func _process(dt: float) -> void:
 			say_cd = randf_range(2.0, 4.5)
 	elif not world.busy:
 		say_cd -= dt
-		if say_cd <= 0 and world.shade == null:          # not a word from the dark in the opening
+		if say_cd <= 0:
 			say_cd = .4                      # nobody about: look again soon
 			_speak()
 	queue_redraw()
