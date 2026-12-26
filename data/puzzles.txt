@@ -3,11 +3,11 @@
 # ---- the main case
 @puzzle tuesday | sort | CRON's drawer | Put Tuesday night back in order. Tap two slips to swap them.
 + The bar closes its shutters
-+ Eleven chimes, one after another
++ Eleven chimes, over a shut bar
 + A truck asks CRON for the way
-+ CRON stamps a form: "all eyes closed"
-+ The clocks stop
-+ The square gets swept, late
++ CRON stamps a form for the truck: "all eyes closed"
++ The form is stamped, and the clocks stop
++ The clocks go again. The square gets swept, late
 
 @puzzle twotuesdays | grep | Two copies of Tuesday | Below is JOURNAL's copy. Tap every line the official log leaves out.
 label: The official log
@@ -42,7 +42,7 @@ rules: Anything that ticks: deny. ; Anything from the Kernel: allow. ; Anything 
 @puzzle crane | stack | Row nine | The ship takes 1 first, then 2, and so on. Lift them out in order.
 cols: 2 7 6/1 4 5/3
 cap: 4
-moves: 11
+moves: 9
 
 @puzzle beaconlights | lights | The lamp panel | Every switch flips its neighbours too. Light them all.
 size: 4
@@ -82,9 +82,9 @@ seed: 31
 + // END OF JOB. Thank you.
 
 @puzzle syscall | bits | A system call | The KERNEL wants exactly this number. Every button is one instruction.
-start: 5
+start: 10
 target: 74
-steps: 8
+steps: 7
 ops: <<1 +1 -1 ^15
 
 # ---- Userland
@@ -158,10 +158,10 @@ seed: 6
 sizes: 5 4 4 3 2 2 1
 bins: 9 7 5
 
-@puzzle bootstrap | bits | From one | Get from 1 to 162. Every button is one instruction.
+@puzzle bootstrap | bits | From one | Get from 1 to 81. Every button is one instruction.
 start: 1
-target: 162
-steps: 9
+target: 81
+steps: 8
 ops: <<1 +1 -1 +8
 
 @puzzle leakpipes | route | Behind the wall | Turn the pieces until it's joined up all the way down to the cellar.
@@ -171,7 +171,7 @@ seed: 13
 @puzzle stashpile | stack | Eleven years of "asdf" | Number 1 is at the bottom of it all. Lift them out in order.
 cols: 1 5 3/6 2/4 7
 cap: 4
-moves: 7
+moves: 6
 
 @puzzle wardlist | grep | The scanner's list | Twenty-three hits. Tap every line that has nothing to do with being ill.
 wrong: That one really would be a symptom.
@@ -180,7 +180,7 @@ wrong: That one really would be a symptom.
 - Hit 9: copies itself, bites
 + Hit 12: asked where inspector ASSERT was
 + Hit 17: lit a candle on Tuesday
-- Hit 23: found in crate, marked "sample"
+- Hit 23: the germ itself, in a crate marked "sample"
 
 # ---- the Cloud
 @puzzle javaorder | sort | One coffee | Who has to exist before whom? Tap two to swap them.
@@ -283,7 +283,7 @@ wrong: That's allowed to do that. And look how little it is.
 - digesting_a_plum      0.3 %
 - remembering_a_song    0.1 %
 
-@puzzle cronjobs | sort | Last night, by the clock | Tap two slips to swap them. Minute first, then hour.
+@puzzle cronjobs | sort | Last night, by the clock | One night, from the evening on. Each slip has the minute first, then the hour.
 + 45 23 * * *   Shut the bar, 23:45
 + 0 0 * * *   Light the lamps, midnight
 + 5 0 * * *   Sweep the square, five past
@@ -306,7 +306,7 @@ ops: <<1 +1 -1 ^15
 @puzzle chest8 | stack | The sea chest | Number 1 opens it. Lift them out in order.
 cols: 4 1 6/2 5 7/3
 cap: 4
-moves: 9
+moves: 8
 
 @puzzle chest9 | echo | The biscuit tin | It whistles. Whistle back.
 len: 7
@@ -408,7 +408,7 @@ seed: 61
 @puzzle knots | stack | Four ropes | Number 1 has to come free first. Lift them out in order.
 cols: 3 1 5/6 2/4 7
 cap: 4
-moves: 6
+moves: 5
 
 @puzzle stitches | route | The scarf | Turn the pieces until the wool runs all the way through.
 size: 5 6
@@ -432,8 +432,8 @@ rules: About yourself: allow. ; The person said yes: allow. ; "It might be usefu
 - A cousin, "just curious"
 + A newspaper, and the singer said yes
 
-@puzzle price | bits | It depends | Get from 7 to 200. Every button is one option you tick.
-start: 7
+@puzzle price | bits | It depends | Get from 14 to 200. Every button is one option you tick.
+start: 14
 target: 200
 steps: 7
 ops: <<1 +1 -1 +10
@@ -450,7 +450,7 @@ seed: 73
 @puzzle winerack | stack | Row four, bottom shelf | Number 1 is the oldest, and it goes out first. Lift them out in order.
 cols: 5 1/3 6 2/7 4 8
 cap: 5
-moves: 7
+moves: 5
 
 @puzzle callers | rules | Nine callers | Go down the rules. The first one that fits decides.
 allow: Show in
@@ -512,7 +512,7 @@ seed: 11
 @puzzle golfhole | bits | Par five | Get from 1 to 18. Every button is one stroke.
 start: 1
 target: 18
-steps: 5
+steps: 6
 ops: <<1 +1 -1
 
 # ================================================================ in every block (1.0.3)
@@ -524,14 +524,14 @@ ops: <<1 +1 -1
 + Eleven years go by
 
 @puzzle xlintroller | rules | The rail of coats | Go down the rules. The first one that fits decides.
-rules: Anything with a tab in it: Send back. ; Anything unused for a year: Throw out. ; Anything stained: Clean. ; Everything else: Hand over.
+rules: Anything with a tab in it: leave. ; Anything unworn for a year: leave. ; Anything stained: clean. ; Everything else: leave.
 allow: Clean
 deny: Leave
 + Raincoat, one coffee stain
 - Raincoat with a tab in the lining, stained
 + Best suit, gravy, worn yesterday
 - Bow tie, spotless
-- Wedding dress, stained, not worn since the wedding
+- Wedding dress, stained, not worn for nine years
 + Apron, soup
 
 @puzzle xheaplockers | pack | Everything must fit | Pick a number, then a place for it. Everything has to fit, exactly.
@@ -541,12 +541,12 @@ bins: 8 8 9
 @puzzle xstackexchan | stack | The clerk's crates | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 4 6/1 3/2 5
 cap: 4
-moves: 12
+moves: 5
 
 @puzzle xoverflowgym | bits | The machine in the corner | Reach exactly this number. Every button is one instruction.
 start: 7
 target: 112
-steps: 5
+steps: 6
 ops: <<1 +3 -1
 
 @puzzle xsplace | grep | Who's on the tab | Only regulars whose name fits  .o.o  drink for nothing. A dot is any one letter.
@@ -563,17 +563,17 @@ len: 4
 keys: 4
 seed: 534
 
-@puzzle xlittleendia | sort | The recipe, little end first | Put them in the right order. Tap two to swap them.
+@puzzle xlittleendia | sort | The recipe, little end first | Back to front, please: the last step comes first. Tap two to swap them.
 + Serve it
 + Put the egg on top
-+ Boil the egg
-+ Break the egg
++ Fry the egg
++ Break the egg into the pan
 + Buy an egg
 
 @puzzle xrootpasswor | bits | A lock with eight pins | Reach exactly this number. Every button is one instruction.
 start: 3
 target: 238
-steps: 5
+steps: 6
 ops: <<1 +1 ~
 
 @puzzle xgardenforks | graph | The way through the hedges | Find the cheapest way in. You have exactly as much as it costs.
@@ -616,7 +616,7 @@ seed: 642
 @puzzle xcountinghou | bits | The big counter | Reach exactly this number. Every button is one instruction.
 start: 7
 target: 104
-steps: 5
+steps: 6
 ops: <<1 -1 ^10
 
 @puzzle xonescomplem | lights | Turn everything round | Every switch flips its neighbours too. Light them all.
@@ -634,7 +634,7 @@ seed: 22
 @puzzle xmidnightcom | stack | Left to right | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 4 1/2 6/3 5
 cap: 4
-moves: 12
+moves: 5
 
 @puzzle xlocale | grep | Which are dates? | Tap everything that is certainly the third of April, wherever you come from.
 + 3 April
@@ -686,7 +686,7 @@ seed: 235
 @puzzle q_halfbridge | bits | From thumbs to theirs | Reach exactly this number. Every button is one instruction.
 start: 8
 target: 77
-steps: 6
+steps: 7
 ops: <<1 +1 ^12
 
 @puzzle valvebell | route | The bell wire | Turn the pieces until power reaches every lamp.
@@ -696,7 +696,7 @@ seed: 4
 @puzzle trisum | bits | The sum, by hand | Reach exactly this number. Every button is one instruction.
 start: 7
 target: 192
-steps: 6
+steps: 7
 ops: <<1 >>1 +5
 
 @puzzle xhellskitche | sort | Cheese sandwich, in order of need | Put them in the right order. Tap two to swap them.
@@ -761,13 +761,13 @@ seed: 298
 @puzzle xmacroworksh | bits | Expand this | Reach exactly this number. Every button is one instruction.
 start: 3
 target: 104
-steps: 6
+steps: 7
 ops: <<1 >>1 +5
 
 @puzzle xzeroalloc | stack | One pile, no new boxes | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 5 1/3 6/2 7 4
 cap: 4
-moves: 14
+moves: 6
 
 @puzzle xcachelineda | echo | The step | It plays a few notes. Play them back.
 len: 5
@@ -782,7 +782,7 @@ seed: 445
 @puzzle xpullyoursel | stack | The first stage | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 4 1/3 6/2 7 5
 cap: 4
-moves: 15
+moves: 7
 
 @puzzle xsandbox | graph | Out of the sandbox | Find the cheapest way in. You have exactly as much as it costs.
 size: 9
@@ -824,7 +824,7 @@ deny: Out
 @puzzle xobfuscators | bits | What A means | Reach exactly this number. Every button is one instruction.
 start: 1
 target: 59
-steps: 6
+steps: 7
 ops: <<1 +1 -1 ^15
 
 @puzzle xstandup | sort | Fifteen minutes that take an hour | Put them in the right order. Tap two to swap them.
@@ -907,7 +907,7 @@ seed: 875
 @puzzle xdockersdock | stack | Unpack the box that packs the boxes | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 5 7/4 6/1 3 2
 cap: 4
-moves: 14
+moves: 6
 
 @puzzle xbilllading | rules | Does the paper fit the box? | Go down the rules. The first one that fits decides.
 rules: Anything that weighs nothing: Open it. ; Anything from the Cloud: Let it go. ; Anything that hums: Open it. ; Everything else: Let it go.
@@ -923,7 +923,7 @@ deny: Open it
 @puzzle xeofropes | bits | Tie it off | Reach exactly this number. Every button is one instruction.
 start: 3
 target: 72
-steps: 6
+steps: 7
 ops: >>1 +9 ^48
 
 @puzzle xcablemuseum | echo | The first message, 1858 | It plays a few notes. Play them back.
@@ -949,7 +949,7 @@ size: 4 5
 seed: 125
 
 @puzzle xbridgetunne | rules | Which side do I send it to? | Go down the rules. The first one that fits decides.
-rules: Anyone I've heard on the left: Left. ; Anyone I've heard on the right: Right. ; Everyone else: Both.
+rules: Anyone I've heard on the left: Left. ; Everyone else: Right.
 allow: Left
 deny: Right
 + ANNA, heard on the left
@@ -962,7 +962,7 @@ deny: Right
 @puzzle xsalthash | bits | A pinch | Reach exactly this number. Every button is one instruction.
 start: 2
 target: 70
-steps: 6
+steps: 7
 ops: <<1 ^21 +2
 
 @puzzle xquayperform | sort | How the number went up | Put them in the right order. Tap two to swap them.
@@ -988,7 +988,7 @@ seed: 161
 @puzzle xthinclients | stack | Shed some weight | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 1 7/2 5/3 4 6
 cap: 4
-moves: 15
+moves: 7
 
 @puzzle xwatermarked | graph | Aisle by aisle | Find the cheapest way in. You have exactly as much as it costs.
 size: 9
@@ -1007,7 +1007,7 @@ seed: 487
 @puzzle q_borrowedcoat | stack | Out of the lining, in the right order | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 4 6/2 7 1/3 8 5
 cap: 4
-moves: 17
+moves: 8
 
 @puzzle q_lullabyload | echo | Fifty hertz, and a rattle | It plays a few notes. Play them back.
 len: 6
@@ -1055,7 +1055,7 @@ seed: 358
 @puzzle xrmnever | stack | He wants the thing at the bottom | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 3 2/5 6 4/1 8 7
 cap: 4
-moves: 16
+moves: 7
 
 @puzzle xdustbunnies | lights | Turn the fans off | Every switch flips its neighbours too. Light them all.
 size: 4
@@ -1087,11 +1087,11 @@ rules: Anyone somebody asked for today: Stays. ; Anyone pinned: Stays. ; Anyone 
 allow: Stays
 deny: Goes
 + GUS, asked for this morning
-- ADA, last asked for in March
-+ IDA, last asked for in March, pinned
+- ADA, last asked for in February
++ IDA, last asked for in January, pinned
 + OLE, asked for on Monday
 - BEN, not since winter
-+ MIA, not since winter, but her sister just rang
++ MIA, not since winter, but her sister just asked for her
 
 @puzzle xleanto | lights | The props | Every switch flips its neighbours too. Light them all.
 size: 4
@@ -1111,13 +1111,13 @@ seed: 485
 + Drawing of a dog, signed
 
 @puzzle xumbrellahos | bits | Set the spring | Reach exactly this number. Every button is one instruction.
-start: 6
+start: 8
 target: 99
 steps: 7
 ops: <<1 ^21 +2
 
 @puzzle xstickybit | rules | Whose toffee? | Go down the rules. The first one that fits decides.
-rules: Anything you put in yourself: Yours. ; Anything ROOT wants: Root's. ; Everything else: Not yours.
+rules: Anything you put in yourself: Take it. ; Everything else: Leave it, whatever it says on it.
 allow: Take
 deny: Leave
 + You put it in this morning
@@ -1150,7 +1150,7 @@ seed: 286
 @puzzle xratking | stack | Untie them | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 1 6/4 5 3/2 7 8
 cap: 4
-moves: 16
+moves: 7
 
 @puzzle xlookout | lights | The warning lamps | Every switch flips its neighbours too. Light them all.
 size: 4
@@ -1158,7 +1158,7 @@ moves: 6
 seed: 346
 
 @puzzle xnullsweetnu | bits | The door code | Reach exactly this number. Every button is one instruction.
-start: 9
+start: 12
 target: 104
 steps: 7
 ops: <<1 +3 -1
@@ -1208,7 +1208,7 @@ bins: 9 7 6
 + This text may change while you read it
 
 @puzzle xsinglesigno | bits | The token | Reach exactly this number. Every button is one instruction.
-start: 9
+start: 12
 target: 123
 steps: 7
 ops: <<1 +3 -1
@@ -1231,7 +1231,7 @@ deny: Wait
 @puzzle xfreetier | stack | Out before midnight | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 2 3/7 8 4/1 6 5
 cap: 4
-moves: 17
+moves: 8
 
 @puzzle xkpigallery | grep | Which numbers mean something? | Tap the ones that somebody could act on.
 - Smiles per pixel
@@ -1260,7 +1260,7 @@ sizes: 5 5 4 2 2 1 1
 bins: 7 6 7
 
 @puzzle xvendorlocki | bits | The way out | Reach exactly this number. Every button is one instruction.
-start: 7
+start: 14
 target: 15
 steps: 7
 ops: <<1 >>1 +5
@@ -1286,9 +1286,9 @@ size: 11
 seed: 665
 
 @puzzle q_windtunnel | bits | Nine hundred folds, or four | Reach exactly this number. Every button is one instruction.
-start: 1
+start: 6
 target: 141
-steps: 8
+steps: 7
 ops: <<1 ^21 +2
 
 @puzzle q_milkfloat | route | The milk round | Turn the pieces until power reaches every lamp.
@@ -1300,9 +1300,9 @@ size: 5 6
 seed: 126
 
 @puzzle xbinarysearc | bits | Halve it, and halve it | Reach exactly this number. Every button is one instruction.
-start: 7
+start: 28
 target: 81
-steps: 8
+steps: 7
 ops: <<1 -1 ^10
 
 @puzzle xoutliers | grep | Which don't fit? | Tap what doesn't belong with the others.
@@ -1340,7 +1340,7 @@ bins: 9 7 8
 + Lock the book
 + Take one from Anna
 + Give one to Bert
-+ Check the sum
++ Check that the sum is still the same
 + Unlock the book
 
 @puzzle xturtles | lights | Every shell | Every switch flips its neighbours too. Light them all.
@@ -1387,14 +1387,14 @@ seed: 62
 @puzzle wallpaper | stack | Eleven layers of wallpaper | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 2 6/4 7 3/1 8 5
 cap: 4
-moves: 17
+moves: 8
 
 @puzzle xabstractgar | route | Water, eventually | Turn the pieces until power reaches every lamp.
 size: 5 6
 seed: 498
 
 @puzzle xjailbutnice | bits | The code behind the painting | Reach exactly this number. Every button is one instruction.
-start: 9
+start: 18
 target: 202
 steps: 8
 ops: <<1 +1 -1 ^15
@@ -1441,7 +1441,7 @@ deny: Out
 @puzzle ximmutableto | stack | Yesterday's hedges | 1 goes first, then 2, and so on. Lift them out in order.
 cols: 3 5/1 2 7/4 6 8
 cap: 4
-moves: 17
+moves: 8
 
 @puzzle xprotocolsch | echo | A proper introduction | It plays a few notes. Play them back.
 len: 7
@@ -1465,9 +1465,9 @@ seed: 597
 + The hat says no
 
 @puzzle xsecretsmana | bits | Rotate the secret | Reach exactly this number. Every button is one instruction.
-start: 9
+start: 11
 target: 105
-steps: 8
+steps: 7
 ops: <<1 +1 ^12
 
 @puzzle xepochsons | echo | The quarter to the end | It plays a few notes. Play them back.

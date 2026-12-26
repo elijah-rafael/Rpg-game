@@ -4,6 +4,21 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.23 (code 25), 2026-12-26
+
+- **Every minigame played by five kinds of player** (`tests/minigames.tscn`: puzzler, careful, casual, hurried, beginner), 241
+  boards of 10 kinds, by touch. The word boards were also answered blind: 74 of 79 right, and the rest reworded.
+- Found and fixed: in the fitting boards a tap on a row that already held a number took that number out instead of putting the
+  new one in; the "Start over" button turned into "Let TEMP try" under the finger after 45 seconds; ordering boards never said how
+  close one was; byte boards were too long; the crate stacks allowed three times the moves they need; links on the price maps
+  ran through other stops.
+- New: a **Hint** after two slips or 40 seconds (the next thing to tap lights up), **Take one back** for bytes, maps and stacks,
+  free room shown in the rows, green for the bits that are right, a line that says what a tap does.
+- **Levels.** Level 1 took 20 XP and the opening fight pays 17, or 20 if nothing hits you: a level by accident. Level 2 now
+  takes 36, about three fights, or the first stretch of the story for whoever walks round them all. The rest of the curve stays.
+- **Balance**, counted again: main story without street fights, good timing 19 fights and none lost, sloppy timing 30 fights and 10
+  lost, all at bosses. Every encounter can be won with each of three habits; the wanted ones are the hard ones.
+
 ## 1.0.22 (code 24), 2026-12-26
 
 - **Resting has rules now.** The bed in TRACE's office is free and fills everybody's HP and Cycles (and saves). Until now all 38
