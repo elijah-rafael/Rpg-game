@@ -23,6 +23,7 @@ const REACHABLE := 104.0         # how near somebody has to be to be tapped with
 var beside_taps: Array = []
 var idle := 0.0                  # how long since anything new turned up in the alley
 var found := -1
+var asked := false               # the hint about the ping is up, and stays up until it has been done
 var waved := false               # show a finger tapping
 
 func objective_pulse() -> void:
@@ -102,7 +103,10 @@ func _process(dt: float) -> void:
 ## The alley is the tutorial: one short line at a time, until the player does it.
 func _teach(w, dt: float) -> void:
 	waved = false
-	if w == null or not w.in_alley() or not handles():
+	if w == null or not w.in_alley():
+		asked = false
+		return
+	if not handles():
 		return
 	var n: int = Cases.parts("main").filter(func(j): return j[1]).size()
 	idle += dt
@@ -113,13 +117,18 @@ func _teach(w, dt: float) -> void:
 		G.flags["walked"] = true
 	var s := ""
 	var badge = w.find("badge")
+	# the ping comes last: when everything else is ticked, when the story speaks of it, or when nothing happens for a while
+	if n == 3 or idle > 14 or G.flags.has("told_ping"):
+		asked = true
+	if G.flags.has("clue_badge"):
+		asked = false
 	if not G.flags.has("walked"):
 		s = "Drag to walk."
 	elif n == 0 and w.near:
 		s = "Tap the bubble."
 	elif badge and badge.visible and badge.revealed > 0:
 		s = "There. Pick it up."
-	elif not G.flags.has("clue_badge") and (n == 3 or idle > 14):
+	elif asked:
 		s = "Tap an empty spot to ping for hidden things."
 		waved = stick_id < 0
 	if s != "":

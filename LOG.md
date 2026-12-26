@@ -4,6 +4,12 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.21 (code 23), 2026-12-26
+
+- **The ping is the fourth thing to do in the alley.** It is in the box with the other three and gets its tick when the hidden
+  thing is picked up. Once the hint about it is up at the bottom, it stays until the ping has been done. An old hint still spoke
+  of a PING button that is long gone; that one is out.
+
 ## 1.0.20 (code 22), 2026-12-26
 
 - TRACE starts out of reach of AUDITD, the outline and the tag, so no speech bubble shows before the first step. AUDITD moved a
