@@ -389,6 +389,8 @@ func battle(enc: String, how := "", pick := -1, story := false, flag := "") -> S
 			res = "home"
 			break
 	await fade(1, .22)
+	for p in G.who():
+		G.party[p].hp = maxi(1, G.party[p].hp)      # whoever was down when you ran gets up again, just
 	if btl:
 		btl.queue_free()
 		btl = null

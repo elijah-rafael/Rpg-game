@@ -161,9 +161,11 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			G.flags.erase(a[1])
 			M.world.refresh()
 		"next":
+			if a.size() > 1 and G.step + 1 != Content.index_of(a[1]):
+				# something done at the wrong time must not move the story to the wrong place
+				push_error("the main case is at %d and can't go to %s" % [G.step, a[1]])
+				return
 			G.step += 1
-			if a.size() > 1 and G.step != Content.index_of(a[1]):
-				push_error("the main case went to %d, not to %s" % [G.step, a[1]])
 			M.world.refresh()
 			Cases.check()
 			M.hud.objective_pulse()

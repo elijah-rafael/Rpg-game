@@ -4,6 +4,8 @@ extends "res://tests/bot.gd"
 # KIND:
 #   story    follows the main case (with "all": every side case too)
 #   quitter  the same, but kills the app every S seconds or so, wherever it is, and goes on from the save
+#   early    follows the main case, but before every step looks into rooms where the story hasn't been yet and touches
+#            everything there: nothing done too early may break what comes later
 #   poker    walks up to anything in reach by real touch, tries every answer, plays the puzzles, opens every menu
 #   masher   taps, drags and presses "back" at random, everywhere, with several fingers
 # "shots:DIR" takes a picture every quarter of a minute (with xvfb-run instead of --headless).
@@ -65,7 +67,7 @@ func _ready() -> void:
 	# another phone each time: 16:9, 19.5:9, 20:9, 21:9, a tablet, an unfolded one. Without a window the view would be a square
 	get_window().size = [Vector2i(720, 1280), Vector2i(1080, 2340), Vector2i(720, 1600), Vector2i(1080, 2520), Vector2i(1600, 2560), Vector2i(1812, 2176)][int(args[0]) % 6]
 	for x: String in args:
-		if x in ["story", "quitter", "poker", "masher"]: kind = x
+		if x in ["story", "quitter", "early", "poker", "masher"]: kind = x
 		if x.begins_with("min:"): limit = float(x.substr(4)) * 60
 		if x.begins_with("shots:"): shots = x.substr(6)
 		if x.begins_with("secs:"): secs = float(x.substr(5))
@@ -149,6 +151,39 @@ func _keep() -> void:
 
 func _free() -> bool:
 	return M.world != null and not M.world.busy and not M.moving and M.btl == null and not M.dlg.active and M.menu == null and not M.screens.visible
+
+# ------------------------------------------------------------------ too early
+
+var ahead_step := -1
+var ahead := []
+var touched := {}
+
+func _wants() -> Array:
+	if kind != "early" or step < 1 or step >= Content.steps.size(): return super()
+	if step != ahead_step:
+		ahead_step = step
+		ahead = []
+		# the rooms of the coming steps, nearest first in the story, and some at random from further on
+		var rooms := {}
+		for k in range(step, Content.steps.size()):
+			if k > step + 3 and rng.randf() > .25: continue
+			for w: String in Content.steps[k].find:
+				var e = Content.by_id.get(w.get_slice("?", 0))
+				if e and e.m != "city": rooms[e.m] = true
+		for e in Data.entities():
+			if rooms.has(e.m) and e.t in ["npc", "obj"] and touched.get(e.id, -9) < step - 6 and not Cases.points("main").has(e): ahead.append(e)
+	ahead = ahead.filter(func(e): return used.get(e.id, 0) == 0 and not nogo.has(e.id) and G.cond(e.c) and not e.get("mute", false) and _open_to(e.m))
+	if ahead.is_empty() or step_t > 1500: return Cases.points("main")
+	for e in ahead: touched[e.id] = step
+	return ahead
+
+func _open_to(id: String) -> bool:
+	for r in Content.chain(id):
+		var d = Content.by_id.get("to_" + r)
+		if d == null or not G.cond(d.c): return false
+		var l: String = d.get("b", d.to)
+		if Content.locks.has(l) and G.cond(Content.locks[l][0]): return false
+	return true
 
 # ------------------------------------------------------------------ killing the app
 
@@ -423,7 +458,7 @@ func _stroll(dt: float) -> void:
 	if rng.randf() < dt / 20:
 		did("ping")
 		w.ping()
-	if goal_ent == null or not is_instance_valid(goal_ent) or not goal_ent.visible or goal_t > 90:
+	if goal_ent == null or not is_instance_valid(goal_ent) or goal_ent.d.m != w.id or not goal_ent.visible or goal_t > 90:
 		if goal_t > 90 and is_instance_valid(goal_ent): bug("walked towards something for 90 seconds", goal_ent.d.id)
 		_choose(w, pl)
 		return

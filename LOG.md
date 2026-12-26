@@ -4,6 +4,28 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.15 (code 17), 2026-12-26
+From Mislav: a few hours of playtests with different kinds of testers, hundreds if needed, and fix whatever they find.
+
+- **Testers** (`tests/players.gd`). One follows the story, one does every case, one walks up to everything and tries every answer,
+  one is bad at fights, one kills the app wherever it is and goes on from the save, one bangs on the glass with several fingers. They
+  start from 230 saves all over the game, on six shapes of screen, at 8 to 60 frames a second: about 400 runs and 1,500 quits. While they play, eyes look for: held up,
+  black screen, in a wall, no way out, wrong place after loading, silence, wrong music, buttons and text off the screen, any error.
+- **After the ending the screen stayed black.** You could walk about, but not see it. The light comes back on now.
+- **Too early.** Reading the work order at the end of the assembly line before the story sent you there blocked the main case for
+  good, and emptying the smelter too early skipped a step. Both wait for their moment now, and nothing can push the main case to
+  the wrong step any more. One tester now goes everywhere too early and touches everything.
+- **Things to find.** Every cat, key, egg and so on had a parity bit on the very same spot, many had an enemy there too, and two bits
+  sat on the station of Root Hills. Now every one has its own place, far from the others. What you have found stays found.
+- **People.** Six stood on somebody's doorstep or on top of something else, and have moved. When two are close together, a tap on
+  either one works now, not only on the nearest. People in alcoves no longer disappear behind the wall in front of them.
+- **On the screen.** Long lines of enemies ran off the side in fights: they go on below now, and stay long enough to read. Names and
+  "train to" notes stay on the screen near its edge. A photograph's description ran out of its box. Danger boards and fires are drawn
+  from every angle.
+- **Phones.** A slow phone can't carry the hero through a wall. A call that comes in while you walk no longer leaves the hero walking.
+  Two screen fades at once no longer fight. Whoever is down when you run from a fight gets up again with 1 HP.
+- `tests/share.tscn`: has everybody and everything room of its own, and is every doorstep free.
+
 ## 1.0.14 (code 16), 2026-12-25
 From Mislav: the save woke up on the Kernel's island, with no boat to the shore. A boat there and back from somewhere, and a
 locked door or a guard at the Kernel.

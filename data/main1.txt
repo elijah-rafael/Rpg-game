@@ -624,8 +624,10 @@ else
     !xp 40
     * The lights came on in a room that wasn't on the plan.
 @obj line.f paper =lineorder name:Work_order ? line_power
-if clue:workorder
+if past:line
   * "No observable change." It's very neat handwriting.
+elif pre:line
+  * Rows of empty crates, and a clipboard hung on the last one. The day shift's name is on it. No reason to read that. Not yet.
 else
   * Rows of crates, stamped NDEBUG. Empty. A clipboard hung on the last one.
   !clue workorder
@@ -750,6 +752,8 @@ else
 @obj smelter.g box =smelterend name:A_hot_crate
 if past:smelter
   * Empty hooks. We took the badges with us.
+elif sluice1 sluice2 pre:smelter
+  * It has cooled down. Something behind the crate growled, on a timer. Nobody had sent me in here, so I left it to it.
 elif sluice1 sluice2
   * The crate had a watchdog on it. The job of a watchdog is simple: if nothing happens for long enough, bite.
   !battle watchdog
