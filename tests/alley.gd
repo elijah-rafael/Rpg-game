@@ -22,6 +22,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 		for p in w.crowd.peds:
 			if Rect2(w.cam.position - w.view_size() / 2, w.view_size()).grow(20).has_point(p.pos): bad["a passer-by"] = 1
+	if w.near != null: bad["a bubble before the first step: " + w.near.d.id] = 1
 	if not w.crowd.saying.is_empty(): bad["somebody talking"] = 1
 	G.step = 1
 	for i in 900:

@@ -4,6 +4,11 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.20 (code 22), 2026-12-26
+
+- TRACE starts out of reach of AUDITD, the outline and the tag, so no speech bubble shows before the first step. AUDITD moved a
+  hand's breadth to the left for it.
+
 ## 1.0.19 (code 21), 2026-12-26
 
 - **Around the opening alley.** The hole and the road works below it are gone (`tests/alley.tscn` looks for them now). AUDITD
