@@ -9,7 +9,7 @@ From Mislav: a few hours of playtests with different kinds of testers, hundreds 
 
 - **Testers** (`tests/players.gd`). One follows the story, one does every case, one walks up to everything and tries every answer,
   one is bad at fights, one kills the app wherever it is and goes on from the save, one bangs on the glass with several fingers. They
-  start from 230 saves all over the game, on six shapes of screen, at 8 to 60 frames a second: about 400 runs and 1,500 quits. While they play, eyes look for: held up,
+  start from 230 saves all over the game, on six shapes of screen, at 8 to 60 frames a second: about 400 runs, 3,700 quits and 4,200 fights. While they play, eyes look for: held up,
   black screen, in a wall, no way out, wrong place after loading, silence, wrong music, buttons and text off the screen, any error.
 - **After the ending the screen stayed black.** You could walk about, but not see it. The light comes back on now.
 - **Too early.** Reading the work order at the end of the assembly line before the story sent you there blocked the main case for
