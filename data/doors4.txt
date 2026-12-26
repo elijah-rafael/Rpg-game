@@ -125,8 +125,9 @@ else
 like flats
 @npc clinic.a NURSE =clinician is:RESTART_NURSE
 "Next! Oh, it's a real one. We mostly get people who've read about it."
-? She already had a hand on my forehead.
-- "Patch me up"
+? She already had a hand on my forehead. (Resting here costs 10 tokens. You have {tokens}.)
+- "Patch me up" ?? tokens>=10
+  !tokens -10
   !heal
   "There. Restarted you, both of you. That's most of medicine. Don't tell anybody."
 - "What have you been seeing?"
@@ -507,8 +508,9 @@ else
 like grep flip
 @npc teahut.a TEAPOT =teaurn is:TEA_URN
 "I'm not a teapot. People always say it. I'm an URN. There's a different number for it."
-? It was hot, it was wet, and it was brown.
-- Drink it
+? It was hot, it was wet, and it was brown. (Resting here costs 15 tokens. You have {tokens}.)
+- Drink it ?? tokens>=15
+  !tokens -15
   !heal
   "There. Everything looks better at ninety-two degrees."
 - "Have you anything stronger?"

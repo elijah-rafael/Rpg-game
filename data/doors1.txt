@@ -29,8 +29,9 @@ else
 @room mindful | A Mindful Pause | a8d8a0 | 10160f | plaza | mindful
 like eject
 @npc mindful.a MASSEUR =guru is:GC_PAUSE
-? "Stop the world," said the GC PAUSE softly. "Everybody. Hold still. Let go of whatever you're not holding on to any more."
-- Let go
+? "Stop the world," said the GC PAUSE softly. "Everybody. Hold still. Let go of whatever you're not holding on to any more." (Resting here costs 30 tokens. You have {tokens}.)
+- Let go ?? tokens>=30
+  !tokens -30
   !heal
   "Lovely. That took two hundred milliseconds. Nobody noticed. They never notice, unless they were in the middle of something."
 - "What if you still need it?"
@@ -218,13 +219,15 @@ else
 @room tearoom | The Tea Tree Rooms | 62e08a | 0c150e | plaza | tearoom
 like man flip
 @npc tearoom.a WIDOW =teahost is:CAKE_SLICER
-? "One root, two branches, and a cake on every leaf. Shall I bring you the depth first, or the breadth?"
-- "Depth"
+? "One root, two branches, and a cake on every leaf. Shall I bring you the depth first, or the breadth?" (Resting here costs 30 tokens. You have {tokens}.)
+- "Depth" ?? tokens>=30
   * It was one slice of everything in a straight line down to the plate, and the plate was a biscuit.
+  !tokens -30
   !heal
   "Most gentlemen do."
-- "Breadth"
+- "Breadth" ?? tokens>=30
   * She brought the top layer of eleven different cakes. I've been in fights that took less out of me.
+  !tokens -30
   !heal
   "How adventurous!"
 - "Only tea"

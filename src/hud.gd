@@ -163,13 +163,12 @@ func _draw() -> void:
 			draw_rect(Rect2(ins, y0, 4, gh + 16), Color(_tint(id), .6 + .4 * hot))
 			para(Vector2(ins + 18, y0 + 5), g, gw, 20, Color(1, 1, 1, .85).lerp(_tint(id), hot * (.5 + .5 * sin(t * 8))))
 			y0 += gh + 22
-		draw_rect(Rect2(ins, y0, 146 + 88 * G.who().size(), 30), Color(.02, .03, .055, .72))
-		Art.text(self, G.font, Vector2(ins + 12, y0 + 21), "%d tokens" % G.tokens, 16, Color(Art.AMBER, .8))
-		var hx := ins + 142
+		draw_rect(Rect2(ins, y0, 12 + 86 * G.who().size(), 22), Color(.02, .03, .055, .72))
+		var hx := ins + 12
 		for p in G.who():
 			var c: Color = Data.LOOK[G.party[p].name].col
-			draw_rect(Rect2(hx, y0 + 12, 74, 6), Color(c, .2))
-			draw_rect(Rect2(hx, y0 + 12, 74.0 * G.party[p].hp / G.party[p].mhp, 6), Color(c, .85))
+			draw_rect(Rect2(hx, y0 + 8, 74, 6), Color(c, .2))
+			draw_rect(Rect2(hx, y0 + 8, 74.0 * G.party[p].hp / G.party[p].mhp, 6), Color(c, .85))
 			hx += 86
 		# case file
 		var br := Rect2(v.x - ins - 80, tp, 80, 80)

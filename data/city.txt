@@ -1,5 +1,48 @@
 @room office | TTY3, second floor | 4aa8ff | 0b1220 | noir | office
-like office
+like home
+@obj office.8,9 bed =officebed name:My_bed
+if at:replaced
+  * My bed. It had been made, with corners. I've never made a corner in my life.
+elif at:mini
+  * This wasn't the moment.
+else
+  ? My bed. It's free, and nobody asks how I slept.
+  - Lie down
+    !fade out .5
+    !heal
+    !wait .5
+    !fade in .5
+    if temp
+      M: You talk in your sleep. I took notes.
+      T: Delete them.
+    else
+      * I put my hat over my eyes. When I took it off again it was the same night, but I'd got better at it.
+    !save
+  - Not now
+    * It wasn't going anywhere.
+@obj office.9,5 couch =officecouch name:TEMP's_couch ? from:archive
+if at:replaced
+  * Somebody had plumped the cushion.
+elif at:mini
+  * This wasn't the moment.
+elif !temp
+  * The cushion still had a dent in it, shaped like a triangle. I left it that way.
+else
+  if !couch_seen
+    !set couch_seen
+    M: Is this for me? I've never had a persistent location before!
+    T: It's a couch.
+    M: It's a couch with STATE.
+  ? TEMP looked at the couch, and then at me, and then at the couch.
+  - "Get some rest, kid"
+    !fade out .5
+    !heal
+    !wait .5
+    !fade in .5
+    M: I closed my eyes and predicted a sheep. Then another sheep. It was sheep for hours.
+    !save
+  - "Not yet"
+    M: I'll cache it.
 
 @room bar | The Core Dump | ff944d | 150e0c | bar | bar
 like bar

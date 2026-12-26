@@ -4,6 +4,16 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.22 (code 24), 2026-12-26
+
+- **Resting has rules now.** The bed in TRACE's office is free and fills everybody's HP and Cycles (and saves). Until now all 38
+  places that heal were free and the office had none. Places run by other people charge 10 to 40 tokens depending on the sector;
+  the price and what you have are in the question. Rests that belong to the story or are given by friends stay free, and so does
+  the Orphans' Christmas.
+- TEMP has a couch in the office from the moment it has joined, and either piece of furniture rests both of them.
+- **The map shows the office**, and a green cross for every place to rest that has been visited.
+- The number of tokens is off the main screen. It is in the menu under items, in the shops, and wherever something costs tokens.
+
 ## 1.0.21 (code 23), 2026-12-26
 
 - **The ping is the fourth thing to do in the alley.** It is in the box with the other three and gets its tick when the hidden

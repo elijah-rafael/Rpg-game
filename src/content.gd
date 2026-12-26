@@ -43,6 +43,8 @@ static var locks := {}
 static var totals := {}          # collection -> how many there are
 static var folk := {}            # sector -> how many people in the street so far
 static var errors: Array = []
+static var rests := {}           # rooms where you can lie down whenever you like, for the map
+const ONCE := ["office", "dentist", "crates", "tower", "cabin", "latentspace", "ring1", "ring2", "ring3"]     # yours, only once, or not a place to rest
 
 static func read() -> void:
 	if not rooms.is_empty():
@@ -73,7 +75,10 @@ static func _signs() -> void:
 		for l in blocks.get(e.s, []):
 			var s: String = l.strip_edges()
 			if s.begins_with("!shop"): k = 4
-			elif s.begins_with("!heal"): k = maxi(k, 3)
+			elif s.begins_with("!heal"):
+				k = maxi(k, 3)
+				if not e.m in ONCE:
+					rests[e.m] = true
 			elif s.begins_with("!battle"): k = maxi(k, 2)
 			elif s.begins_with("!puzzle"): k = maxi(k, 1)
 		var r: Dictionary = rooms[e.m]

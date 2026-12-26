@@ -89,8 +89,13 @@ once
   - "I've got a home"
     "They all say that. Halfway there they all say that."
 else
-  "Room's free if you want to put your feet up."
-  !heal
+  ? "ROOM 1/2 isn't taken, if you want to put your feet up." (Resting here costs 20 tokens. You have {tokens}.)
+  - Have a lie down ?? tokens>=20
+    !tokens -20
+    !heal
+    "There. That's half of what was left."
+  - "Not tonight"
+    "You'll be back. Sooner or later you're always halfway."
 @npc motel.b BUSY_PROCESS =salesman8 is:TRAVELLING_SALESMAN
 "Thirty towns, and I want to see each one once and take the shortest way home. I've worked it out for eleven of them. The sun'll go out before I've done the rest. So I sell brushes."
 @npc motel.c GUEST =samebed is:EARLY_CHECKOUT

@@ -244,7 +244,10 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 		"music": Snd.music(a[1] if a.size() > 1 else M.place_music())
 		"shake": M.world.shake = float(a[1])
 		"flash": M.flash()
-		"heal": G.heal_all()
+		"heal":
+			G.heal_all()
+			M.toast("Rested: HP and Cycles are full")
+			Snd.play("heal", -6)
 		"save": G.save_game()
 		"join":
 			G.has_temp = true
