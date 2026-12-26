@@ -73,7 +73,7 @@ else
 @col keys alley:3:7
 @col keys alley:3:8
 @col keys undercroft.p
-@col keys alley:3:9
+@col keys 3@11026,3684
 
 # ---------------------------------------------------------------- side: chain of trust
 @case selfsigned | Who says so? | SELF-SIGNED | 3 | met_self | SELF-SIGNED has papers. SELF-SIGNED wrote them. Nobody in Root Hills will open the door to somebody who only has their own word for it.

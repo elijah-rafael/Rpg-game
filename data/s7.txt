@@ -260,7 +260,7 @@ if won
 + Listen to both sides | met_ours met_theirs | ours?!met_ours theirs?!met_theirs
 + Settle it | done_merge | ours theirs
 = There's a door in it now. | --lockfile or a merge wrench, 90 tokens
-@npc 7@2900,10640 OURS =ours
+@npc 7@2690,10620 OURS =ours
 if done_merge
   "It's a good wall. It's got a funny bit in the middle, but it's a good wall."
 elif met_ours met_theirs

@@ -337,7 +337,7 @@ elif mail3
   !xp 60
 else
   "Three letters. 'To the man who shouts.' 'To whoever has the light.' 'To Mum, row nine.' I know it's silly. But somebody licked those stamps."
-@obj 8@6650,9330 paper =letterbox1 name:His_letterbox ? past:letters !mail1
+@obj 8@6800,9330 paper =letterbox1 name:His_letterbox ? past:letters !mail1
 !set mail1
 * TELNET's letterbox. "To the man who shouts. You shouted my name when I came home from sea, and nobody else had remembered it. Thank you. A sailor."
 !xp 7

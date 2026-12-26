@@ -315,15 +315,18 @@ func _draw() -> void:
 func _flames(q: Vector2) -> void:
 	var f := .75 + .15 * sin(t * 9 + q.x) + .10 * sin(t * 23 + q.y)
 	Art.halo(self, q, 105 * f, Color(City.ORANGE, .35 * f))
+	# drawn round its own middle: far out in the city the corners are too close together to tell apart
+	draw_set_transform(q)
 	for k in [[13.0, City.ORANGE], [8.0, City.GOLD], [4.0, Color(1, .97, .85)]]:
 		var p := PackedVector2Array()
 		for i in 7:
 			var a := TAU * i / 7
-			p.append(q + Vector2(cos(a), sin(a) * .8) * k[0] * (.72 + .28 * sin(t * (7 + i) + i * 2.1 + q.x)) + Vector2(0, -k[0] * .15))
+			p.append(Vector2(cos(a), sin(a) * .8) * k[0] * (.72 + .28 * sin(t * (7 + i) + i * 2.1 + q.x)) + Vector2(0, -k[0] * .15))
 		draw_colored_polygon(p, Color(k[1], .8))
 	for i in 3:
 		var u := fposmod(t * .5 + i / 3.0 + q.x * .01, 1.0)
-		draw_circle(q + Vector2(sin(t * 2 + i * 2) * 9, -u * 62), 1.8 * (1 - u) + .5, Color(1, .75, .4, 1 - u))
+		draw_circle(Vector2(sin(t * 2 + i * 2) * 9, -u * 62), 1.8 * (1 - u) + .5, Color(1, .75, .4, 1 - u))
+	draw_set_transform(Vector2.ZERO)
 
 ## Somebody who sits, or stands and talks. The same people every time you come by.
 func _sitter(i: int, q: Vector2, look: Vector2) -> void:

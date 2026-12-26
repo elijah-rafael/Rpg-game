@@ -47,7 +47,7 @@
 + Wanted, level 24: THE ONE-LINE CHANGE | bo4_5d | bo4_5
 = The board at this station is empty. | a permanent upgrade
 
-@npc station:4+-150,60 BOUNTY =kiosk4 name:Bug_bounties
+@npc station:4+-240,60 BOUNTY =kiosk4 name:Bug_bounties
 if bo4_5d
   "No open bounties in Userland. The programme thanks you. The programme isn't used to this."
 elif bo4

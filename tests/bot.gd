@@ -70,7 +70,22 @@ func _ready() -> void:
 	if a.has("calm"):
 		Foes.read()
 		Foes.wild = {}
-	M = load("res://main.tscn").instantiate()
+	M = _new_main(a)
+	add_child(M)
+	G.reset()
+	for x in a:
+		if x.begins_with("out:"):
+			live = FileAccess.open(x.substr(4), FileAccess.WRITE)
+	for x in a:
+		if x.begins_with("from:"):
+			_skip_to(x.substr(5))
+			M.begin(true)
+			return
+	M.begin(false)
+
+## The game itself, with the fights made short if asked for.
+func _new_main(a: Array) -> Node:
+	var m = load("res://main.tscn").instantiate()
 	if a.has("quick"):
 		var fake := GDScript.new()
 		fake.source_code = """extends "res://src/main.gd"
@@ -94,23 +109,13 @@ func battle(enc: String, _b := "", pick := -1, story := false, f := "") -> Strin
 	return "win"
 """
 		fake.reload()
-		M.set_script(fake)
+		m.set_script(fake)
 	if skip:
 		var fake := GDScript.new()
 		fake.source_code = "extends \"res://src/main.gd\"\nfunc battle(_a: String, _b := \"\", _c := -1, _d := false, f := \"\") -> String:\n\tawait get_tree().process_frame\n\tif f != \"\": G.flags[f] = true\n\tworld.refresh()\n\treturn \"win\"\n"
 		fake.reload()
-		M.set_script(fake)
-	add_child(M)
-	G.reset()
-	for x in a:
-		if x.begins_with("out:"):
-			live = FileAccess.open(x.substr(4), FileAccess.WRITE)
-	for x in a:
-		if x.begins_with("from:"):
-			_skip_to(x.substr(5))
-			M.begin(true)
-			return
-	M.begin(false)
+		m.set_script(fake)
+	return m
 
 ## Pretends the story up to a step has happened. Good enough to try a part of it.
 func _skip_to(id: String) -> void:
@@ -385,9 +390,14 @@ func _roam(dt: float) -> void:
 	lastp = pl
 	if stuck > 1.2:
 		stuck = 0
+		_nudged(pl)
 		path = []
 		path_to = Vector2.INF
 		w.player.position = w.free_spot(pl + Vector2.from_angle(rng.randf() * TAU) * 30)
+
+## The hero got nowhere for a second and is about to be helped along. tests/players.gd writes it down.
+func _nudged(_at: Vector2) -> void:
+	pass
 
 func _train(a: String, c: String) -> void:
 	await M.world.ride(a, c)

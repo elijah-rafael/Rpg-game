@@ -84,13 +84,20 @@ func _process(dt: float) -> void:
 func pause(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
+## Two at a time happen, when somebody taps a door while the last screen is still coming up. The later one wins.
+var fades := 0
 func fade(a: float, s: float) -> void:
-	if s <= 0:
+	fades += 1
+	var me := fades
+	var from := fader.color.a
+	var k := 0.0
+	while k < s:
+		await get_tree().process_frame
+		k += get_process_delta_time()
+		if me == fades:
+			fader.color.a = lerpf(from, a, minf(1, k / s))
+	if me == fades:
 		fader.color.a = a
-		return
-	var tw := create_tween()
-	tw.tween_property(fader, "color:a", a, s)
-	await tw.finished
 
 func flash() -> void:
 	var r := ColorRect.new()
@@ -508,3 +515,4 @@ func ending(kind: String) -> void:
 	moving = false
 	_swap("office", "@")
 	dlg.visible = true
+	fade(0, 1.2)

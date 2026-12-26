@@ -8,6 +8,8 @@ const VIEW := Vector2(375, 600)       # half of what a phone shows, less what li
 var reach := PackedByteArray()
 var open: Array = []                  # every place you can stand, coarse
 var fixed: Array = []                 # who is always there anyway
+var taken: Array = []                 # where anybody or anything stands at some point in the story
+var things: Array = []                # what people collect
 var doors: Array = []
 var stops: Array = []
 
@@ -20,6 +22,10 @@ func _ready() -> void:
 	for e in Content.ents:
 		if e.m != "city":
 			continue
+		if e.get("col", "") != "":
+			things.append(e.p)
+		elif e.t != "door":
+			taken.append(e.p)
 		if e.t == "npc" and e.c == "" and not e.get("hidden", false):
 			fixed.append(e.p)
 		elif e.t == "door":
@@ -184,7 +190,7 @@ func _spots() -> Array:
 	return out
 
 func _folk() -> void:
-	var spots := _spots()
+	var spots := _spots().filter(func(p): return _far(p, taken, 80) and _far(p, things, 60))
 	var here: Array = fixed.duplicate()
 	# every place you can stand that has nobody on its screen yet
 	var alone := {}
@@ -199,7 +205,7 @@ func _folk() -> void:
 			alone[k].append(p)
 	for k in alone:
 		for p in alone[k]:
-			if City.BOUNDS.grow(-50).has_point(p) and City.roomy(p, 34) and _far(p, doors, 110) and _far(p, stops, 230) and not _hole(p, 60):
+			if City.BOUNDS.grow(-50).has_point(p) and City.roomy(p, 34) and _far(p, taken, 80) and _far(p, things, 60) and _far(p, doors, 110) and _far(p, stops, 230) and not _hole(p, 60):
 				spots.append(p)
 				break
 	var gain := func(p: Vector2) -> int:
@@ -253,36 +259,51 @@ func _folk() -> void:
 	print("%d of %d places see nobody" % [left, open.size()])
 
 ## Out of the many places in `can`, n that are as far as possible from one another: the first few already cover it all.
-func _spread(can: Array, d: Array, n: int) -> Array:
+## d is how far each is from what is there already.
+func _spread(can: Array, d: Array, n: int, least := 130.0) -> Array:
 	var out: Array = []
 	while out.size() < n and not can.is_empty():
 		var b := 0
 		for i in can.size():
 			if d[i] > d[b]:
 				b = i
-		if d[b] < 130:
-			print("  no room for more than %d of %d" % [out.size(), n])
+		if d[b] < least:
 			break
 		out.append(can[b])
 		for i in can.size():
 			d[i] = minf(d[i], can[i].distance_to(out[-1]))
 	return out
 
+const BITS := 10            # parity bits to a sector
+
+## Parity bits lie in the alleys, and where a sector hasn't enough of those, in quiet corners of its streets: never where
+## there is something else to find. Trouble keeps off all of them.
 func _wild() -> void:
 	City.street.bits = {}
 	for s in Data.WILD:
 		var alleys: Array = City.d.alleys.filter(func(a): return City.sector(a) == s)
 		var can := alleys.duplicate()
+		var edge := []
 		for r in City.d.roads:
 			for d in range(60, int(Crowd._len(r[1])) - 60, 75):
 				var a := Crowd.at(r[1], d)
 				if City.sector(a[0]) == s:
 					can.append(a[0] + a[1].orthogonal() * r[2] * (.3 if d % 2 else -.3))
+					edge.append(a[0] + a[1].orthogonal() * r[2] * (.42 if d % 2 else -.42))
 		var fine := func(p): return City.BOUNDS.grow(-160).has_point(p) and City.roomy(p, 26) and not City.shut(p) and _far(p, stops, 330) and not _hole(p, 45)
-		alleys = alleys.filter(func(p): return fine.call(p) and City.roomy(p, 28) and _far(p, doors, 120))
-		can = can.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, fixed, 95) and not World.ALLEY.grow(420).has_point(p))
+		alleys = alleys.filter(func(p): return fine.call(p) and City.roomy(p, 28) and _far(p, doors, 120) and _far(p, taken, 95))
+		edge = edge.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, taken, 95) and _far(p, fixed, 95) and not World.ALLEY.grow(420).has_point(p))
+		can = can.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, taken, 95) and _far(p, fixed, 95) and not World.ALLEY.grow(420).has_point(p))
 		var want := 0
 		for q in Data.WILD[s]:
 			want += q[1]
-		City.street.wild[s] = _spread(can, can.map(func(p): return p.distance_to(City.stop(s)) * .5), want)
-		City.street.bits[s] = _spread(alleys, alleys.map(func(p): return p.distance_to(City.stop(s))), 10)
+		var clear := func(p, a: Array): return a.map(func(q): return p.distance_to(q)).min()
+		var bits := _spread(alleys, alleys.map(func(p): return minf(p.distance_to(City.stop(s)), clear.call(p, things))), BITS, 450)
+		if bits.size() < BITS:
+			bits += _spread(edge, edge.map(func(p): return minf(p.distance_to(City.stop(s)), clear.call(p, things + bits))), BITS - bits.size(), 300)
+		if bits.size() < BITS:
+			print("  no room for more than %d of %d parity bits in sector %s" % [bits.size(), BITS, s])
+		City.street.bits[s] = bits
+		City.street.wild[s] = _spread(can, can.map(func(p): return minf(p.distance_to(City.stop(s)) * .5, clear.call(p, things + bits))), want)
+		if City.street.wild[s].size() < want:
+			print("  no room for more than %d of %d wild ones in sector %s" % [City.street.wild[s].size(), want, s])

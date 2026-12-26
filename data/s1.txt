@@ -362,7 +362,7 @@ else
 + Follow the order upstairs | sub_a | subb
 + Stop it | done_sub | subc
 = There was one sandwich. It took four hundred agents, and somebody in the end had to go and get it. | 260 tokens
-@npc 1@640,2200 SUBAGENT_4 =suba name:Subagent_4 ? past:prove
+@npc 1@730,2180 SUBAGENT_4 =suba name:Subagent_4 ? past:prove
 if done_sub
   "Cheese," said Subagent 4, dreamily. "It was CHEESE."
 else

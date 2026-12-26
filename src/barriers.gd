@@ -33,9 +33,11 @@ func _draw() -> void:
 		var w: float = g[2]
 		var a0 := up(at - al * w, 9)
 		var b0 := up(at + al * w, 9)
-		var rise := Vector2(0, -17) if absf(al.x) > .3 else Vector2(-13, 0)
-		var a1 := up(at - al * w, 26) + rise
-		var b1 := up(at + al * w, 26) + rise
+		# its height shows upwards, or to the side if it runs up the screen. It leans no further away from the middle of
+		# the screen than its lower edge does: at some spots that would fold the board into nothing
+		var rise := Vector2(0, -17) if absf(al.x) > .5 else Vector2(-13, 0)
+		var a1 := a0 + rise
+		var b1 := b0 + rise
 		Art.halo(self, at, w * 1.5, Color(YELLOW, .07))
 		for s in [-.8, .8]:
 			draw_line(at + al * w * s, up(at + al * w * s, 10), Color(.16, .17, .2), 4)
