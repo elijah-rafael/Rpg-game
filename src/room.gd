@@ -37,12 +37,19 @@ func _draw() -> void:
 				"*":
 					draw_rect(Rect2(x * s + 2, y * s + 2, s - 4, s - 4), Color(1, 1, .85, .16))
 					Art.halo(self, p, 70, Color(1, 1, .8, .14))
+				"<", ">", "^", "v":
+					# a belt: it runs, and so do you
+					var d := Maps.belt(ch)
+					draw_rect(Rect2(x * s + 1, y * s + 1, s - 2, s - 2), Color(.03, .035, .05))
+					for i in 3:
+						var q := p + d * (i * 16 - 18)
+						draw_polyline(PackedVector2Array([q - d * 7 + d.orthogonal() * 12, q, q - d * 7 - d.orthogonal() * 12]), Color(Art.AMBER, .55), 3)
 				"~":
 					draw_rect(Rect2(x * s, y * s, s, s), Color(c, .10))
 					draw_line(Vector2(x * s, y * s + s / 2), Vector2(x * s + s, y * s + s / 2), Color(c, .2), 1)
 				"P":
 					draw_set_transform(p)
-					Decor.tree(self, 24, c)
+					tree(self, 24, c)
 					draw_set_transform(Vector2.ZERO)
 				"X":
 					Art.halo(self, p + Vector2(0, 10), 100, Color(c, .45))
@@ -62,3 +69,18 @@ func _draw() -> void:
 		for x in range(3, sz.x - 1, 6):
 			if Maps.at(m, Vector2i(x, y)) != " ":
 				Art.halo(self, Vector2(x + .5, y + .5) * s, 210, Color(c, .10))
+
+static func tree(ci: CanvasItem, r: float, c: Color) -> void:
+	# a syntax tree, seen from above
+	Art.halo(ci, Vector2.ZERO, r * 2.2, Color(c, .16))
+	ci.draw_circle(Vector2.ZERO, r, Color(c.r * .07, c.g * .09, c.b * .08, .9))
+	for i in 5:
+		var a := TAU * i / 5 + r
+		var p := Vector2.from_angle(a) * r * .55
+		ci.draw_line(Vector2.ZERO, p, Color(c, .6), 2, true)
+		for k in [-.45, .45]:
+			var q := Vector2.from_angle(a + k) * r * .95
+			ci.draw_line(p, q, Color(c, .45), 1.4, true)
+			ci.draw_circle(q, 3.2, Color(c, .85))
+		ci.draw_circle(p, 3.6, Color(c, .9))
+	ci.draw_circle(Vector2.ZERO, 4.5, c)

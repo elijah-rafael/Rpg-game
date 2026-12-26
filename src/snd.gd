@@ -1,6 +1,11 @@
 extends Node
 ## Sound effects, per-character voices, and music with a beat clock the battles can follow.
 
+## How much quieter than recorded these are, so that the loudest of them stays about 10 dB over the music and not 18.
+## Measured, as the ear hears it, against the songs in the street and in fights.
+const TRIM := {"ping": -7.0, "perfect": -6.0, "coin": -6.0, "kill": -5.5, "quest": -5.0, "die": -4.5, "reveal": -4.0, "clue": -3.0, "levelup": -2.5, "sweep": -2.5,
+	"join": -2.0, "whiff": -2.0, "ticker": -2.0, "hurt": -1.5, "heal": -1.5, "gate": -4.0, "stop": -7.0, "soft": -5.0}
+
 var pool: Array[AudioStreamPlayer] = []
 var next := 0
 var cache := {}
@@ -8,6 +13,9 @@ var mus: AudioStreamPlayer
 var old: AudioStreamPlayer
 var cur := ""
 var mix := 0.0
+var left_at := {}                # song -> where it was when you left it. It goes on from there
+var rounds := {}                 # song -> how many times it has been all the way round
+var was_at := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -35,7 +43,7 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	var p := pool[next]
 	next = (next + 1) % pool.size()
 	p.stream = s
-	p.volume_db = db + linear_to_db(G.settings.sfx)
+	p.volume_db = db + TRIM.get(n, 0.0) + linear_to_db(G.settings.sfx)
 	p.pitch_scale = pitch
 	p.play()
 
@@ -53,7 +61,10 @@ func voice(who: String) -> void:
 func music(n: String, restart := false) -> void:
 	if n == cur and not restart:
 		return
+	if cur != "" and mus.playing:
+		left_at[cur] = mus.get_playback_position()
 	cur = n
+	was_at = 0.0
 	var t := old
 	old = mus
 	mus = t
@@ -69,13 +80,20 @@ func music(n: String, restart := false) -> void:
 	if restart:
 		mix = 1.0
 		old.stop()
-	mus.play()
+	mus.play(0.0 if restart or n == "title" else left_at.get(n, 0.0))
 
 func _vol() -> float:
 	return linear_to_db(maxf(.0001, G.settings.music * .62))
 
 func _process(dt: float) -> void:
-	mix = minf(1, mix + dt * 1.1)
+	mix = minf(1, mix + dt * .8)
+	if mus.playing:
+		var p := mus.get_playback_position()
+		if p < was_at - 5:
+			rounds[cur] = rounds.get(cur, 0) + 1
+			if cur == G.main.place_music() or Tunes.STREET.values().any(func(l): return cur in l):
+				music.call_deferred(G.main.place_music())
+		was_at = p
 	if mus.playing:
 		mus.volume_db = _vol() + linear_to_db(maxf(.001, mix))
 	if old.playing:

@@ -1,0 +1,304 @@
+class_name Dlg
+extends Ui
+## Reads the story scripts in data/*.txt and plays them.
+
+signal advanced
+signal chosen(i: int)
+signal finished
+
+var blocks := {}
+var active := false
+var who := ""
+var line := ""
+var shown := 0.0
+var choices: Array = []
+var prompt := ""
+var mode := ""          # "say", "pick" or "" while a command runs
+var blip := 0.0
+var redo := ""
+var ended := false
+var fast := false
+var line_t := 0.0
+
+func _ready() -> void:
+	for f in ["story1", "story2", "story3", "story4"]:
+		var cur := ""
+		for raw in FileAccess.get_file_as_string("res://data/%s.txt" % f).split("\n"):
+			var s: String = raw.rstrip("\r")
+			if s.begins_with("== "):
+				cur = s.substr(3).strip_edges()
+				blocks[cur] = []
+			elif cur != "" and s.strip_edges() != "" and not s.begins_with("#"):
+				blocks[cur].append(s)
+	visible = false
+
+func run(label: String) -> void:
+	if not blocks.has(label):
+		if label != "":
+			push_error("no script: " + label)
+		return
+	var outer := not active
+	active = true
+	visible = true
+	if outer:
+		ended = false
+		appear = 0
+	await _play(label)
+	if outer:
+		active = false
+		visible = false
+		mode = ""
+		G.main.world.refresh()
+		finished.emit()
+
+func _play(label: String) -> void:
+	var b: Array = blocks[label]
+	var i := 0
+	while i < b.size():
+		var s: String = b[i]
+		i += 1
+		if s.begins_with(":"):
+			continue
+		if s.begins_with("!"):
+			var a := s.substr(1).split(" ", false)
+			var cmd := a[0]
+			var rest := s.substr(cmd.length() + 2)
+			match cmd:
+				"end": return
+				"goto":
+					i = _find(b, a[1])
+				"if":
+					if G.cond(" ".join(a.slice(1, a.size() - 1))):
+						i = _find(b, a[a.size() - 1])
+				"call":
+					await _play(a[1])
+				"ending":
+					mode = ""
+					await G.main.ending()
+					return
+				_:
+					mode = ""
+					await _cmd(cmd, a, rest)
+			continue
+		if s.begins_with("?"):
+			prompt = s.substr(1).strip_edges()
+			choices = []
+			while i < b.size() and b[i].begins_with("- "):
+				var c: String = b[i].substr(2)
+				i += 1
+				var k := c.rfind("->")
+				var to := c.substr(k + 2).strip_edges()
+				var txt := c.substr(0, k).strip_edges()
+				var q := txt.rfind(" ?")
+				if q > 0 and not txt.substr(q + 2).contains(" ") and txt.substr(q + 2) != "":
+					if not G.cond(txt.substr(q + 2)):
+						continue
+					txt = txt.substr(0, q)
+				choices.append([txt, to])
+			mode = "pick"
+			appear = 0
+			var n: int = await chosen
+			var target: String = choices[n][1]
+			choices = []
+			mode = ""
+			if target == "end" and not b.has(":end"):
+				return
+			i = _find(b, target)
+			continue
+		if s.begins_with("*"):
+			who = "*"
+			line = s.substr(1).strip_edges()
+		else:
+			var k := s.find(": ")
+			who = s.substr(0, k)
+			line = s.substr(k + 2)
+		shown = 0
+		line_t = 0
+		mode = "say"
+		await advanced
+
+func _find(b: Array, l: String) -> int:
+	if l == "end" and not b.has(":end"):
+		return b.size()
+	var k := b.find(":" + l)
+	if k < 0:
+		push_error("no label " + l)
+		return b.size()
+	return k + 1
+
+func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
+	var M = G.main
+	match cmd:
+		"set":
+			G.flags[a[1]] = true
+			M.world.refresh()
+			Cases.check()
+		"clr":
+			G.flags.erase(a[1])
+			M.world.refresh()
+		"stage":
+			G.stage = int(a[1])
+			M.world.refresh()
+			Cases.check()
+			M.hud.objective_pulse()
+			Snd.play("quest", -4)
+			G.save_game()
+		"obj": M.hud.objective_pulse()
+		"clue":
+			if not G.clues.has(a[1]):
+				G.clues.append(a[1])
+				M.toast("Case file: " + Data.CLUES[a[1]][0])
+				Snd.play("clue", -5)
+		"give":
+			G.add_item(a[1], int(a[2]))
+			Cases.check()
+			if int(a[2]) > 0:
+				M.toast("+%s  %s" % [a[2], Data.ITEMS[a[1]][0]])
+				Snd.play("coin", -4)
+		"gear":
+			if not G.flag_gear.has(a[1]):
+				G.flag_gear.append(a[1])
+				if G.equipped.size() < G.slots():
+					G.equipped.append(a[1])
+				M.toast("New flag: " + Data.FLAGS[a[1]][0])
+				Snd.play("quest", -4)
+		"tokens":
+			G.tokens = maxi(0, G.tokens + int(a[1]))
+			M.toast("%+d tokens" % int(a[1]))
+		"hint": M.hint(rest)
+		"title":
+			var p := rest.split("|")
+			await M.title_card(p[0], p[1])
+		"fade": await M.fade(1.0 if a[1] == "out" else 0.0, float(a[2]))
+		"alone": M.world.alone()
+		"street": await M.world.street(float(a[1]))
+		"wait": await M.pause(float(a[1]))
+		"sfx": Snd.play(a[1])
+		"music": Snd.music(a[1] if a.size() > 1 else M.place_music())
+		"shake": M.world.shake = float(a[1])
+		"flash": M.flash()
+		"heal": G.heal_all()
+		"save": G.save_game()
+		"join":
+			G.has_temp = true
+			G.party.temp.lv = maxi(G.party.temp.lv, G.party.trace.lv)
+			M.level_to("temp", G.party.trace.lv)
+			M.world.refresh()
+		"battle":
+			var r: String = await M.battle(a[1], "", -1, true, a[2] if a.size() > 2 else "")
+			if r != "win":
+				push_error("story battle ended with " + r)
+		"warp":
+			visible = false
+			if a[2] == "@":
+				await M.go(a[1], "@")
+			else:
+				await M.go(a[1], Vector2(float(a[2]), float(a[3])))
+			visible = true
+		"spawn":
+			var e = M.world.find(a[1])
+			if e:
+				e.set_meta("force", true)
+				M.world.refresh()
+		"shop":
+			visible = false
+			await M.shop(a[1])
+			visible = true
+		"roll":
+			G.flags.erase("roll")
+			if randi() % 100 < int(a[1]):
+				G.flags["roll"] = true
+		"bits": M.toast("Parity bits found: %d of %d" % [G.bits, G.BITS])
+		_: push_error("unknown command " + cmd)
+
+func _process(dt: float) -> void:
+	super(dt)
+	if mode == "say":
+		line_t += dt
+		if shown < line.length():
+			shown += dt * 58
+			blip -= dt
+			if blip <= 0 and line != "":
+				blip = .055
+				Snd.voice(who)
+
+func handles() -> bool:
+	return visible and active and mode != ""
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if handles() and e.is_pressed() and mode == "say":
+		tap_empty(Vector2.ZERO)
+
+func tap_empty(_p: Vector2) -> void:
+	if mode == "say":
+		if shown < line.length():
+			shown = line.length()
+		elif line_t > .12:
+			mode = ""
+			advanced.emit()
+
+func pick(i: int) -> void:
+	if mode == "pick":
+		mode = ""
+		chosen.emit(i)
+
+func _draw() -> void:
+	begin()
+	var v := view()
+	var ins := 16.0
+	var foot := v.y - bot() - 16
+	if mode == "say":
+		var tx := v.x - ins * 2 - 56
+		var th := G.font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, tx, 25).y
+		var told := who == "*"
+		var head := 48.0 if told else 104.0
+		var h := maxf(270, head + th + 44)
+		var r := Rect2(ins, foot - h + (1 - appear) * 30, v.x - ins * 2, h)
+		draw_rect(Rect2(0, foot - h - 40, v.x, v.y - foot + h + 40), Color(0, 0, 0, .35))
+		if told:
+			# the narration box is literally TRACE's standard output
+			var off := G.flags.has("quiet")
+			var c := Color("7fb4e8")
+			Art.panel(self, r, c, Color(.012, .020, .038, .96))
+			Art.text(self, G.font, r.position + Vector2(28, 34), "trace[4071] %s" % ("> /dev/null" if off else "stdout"), 16, Color(c, .6))
+			if line != "":
+				para(r.position + Vector2(28, head), line.substr(0, int(shown)), tx, 25, Color(.72, .84, .97))
+			elif fmod(t, 1.0) < .5:
+				draw_rect(Rect2(r.position + Vector2(28, 66), Vector2(12, 22)), Color(c, .5))
+		else:
+			var lk: Dictionary = Data.LOOK.get(who, Data.LOOK["PID"])
+			var c: Color = lk.col
+			Art.panel(self, r, c)
+			# the speaker stands on the top edge of the box, next to their name
+			var pc := r.position + Vector2(76, 30)
+			var talk := 1.0 + (.03 * sin(t * 22) if shown < line.length() else 0.0)
+			draw_circle(pc, 66, Color(.02, .03, .055, .96))
+			draw_arc(pc, 66, 0, TAU, 48, Color(c, .55), 2, true)
+			Art.actor(self, pc, lk, 40, t, {"scale": Vector2(1, talk), "shadow": false})
+			Art.text(self, G.disp, r.position + Vector2(160, 54), who, 30, c.lerp(Color.WHITE, .3))
+			draw_line(r.position + Vector2(160, 70), Vector2(r.end.x - 28, r.position.y + 70), Color(c, .22), 1.5)
+			para(r.position + Vector2(28, head), line.substr(0, int(shown)), tx, 25, Color(.93, .95, 1))
+		if shown >= line.length() and fmod(t, .9) < .6:
+			var q := r.end - Vector2(34, 24)
+			draw_colored_polygon(PackedVector2Array([q + Vector2(-10, -6), q + Vector2(10, -6), q + Vector2(0, 8)]), Color(1, 1, 1, .8))
+	elif mode == "pick":
+		draw_rect(Rect2(0, 0, v.x, v.y), Color(0, 0, 0, .35 * appear))
+		var w := v.x - ins * 2
+		var hs := []
+		var tot := 0.0
+		for c in choices:
+			var ch := G.bold.get_multiline_string_size(c[0], HORIZONTAL_ALIGNMENT_LEFT, w - 48, 23).y
+			hs.append(maxf(84, ch + 42))
+			tot += hs[-1] + 14
+		var ph := 0.0
+		if prompt != "":
+			ph = G.disp.get_multiline_string_size(prompt, HORIZONTAL_ALIGNMENT_CENTER, w - 40, 27).y + 32
+		var y := foot - tot
+		if prompt != "":
+			draw_rect(Rect2(ins, y - ph - 14, w, ph), Color(.02, .03, .05, .92))
+			cpara(y - ph - 2, prompt, w - 40, 27, Color(1, 1, 1, .95), G.disp)
+		for i in choices.size():
+			var r := Rect2(ins, y, w, hs[i])
+			btn(r, "", pick.bind(i), Art.BLUE)
+			para(r.position + Vector2(24, 19 if hs[i] > 84 else 24), choices[i][0], w - 48, 23, Color.WHITE, G.bold)
+			y += hs[i] + 14

@@ -6,6 +6,13 @@
 # Raise version/code in export_presets.cfg for every build you hand out.
 set -e
 cd "$(dirname "$0")/.."
+# the home screen shows the first of these and the phone shows the second
+SHOWN="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
+NAMED="$(sed -n 's/^version\/name="\(.*\)"$/\1/p' export_presets.cfg)"
+if [ -z "$SHOWN" ] || [ "$SHOWN" != "$NAMED" ]; then
+	echo "ERROR: project.godot says version $SHOWN and export_presets.cfg says $NAMED" >&2
+	exit 1
+fi
 mkdir -p build
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYSTORE"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$(sed -n 's/^alias=//p' "$KEYPASS_FILE")"

@@ -10,7 +10,10 @@ var rows: Array = []             # who can hide whom: [a, b, normal, offset]; pa
 var rows_was := PackedByteArray()
 var low := 10                    # z of the farthest building
 var step := 2                    # leaves room for a sign on each roof
-var most := 188
+var most := 1900
+var only: PackedInt32Array = []     # the city sorts just the buildings that are loaded
+var live: Array = []
+var part := false
 
 func add(n: Node2D, outline: PackedVector2Array, high: float, sign_ = null) -> void:
 	nodes.append(n)
@@ -56,14 +59,24 @@ func find_rows() -> void:
 	rows_was.resize(rows.size())
 	rows_was.fill(2)
 
+## Sort only these from now on. The rows between them were worked out by the baker.
+func use(ids: PackedInt32Array, rows_: Array) -> void:
+	only = ids
+	live = rows_
+	part = true
+	rows_was.resize(live.size())
+	rows_was.fill(2)
+
 func sort(c: Vector2) -> void:
-	if rows.is_empty():
-		if shapes.size() < 2:
-			return
-		find_rows()
+	if not part:
+		if rows.is_empty():
+			if shapes.size() < 2:
+				return
+			find_rows()
+		live = rows
 	var same := true
-	for i in rows.size():
-		var r: Array = rows[i]
+	for i in live.size():
+		var r: Array = live[i]
 		var s := 1 if r[2].dot(c) > r[3] else 0
 		if s != rows_was[i]:
 			rows_was[i] = s
@@ -71,33 +84,71 @@ func sort(c: Vector2) -> void:
 	if same:
 		return
 	# layers, from the far ones up
-	var n := shapes.size()
-	var over := []
-	var waits := PackedInt32Array()
-	var layer := PackedInt32Array()
-	waits.resize(n)
-	layer.resize(n)
-	for i in n:
-		over.append([])
-	for i in rows.size():
-		var r: Array = rows[i]
+	var all: PackedInt32Array = only if part else PackedInt32Array(range(shapes.size()))
+	var n := all.size()
+	var over := {}
+	var waits := {}
+	var under := {}
+	var layer := {}
+	for i in all:
+		over[i] = []
+		waits[i] = 0
+		layer[i] = 0
+	for i in live.size():
+		var r: Array = live[i]
 		var far: int = r[0] if rows_was[i] == 1 else r[1]
 		var by: int = r[1] if rows_was[i] == 1 else r[0]
 		over[far].append(by)
 		waits[by] += 1
 	var todo := []
-	for i in n:
+	for i in all:
 		if waits[i] == 0:
 			todo.append(i)
 	var left := n
 	var k := 0
 	while left > 0:
 		if k == todo.size():
-			# a ring of buildings, each in front of the next: start with the farthest one
+			# a ring of buildings, each in front of the next. Follow what lies under what until it comes round,
+			# then start with the farthest one of the ring: anybody else would be put in the wrong place for nothing
+			if under.is_empty():
+				for i in live.size():
+					var r: Array = live[i]
+					var by: int = r[1] if rows_was[i] == 1 else r[0]
+					if not under.has(by):
+						under[by] = []
+					under[by].append(r[0] if rows_was[i] == 1 else r[1])
+			var at := -1
+			for i in all:
+				if waits[i] > 0:
+					at = i
+					break
+			var way := []
+			while not at in way:
+				way.append(at)
+				for i in under[at]:
+					if waits[i] > 0:
+						at = i
+						break
+			way = way.slice(way.find(at))
+			# two of the ring that don't touch on the screen may as well be the other way round
+			var loose := false
+			for i in way.size():
+				var up: int = way[i]
+				var down: int = way[(i + 1) % way.size()]
+				if up != down and not _meet(up, down, c):
+					over[down].erase(up)
+					under[up].erase(down)
+					waits[up] -= 1
+					if waits[up] == 0:
+						todo.append(up)
+					loose = true
+					break
+			if loose:
+				continue
 			var pick := -1
 			var bd := -1.0
-			for i in n:
-				if waits[i] > 0 and nodes[i].position.distance_squared_to(c) > bd:
+			for i in way:
+				if nodes[i].position.distance_squared_to(c) > bd:
 					bd = nodes[i].position.distance_squared_to(c)
 					pick = i
 			waits[pick] = 0
@@ -113,7 +164,26 @@ func sort(c: Vector2) -> void:
 			waits[b] -= 1
 			if waits[b] == 0:
 				todo.append(b)
-	for i in n:
+	for i in all:
 		nodes[i].z_index = low + mini(layer[i], most) * step
-		if shapes[i][2]:
+		if shapes[i][2] and not part:
 			shapes[i][2].z_index = nodes[i].z_index + 1
+
+## Does one of these two cover any of the other on the screen?
+func _meet(a: int, b: int, c: Vector2) -> bool:
+	var x := _seen(a, c)
+	var y := _seen(b, c)
+	for q in Geometry2D.intersect_polygons(x, y):
+		var s := 0.0
+		for i in q.size():
+			s += q[i].cross(q[(i + 1) % q.size()])
+		if absf(s) > 120:
+			return true
+	return false
+
+## What a building takes up on the screen, from the street to the top.
+func _seen(i: int, c: Vector2) -> PackedVector2Array:
+	var p := PackedVector2Array(shapes[i][0])
+	for q in shapes[i][0]:
+		p.append(c + (q - c) * (1 + shapes[i][1] * .00105))
+	return Geometry2D.convex_hull(p)

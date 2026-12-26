@@ -11,8 +11,8 @@ void fragment() {
 	float n = noise(vec2(wp.x / 90.0 + TIME * 0.15, wp.y / 26.0 - TIME * 0.1));
 	float n2 = noise(vec2(wp.x / 60.0 - TIME * 0.12, wp.y / 18.0));
 	float line = smoothstep(0.06, 0.0, abs(n - n2));
-	float shore = exp(-max(wp.y - 3720.0, 0.0) / 120.0);
-	vec3 c = vec3(0.012, 0.028, 0.050) + vec3(0.05, 0.30, 0.36) * line * (0.16 + shore * 0.35);
-	c += vec3(0.5, 0.28, 0.08) * line * shore * 0.25;
+	vec3 c = vec3(0.012, 0.028, 0.050) + vec3(0.05, 0.30, 0.36) * line * 0.24;
+	// long swell, and here and there a line of ones and noughts drifting by
+	c += vec3(0.01, 0.03, 0.045) * noise(wp / 420.0 + TIME * 0.03);
 	COLOR = vec4(c, 1.0);
 }

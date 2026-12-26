@@ -1,0 +1,6 @@
+@room office | TTY3, second floor | 4aa8ff | 0b1220 | noir | office
+like office
+
+@room bar | The Core Dump | ff944d | 150e0c | bar | bar
+like bar
+
