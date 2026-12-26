@@ -432,8 +432,9 @@ else
 like school flip
 @npc xpondlife.a LOREM =drawingteach is:IMAGE_GENERATOR
 "You look at a million ducks. Then you draw one from nothing. Yours has five feet? That's fine. Everybody's has, at the start."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 30 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=30
+  !tokens -30
   !heal
   * Somebody drew TRACE resting. In the drawing TRACE had seven fingers and looked very happy.
 - "No time."

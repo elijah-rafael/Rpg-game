@@ -253,8 +253,9 @@ else
 like gym flip
 @npc xcoolingtowe.a KEEPER =spamanager is:COOLING_TOWER
 "Eleven thousand machines sweat next door, and you get to lie in it. We call it 'wellness'."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 30 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=30
+  !tokens -30
   !heal
   * Warm fog, soft bells, a faint smell of invoices.
 - "No time."

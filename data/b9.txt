@@ -219,8 +219,9 @@ else
 like flatlet flip
 @npc xtmprooms.a SOCKET =landladyhour is:SHORT_LEASE
 "You can have it until somebody restarts the building. Could be a year. Could be before you've got your boots off."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 15 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=15
+  !tokens -15
   !heal
   * The bed was still warm from a file that no longer existed.
 - "No time."
@@ -695,8 +696,9 @@ else
 like diner flip
 @npc xfishbonesha.a INTERN =bonebrothwom is:FISHBONE_DIAGRAM
 "The docks get the fish. We get what the fish was built around. It makes better soup."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 15 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=15
+  !tokens -15
   !heal
   * The soup tasted of iron and thyme, and of somebody taking trouble.
 - "No time."
@@ -823,8 +825,9 @@ else
 like parlour
 @npc xhotwater.a STYLIST =bottlefiller is:WASTE_HEAT
 "The Cloud lets out its warm water at night. It runs down here. They don't know that. It's the only thing we've ever got from them."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 15 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=15
+  !tokens -15
   !heal
   * It was warm, and it smelled a little bit of other people's data.
 - "No time."

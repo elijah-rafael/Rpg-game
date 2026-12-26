@@ -399,8 +399,9 @@ else
 like chapelette flip
 @npc xballast.a LEDGER =seachaplain is:ACK_CHAPLAIN
 "We pray for those at sea, and for those who acknowledged but never arrived."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 20 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=20
+  !tokens -20
   !heal
   * The bench was hard, but it stayed exactly where it was. That was rare down here.
 - "No time."
@@ -493,8 +494,9 @@ else
 like parlour flip
 @npc xcheckupchec.a CHILD =shipdoctor is:CHECKSUM_DOCTOR
 "I add up all your bits, and I compare that with what it says on your label. If it's right, you're healthy. If it's wrong, you may still be healthy, and it's the label that's ill."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 20 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=20
+  !tokens -20
   !heal
   * The CHECKSUM DOCTOR added TRACE up twice and got the same thing both times. It was oddly reassuring.
 - "No time."
@@ -744,8 +746,9 @@ else
 like diner flip
 @npc xnetcatcaf.a LEDGER =catwaiter is:NETCAT
 * The cat took the order, went to the kitchen, and repeated it word for word. Then it went back and repeated the kitchen.
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 20 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=20
+  !tokens -20
   !heal
   * A cat sat down on TRACE. There are rules about that. You can't get up until it does.
 - "No time."

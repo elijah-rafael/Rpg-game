@@ -209,8 +209,9 @@ else
 @room patches | Patches | b9e04f | 131708 | plaza | patches
 like cache
 @npc patches.a STYLIST =mender is:PATCH_MAKER
-? "Hold still," said the PATCH MAKER. "You're coming apart at the elbow."
-- Hold still
+? "Hold still," said the PATCH MAKER. "You're coming apart at the elbow." (Resting here costs 15 tokens. You have {tokens}.)
+- Hold still ?? tokens>=15
+  !tokens -15
   !heal
   "It's not pretty. But nobody ever tore along a patch."
 - "It's an old coat"
@@ -292,8 +293,9 @@ else
 @room doss | sleep(8) | 7a70b0 | 100e18 | noir | doss
 like swap
 @npc doss.a SWAP_PORTER =dossman is:SLEEP_SERVICE
-? "Eight hours, no more, no less. It's in the name. Do you want one?"
-- Lie down for a bit
+? "Eight hours, no more, no less. It's in the name. Do you want one?" (Resting here costs 15 tokens. You have {tokens}.)
+- Lie down for a bit ?? tokens>=15
+  !tokens -15
   !heal
   * I closed my eyes. I opened them, and it was eight hours later, or eight seconds. The SLEEP SERVICE said it depends who you ask.
 - "Who's staying?"

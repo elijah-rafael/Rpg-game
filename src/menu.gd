@@ -459,6 +459,17 @@ func _map(b: Rect2) -> void:
 					continue
 				var c := Art.AMBER if id == "main" else (City.CYAN if G.follow == id else Color("ff8fd0"))
 				draw_arc(tf * o.p, (9 + 3 * sin(t * 4)) if id == "main" or G.follow == id else 7.0, 0, TAU, 24, c, 3, true)
+	# where to rest: your own bed, and the places you have been to
+	var rested := false
+	for id in Content.rests:
+		var o: Dictionary = Content.by_id.get("to_" + Content.chain(id)[0], {})
+		if G.flags.has("been_" + id) and o.get("p") is Vector2:
+			_cross(tf * o.p, 5)
+			rested = true
+	var home := tf * (City.door("office")[0] as Vector2)
+	draw_rect(Rect2(home + Vector2(-72, -9), Vector2(58, 19)), Color(.02, .03, .06, .85))
+	Art.text(self, G.font, home + Vector2(-69, 5), "OFFICE", 14, Color("8fd0ff"))
+	_house(home, 12)
 	var at := G.map
 	var me: Vector2 = G.pos
 	if at != "city":
@@ -473,11 +484,24 @@ func _map(b: Rect2) -> void:
 		Art.text(self, G.font, Vector2(b.position.x, y), "NEXT" if id == "main" else Cases.title(id).to_upper(), 16, Color(Art.AMBER if id == "main" else City.CYAN, .85))
 		y += 10 + para(Vector2(b.position.x, y + 6), Cases.now(id), b.size.x, 21, Color.WHITE, G.bold) + 26
 	var i := 0
-	for x in [[Color.WHITE, "You"], [City.CYAN, "Train station"], [Art.AMBER, "Main case"], [Color("ff8fd0"), "Side case"]]:
+	for x in [[Color.WHITE, "You"], [City.CYAN, "Train station"], [Art.AMBER, "Main case"], [Color("ff8fd0"), "Side case"], [null, "Your office"]] + ([[Color("62e08a"), "Rest"]] if rested else []):
 		var p := Vector2(b.position.x + 10 + (i % 2) * b.size.x / 2, y + int(i / 2) * 32)
-		draw_circle(p + Vector2(0, -6), 6, x[0])
+		if x[0] == null: _house(p + Vector2(0, -6), 9)
+		elif x[1] == "Rest": _cross(p + Vector2(0, -6), 6)
+		else: draw_circle(p + Vector2(0, -6), 6, x[0])
 		Art.text(self, G.font, p + Vector2(18, 0), x[1], 18, Color(1, 1, 1, .75))
 		i += 1
+
+func _house(p: Vector2, r: float) -> void:
+	for k in [[r + 3, Color(.02, .03, .06)], [r, Color("8fd0ff")]]:
+		var s: float = k[0]
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, -s * .05), p + Vector2(s * .7, -s * .05), p + Vector2(s * .7, s * .8), p + Vector2(-s * .7, s * .8), p + Vector2(-s * .7, -s * .05), p + Vector2(-s, -s * .05)]), k[1])
+	draw_rect(Rect2(p + Vector2(-r * .18, r * .2), Vector2(r * .36, r * .6)), Color(.02, .03, .06))
+
+func _cross(p: Vector2, r: float) -> void:
+	for k in [[r + 2, r * .36 + 2, Color(.02, .03, .06)], [r, r * .36, Color("62e08a")]]:
+		draw_rect(Rect2(p - Vector2(k[0], k[1]), Vector2(k[0], k[1]) * 2), k[2])
+		draw_rect(Rect2(p - Vector2(k[1], k[0]), Vector2(k[1], k[0]) * 2), k[2])
 
 func _settings(b: Rect2) -> void:
 	var y := b.position.y

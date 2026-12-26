@@ -21,6 +21,7 @@ var hero: Node2D
 var cam: Camera2D
 var zoom := .9                   # a tall screen is narrow, so pull back a little
 var ents: Array[Ent] = []
+const BEDS := {"bed": Rect2(-68, -21, 40, 90), "couch": Rect2(28, -21, 40, 90)}       # seen from where they are used; not in the plan, as the couch comes with TEMP
 var solids: Array = []           # polygons, for cheap point tests
 var grid := {}                   # coarse buckets into solids
 var bmat: ShaderMaterial
@@ -239,6 +240,10 @@ func _build_room() -> void:
 	en.material = bmat
 	en.z_index = 395
 	add_child(en)
+	for o in Content.ents:
+		if o.m == id and BEDS.has(o.get("look", "")) and G.cond(o.c):
+			var at_: Vector2 = o.p * Maps.CELL + BEDS[o.look].position
+			solids.append(Build.rect(at_.x, at_.y, 40, 90))
 	_index_solids()
 
 func _room_block(ch: String, r: Rect2, i: int) -> void:

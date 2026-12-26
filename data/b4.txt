@@ -332,8 +332,9 @@ else
 like socket flip
 @npc xcompilersre.a VALET =housekeeper is:PROGRESS_SPINNER
 "Everybody's waiting for something to finish. Might as well do it lying down."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=10
+  !tokens -10
   !heal
   * The bed had been warmed by a machine that was thinking very hard.
 - "No time."
@@ -509,8 +510,9 @@ else
 like lounge
 @npc xpanicroom.a WIDOW =calmwoman is:CORE_DUMP
 "Breathe in. Breathe out. Now dump everything you're holding onto the floor. That's it. We'll look at it together."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=10
+  !tokens -10
   !heal
   * Everything went blue for a while. It was restful.
 - "No time."
@@ -942,8 +944,9 @@ else
 like lounge flip
 @npc xidleloop.a STUDENT =idleman is:SYSTEM_IDLE
 "What do I do? Nothing. Somebody has to. When there's nothing at all to be done in this town, I'm the one who does it."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=10
+  !tokens -10
   !heal
   * TRACE did nothing, professionally, for some time.
 - "No time."
@@ -973,8 +976,9 @@ else
 like parlour flip
 @npc xlastknowngo.a WIDOW =nurserollbac is:NURSE_ROLLBACK
 "You were better yesterday? Then we'll put you back to yesterday. You won't remember lunch."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=10
+  !tokens -10
   !heal
   * A cold hand, a warm light, and it was a little bit earlier.
 - "No time."

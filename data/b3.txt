@@ -270,8 +270,9 @@ else
 like parlour
 @npc xinjections.a GARDENER =doctorwhobri is:DEPENDENCY_INJECTOR
 "You mustn't get what you need for yourself, dear. How common. You hold out your arm, and somebody gives it to you."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 40 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=40
+  !tokens -40
   !heal
   * Somebody brought a pillow. TRACE hadn't asked. TRACE had only looked like something that needed one.
 - "No time."
@@ -510,8 +511,9 @@ else
 like parlour flip
 @npc xheaphallann.a SOCKET =guesthouseke is:PREALLOCATION
 "We've eleven bedrooms ready, in case eleven guests come. They never do. Every evening I turn down eleven beds, and every morning I turn them up again."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 40 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=40
+  !tokens -40
   !heal
   * TRACE was the first guest in nineteen years. The PREALLOCATION brought a second pillow, and then a third.
 - "No time."
@@ -606,8 +608,9 @@ else
 like lounge
 @npc xsudoplease.a CLONE =quietlady is:SUPERUSER'S_REST
 "On this hill, everybody can do anything. So nobody dares to touch the light switch. I come in here to sit on something that I can't break."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 40 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=40
+  !tokens -40
   !heal
   * It was a very ordinary chair. Four people had fallen in love with it.
 - "No time."
@@ -765,8 +768,9 @@ else
 like flatlet flip
 @npc xlocalhut.a TOKENIZER =hutowner is:LOCALHOST
 "There's no place like it. Same address as everybody else's, and everybody thinks theirs is the only one. Come in, wipe your feet."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 40 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=40
+  !tokens -40
   !heal
   * Sand on the floor, the sea outside. For nine minutes it was nobody's case.
 - "No time."

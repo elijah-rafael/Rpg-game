@@ -390,8 +390,9 @@ else
 like parlour flip
 @npc xnightly.a MERKLE =matron is:NIGHTLY_MATRON
 "They're not finished, you see. They get put together at two in the morning and by breakfast they've got to go back. But they've seen things that nobody else has."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 15 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=15
+  !tokens -15
   !heal
   * The mattress was unstable. It had features, though.
 - "No time."
@@ -764,8 +765,9 @@ else
 like parlour
 @npc xwarmstandby.a KEEPER =understudy is:HOT_STANDBY
 "I know everything that he knows, half a second later. I've never once been on. I just stand here, warm."
-? Stay for a moment?
-- "Just for a moment."
+? Stay for a moment? (Resting here costs 15 tokens. You have {tokens}.)
+- "Just for a moment." ?? tokens>=15
+  !tokens -15
   !heal
   * The bed was already warm. It had been kept that way for years, just in case.
 - "No time."
