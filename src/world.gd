@@ -7,7 +7,10 @@ const WALL_H := 74.0
 const ALLEY := Rect2(1250, 5064, 176, 345)         # where the game starts
 const GATE := Rect2(1250, 5402, 176, 12)           # its one way out, shut until the scene is done
 const ALLEY_ZOOM := 1.75
-var veil: ColorRect
+const SHADE_Z := 4000            # over everything there is in the city: names, door signs, trains
+const CITY_DARK := .9            # how dark the rest of the city is while the alley is all there is
+var shade: ColorRect             # the dark of the opening, only there while it is needed
+var black := 0.0                 # 1: nothing to be seen but the hero
 
 var id := "city"
 var m := {}
@@ -300,30 +303,50 @@ func place(p: Vector2) -> void:
 		crowd.reset()
 		_wake()
 
-## The opening: nothing but the hero on black, until street() brings the city up around them.
+## The opening: nothing but the hero on black, until street() brings the alley up around them. The rest of the city
+## stays dark until the hero is done in the alley, and comes up as the view opens out.
 func alone() -> void:
-	veil = ColorRect.new()
-	veil.color = Color(.004, .006, .012)
-	veil.size = Vector2(4000, 4000)
-	veil.position = player.position - veil.size / 2
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	veil.z_index = 3000
-	player.z_index = 3001
-	add_child(veil)
+	black = 1
+	player.z_index = SHADE_Z + 1
+	_shade()
 	G.main.weather.modulate.a = 0
 	G.main.hud.modulate.a = 0
 
 func street(s: float) -> void:
-	if veil == null:
+	if black == 0:
 		return
 	var tw := create_tween().set_parallel()
-	tw.tween_property(veil, "color:a", 0.0, s).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "black", 0.0, s).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(G.main.weather, "modulate:a", 1.0, s)
 	tw.tween_property(G.main.hud, "modulate:a", 1.0, s * .5).set_delay(s * .6)
 	await tw.finished
-	veil.queue_free()
-	veil = null
+	black = 0
 	player.z_index = 0
+
+func _shade() -> void:
+	var dark := 0.0
+	if in_alley():
+		dark = CITY_DARK
+	elif id == "city" and not riding:
+		dark = CITY_DARK * clampf((zoom - .9) / (ALLEY_ZOOM - .9), 0, 1)
+	if maxf(dark, black) < .004:
+		if shade:
+			shade.queue_free()
+			shade = null
+		return
+	if shade == null:
+		shade = ColorRect.new()
+		shade.size = Vector2(5000, 5000)
+		shade.position = ALLEY.get_center() - shade.size / 2
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.z_index = SHADE_Z
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shaders/shade.gdshader")
+		mat.set_shader_parameter("lit", Vector4(ALLEY.position.x, ALLEY.position.y, ALLEY.end.x, ALLEY.end.y))
+		shade.material = mat
+		add_child(shade)
+	shade.material.set_shader_parameter("all", black)
+	shade.material.set_shader_parameter("city", dark)
 
 func default_spawn() -> Vector2:
 	return Maps.marker(id, "@") + Vector2(0, -8)
@@ -500,6 +523,7 @@ func _process(dt: float) -> void:
 			if absf(z - zoom) > .001:
 				zoom = lerpf(zoom, z, 1 - exp(-dt * 1.6)) if z < zoom else z
 				cam.zoom = Vector2(zoom, zoom)
+			_shade()
 	gate_t += dt
 	if in_alley():
 		gate.queue_redraw()

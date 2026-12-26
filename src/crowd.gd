@@ -159,7 +159,7 @@ func _process(dt: float) -> void:
 			say_cd = randf_range(2.0, 4.5)
 	elif not world.busy:
 		say_cd -= dt
-		if say_cd <= 0:
+		if say_cd <= 0 and world.shade == null:          # not a word from the dark in the opening
 			say_cd = .4                      # nobody about: look again soon
 			_speak()
 	queue_redraw()

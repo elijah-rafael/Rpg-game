@@ -4,6 +4,13 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.17 (code 19), 2026-12-26
+
+- **The opening.** During the monologue there is nothing but TRACE and the words: roof names, door signs and trains were drawn
+  above the black and showed through. Then the alley fades in, while the rest of the city stays barely visible all through the
+  tutorial, also when a save in the alley is continued. The city comes up together with the camera pulling back after the first
+  fight. Passers-by don't talk until then.
+
 ## 1.0.16 (code 18), 2026-12-26
 
 - **Exactly 100 side cases.** The data held 101, and two of them were called `delegated`: the sandwich of SUBAGENT 4 and the
