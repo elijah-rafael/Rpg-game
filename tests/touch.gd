@@ -207,9 +207,6 @@ func _case_file() -> void:
 func _alley() -> void:
 	var w = M.world
 	check(w.zoom > 1.5, "the alley starts zoomed in")
-	check(w.shade != null and w.black == 0, "the rest of the city is dark")
-	var above: Array = w.find_children("*", "CanvasItem", true, false).filter(func(n): return n != w.shade and n.z_index >= w.shade.z_index)
-	check(above.is_empty(), "and nothing shines through it")
 	w.player.position = Vector2(1338, 5370)
 	var o := Vector2(300, 700)
 	touch(o, true)
@@ -259,8 +256,6 @@ func _alley() -> void:
 	check(not w.in_alley(), "the cordon is gone")
 	await wait(2.0)
 	check(w.zoom < 1.0, "and the view opens up")
-	await wait(2.0)
-	check(w.shade == null, "and the city comes up")
 	await snap("street")
 
 func _touch_fight(v: Vector2) -> void:

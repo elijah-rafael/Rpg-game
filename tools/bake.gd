@@ -733,6 +733,9 @@ func _names(rd: Array) -> void:
 				x += 900 if rd[1] > 125 else 640
 				continue
 			var at: Vector2 = q + Vector2.from_angle(a).orthogonal() * -rd[1] * .32
+			if World.QUIET.grow(80).has_point(at):
+				x += 120
+				continue
 			var size := int(clampf(rd[1] * .26, 20, 30))
 			text(at, rd[2], size, Color(tint(q), .42), a)
 			names.append([at, rd[2], size, tint(q), a])

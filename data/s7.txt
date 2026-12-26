@@ -60,7 +60,7 @@ else
 @col semis alley:7:5
 @col semis alley:7:6
 @col semis alley:7:7
-@col semis alley:7:8
+@col semis alley:7:11
 @col semis alley:7:9
 @col semis alley:7:10
 @col semis line.c

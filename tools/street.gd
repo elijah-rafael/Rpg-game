@@ -182,7 +182,7 @@ func _spots() -> Array:
 			for k in [-1.0, 1.0]:
 				var n: Vector2 = a[1].orthogonal() * k
 				var p: Vector2 = a[0] + n * (r[2] / 2 + 12)
-				if City.BOUNDS.grow(-150).has_point(p) and City.roomy(p, 21) and [45, 75].all(func(x): return City.roomy(p - n * x, 20)) and not City.shut(p) and not World.ALLEY.grow(300).has_point(p) and _far(p, doors, 135) and _far(p, stops, 230) and not _hole(p, 130):
+				if City.BOUNDS.grow(-150).has_point(p) and City.roomy(p, 21) and [45, 75].all(func(x): return City.roomy(p - n * x, 20)) and not City.shut(p) and not World.QUIET.grow(30).has_point(p) and _far(p, doors, 135) and _far(p, stops, 230) and not _hole(p, 130):
 					var wall := [-60, -30, 0, 30, 60].all(func(x): return not City.roomy(p + n * 34 + a[1] * x, 6))
 					if wall or City.roomy(p, 85):
 						out.append(p)
@@ -196,7 +196,7 @@ func _folk() -> void:
 	var alone := {}
 	var cell := 200.0
 	for p in open:
-		if City.sector(p) in ["5", "6"] or World.ALLEY.has_point(p):
+		if City.sector(p) in ["5", "6"] or World.QUIET.grow(30).has_point(p):
 			continue
 		if not here.any(func(q): return absf(q.x - p.x) < VIEW.x and absf(q.y - p.y) < VIEW.y):
 			var k := Vector2i((p / cell).floor())
@@ -281,7 +281,7 @@ const BITS := 10            # parity bits to a sector
 func _wild() -> void:
 	City.street.bits = {}
 	for s in Data.WILD:
-		var alleys: Array = City.d.alleys.filter(func(a): return City.sector(a) == s)
+		var alleys: Array = City.d.alleys.filter(func(a): return City.sector(a) == s and not World.QUIET.grow(30).has_point(a))
 		var can := alleys.duplicate()
 		var edge := []
 		for r in City.d.roads:
@@ -292,8 +292,8 @@ func _wild() -> void:
 					edge.append(a[0] + a[1].orthogonal() * r[2] * (.42 if d % 2 else -.42))
 		var fine := func(p): return City.BOUNDS.grow(-160).has_point(p) and City.roomy(p, 26) and not City.shut(p) and _far(p, stops, 330) and not _hole(p, 45)
 		alleys = alleys.filter(func(p): return fine.call(p) and City.roomy(p, 28) and _far(p, doors, 120) and _far(p, taken, 95))
-		edge = edge.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, taken, 95) and _far(p, fixed, 95) and not World.ALLEY.grow(420).has_point(p))
-		can = can.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, taken, 95) and _far(p, fixed, 95) and not World.ALLEY.grow(420).has_point(p))
+		edge = edge.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, taken, 95) and _far(p, fixed, 95) and not World.QUIET.grow(30).has_point(p))
+		can = can.filter(func(p): return fine.call(p) and _far(p, doors, 190) and _far(p, taken, 95) and _far(p, fixed, 95) and not World.QUIET.grow(30).has_point(p))
 		var want := 0
 		for q in Data.WILD[s]:
 			want += q[1]

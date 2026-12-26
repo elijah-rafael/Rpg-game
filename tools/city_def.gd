@@ -215,7 +215,7 @@ const ZONES := [
 ## side: "n" "s" "e" "w" is where the building lies, seen from the street.
 const BUILDINGS := [
 	# --- 4 USERLAND
-	["office", "TTY3", 1800, 6980, "e", 270, 210, 120, BLUE, ""], ["bar", "THE CORE DUMP", 1400, 5500, "s", 340, 230, 74, ORANGE, ""],
+	["office", "TTY3", 1800, 6980, "e", 270, 210, 120, BLUE, ""], ["bar", "THE CORE DUMP", 1845, 5500, "n", 300, 140, 74, ORANGE, ""],
 	["init", "INIT HALL", 2085, 6600, "n", 380, 260, 170, ICE, "cut"], ["cron", "CLOCK TOWER", 3250, 6600, "s", 260, 260, 210, GOLD, "round"],
 	["archive", "/var/log", 4150, 7400, "n", 520, 330, 190, GREEN, "U"], ["agency", "SOFTMAX STAFFING", 4150, 6600, "n", 330, 240, 200, Color("f2f6ff"), ""],
 	["apt", "APT", 3700, 6050, "e", 300, 240, 130, GREEN, ""], ["grep", "GREP & SONS", 500, 5500, "n", 260, 220, 100, CYAN, ""],
