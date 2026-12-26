@@ -110,7 +110,7 @@ else
     "Don't," said the towel. "We don't talk about that."
   !tokens 295
   !xp 110
-@npc pool.4,8 LAKE_QUERY =bather
+@npc pool.3,7 LAKE_QUERY =bather
 if done_pool
   "It's WET! I'd forgotten the main thing about it!"
 else

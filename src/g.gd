@@ -150,7 +150,8 @@ func upgrade(id: String) -> void:
 			party[p][k] += gain[k]
 
 func xp_next(lv: int) -> int:
-	return int(14 * pow(lv, 1.55)) + 6
+	# the first one takes about three fights: with less, a clean win in the opening alley was a level on the spot
+	return 36 if lv < 2 else int(14 * pow(lv, 1.55)) + 6
 
 ## The level somebody usually has at the end of each chapter.
 const EXPECT := [2, 4, 7, 9, 12, 14, 17, 20, 22, 24, 27, 29, 30]
