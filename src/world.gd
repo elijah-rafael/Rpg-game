@@ -89,9 +89,21 @@ func build(map_id: String) -> void:
 
 ## Where something stands on this map, in pixels.
 func spot(d: Dictionary) -> Vector2:
-	if d.p is String:
-		return Maps.marker(id, d.p)
-	return d.p if id == "city" else d.p * Maps.CELL
+	if id == "city":
+		return d.p if d.p is Vector2 else Maps.marker(id, d.p)
+	var p: Vector2 = Maps.marker(id, d.p) if d.p is String else d.p * Maps.CELL
+	return p if d.t in ["door", "gate"] else _clear_of_walls(p)
+
+## Walls lean away from the middle of the room, over whoever stands right behind them. Those take a small step back.
+func _clear_of_walls(p: Vector2) -> Vector2:
+	var c := Vector2i((p / Maps.CELL).floor())
+	var out := (p - Vector2(Maps.size(m)) * Maps.CELL / 2).sign()
+	var tall := func(o: Vector2) -> bool: return Maps.at(m, c + Vector2i(o)) in ["#", "O", "h", "w"]
+	var open_ := func(o: Vector2) -> bool: return not Maps.solid(Maps.at(m, c + Vector2i(o))) and Maps.at(m, c + Vector2i(o)) != "X"
+	for o in [Vector2(out.x, 0), Vector2(0, out.y)]:
+		if o != Vector2.ZERO and tall.call(-o) and open_.call(o):
+			p += o * 15
+	return p
 
 func _build_city() -> void:
 	accent = City.CYAN
@@ -472,8 +484,11 @@ func _process(dt: float) -> void:
 	safe_t = maxf(0, safe_t - dt)
 	ping_cd = maxf(0, ping_cd - dt)
 	speed = Vector2.ZERO
-	if not frozen():
-		_walk(dt)
+	# in short steps, so that a slow phone, or one that has just woken up, never carries the hero through a wall
+	var left := minf(dt, .25)
+	while left > .0001 and not frozen():
+		_walk(minf(left, .034))
+		left -= .034
 	if riding:
 		_ride(dt)
 	else:

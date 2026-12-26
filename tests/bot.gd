@@ -247,7 +247,7 @@ func _mend() -> void:
 		var d: Dictionary = G.party[p]
 		for i in ["hotfix", "servicepack", "lts"]:
 			while d.hp < d.mhp * .55 and G.count(i) > 0:
-				G.items[i] -= 1
+				G.add_item(i, -1)
 				d.hp = mini(d.mhp, maxi(1, d.hp) + int(G.heals(i)[0]))
 		d.hp = maxi(d.hp, 1)
 
@@ -380,12 +380,12 @@ func _roam(dt: float) -> void:
 				nogo[best[0].id] = nogo.get(best[0].id, 0) + 1
 			w.move = Vector2.from_angle(rng.randf() * TAU)
 			return
-	while not path.is_empty() and pl.distance_to(path[0]) < 9:
+	while not path.is_empty() and pl.distance_to(path[0]) < maxf(9, 145 * get_process_delta_time()):
 		path.remove_at(0)
 	if path.is_empty():
 		w.move = (g - pl).normalized() * .6
 		return
-	w.move = (path[0] - pl).normalized()
+	w.move = _towards(path[0] - pl)
 	stuck = stuck + dt if pl.distance_to(lastp) < 40 * dt else 0.0
 	lastp = pl
 	if stuck > 1.2:
@@ -398,6 +398,10 @@ func _roam(dt: float) -> void:
 ## The hero got nowhere for a second and is about to be helped along. tests/players.gd writes it down.
 func _nudged(_at: Vector2) -> void:
 	pass
+
+## The stick, pushed that way: gently for the last bit, or a slow phone's long steps would overshoot for ever.
+func _towards(way: Vector2) -> Vector2:
+	return (way / (World.SPEED * get_process_delta_time())).limit_length(1)
 
 func _train(a: String, c: String) -> void:
 	await M.world.ride(a, c)

@@ -6,6 +6,7 @@ extends "res://tests/bot.gd"
 #   quitter  the same, but kills the app every S seconds or so, wherever it is, and goes on from the save
 #   poker    walks up to anything in reach by real touch, tries every answer, plays the puzzles, opens every menu
 #   masher   taps, drags and presses "back" at random, everywhere, with several fingers
+# "shots:DIR" takes a picture every quarter of a minute (with xvfb-run instead of --headless).
 # "save:" starts from a saved game, "keep:" writes a copy of the save at every step and closed case.
 # Every line that starts with "BUG" is something that should not happen. It ends in "PLAYERS ..." with a count.
 
@@ -52,6 +53,9 @@ var trail_ := []             # the last few things done, for the report
 var done_n := 0
 var no_goal := 0.0
 var leaving := false
+var shots := ""            # a folder for a picture every so often (needs a window, so xvfb-run)
+var shot_n := 0
+var shot_t := 0.0
 var black := 0.0
 var secs := 1e9            # real seconds this run may take
 
@@ -63,6 +67,7 @@ func _ready() -> void:
 	for x: String in args:
 		if x in ["story", "quitter", "poker", "masher"]: kind = x
 		if x.begins_with("min:"): limit = float(x.substr(4)) * 60
+		if x.begins_with("shots:"): shots = x.substr(6)
 		if x.begins_with("secs:"): secs = float(x.substr(5))
 		if x.begins_with("every:"): every = float(x.substr(6))
 		if x.begins_with("keep:"): keep = x.substr(5)
@@ -110,6 +115,7 @@ func _process(dt: float) -> void:
 		if loading <= 0: _look_after_loading()
 		return
 	_watch(dt)
+	if shots != "": _picture(dt)
 	if kind == "quitter":
 		# no patience: a tap skips the train ride
 		if M.world and M.world.riding and rng.randf() < .05: _tap(Vector2(300, 600))
@@ -201,6 +207,16 @@ func _look_after_loading() -> void:
 	if M.world.busy or M.dlg.active: bug("busy right after loading")
 
 # ------------------------------------------------------------------ eyes
+
+## Drawing is off in between: it is by far the slowest part.
+func _picture(dt: float) -> void:
+	shot_t += dt
+	RenderingServer.render_loop_enabled = shot_t > 11.7
+	if shot_t < 12: return
+	shot_t = rng.randf_range(0, 6)
+	get_viewport().get_texture().get_image().save_png("%s/%s_%03d.png" % [shots, args[0], shot_n])
+	print("SHOT %03d %s %s %s" % [shot_n, _busy_with(), M.world.id if M.world else "", M.world.player.position.round() if M.world else ""])
+	shot_n += 1
 
 func _watch(dt: float) -> void:
 	if M.world == null: return
@@ -322,7 +338,7 @@ func _name(ui) -> String:
 
 func _hit_some(ui) -> bool:
 	var hs: Array = ui.hits.filter(func(h): return h[1].is_valid())
-	if ui == M.screens and ui.mode == "confirm" and rng.randf() < .9: hs = [hs[-1]]      # keep the save
+	if ui == M.screens and ui.mode == "confirm" and rng.randf() < .99: hs = [hs[-1]]      # keep the save
 	if hs.is_empty(): return false
 	var h: Array = hs[rng.randi() % hs.size()]
 	var v := get_viewport().get_visible_rect().grow(1)
@@ -422,14 +438,16 @@ func _stroll(dt: float) -> void:
 		elif w.near == null or M.hud.bub_a < .95: return
 		else:
 			if w.near != goal_ent:
-				if far <= 40: bug("somebody else always has the bubble", "%s instead of %s" % [w.near.d.id, goal_ent.d.id])
+				if far <= 40 and M.hud.bubble.grow(16).has_point(w.to_screen(goal_ent.position)): bug("somebody else always has the bubble", "%s instead of %s" % [w.near.d.id, goal_ent.d.id])
 			acted = 1.0
 			seen_n[goal_ent.d.id] = seen_n.get(goal_ent.d.id, 0) + 1
 			did("tap " + w.near.d.id)
 			var before := done_n
 			var name_: String = w.near.d.id
+			var other: Vector2 = w.to_screen(goal_ent.position) if w.near != goal_ent else Vector2.INF
 			goal_ent = null
-			_tap(M.hud.bubble.get_center())
+			if other != Vector2.INF and not M.hud.bubble.grow(16).has_point(other): _tap(other)
+			else: _tap(M.hud.bubble.get_center())
 			if _free() and not M.moving: bug("the bubble does nothing", name_)
 			return
 	if path.is_empty() or path_to.distance_to(g) > 40:
@@ -440,8 +458,8 @@ func _stroll(dt: float) -> void:
 			seen_n[goal_ent.d.id] = 99
 			goal_ent = null
 			return
-	while not path.is_empty() and pl.distance_to(path[0]) < 9: path.remove_at(0)
-	w.move = ((path[0] if not path.is_empty() else g) - pl).normalized()
+	while not path.is_empty() and pl.distance_to(path[0]) < maxf(9, 145 * get_process_delta_time()): path.remove_at(0)
+	w.move = _towards((path[0] if not path.is_empty() else g) - pl)
 	goal_stuck = goal_stuck + dt if pl.distance_to(goal_last) < 40 * dt else 0.0
 	goal_last = pl
 	if goal_stuck > 1.5:
@@ -487,8 +505,8 @@ func _walk_out(w, x: Vector2) -> void:
 	var t0 := 0.0
 	while is_instance_valid(w) and M.world == w and _free() and k < 40:
 		var pl: Vector2 = w.player.position
-		while not path.is_empty() and pl.distance_to(path[0]) < 9: path.remove_at(0)
-		w.move = ((path[0] if not path.is_empty() else x) - pl).normalized()
+		while not path.is_empty() and pl.distance_to(path[0]) < maxf(9, 145 * get_process_delta_time()): path.remove_at(0)
+		w.move = _towards((path[0] if not path.is_empty() else x) - pl)
 		acted = .5
 		goal_t = 0
 		tap_t = .2
@@ -529,12 +547,13 @@ func _mash(dt: float) -> void:
 	if r < .45 and not ui.hits.is_empty():
 		var hs: Array = ui.hits.filter(func(h): return h[1].is_valid())
 		if hs.is_empty(): return
-		if ui == M.screens and ui.mode == "confirm" and rng.randf() < .95: hs = [hs[-1]]      # keep the save
+		if ui == M.screens and ui.mode == "confirm" and rng.randf() < .998: hs = [hs[-1]]      # keep the save
 		var h: Array = hs[rng.randi() % hs.size()]
 		if not get_viewport().get_visible_rect().grow(1).has_point(h[0].get_center()) : bug("button off the screen", "%s %s" % [n, h[0]])
 		p = h[0].get_center()
 		_touch(p, true, i)
 		touches.append([rng.randf() * .15, i, p])
+	elif ui == M.screens and ui.mode == "confirm": return
 	elif r < .75:
 		_touch(p, true, i)
 		touches.append([rng.randf() * .4, i, p])

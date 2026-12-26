@@ -67,7 +67,7 @@ M: He's counting us. He's counting us WRONG.
 !give servicepack 2
 * The board at the station has a new face on it: WORKS ON MY MACHINE, level 5. Sold forty people something that only ever ran at his place.
 
-@npc 4@3730,7676 WORKS_ON_MY_MACHINE =bo4_2 ? bo4_1d !bo4_2d
+@npc 4@3650,7690 WORKS_ON_MY_MACHINE =bo4_2 ? bo4_1d !bo4_2d
 "It works. I don't know what you're doing to it, but at my place it works."
 T: You're not at your place.
 !battle bo4_2 bo4_2d
@@ -241,7 +241,7 @@ T: Since just now.
 !give patchset 1
 * The board at the station has a new face on it: PING OF DEATH, level 26. A hello that's slightly too big. Whoever opens it falls over.
 
-@npc 8@6375,12828 PING_OF_DEATH =bo8_5 ? bo8_4d !bo8_5d
+@npc 8@6436,12863 PING_OF_DEATH =bo8_5 ? bo8_4d !bo8_5d
 "HELLOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
 M: Hi!
 !battle bo8_5 bo8_5d
@@ -313,7 +313,7 @@ M: What did you change?
 !give patchset 1
 * The board at the station has a new face on it: THE SEGFAULT, level 27. You put your foot down, and the floor isn't yours.
 
-@npc 9@11943,11921 THE_SEGFAULT =bo9_5 ? bo9_4d !bo9_5d
+@npc 9@12020,11990 THE_SEGFAULT =bo9_5 ? bo9_4d !bo9_5d
 "That's not yours. That isn't yours either. You don't own the bit you're standing on."
 T: I've got a lease.
 !battle bo9_5 bo9_5d
@@ -489,7 +489,7 @@ else
   "Bounties, Root Hills. The residents would like it known that there are no bugs in Root Hills. There are five."
   * First poster: SUDO, level 25. Goes from house to house saying "make me a sandwich" in a tone nobody has ever refused.
 
-@npc 3@13280,3417 SUDO =bo3_1 ? bo3 !bo3_1d
+@npc 3@13280,3487 SUDO =bo3_1 ? bo3 !bo3_1d
 "Make me a sandwich."
 T: No.
 !battle bo3_1 bo3_1d

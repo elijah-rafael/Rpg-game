@@ -499,7 +499,7 @@ func burst(p: Vector2, c: Color, n := 12) -> void:
 func say(f: Dictionary, s: String) -> void:
 	bub_foe = f
 	bub_say = s
-	bub_t = 2.6
+	bub_t = maxf(2.6, 1.4 + s.length() * .055)
 
 ## Damage before luck; what the menus promise and what lands are both built on this.
 func dmg_base(pw: float, df: float, m: float) -> float:
@@ -1991,11 +1991,13 @@ func _foe(f: Dictionary) -> void:
 			if lw > 0:
 				Art.text(self, G.bold, q2 + Vector2((nw - lw) / 2 + 5, 0), ls, 21, Data.level_color(f.d.lv))
 	if bub_t > 0 and bub_foe == f:
-		var tw := G.font.get_string_size(bub_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 32
-		var r := Rect2(pos.x - tw / 2, pos.y - f.r - 78, tw, 42)
-		r.position.x = clampf(r.position.x, 12, maxf(12, view().x - tw - 12))
+		# long lines go on below: a phone is narrow
+		var tw := minf(G.font.get_string_size(bub_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 2, minf(520, view().x - 72))
+		var th := G.font.get_multiline_string_size(bub_say, HORIZONTAL_ALIGNMENT_LEFT, tw, 19).y
+		var r := Rect2(pos.x - tw / 2 - 16, pos.y - f.r - 55 - th, tw + 32, th + 19)
+		r.position.x = clampf(r.position.x, 12, maxf(12, view().x - r.size.x - 12))
 		Art.panel(self, r, f.d.look.col)
-		Art.text(self, G.font, r.position + Vector2(16, 28), bub_say, 19, Color.WHITE)
+		para(r.position + Vector2(16, 8), bub_say, tw, 19, Color.WHITE)
 
 ## The four ticks of BREAK go over anything written above the enemy, and stay up there once they had to move.
 func _dots_y(f: Dictionary) -> float:
@@ -2513,7 +2515,7 @@ func _menu_list(v: Vector2, rows: Array) -> void:
 		btn(q, "", choose.bind(r[3]), r[4], 22, r[5])
 		var a := 1.0 if r[5] else .4
 		Art.text(self, G.bold, q.position + Vector2(22, 38), r[0], 25, Color(1, 1, 1, a))
-		Art.text(self, G.font, q.position + Vector2(22, 69), r[1], 18, Color(1, 1, 1, .68 * a))
+		Art.text(self, G.font, q.position + Vector2(22, 69), r[1], fit(G.font, r[1], 18, q.size.x - 44), Color(1, 1, 1, .68 * a))
 		Art.text(self, G.bold, Vector2(q.end.x - 96, y + 38), r[2], 21, Color(r[4].lerp(Color.WHITE, .3), a))
 		y += h + 10
 

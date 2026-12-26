@@ -34,7 +34,7 @@ if done_ward
 else
   "I'm not ill. I sneezed once, in March. Look, I'll show you my papers. Everybody here will show you their papers."
   "The day after they came for that inspector, I said in the queue that I'd known him. That's all I did. I said it in the QUEUE."
-@npc 9@15045,11800 GUEST =wardman is:FENCED_PROCESS
+@npc 9@14998,11882 GUEST =wardman is:FENCED_PROCESS
 if done_ward
   "It's a good wall, now that it's got a hole in it. You can sit against it in the evening."
 else

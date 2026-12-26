@@ -19,6 +19,8 @@ var tip := ""
 var tip_t := 0.0
 
 const REACH := 88.0
+const REACHABLE := 104.0         # how near somebody has to be to be tapped without having the bubble
+var beside_taps: Array = []
 var idle := 0.0                  # how long since anything new turned up in the alley
 var found := -1
 var waved := false               # show a finger tapping
@@ -168,8 +170,16 @@ func _draw() -> void:
 		hit(br.grow(10), G.main.open_menu)
 		for id in on:
 			_goal_arrow(w, v, id)
+	if w.near and handles():
+		# somebody else within reach can be tapped as well: two who stand close together must not hide one another.
+		# After the bubble, because whichever comes first is asked first
+		for e in w.ents:
+			if e != w.near and e.can_use() and e.position.distance_to(w.player.position) - (e.r - 21) < REACHABLE:
+				beside_taps.append([Rect2(w.to_screen(e.position) - Vector2(32, 32), Vector2(64, 64)), func(): w.interact(e)])
 	if bub_a > 0 and w.near:
 		_bubble(w)
+	hits.append_array(beside_taps)
+	beside_taps.clear()
 	if stick_id >= 0 and (moved or t - press_t > .18):
 		draw_circle(origin, REACH, Color(.3, .6, 1, .06))
 		draw_arc(origin, REACH, 0, TAU, 48, Color(.5, .75, 1, .35), 2, true)
@@ -277,8 +287,9 @@ func _bubble(w) -> void:
 	var nm := e.label()
 	if nm != "" and not e.on_roof():
 		var tw := G.font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		draw_rect(Rect2(p.x - tw / 2 - 7, r.position.y - 25, tw + 14, 21), Color(.02, .03, .05, .8 * bub_a))
-		Art.text(self, G.font, Vector2(p.x, r.position.y - 9), nm, 15, Color(c.lerp(Color.WHITE, .4), bub_a), 1)
+		var nx := clampf(p.x, tw / 2 + 12, get_viewport_rect().size.x - tw / 2 - 12)
+		draw_rect(Rect2(nx - tw / 2 - 7, r.position.y - 25, tw + 14, 21), Color(.02, .03, .05, .8 * bub_a))
+		Art.text(self, G.font, Vector2(nx, r.position.y - 9), nm, 15, Color(c.lerp(Color.WHITE, .4), bub_a), 1)
 	if handles():
 		var body := Rect2(w.to_screen(e.position) - Vector2(36, 36), Vector2(72, 72))
 		hit(r.grow(16).merge(body), func(): w.interact(e))
@@ -299,7 +310,8 @@ func _goal_arrow(w, v: Vector2, id: String) -> void:
 		if w.near == null or w.near.position.distance_to(g) > 60:
 			draw_colored_polygon(PackedVector2Array([o + Vector2(-9, -8), o + Vector2(9, -8), o + Vector2(0, 6)]), c2)
 			if q[1] != "":
-				Art.text(self, G.bold, o + Vector2(0, -16), q[1], 17, c2, 1)
+				var half := G.bold.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x / 2 + 8
+				Art.text(self, G.bold, Vector2(clampf(o.x, half, v.x - half), o.y - 16), q[1], 17, c2, 1)
 		return
 	var d := (s - c)
 	var lim := v / 2 - Vector2(48, 60)

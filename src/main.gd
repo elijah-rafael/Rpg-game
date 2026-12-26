@@ -58,6 +58,8 @@ func _ready() -> void:
 		title()
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and hud:
+		hud.release()          # a thumb that was down when a call came in never comes up again
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if world and btl == null and not world.busy and not moving:
 			G.save_game()

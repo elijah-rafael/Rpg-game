@@ -418,7 +418,7 @@ func _items(b: Rect2) -> void:
 		var use: bool = Data.HEALS.has(id)
 		btn(r, "", _use.bind(id) if use else func(): say(Data.ITEMS[id][1]), Color("80e0a0") if use else Color("5a6a88"))
 		Art.text(self, G.bold, r.position + Vector2(20, 33), "%s  x%d" % [Data.ITEMS[id][0], G.items[id]], 23, Color.WHITE)
-		Art.text(self, G.font, r.position + Vector2(20, 62), Data.ITEMS[id][1], 18, Color(1, 1, 1, .7))
+		Art.text(self, G.font, r.position + Vector2(20, 62), Data.ITEMS[id][1], fit(G.font, Data.ITEMS[id][1], 18, r.size.x - 40), Color(1, 1, 1, .7))
 		if use:
 			Art.text(self, G.bold, Vector2(r.end.x - 62, r.position.y + 33), "USE", 20, Color("80ffb0"))
 		i += 1
