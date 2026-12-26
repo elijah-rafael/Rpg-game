@@ -55,7 +55,7 @@ func _title(v: Vector2) -> void:
 		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
 		y += 98
 	btn(Rect2(v.x / 2 - 230, y, 460, 84), "NEW CASE", out.bind("new"), City.ROSE, 30)
-	Art.text(self, G.font, Vector2(20, v.y - bot() - 6), "v" + str(ProjectSettings.get_setting("application/config/version")), 14, Color(1, 1, 1, .35))
+	Art.text(self, G.font, Vector2(20, v.y - bot() - 6), "Version " + str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, .75))
 
 func _confirm(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.01, .015, .03, .97))

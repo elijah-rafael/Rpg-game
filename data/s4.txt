@@ -1,7 +1,5 @@
 # 4 USERLAND: rooms, side cases, stray cats, what people say in the street.
 
-@who EGREP hexv 7fc8ff txt t:+
-@who FGREP hexv a0b8b8 txt t:.
 @who OLD_GREP hexv 4fe0e6 eye
 @who CONCATENATE cat e8e0c8 lines
 @who NIGHT_CLERK trap d66bff clock
@@ -9,7 +7,6 @@
 @who LITTLE_FORK tri_down d66bff one
 @who SHELLEY pent ff8fb0 prompt
 @who IDLE circle ffd060 z
-@who TOKENIZER oct ffcf6b slash
 @who BYSTANDER circle 90a0c0 dots
 
 @room init | Init Hall | cfe6ff | 0f141d | noir | init

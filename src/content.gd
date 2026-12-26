@@ -56,6 +56,8 @@ static func read() -> void:
 	for id in rooms:
 		_room_done(id)
 	for e in ents:
+		if by_id.has(e.id):
+			bad("two things in the world are called %s" % e.id)
 		by_id[e.id] = e
 	_signs()
 
@@ -77,6 +79,11 @@ static func _signs() -> void:
 		var r: Dictionary = rooms[e.m]
 		if k >= RANK.find(r.get("inside", "talk")):
 			r.inside = RANK[k]
+
+## Two of the same name: the second would quietly take the place of the first.
+static func _new(all: Dictionary, id: String, what: String, f: String, n: int) -> void:
+	if all.has(id):
+		bad("%s:%d there is already a %s called %s" % [f, n, what, id])
 
 static func bad(s: String) -> void:
 	errors.append(s)
@@ -141,9 +148,11 @@ static func _file(f: String, txt: String) -> void:
 				var d := {"shape": a[1], "col": Color(a[2]), "in": a[3] if a.size() > 3 and a[3] != "-" else ""}
 				for x in a.slice(4):
 					d[x.get_slice(":", 0)] = float(x.get_slice(":", 1)) if x.begins_with("ts:") else x.get_slice(":", 1)
+				_new(looks, a[0].replace("_", " "), "look", f, n)
 				looks[a[0].replace("_", " ")] = d
 			"clue":
 				var q := _bars(rest)
+				_new(clues, q[0], "clue", f, n)
 				clues[q[0]] = [q[1], q[2]]
 			"bark":
 				var q := _bars(rest)
@@ -156,6 +165,7 @@ static func _file(f: String, txt: String) -> void:
 				var q := _bars(rest)
 				room = q[0]
 				into = "room"
+				_new(rooms, room, "room", f, n)
 				rooms[room] = {"name": q[1], "col": q[2], "floor": q[3], "music": q[4], "door": q[5] if q.size() > 5 else "", "map": []}
 				if q.size() > 6:
 					for x in q[6].split(" ", false):
@@ -248,6 +258,7 @@ static func _file(f: String, txt: String) -> void:
 			"main":
 				var q := _bars(rest)
 				case_ = {"id": q[0], "ch": chapters.size(), "todo": q[1], "find": q[2].split(" ", false), "log": q[3] if q.size() > 3 else "", "parts": []}
+				_new(step_at, q[0], "step", f, n)
 				step_at[q[0]] = steps.size()
 				steps.append(case_)
 				into = "case"
@@ -257,6 +268,7 @@ static func _file(f: String, txt: String) -> void:
 				if kind == "collect":
 					case_.one = q[6]
 					case_.many = q[7]
+				_new(cases, q[0], "case", f, n)
 				cases[q[0]] = case_
 				case_ids.append(q[0])
 				into = "case"

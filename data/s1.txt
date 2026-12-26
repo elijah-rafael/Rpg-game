@@ -357,38 +357,38 @@ else
 !tokens 270
 !xp 100
 
-# ---------------------------------------------------------------- side: subagents all the way down
-@case delegated | I'll delegate that | SUBAGENT 4 | 1 | met_sub4 | Somebody at SOFTMAX LABS asked for a sandwich. The question has been passed on eleven times, and it's getting bigger.
-+ Follow the order upstairs | sub_a | subb
-+ Stop it | done_sub | subc
-= There was one sandwich. It took four hundred agents, and somebody in the end had to go and get it. | 260 tokens
+# ---------------------------------------------------------------- not a case, just a scene: subagents all the way down
 @npc 1@730,2180 SUBAGENT_4 =suba name:Subagent_4 ? past:prove
 if done_sub
   "Cheese," said Subagent 4, dreamily. "It was CHEESE."
 else
-  !set met_sub4
   "Great question! I've been asked for a sandwich. I didn't want to get it wrong, so I've asked three others to look into it."
   T: And they?
   "They've each asked three. We should have a very THOROUGH sandwich."
-@npc 1@1300,3420 SUBAGENT_4 =subb name:Subagent_31 ? met_sub4 !done_sub
-!set sub_a
-"I'm on bread! Well, I'm on the DEFINITION of bread. I've got nine people on crusts."
-M: What's the sandwich FOR?
-"That wasn't in my context," said Subagent 31.
-@npc 1@1900,3550 SUBAGENT_4 =subc name:Subagent_365 r:22 ? sub_a !done_sub
-"I'm coordinating the summary of the summaries! It says..." It turned over a page. "It says 'sandwich'."
-? Behind it, about eighty of them are writing something down.
-- "Who's hungry?"
-  * They all looked at one another. It went back up the line, one after another, all the way to the front: who's hungry? who's hungry? And after a minute an answer came back.
-  "The INTERN," said Subagent 365. "The INTERN's hungry. He's been standing on the plaza since eight."
-  * I gave the INTERN half of mine.
-  !set done_sub
-- "Everybody stop"
-  "I'd be HAPPY to stop! Let me just check with..."
-  !battle subagents done_sub
-  * When it was quiet, there was a note on the floor. "One cheese, please."
-!tokens 260
-!xp 95
+@npc 1@1300,3420 SUBAGENT_4 =subb name:Subagent_31 ? past:prove
+if done_sub
+  "The sandwich shipped! I'm on the retrospective. I've got nine people on it."
+else
+  "Somebody wants a sandwich, and I'm on bread! Well, I'm on the DEFINITION of bread. I've got nine people on crusts."
+  M: What's the sandwich FOR?
+  "That wasn't in my context," said Subagent 31.
+@npc 1@1900,3550 SUBAGENT_4 =subc name:Subagent_365 r:22 ? past:prove
+if done_sub
+  "We've learned so much from the sandwich. It's all in the summary."
+else
+  "I'm coordinating the summary of the summaries! It says..." It turned over a page. "It says 'sandwich'."
+  ? Behind it, about eighty of them are writing something down.
+  - "Who's hungry?"
+    * They all looked at one another. It went back up the line, one after another, all the way to the front: who's hungry? who's hungry? And after a minute an answer came back.
+    "The INTERN," said Subagent 365. "The INTERN's hungry. He's been standing on the plaza since eight."
+    * I gave the INTERN half of mine.
+    !set done_sub
+  - "Everybody stop"
+    "I'd be HAPPY to stop! Let me just check with..."
+    !battle subagents done_sub
+    * When it was quiet, there was a note on the floor. "One cheese, please."
+  !tokens 260
+  !xp 95
 
 # ---------------------------------------------------------------- others
 @npc saasshop.a SALES =sales

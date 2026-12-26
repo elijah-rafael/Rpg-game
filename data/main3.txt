@@ -12,7 +12,6 @@
 @who DOWAGER hexv d66bff grid
 @who KERNEL oct f8fbff one
 @who SCHEDULER circle cfe6ff clock
-@who TRACE-MINI square 9fd0ff radar
 @who LAB_TECH hex d8e2f4 dots
 @who STUMP trap 70c070 slash
 @who OAK oct 50b060 chain

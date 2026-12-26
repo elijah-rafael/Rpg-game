@@ -4,6 +4,17 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.16 (code 18), 2026-12-26
+
+- **Exactly 100 side cases.** The data held 101, and two of them were called `delegated`: the sandwich of SUBAGENT 4 and the
+  tea of the Agency of Agents. The tea took the sandwich's place, so the sandwich never got into the case log. They were the
+  same joke, so the tea stays a case and the sandwich is a scene in the street of sector 1: no errand to follow, all three can
+  be talked to from the start, and Subagent 365 settles it on the spot, with the same reward. Old saves need nothing.
+- **No name twice.** The content reader now reports two cases, steps, rooms, clues, looks or people of the same name. It found
+  six looks written down twice; one of them had given SUDO at the gatehouse the colour of a wanted bug.
+- **Version on the home screen.** It was tiny and nearly invisible, now it can be read. It comes from the project settings, and
+  the build stops when that is not the version the phone gets (1.0.1 to 1.0.4 had all said 2.0.0).
+
 ## 1.0.15 (code 17), 2026-12-26
 From Mislav: a few hours of playtests with different kinds of testers, hundreds if needed, and fix whatever they find.
 

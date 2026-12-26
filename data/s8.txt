@@ -2,7 +2,6 @@
 
 @who HARBOUR_SEAL wide 8fb8d0 dots
 @who KRAKEN star 40d0c0 eye
-@who HEARTBEAT circle ff6f8f echo
 @who NURSE cross 62e08a -
 @who WIDOW circle a88fd0 clock
 @who RESOLVER pent 4fe0e6 q

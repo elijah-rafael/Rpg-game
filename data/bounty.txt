@@ -32,7 +32,6 @@
 @who HALLUCINATION star d090ff q
 @who VANISHING_GRADIENT trap 6fb0a0 arrow
 @who THE_CURSE cross b0a0ff spin
-@who SUDO shield ffe27a txt t:#
 @who LEGACY_SYSTEM wide a09878 grid
 @who DEFAULT_PASSWORD circle c0c8d8 hash
 @who BLACK_BOX square 303848 q
