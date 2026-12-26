@@ -40,6 +40,7 @@
 + Look at the outline | seen_body
 + Read the tag | clue:tag
 + Talk to AUDITD | met_auditd
++ Ping for hidden things | clue:badge
 @main bar | Ask at The Core Dump, next to the alley | dump | DUMP has served somebody the same drink every night for years, and can't remember who.
 @main office | See who is waiting at your office | miss | CACHE MISS hired me to find an inspector called ASSERT. She is the only one in the city who remembers there was one.
 @main registry | Look ASSERT up at INIT HALL | init | INIT has never heard of ASSERT. INIT has heard of everybody. That is the whole of INIT's job.
@@ -111,7 +112,6 @@ if clue:badge clue:tag seen_body met_auditd !alley_fight
 elif clue:tag seen_body !clue:badge !told_ping
   !set told_ping
   * There was something else in that alley. When I can't see a thing, I ask it to answer. That's what a ping is.
-  !hint Tap the ground to walk. PING, bottom right, shows what is hidden nearby.
 
 @npc bar.a DUMP =dump
 if at:bar
