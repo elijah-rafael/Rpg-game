@@ -7,7 +7,7 @@ const SAVE := "user://save.json"
 const CONF := "user://settings.json"
 const PING_RANGE := 280.0
 const TOP := 30            # nobody goes past this level
-const START := Vector2(1338, 5290)
+const START := Vector2(1362, 5270)          # out of reach of everybody, so that no bubble shows before the first step
 
 var step := 0               # which step of the main case we are on
 var vars := {}             # counters
