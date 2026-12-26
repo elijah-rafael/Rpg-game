@@ -80,7 +80,7 @@ else
 * So the outline has a name. That's more than somebody wanted it to have.
 !run alley_check
 
-@npc city@1300,5395 AUDITD =auditd ? at:alley
+@npc city@1300,5366 AUDITD =auditd ? at:alley
 if met_auditd
   "Look around all you like. I am paid by the event."
 else

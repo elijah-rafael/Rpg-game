@@ -649,7 +649,7 @@ func _road(p: PackedVector2Array, w: float, ri: int) -> void:
 			for i in bars:
 				var q: Vector2 = e[0] + d * 8 + d.orthogonal() * (i - (bars - 1) / 2.0) * 11
 				seg(q, q + d * 15, Color(1, 1, 1, .085), 5)
-	if w < 74:
+	if w < 70:
 		return
 	var offs := [-w * .16, w * .16]
 	if wide:
@@ -674,7 +674,12 @@ func _road(p: PackedVector2Array, w: float, ri: int) -> void:
 			var L := Crowd._len(l)
 			if L > 150:
 				# pulses only need the middle of the line to know where they belong
-				chunk(Crowd.at(l, L / 2)[0]).lanes.append([l, L, c, 1.0 if o > 0 else -1.0, rng.randf_range(150, 260), rng.randf() * 900, 620.0 if wide else 900.0])
+				# the narrowest ones throw their own dice, so that the rest of the city stays as it was before they had light
+				var dice := rng
+				if w < 74:
+					dice = RandomNumberGenerator.new()
+					dice.seed = hash(l[0]) + int(o)
+				chunk(Crowd.at(l, L / 2)[0]).lanes.append([l, L, c, 1.0 if o > 0 else -1.0, dice.randf_range(150, 260), dice.randf() * 900, 620.0 if wide else 900.0])
 
 ## The part of a line inside a box, still running the same way.
 func _within(l: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array:
@@ -2446,7 +2451,10 @@ func _holes() -> void:
 				var q: Array = spots[rng.randi() % spots.size()]
 				if bad.any(func(b): return b[0].distance_to(q[0]) < 420):
 					continue
-				bad.append([q[0], q[1], 0 if i < 5 else rng.randi_range(5, 10), s])
+				var since := 0 if i < 5 else rng.randi_range(5, 10)
+				if World.QUIET.grow(90).has_point(q[0]):
+					break                    # no hole and no road works next to the opening scene
+				bad.append([q[0], q[1], since, s])
 				if i in [0, 2, 4]:
 					# somebody has at least put a board in front of it
 					for e in [-1, 1]:

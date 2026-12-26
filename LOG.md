@@ -4,6 +4,13 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.19 (code 21), 2026-12-26
+
+- **Around the opening alley.** The hole and the road works below it are gone (`tests/alley.tscn` looks for them now). AUDITD
+  stands a step away from the cordon.
+- **Light in the narrow streets.** Cron Close, above the alley, had no lines of light running along it, because streets under 74
+  wide got none. Now every street from 70 up has them, which adds the other narrow ones of the same width.
+
 ## 1.0.18 (code 20), 2026-12-26
 
 - **A quiet spot for the opening.** The dark city of 1.0.17 is gone again. Instead there is nothing around the alley to read,

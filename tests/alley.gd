@@ -48,5 +48,9 @@ func _look(w, r: Rect2, c: Vector2, bad: Dictionary) -> void:
 		if r.grow(120).has_point(City.stop(id)): bad["station " + id] = 1
 	for e in w.ents:
 		if G.cond(e.d.c) and r.grow(24).has_point(e.position) and not e.d.id in SCENE: bad["%s %s" % [e.d.t, e.d.id]] = 1
+	for h in City.d.bad:
+		if r.grow(h[1]).has_point(h[0]): bad["a hole at %s" % h[0]] = 1
+	for h in City.d.hazards:
+		if r.grow(h[2]).has_point(h[0]): bad["road works at %s" % h[0]] = 1
 	for l in City.d.loaf:
 		if r.grow(20).has_point(l[0]): bad["somebody sitting at %s" % l[0]] = 1
