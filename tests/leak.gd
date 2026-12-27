@@ -227,7 +227,7 @@ func _popups(_i: int) -> void:
 		M.toast("Something to read, number %d" % j)
 		M.hint("Something else")
 		M.flash()
-		M.title_card("CHAPTER", "Nothing")
+		M.chapter(2)
 		for n in ["ping", "coin", "quest"]: Snd.play_at(n, .1)
 		await _still(20)
 	await _still(240)

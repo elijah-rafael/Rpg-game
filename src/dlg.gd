@@ -35,11 +35,14 @@ func run(label: String) -> void:
 		ended = false
 		appear = 0
 	owner_ = Content.owner_of.get(label, "")
+	var ch := G.ch()
 	await _play(Content.tree(label))
 	if outer:
-		active = false
 		visible = false
 		mode = ""
+		if G.ch() > ch and Content.recaps.has(G.ch()):
+			await G.main.chapter(G.ch())
+		active = false
 		G.main.world.refresh()
 		finished.emit()
 
@@ -233,9 +236,10 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			G.tokens = maxi(0, G.tokens + int(a[1]))
 			M.toast("%+d tokens" % int(a[1]))
 		"hint": M.hint(rest)
-		"title":
-			var p := rest.split("|")
-			await M.title_card(p[0], p[1])
+		"board":
+			visible = false
+			await M.open_board()
+			visible = true
 		"fade": await M.fade(1.0 if a[1] == "out" else 0.0, float(a[2]))
 		"alone": M.world.alone()
 		"street": await M.world.street(float(a[1]))

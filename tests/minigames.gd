@@ -304,8 +304,8 @@ func _do_bits() -> Array:
 	for o in z.s.ops:
 		var v := Puzzle.op(z.s.v, o)
 		if mem.has("%d %d" % [v, z.s.left]) and rng.randf() < .8: continue       # that one led nowhere
-		# by the lamps, or by the number
-		var d: float = _bits(v ^ z.s.to) if w.deep > 1 else absf(v - z.s.to) / 12.0
+		# nearer is better
+		var d := absf(v - z.s.to) / 6.0
 		l.append([d + rng.randf() * 2.5, o, v])
 	if l.is_empty(): return ["_op", _any(z.s.ops)]
 	l.sort()

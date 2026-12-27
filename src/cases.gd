@@ -3,7 +3,7 @@ class_name Cases
 ## they are is worked out from the story flags, so the log can't disagree with what happened.
 
 const TITLE := "Optimized out"
-const ABOUT := "People are missing, and nobody remembers them. The record only says <optimized out>."
+const ABOUT := "People are missing, and nobody remembers them. Find out who took them, and get them back."
 
 static func is_col(id: String) -> bool:
 	return id != "main" and Content.cases[id].col
@@ -56,6 +56,14 @@ static func step(id: String) -> int:
 
 static func steps(id: String) -> int:
 	return Content.steps.size() if id == "main" else Content.cases[id].steps.size()
+
+## Everything important so far in a few sentences: one recap for each chapter that has begun.
+static func story() -> Array:
+	var a := []
+	for ch in range(1, mini(G.ch(), 12) + 1):
+		if Content.recaps.has(ch):
+			a.append([ch, Content.recaps[ch]])
+	return a
 
 static func now(id: String) -> String:
 	if id == "main":

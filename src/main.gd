@@ -11,8 +11,10 @@ var btl: Battle
 var weather: ColorRect
 var fader: ColorRect
 var card: Ui
-var card_text := ["", ""]
+var board: CaseBoard
+var card_text := ["", "", ""]
 var card_a := 0.0
+var card_done := false
 var moving := false
 var layers := {}
 
@@ -42,6 +44,8 @@ func _ready() -> void:
 	screens = Screens.new()
 	screens.visible = false
 	_layer(12).add_child(screens)
+	board = CaseBoard.new()
+	_layer(13).add_child(board)
 	fader = ColorRect.new()
 	fader.color = Color(.01, .013, .025, 1)
 	fader.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -64,7 +68,11 @@ func _notification(what: int) -> void:
 		if world and btl == null and not world.busy and not moving:
 			G.save_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if btl and btl.practice:
+		if board.visible:
+			board.close()
+		elif card_a > .9:
+			card_done = true
+		elif btl and btl.practice:
 			if btl.menu == "practice":
 				btl.choose("done")
 		elif menu:
@@ -122,23 +130,47 @@ func hint(s: String) -> void:
 	hud.tip = s
 	hud.tip_t = 9.0
 
-func title_card(ch: String, s: String) -> void:
-	card_text = [ch, s]
+## A new chapter: its name and the story so far, until you tap.
+func chapter(ch: int) -> void:
+	card_text = ["chapter %d" % ch, Content.chapters[ch], Content.recaps.get(ch, "")]
+	card.hits.clear()
+	card_done = false
+	card.set_process_input(true)
+	card.hit(Rect2(Vector2.ZERO, card.view()), func(): card_done = card_a > .9)
+	Snd.play("quest", -4)
 	var tw := create_tween()
-	tw.tween_property(self, "card_a", 1.0, .7)
-	tw.tween_interval(1.7)
-	tw.tween_property(self, "card_a", 0.0, .7)
+	tw.tween_property(self, "card_a", 1.0, .02 if G.testing else .7)
+	await tw.finished
+	card.t = 0
+	while not card_done and not (G.testing and not has_meta("look")):
+		await get_tree().process_frame
+	card.set_process_input(false)
+	tw = create_tween()
+	tw.tween_property(self, "card_a", 0.0, .02 if G.testing else .5)
 	await tw.finished
 
 func _draw_card() -> void:
 	if card_a <= 0:
 		return
 	var v := card.view()
+	var y := v.y * .36
 	card.draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .012, .024, card_a * .96))
-	if card_text[0] != "":
-		Art.text(card, G.font, Vector2(v.x / 2, v.y / 2 - 56), "chapter %s" % card_text[0], 22, Color(.6, .8, 1, card_a * .8), 1)
-	Art.text(card, G.disp, Vector2(v.x / 2, v.y / 2 + 16), card_text[1], Ui.fit(G.disp, card_text[1], 72, v.x - 70), Color(.88, .95, 1, card_a), 1)
-	card.draw_line(Vector2(v.x / 2 - 220 * card_a, v.y / 2 + 44), Vector2(v.x / 2 + 220 * card_a, v.y / 2 + 44), Color(Art.BLUE, card_a), 2)
+	Art.text(card, G.font, Vector2(v.x / 2, y - 72), card_text[0], 24, Color(.6, .8, 1, card_a * .8), 1)
+	Art.text(card, G.disp, Vector2(v.x / 2, y), card_text[1], Ui.fit(G.disp, card_text[1], 72, v.x - 70), Color(.88, .95, 1, card_a), 1)
+	card.draw_line(Vector2(v.x / 2 - 220 * card_a, y + 28), Vector2(v.x / 2 + 220 * card_a, y + 28), Color(Art.BLUE, card_a), 2)
+	Art.text(card, G.font, Vector2(v.x / 2, y + 86), "The story so far", 19, Color(Art.AMBER, card_a * .9), 1)
+	card.cpara(y + 106, card_text[2], v.x - 110, 24, Color(1, 1, 1, card_a * .95))
+	if card.t > .6:
+		Art.text(card, G.font, Vector2(v.x / 2, v.y - Ui.bot() - 90), "Tap to go on", 21, Color(1, 1, 1, card_a * (.55 + .25 * sin(card.t * 3))), 1)
+
+## The case board, over everything, until you go back.
+func open_board() -> void:
+	Snd.play("open", -8)
+	board.open()
+	if G.testing and not has_meta("look"):
+		board.close()
+		return
+	await board.closed
 
 ## Walking across an avenue into another part of town.
 func enter_sector(id: String) -> void:

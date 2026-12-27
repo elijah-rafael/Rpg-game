@@ -20,7 +20,7 @@ const HEAD := 82.0               # the buttons above the log
 
 ## While the screen is changing over to practice or the title, taps wait.
 func handles() -> bool:
-	return super() and not G.main.moving
+	return super() and not G.main.moving and not G.main.board.visible
 
 func close() -> void:
 	Snd.play("open", -8, .8)
@@ -81,6 +81,9 @@ func _follow(id: String) -> void:
 		G.follow = "" if G.follow == id else id
 		say("No arrow for this case." if G.follow == "" else "A blue arrow points to this case.")
 
+func _board() -> void:
+	G.main.open_board()
+
 func _high(s: String, w: float, size: int, f: Font = null) -> float:
 	return (f if f else G.font).get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, size).y
 
@@ -138,20 +141,23 @@ func _pages(id: String) -> Array:
 		var c: Dictionary = Content.cases[id]
 		a.append(["end", 60 + _high(c.end, w - 44, 19) + (34 if c.pays != "" else 0), c.end, c.pays])
 	if id == "main":
-		if not G.clues.is_empty():
-			a.append(["head", 52, "CLUES  (%d)" % G.clues.size()])
-			for i in range(G.clues.size() - 1, -1, -1):
-				var c: Array = Content.clues[G.clues[i]]
-				a.append(["clue", 78 + _high(c[1], w - 44, 19), c])
-		var ch := -1
+		# the last few things that happened, the newest first
+		var last := []
 		for i in range(k - 1, -1, -1):
-			var st: Dictionary = Content.steps[i]
-			if st.log == "":
-				continue
-			if st.ch != ch:
-				ch = st.ch
-				a.append(["head", 52, "CHAPTER %d  %s" % [ch, Content.chapters[ch]]])
-			a.append(["done", 24 + _high(st.log, w - 62, 19), st.log])
+			if Content.steps[i].log != "" and last.size() < 3:
+				last.append(Content.steps[i].log)
+		if not last.is_empty():
+			a.append(["head", 52, "WHAT HAPPENED LAST"])
+			for s in last:
+				a.append(["done", 24 + _high(s, w - 62, 19), s])
+		a.append(["head", 56, "THE STORY SO FAR"])
+		for q in Cases.story():
+			a.append(["story", 62 + _high(q[1], w - 44, 20), "%d  %s" % [q[0], Content.chapters[q[0]]], q[1]])
+		var who := CaseBoard.pins().filter(func(p): return not p.note and Data.LOOK.has(p.what))
+		if not who.is_empty():
+			a.append(["head", 56, "WHO IS WHO"])
+			for p in who:
+				a.append(["who", maxf(82, 46 + _high(p.text, w - 104, 19)), p])
 	else:
 		var st: Array = Content.cases[id].steps
 		if k > 0:
@@ -204,6 +210,8 @@ func _case(b: Rect2) -> void:
 			var id: String = ["main", "side", "col"][i]
 			var n := Cases.list(id, "open").size()
 			btn(Rect2(b.position.x + i * (w + 10), b.position.y, w, 64), ["MAIN", "SIDE  %d" % n, "COLLECT  %d" % n][i], _shelve.bind(id), [Art.AMBER, City.CYAN, City.ACID][i] if shelf == id else gray, 21)
+		if shelf == "main":
+			btn(Rect2(b.position.x, b.position.y + 76, 330, 58), "Open the case board", _board, Color("ffb45a"), 21)
 	else:
 		btn(Rect2(b.position.x, b.position.y, 200, 64), "<  Back", _read.bind(""), Art.BLUE, 20)
 	var id := case if case != "" else ("main" if shelf == "main" else "")
@@ -343,11 +351,16 @@ func _draw_log() -> void:
 			"done":
 				_tick(p + Vector2(8, 5), true, green)
 				_wrap(p + Vector2(44, 2), x[2], w - 62, 19, Color(1, 1, 1, .72))
-			"clue":
+			"story":
 				var r := Rect2(p, Vector2(w - 2, x[1] - 12))
 				_card(r, Art.BLUE, .03)
-				Art.text(pane, G.bold, r.position + Vector2(22, 34), x[2][0], 22, Color("bfe0ff"))
-				_wrap(r.position + Vector2(22, 44), x[2][1], w - 44, 19, Color(1, 1, 1, .8))
+				Art.text(pane, G.bold, r.position + Vector2(22, 30), x[2], 17, Color("8fc4ff"))
+				_wrap(r.position + Vector2(22, 36), x[3], w - 44, 20, Color(1, 1, 1, .92))
+			"who":
+				Art.actor(pane, p + Vector2(40, 40), Data.LOOK[x[2].what], 24, t, {"shadow": false})
+				pane.draw_set_transform(Vector2.ZERO)
+				Art.text(pane, G.bold, p + Vector2(84, 28), x[2].name, 21, Color.WHITE)
+				_wrap(p + Vector2(84, 34), x[2].text, w - 104, 19, Color(1, 1, 1, .8))
 	# blocks fade out at an edge that has more behind it
 	var bg := Color(.008, .012, .024)
 	for i in 14:

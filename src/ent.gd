@@ -396,14 +396,14 @@ func _obj(fade: float) -> void:
 		"board":
 			draw_rect(Rect2(-40, -26, 80, 44), Color(.10, .08, .07))
 			Art.neon(self, Art.closed(Build.rect(-40, -26, 80, 44)), Color("c9a27a"), 1.5, .5)
-			var n: int = mini(G.clues.size(), 9)
+			# as full as the real one (src/board.gd)
 			var pts := PackedVector2Array()
-			for i in n:
-				pts.append(Vector2(-30 + (i * 23) % 62, -18 + (i * 13) % 30))
-			if n > 1:
-				draw_polyline(pts, Color("ff4a5f", .7), 1.2, true)
-			for q in pts:
-				draw_rect(Rect2(q - Vector2(3, 4), Vector2(7, 8)), Color("e8e0c8"))
+			for q in CaseBoard.pins():
+				pts.append(Vector2(-31 + q.at.x * 15.5, -21 + q.at.y * 5.6))
+			for i in pts.size():
+				draw_rect(Rect2(pts[i] - Vector2(4, 2), Vector2(8, 5)), Color("e8e0c8") if i % 2 else Color("ffe27a"))
+			if pts.size() > 1:
+				draw_polyline(pts, Color("ff4a5f", .55), 1, true)
 		_:
 			Art.halo(self, Vector2.ZERO, 34 + sin(t * 2) * 4, Color(1, 1, 1, .16))
 			draw_arc(Vector2.ZERO, 7, 0, TAU, 14, Color(1, 1, 1, .5), 1.5, true)

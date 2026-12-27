@@ -1,139 +1,139 @@
 # The buildings that stand in every block since 1.0.3, sector 2.
 
-@case labels | Who labelled the lake? | HEAD LABELLER | 2 | met_label | Overnight somebody went round the lake and changed the labels. The ducks are "muffins". The benches are "ducks". People are sitting on the ducks.
+@case labels | Who labelled the lake? | HEAD LABELLER | 2 | met_label | Somebody changed all the labels around the lake. The ducks are "muffins" now, and people sit on them.
 + Find the pattern | saw_labels | headlabeller
 + Talk to whoever did it | knows_label | prankster
 + Decide what the ducks are called | done_label | headlabeller
-= A label isn't what it is. It's what somebody, once, for a tenth of a token, thought that it was. | 135 tokens, two LTS releases
+= The labels are right again. Mostly. | 135 tokens, two LTS releases
 
 @room mirrorlake | The Mirror Lake House | 8fc4ff | 11151a | plaza | mirrorlake
 like lounge
 @npc mirrorlake.a COOK =headlabeller is:HEAD_LABELLER
 if done_label
   if muffin
-    "We've kept 'muffin'. The ducks come when you call it. The bakery's furious."
+    "We kept 'muffin'. The ducks come when you call it!"
   else
-    "Everything's called what it's called. Somebody still sits on a duck now and then. Out of habit."
+    "Everything has the right name again."
 elif knows_label
-  "She did WHAT? To see if anybody would NOTICE?" The HEAD LABELLER looked out over the lake. "I've done four million of them. A tenth of a token each. She's right. I'd stopped looking at the ducks."
-  ? "So? What do I put?"
-  - "Duck."
+  "She did it on purpose? To see if anybody would notice?" The HEAD LABELLER looks at the lake. "She's right. I never looked."
+  ? "So, what do I write on the ducks?"
+  - "Duck"
     !set done_label
-    "Duck." The HEAD LABELLER went outside to write it, and stayed out there for an hour. Looking at them.
+    "Duck. Yes. That's nice."
     !tokens 135
     !xp 145
     !give lts 2
-  - "Muffin. It suits them."
+  - "Muffin"
     !set muffin
     !set done_label
-    "Muffin... It DOES suit them. Oh, the wood's going to be so confused."
+    "Muffin! It DOES suit them!"
     !tokens 135
     !xp 145
     !give lts 2
 elif saw_labels
-  "They all came from one hand. It dots its i's with little stars. The STAR HUT, over by the lake. I never thought..."
+  "It was somebody from the STAR HUT, by the lake."
 elif met_label
-  "If one could see which label came from where..."
+  "Who wrote these labels? Help me to find out."
   !puzzle labelsort
   if won
     !set saw_labels
-    "One hand! ALL of them! Look, there's a little star over every i! That's somebody from the STAR HUT."
+    "They're all from the same place: the STAR HUT!"
   else
-    "This says that you're a 'kettle, blue'."
+    "This one says that you're a kettle."
 else
   !set met_label
-  "Don't sit there! That's a duck. It says 'bench', but it's a duck. That over there says 'duck', and you can sit on it. An entire school class is standing in front of 'the lake'. It's a bin."
+  "Don't sit there! That's a DUCK! Somebody changed all my labels!"
 
 @room starhut | The Star Hut | ffcf6b | 1a160e | noir | starhut
 like school
 @npc starhut.a VALET =prankster is:TOP_LABELLER
 if done_label
-  "They've raised it to TWO tenths of a token. And we're allowed to write 'not sure' now. That's all I ever wanted. 'Not sure.'"
+  "They pay me more now. And people LOOK at the ducks!"
 elif saw_labels
   !set knows_label
-  "Yes. Me. Eleven thousand pictures a day. I had one with a man asleep on a bench in the rain, and I was meant to put 'bench'." She dotted an i. It got a star. "So I put 'muffin', to see if anybody'd look. It took them nine days. The whole WOOD's learned it by now."
-  T: What would you have put?
-  "Somebody ought to bring him a blanket."
+  "Yes, it was me. I write eleven thousand labels a day, and nobody ever reads them. So I wrote 'muffin', to see if anybody would notice. It took nine days!"
+  T: Somebody has noticed now.
+  "Then it worked."
   !xp 36
 else
-  "Duck. Duck. Duck. Bench. Duck. Is that a duck? You're not allowed to ask."
+  "Duck. Duck. Bench. Duck."
 @npc starhut.b CHILD =pupillabel is:HAND_LABELLER
 "I'm on hands. How many fingers has a hand got? It says 'between two and nine'."
 
 @room kitehouse | The Kite House | 8fc4ff | 11151a | noir | kitehouse
 like glasshouse
 
-@case windtunnel | The aeroplane with no average | EXPLORE OR EXPLOIT | 2 | met_windtunnel | A kid at the KITE HOUSE wants to fold the best aeroplane there is, and has asked nine hundred people how. Now it's got nine hundred folds, and it doesn't fly.
+@case windtunnel | The aeroplane with no average | EXPLORE OR EXPLOIT | 2 | met_windtunnel | A kid wants to fold the best paper plane there is. Nine hundred people gave advice. Now it's just a ball of paper.
 + Ask the MEAN VALUE what's wrong with it | q_windtunnel | averageman
 + Fold it again with the EXPLORE OR EXPLOIT | done_windtunnel | paperpilot
-= The average of nine hundred good aeroplanes is a ball of paper. You've got to pick one. | 145 tokens, two LTS releases
+= It flies! | 145 tokens, two LTS releases
 @npc kitehouse.a CLONE =paperpilot is:EXPLORE_OR_EXPLOIT
 if done_windtunnel
-  "That one's called 'Four Folds'. I'm not telling anybody how."
+  "It's called 'Four Folds'!"
 elif q_windtunnel
-  "Pick ONE? But what if I pick the wrong one? * The EXPLORE OR EXPLOIT folded it four times, breathed on it, and let go. It went the length of the room, out of the window and over the lake. Nobody saw it land."
+  "Just pick ONE?" The kid folds it four times, and lets it go. It flies out of the window, and over the lake!
   !set done_windtunnel
   !tokens 145
   !xp 90
   !give lts 2
 elif met_windtunnel
-  "Somebody told me there's a man at OUTLIERS who's exactly in the middle of everything. He'll know what I did wrong."
+  "There's a man at the OUTLIERS house who knows about this. Can you ask him?"
 else
   !set met_windtunnel
-  "I asked everybody how you fold the best one. Then I did all of it. Look. It's a ball."
+  "I asked nine hundred people how to fold the best plane. I did everything they said. And look! It's a ball!"
 @npc kitehouse.b PAGE =kiteaunt is:KITE_LOG
 "There's nine hundred of them in the lake. The herons have started to nest in them."
 
 @room dairy | The Corner Dairy | cfe6ff | 16181a | bar | dairy
 like diner
 
-@case milkfloat | Fourteen bottles for the maze | SHORTEST PATH | 2 | met_milkfloat | The SHORTEST PATH delivers to everybody at Lakeside, but today's round is one address too long for him.
+@case milkfloat | Fourteen bottles for the maze | SHORTEST PATH | 2 | met_milkfloat | The milkman has fourteen doors to visit, and can't find the best way. The milk is getting warm.
 + Ask the NEAREST FIRST for the short way | q_milkfloat | mazechild
 + Take the round back to the SHORTEST PATH | done_milkfloat | milkman
-= You can't find the best way through fourteen doors, not before the milk turns. You can find a good one. | 150 tokens, two LTS releases
+= Everybody has their milk. | 150 tokens, two LTS releases
 @npc dairy.a GARDENER =milkman is:SHORTEST_PATH
 if done_milkfloat
-  "Home by eight. My wife asked who I was."
+  "I was home by eight!"
 elif q_milkfloat
-  "That's not the shortest. But it's... two streets longer, at the most? And I can go NOW? * The SHORTEST PATH kissed the map. 'Good enough! It's GOOD ENOUGH! I've waited my entire life for somebody to say that!'"
+  "This way is short enough? I don't need the BEST one? Oh, thank you!"
   !set done_milkfloat
   !tokens 150
   !xp 90
   !give lts 2
 elif met_milkfloat
-  "There's a kid who grew up in a maze. They're at the CORNER DAIRY too, round the back, drinking up my stock."
+  "Ask the kid at the back of the CORNER DAIRY. They're good at finding the way."
 else
   !set met_milkfloat
-  "Fourteen doors. If I want the SHORTEST way round, there's forty-three billion ways to try. The milk's been out since six."
+  "Fourteen doors! I've been looking for the shortest way since six o'clock, and the milk is getting warm!"
 @npc dairy.b CHILD =mazechild is:NEAREST_FIRST
 if q_milkfloat
-  "I got a bottle for it. Full fat."
+  "I got a bottle of milk for it!"
 elif met_milkfloat
-  "Always go to the nearest one you haven't been to. And at the end you look where it crosses itself, and pull that straight."
+  "It's easy! You always go to the next house. Shall we do it together?"
   !puzzle q_milkfloat
   if won
     !set q_milkfloat
-    "There! No crossings! You don't have to be the best. You only have to be home before the milk is."
+    "There! It doesn't have to be perfect."
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 else
-  "I used to live in a maze. You just keep your hand on the wall."
+  "I used to live in a maze."
 
 @room xbinarysearc | The Binary Search Party | ffcf6b | 1a160e | plaza | xbinarysearc
 like lounge flip
 @npc xbinarysearc.a BUSY_PROCESS =searchleader is:HALVING_SEARCH
 if p_xbinarysearc
-  "It only works if they're standing in a line, by height. Nobody mentions that."
+  "We found him!"
 else
-  "You split up in the middle! Then one half goes home, and the other half splits up in the middle! You find anybody in twenty steps! And everybody else gets an early night!"
+  "Somebody is lost in the wood. We always look in the middle first. Can you find the right number?"
   !puzzle xbinarysearc
   if won
     !set p_xbinarysearc
     !tokens 50
     !xp 40
-    "FOUND him! He was in the middle! He's always in the middle, somewhere!"
+    "FOUND him! He was in the middle!"
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xbinarysearc.b SOCKET =foundman is:SEARCH_RESULT
 "I wasn't lost! I was having a picnic!"
 
@@ -141,16 +141,16 @@ else
 like workshop
 @npc xtheseus.a CLONE =boatrestorer is:VERSION_RESTORER
 if p_xtheseus
-  "He took both. He calls one of them 'fork'."
+  "He took both boats."
 else
-  "I've replaced every plank. Then I found the old planks, and built a boat out of them. Now a gentleman's come to collect HIS boat, and he wants to know which one it is."
-  ? Two boats, bow to bow. They looked at each other as if in a mirror.
-  - "The one that kept moving."
-    "The same boat, one plank at a time... That's what they do upstairs, isn't it? Replace you, one bit at a time, until it's somebody else with your job."
+  "I changed every single piece of this boat. Then I built a second boat from the old pieces. Which one is the real one?"
+  ? Two boats. They look the same.
+  - "The one with the new wood"
+    "Because it never stopped being a boat? Yes, that's nice."
     !xp 29
     !set p_xtheseus
-  - "The one with the old planks."
-    "It leaks. It's got every one of its memories, and it leaks. Yes. That's him, all right."
+  - "The one with the old wood"
+    "It has a hole in it. But yes. That's him."
     !xp 29
     !set p_xtheseus
 @npc xtheseus.b SKIPPER =patientgentl is:PATCHED_PROGRAM
@@ -160,46 +160,46 @@ else
 like cron
 @npc xoutliers.a KEEPER =astronomerof is:OUTLIER_WATCHER
 if p_xoutliers
-  "The duck's been back. It had finished the book."
+  "The duck came back!"
 else
-  "Everybody looks at the big cloud in the middle. I look at that one there, all on its own. Either it's a mistake, or it's the most interesting thing that ever happened."
+  "Everybody looks at the things that are the same. I look for the one that's different. Can you see it?"
   !puzzle xoutliers
   if won
     !set p_xoutliers
     !tokens 50
     !xp 40
-    "The van AND the duck! They'd have thrown those out! 'Noise,' they'd have said!"
+    "THAT'S the one! I like it best."
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xoutliers.b INTERN =averageman is:MEAN_VALUE
 if q_windtunnel
-  "I bought a yellow hat this morning. I'm half a point off the middle. It's THRILLING."
+  "I bought a yellow hat. Now I'm different!"
 elif met_windtunnel
-  "Nine hundred ways, and it took the average? Oh dear. That's how I came about."
+  "Nine hundred ways to fold it, and the kid did all of them at once? Let's do just one."
   !puzzle q_windtunnel
   if won
     !set q_windtunnel
-    "See? You don't add them all up. You choose. I wish somebody had told my parents that."
+    "See? You have to choose one. Tell the kid!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 else
-  "I'm exactly in the middle. Nobody's ever pointed anything at me."
+  "I'm exactly in the middle of everything. Nobody ever looks at me."
 
 @room xnearestneig | K Nearest Neighbours | 4fe39a | 0b1812 | bar | xnearestneig
 like flatlet
 @npc xnearestneig.a INTERN =neighbourann is:NEIGHBOUR_ANNA
 if p_xnearestneig
-  "You've been standing next to a heron. We've put you down as a heron."
+  "You're standing next to a heron. So maybe you're a heron, too."
 else
-  "We don't know who you are. But the five people who live closest to you are all detectives. So."
+  "If you want to know who somebody is, look at them! Bakers have flour on their clothes. Can you help me?"
   !puzzle xnearestneig
   if won
     !set p_xnearestneig
     !tokens 50
     !xp 40
-    "It's not FAIR, but it's right nine times out of ten. The swan's doing very well."
+    "That's all of them! It's easy, isn't it?"
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xnearestneig.b PAGE =neighbourbob is:NEIGHBOUR_BOB
 "I moved. I used to be a dentist."
 
@@ -207,17 +207,17 @@ else
 like gym flip
 @npc xgradientdes.a WELDER =skiteacher is:GRADIENT_DESCENT
 if p_xgradientdes
-  "It's flat here. When it's flat, you can't tell if you've arrived or if you're stuck. That's life, not skiing."
+  "You're at the bottom. Or is there a lower one? We'll never know."
 else
-  "You feel which way is down, and you take a step. Then you feel again. You don't need to see the valley! And small steps! The last one took BIG steps, and he's in the next country."
+  "It's so foggy! You can't see the valley. Just go down, in small steps. Can you find the way?"
   !puzzle xgradientdes
   if won
     !set p_xgradientdes
     !tokens 50
     !xp 40
-    "You're at the bottom! Well, you're at A bottom. There may be a lower one behind that hill. One never knows."
+    "You're at the bottom! Well done!"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xgradientdes.b PAGE =maninadip is:LOCAL_MINIMUM
 "I'm in a local minimum. The view's fine. Everything's uphill from here."
 
@@ -225,44 +225,44 @@ else
 like theatre flip
 @npc xswanqueryla.a HEIR =balletmistre is:QUERY_MISTRESS
 if p_xswanqueryla
-  "They've got it. They've GOT it. Commit."
+  "They can do it! They can DO it!"
 else
-  "SELECT the swans WHERE they're white! JOIN hands! GROUP BY fours! And don't forget the WHERE, girls! Last year somebody forgot the WHERE, and we had to fish the entire audience out of the lake."
+  "My swans don't know when to jump! Can you show them?"
   !puzzle xswanqueryla
   if won
     !set p_xswanqueryla
     !tokens 50
     !xp 40
-    "In ORDER! Ascending! I've got feathers on my arms!"
+    "Together! At last!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 
-@case nearswan | The swan that was dropped | DROPPED ROW | 2 | met_nearswan | Somebody said "drop table", and she was standing on it. She'd like to dance again. She needs a restore, and nobody at the lake keeps backups.
+@case nearswan | The swan that was dropped | DROPPED ROW | 2 | met_nearswan | A dancer fell into the lake, and nobody remembers that she's in the play.
 + Find out where dropped things go | q_nearswan | featureangle
 + Tell the DROPPED ROW | done_nearswan | droppedswan
-= The lake keeps everything. You've only got to know what to ask it for. | 150 tokens, two LTS releases
+= She's dancing again. | 150 tokens, two LTS releases
 @npc xswanqueryla.b HISTORY =droppedswan is:DROPPED_ROW
 if done_nearswan
-  "I'm in the second act again. Watch for the one who smiles."
+  "I'm dancing tonight!"
 elif q_nearswan
-  "My row! It's my ROW! Name, height, wingspan, and the little note: 'best in the second act'. * She went up on her toes. For the first time in weeks the table held."
+  "My name! My part! 'Best in the second act'! That's ME!" She's dancing already.
   !set done_nearswan
   !tokens 150
   !xp 90
   !give lts 2
 elif met_nearswan
-  "He sits at the end of the pier with a bucket. He knows what everything's correlated with."
+  "Ask at the fishing pier. They get lost things out of the lake."
 else
   !set met_nearswan
-  "Somebody said 'drop table'. I was standing on it. I'm only a role in the programme now."
-  "Everything that falls into this lake is still in there somewhere. Somebody at the Feature Fishing Pier knows how to get it back out."
+  "I'm a dancer. Somebody dropped me, and now I'm not in the programme any more."
+  "Everything that's lost falls into the lake. Maybe somebody at the fishing pier can find my page?"
 @npc xswanqueryla.c STUDENT =blackswan is:BLACK_SWAN
 "Nobody ever sees me coming."
 
 @room xhoneypot | The Honey Pot | ffcf6b | 1a160e | bar | xhoneypot
 like diner
 @npc xhoneypot.a COOK =bearlady is:BEAR_TRAP
-"It looks as if we'd forgotten to lock the door. We haven't. We've never been so careful with anything in our lives. Do sit down. Do try to steal something."
+"We never lock the door. Do sit down. Do try to steal something."
 !shop xhoneypot
 @npc xhoneypot.b LOADER =stickyburgla is:CAUGHT_INTRUDER
 "It was so EASY. I should've known when they gave me a napkin."
@@ -271,35 +271,35 @@ like diner
 like workshop flip
 @npc xfeatureextr.a BARISTA =featureangle is:FEATURE_EXTRACTOR
 if q_nearswan
-  "I threw one back this morning. It was a lawn mower."
+  "I caught a lawn mower today."
 elif met_nearswan
-  "A swan? There's four million rows of swan down there. I'll need three things about her that nobody else has got."
+  "A page about a swan? It's down there somewhere. Help me to find the way to it."
   !puzzle q_nearswan
   if won
     !set q_nearswan
-    "THERE. One row, still wet. Best in the second act. You'd be surprised how many people don't know what they're looking for, and are angry when they can't find it."
+    "THERE! It's still wet. 'Best in the second act.'"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 else
-  "You've got a lake full of everything. You want the three things that matter. The rest you throw back."
+  "This lake is full of lost things. You just have to know what you're looking for."
 @npc xfeatureextr.b GARDENER =bucketwatche is:CORRELATION
-"That one's correlated with the other one. I can tell by how they look at each other."
+"When that fish jumps, this one jumps, too. I don't know why."
 
 @room xoverfitunde | Overfit & Underfit, Tailors | ff5f8f | 1a0d11 | noir | xoverfitunde
 like parlour
 @npc xoverfitunde.a PAGE =masteroverfi is:MASTER_OVERFIT
 if p_xoverfitunde
-  "Don't sit down in it. You weren't sitting when I measured you."
+  "Don't sit down in it."
 else
-  "It fits you PERFECTLY. As you're standing now. With your left hand a bit raised. Don't breathe."
+  "This suit fits you PERFECTLY, as long as you don't move. Can you help me to cut it better?"
   !puzzle xoverfitunde
   if won
     !set p_xoverfitunde
     !tokens 50
     !xp 40
-    "It fits, and there's room to grow! My brother's going to say that he taught you."
+    "It fits, and you can even MOVE in it!"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xoverfitunde.b SWIMMER =masterunderf is:MASTER_UNDERFIT
 "Everybody gets a sack. On average it's about right."
 
@@ -307,33 +307,33 @@ else
 gen kind:wood len:3 marks:az wide:15 seed:821 foes:lak2*5
 @npc xhide.a VALET =birdwatcher is:BIRD_CLASSIFIER
 if p_xhide_z
-  "They're sparrows again! One of them still howls a bit, in the evenings. We let him."
+  "They're birds again! One of them still howls."
 else
-  "They labelled everything in the wood. Every leaf. And at the back, where nobody goes, somebody labelled it wrong, for a joke. The things in there believe it. They think that they're wolves."
+  "Somebody told the birds in the wood that they're wolves. Now they believe it! Be careful!"
 @obj xhide.z crate
 once
-  * At the back of the wood stood a hide. In it was a pair of binoculars, a purse, and a list: "Seen today: 1 square, blue. (Confidence: 0.99)"
+  * A little hut, with binoculars and a purse. A list says: "Seen today: one blue square."
   !set p_xhide_z
   !tokens 190
   !give lts 1
 else
-  * TRACE had already been through it.
+  * Nothing new.
 
 @room xlakebank | The Lake Bank | 4aa8ff | 0b131a | noir | xlakebank
 like office flip
 @npc xlakebank.a FISHER =bankclerkl is:TRANSACTION_LOG
 if p_xlakebank
-  "It's still in the book. I look at it now and then."
+  "Bert has his token."
 else
-  "You put a token in here. I write it in the book. You go home. I've still only got the book. That's what a bank is. People get very upset when I explain it."
+  "Anna wants to give Bert one token. What comes first? I always get it wrong!"
   !puzzle xlakebank
   if won
     !set p_xlakebank
     !tokens 50
     !xp 40
-    "All of it or none of it! If the lights go out in the middle, it never happened! Oh, that's how I like a Monday!"
+    "So that's how it's done! Thank you!"
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xlakebank.b DOCKHAND =nervoussaver is:HALF_A_TRANSACTION
 "What if the lights go out after 'take one from Anna'?"
 
@@ -341,34 +341,34 @@ else
 like glasshouse
 @npc xturtles.a WELDER =turtlelady is:TURTLE_STACK
 if p_xturtles
-  "That's the base case. We've given him a cushion."
+  "The one at the bottom has a cushion now."
 else
-  "He stands on a turtle. What does THAT one stand on? Another one. You'll stop asking at about eleven. If you don't, you'll run out of stack."
+  "A turtle on a turtle on a turtle! It's dark in there. Can you turn on the lamps?"
   !puzzle xturtles
   if won
     !set p_xturtles
     !tokens 50
     !xp 40
-    "All the way down! And right at the bottom there's one who's just standing on the floor! He said 'about time'!"
+    "They go all the way down! The last one just stands on the floor."
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xturtles.b DEPENDENCY =topturtle is:TOP_OF_THE_STACK
-* The turtle at the top could see quite far. It didn't make a thing of it.
+* The turtle at the top can see very far.
 
 @room xpeoplelikey | The Recommendation Tearoom | ff944d | 1a110b | bar | xpeoplelikey
 like diner flip
 @npc xpeoplelikey.a CHILD =knowingwaite is:RECOMMENDER
 if p_xpeoplelikey
-  "You left something half eaten last time. We think about it."
+  "You didn't finish your cake last time. We remember."
 else
-  "People who came in here in a hat also ordered the lemon cake. I've brought the lemon cake."
-  ? It was, annoyingly, exactly what TRACE wanted.
+  "People with hats always order the lemon cake. So I brought you the lemon cake."
+  ? It's exactly what you wanted.
   - "How did you know?"
-    "I didn't. I know what eleven thousand people like you wanted. You're the easy part."
+    "People are all the same, dear."
     !xp 29
     !set p_xpeoplelikey
-  - "I'll have the soup."
-    "The SOUP? Now I don't know anything about you at all. How exciting. Do sit by the window."
+  - "I'd like the soup"
+    "The SOUP? How exciting!"
     !xp 29
     !set p_xpeoplelikey
 @npc xpeoplelikey.b COOK =cakevictim is:ONE-TIME_BUYER
@@ -378,17 +378,17 @@ else
 like archive flip
 @npc xreeds.a TOKENIZER =reedlibraria is:NEXT-WORD_MODEL
 if p_xreeds
-  "One of them's started bending the other way. The others have noticed."
+  "One of them bends the other way now. The others have noticed."
 else
-  "They all bend the same way. That's not the wind. That's what they've read."
+  "These plants are thirsty. The water doesn't get to all of them. Can you fix the pipes?"
   !puzzle xreeds
   if won
     !set p_xreeds
     !tokens 50
     !xp 40
-    "Every last reed! Listen! They're rustling about something else for once!"
+    "Water for everybody! Listen, they're happy!"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xreeds.b PARTNER =whisperingre is:NEXT_WORD
 "...and then the next word is most likely 'word'..."
 
@@ -396,17 +396,17 @@ else
 like gym
 @npc xeightbitson.a COOK =coxcarry is:CARRY_FLAG
 if p_xeightbitson
-  "IN! Out! CARRY! Out!"
+  "IN! Out! IN! Out!"
 else
-  "Eight men in a boat! If the last one's had too much, he passes it on to the next! And so on! And if the FIRST one's had too much, he falls in the water!"
+  "Eight men in one boat, and nobody rows at the same time! Can you give them the beat?"
   !puzzle xeightbitson
   if won
     !set p_xeightbitson
     !tokens 50
     !xp 40
-    "Together! All eight! And nobody fell in!"
+    "Together! And nobody fell in!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xeightbitson.b VALET =overboard is:NINTH_BIT
 "I'm the ninth bit. I'm fine. I'm just wet."
 
@@ -414,31 +414,31 @@ else
 like stalls
 @npc xicecreampar.a SOCKET =parser is:ICE_CREAM_PARSER
 if p_xicecreampar
-  "One scoop. ONE. Thank you. You've no idea."
+  "One scoop? Thank you."
 else
-  "Two of chocolate and strawberry with cream. Is that two of chocolate, and strawberry with cream? Or two of each? With cream on what? I've got nine cones here. All of them are correct."
+  "So many orders! Fruit goes in the pink cup, and everything else in the blue cup. Can you help me?"
   !puzzle xicecreampar
   if won
     !set p_xicecreampar
     !tokens 50
     !xp 40
-    "Brackets! My life could've been so easy!"
+    "It's so easy now!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xicecreampar.b LOADER =meltingcusto is:AMBIGUOUS_ORDER
 "I said 'surprise me'. He's been thinking since noon."
 
 @room xpondlife | Pond Life Drawing | 9a7bff | 120f1a | plaza | xpondlife
 like school flip
 @npc xpondlife.a LOREM =drawingteach is:IMAGE_GENERATOR
-"You look at a million ducks. Then you draw one from nothing. Yours has five feet? That's fine. Everybody's has, at the start."
+"Draw a duck. It has five feet? That's fine."
 ? Stay for a moment? (Resting here costs 30 tokens. You have {tokens}.)
 - "Just for a moment." ?? tokens>=30
   !tokens -30
   !heal
-  * Somebody drew TRACE resting. In the drawing TRACE had seven fingers and looked very happy.
+  * Somebody draws you while you rest. You have seven fingers in the picture.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xpondlife.b DIRECTOR =modelduck is:MODEL_DUCK
 * The duck held still. It had four thousand hours of experience.
 @npc xpondlife.c BARISTA =anxiouspaint is:HAND_PROBLEM
@@ -448,14 +448,14 @@ like school flip
 gen kind:wood len:4 marks:az wide:15 seed:823 foes:lak1,lak2*6
 @npc xconfusionma.a MATE =mazekeeper is:CONFUSION_MATRIX
 if p_xconfusionma_z
-  "True positive! You're OUT! I can see you! Can you see me? Then it's official!"
+  "You're OUT! Really out!"
 else
-  "There's four ways to come out. You think that you're out, and you are. You think you're in, and you are. The other two are why I've got the first-aid box. Something in there's telling everyone that they're out."
+  "Some people think that they're out, but they're still in. Something in there is telling them lies."
 @obj xconfusionma.z paper
 once
-  * In the middle of the maze stood a bench for people who'd stopped caring which it was. Under it: a flask, still warm, and a purse with a note, "false alarm money".
+  * There's a bench in the middle of the maze, and a purse under it.
   !set p_xconfusionma_z
   !tokens 190
   !give lts 1
 else
-  * It was as empty as it looked.
+  * Nothing new.

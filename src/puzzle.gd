@@ -4,8 +4,9 @@ extends Ui
 ##   @puzzle id | kind | Title | what to do, in one line
 ##   key: value            size: 5 5 / seed: 3 / start: 12 ...
 ##   + line    - line      right and wrong ones (grep, rules, diff), or the things to put in order (sort)
-## Anybody can leave. Once it has gone wrong a couple of times, or taken a while, there is a hint: the next thing to tap
-## lights up. A bit later TEMP offers to do it. tests/minigames.tscn has five kinds of player at every board.
+## Nobody has to know anything about computers, or about the story: all it takes is on the screen, in plain words.
+## Anybody can leave. A hint is always there: the next thing to tap lights up. Once it has gone wrong a couple of times,
+## or taken a while, TEMP offers to do it. tests/minigames.tscn has five kinds of player at every board.
 
 signal done(ok: bool)
 
@@ -26,9 +27,10 @@ var glow := []              # what the hint points at: [method, argument] of thi
 
 const BACK := ["bits", "graph", "stack"]
 const HOW := {
-	"route": "tap a piece to turn it", "lights": "a tap flips a lamp and the ones beside it", "bits": "every button changes your number",
-	"stack": "tap a stack to lift its top one, then where to put it", "pack": "tap a number, then the row it goes in",
-	"graph": "you are at the bright ring: tap the next stop"}
+	"route": "tap a piece to turn it", "lights": "yellow is on, grey is off", "bits": "every button changes your number",
+	"stack": "tap a pile, then tap where its top one should go", "pack": "tap a block, then the shelf it goes on",
+	"graph": "you are the blue ring: tap the next stop", "sort": "tap two to swap them", "grep": "tap the right lines",
+	"rules": "pick one of the two buttons"}
 
 const OK := Color("62e08a")
 const BAD := Color("ff6070")
@@ -129,8 +131,8 @@ func _draw() -> void:
 	if over <= 0:
 		var l := []
 		if kind in BACK: l.append(["Take one back", _undo, COL, not past.is_empty()])
-		if slips >= 2 or time > 40: l.append(["Hint", hint, Art.AMBER, true])
-		if slips >= 4 or time > 75: l.append(["Let TEMP do it" if G.has_temp else "Brute force it", leave.bind(true), Color("90a0b8"), true])
+		l.append(["Hint", hint, Art.AMBER, true])
+		if slips >= 2 or time > 40: l.append(["Let TEMP do it" if G.has_temp else "Skip it", leave.bind(true), Color("90a0b8"), true])
 		var w := (v.x - 40 - 12 * (l.size() - 1)) / maxi(1, l.size())
 		for i in l.size():
 			btn(Rect2(20 + i * (w + 12), row, w, 54), l[i][0], l[i][1], l[i][2], 19, l[i][3])
@@ -141,7 +143,7 @@ func _draw() -> void:
 			if h[1].is_valid() and h[1].get_method() == g[0] and (g[1] == null or h[1].get_bound_arguments() == [g[1]]):
 				draw_rect(h[0].grow(3 + 3 * sin(t * 6)), Art.AMBER, false, 5)
 	if over > 0:
-		Art.text(self, G.disp, Vector2(v.x / 2, row + 40), "exit 0", 44, OK, 1)
+		Art.text(self, G.disp, Vector2(v.x / 2, row + 40), "Solved!", 44, OK, 1)
 		draw_rect(Rect2(Vector2(6, 6), v - Vector2(12, 12)), Color(OK, minf(1, over)), false, 6)
 	elif msg_t > 0:
 		Art.text(self, G.bold, Vector2(v.x / 2, row - 14), msg, fit(G.bold, msg, 24, v.x - 60), Art.AMBER, 1)
@@ -440,20 +442,13 @@ func _draw_grep(b: Rect2) -> void:
 
 # ------------------------------------------------------------------ bits: get from one number to another
 
-const OPS := {"<<1": "shift left", ">>1": "shift right", "+1": "add one", "-1": "take one", "~": "flip all"}
-
 func _new_bits() -> void:
 	s = {"v": ints("start", "1")[0], "to": ints("target", "8")[0], "left": ints("steps", "4")[0], "ops": p.ops.split(" ", false), "log": []}
 
 static func op(v: int, o: String) -> int:
-	if o == "<<1": return v << 1 & 255
-	if o == ">>1": return v >> 1
-	if o[0] in ["+", "-"]: return v + int(o) & 255
-	if o == "~": return ~v & 255
-	if o.begins_with("^"): return v ^ int(o.substr(1))
-	return v
+	return v * 2 if o == "x2" else v + int(o)
 
-## The shortest way there in the cycles that are left.
+## The shortest way there in the taps that are left.
 func _hint_bits() -> Array:
 	var seen := {s.v: null}
 	var q := [[s.v, "", 0]]
@@ -464,14 +459,17 @@ func _hint_bits() -> Array:
 			var v := op(x[0], o)
 			var f: String = o if x[1] == "" else x[1]
 			if v == s.to: return [["_op", f]]
-			if not seen.has(v):
+			if not seen.has(v) and v >= 0 and v < 999:
 				seen[v] = null
 				q.append([v, f, x[2] + 1])
 	return [["_undo", null]]
 
 func _op(o: String) -> void:
 	if s.left <= 0:
-		say("No cycles left. Take one back.")
+		say("No taps left. Take one back.")
+		return
+	if op(s.v, o) < 0:
+		say("That would be less than 0.")
 		return
 	_keep()
 	s.v = op(s.v, o)
@@ -479,35 +477,23 @@ func _op(o: String) -> void:
 	s.log.append(o)
 	Snd.play("tick", -4)
 	if s.v == s.to: win()
-	elif s.left <= 0: slip("Out of cycles. Take some back.")
-
-## The bits of v; those that are as they should be are green.
-func _byte(c: Vector2, v: int, col: Color, w: float, want := -1) -> void:
-	var z := w / 8
-	for i in 8:
-		var on := v >> (7 - i) & 1
-		var r := Rect2(c.x - w / 2 + i * z, c.y - z / 2, z, z).grow(-4)
-		if want >= 0: col = OK if want >> (7 - i) & 1 == on else Color("ff944d")
-		draw_rect(r, Color(col, .65 if on else .06))
-		draw_rect(r, Color(col, .8), false, 2)
-		Art.text(self, G.bold, r.get_center() + Vector2(0, 11), str(on), 30, Color.WHITE if on else Color(1, 1, 1, .4), 1)
+	elif s.left <= 0: slip("No taps left. Take some back.")
 
 func _draw_bits(b: Rect2) -> void:
-	var cx := b.get_center().x
-	Art.text(self, G.bold, Vector2(cx, b.position.y + 34), "you have  %d" % s.v, 26, Color.WHITE, 1)
-	_byte(Vector2(cx, b.position.y + 92), s.v, COL, b.size.x, s.to)
-	Art.text(self, G.bold, Vector2(cx, b.position.y + 184), "you need  %d" % s.to, 26, Color.WHITE, 1)
-	_byte(Vector2(cx, b.position.y + 242), s.to, OK, b.size.x)
-	Art.text(self, G.disp, Vector2(cx, b.position.y + 342), "%d cycles left" % s.left, 30, Art.AMBER, 1)
-	var n: int = s.ops.size()
-	for i in n:
-		var w := (b.size.x - 12) / 2
+	var w := (b.size.x - 12) / 2
+	for i in 2:
+		var r := Rect2(b.position.x + i * (w + 12), b.position.y + 10, w, 170)
+		var c := OK if i == 1 or s.v == s.to else COL
+		draw_rect(r, Color(c, .08))
+		draw_rect(r, Color(c, .6), false, 3)
+		Art.text(self, G.bold, Vector2(r.get_center().x, r.position.y + 40), ["you have", "you need"][i], 24, Color(1, 1, 1, .75), 1)
+		Art.text(self, G.disp, Vector2(r.get_center().x, r.position.y + 128), str([s.v, s.to][i]), 84, Color.WHITE, 1)
+	Art.text(self, G.disp, Vector2(b.get_center().x, b.position.y + 238), "%d taps left" % s.left, 28, Art.AMBER, 1)
+	for i in s.ops.size():
 		var o: String = s.ops[i]
-		var r := Rect2(b.position.x + (i % 2) * (w + 12), b.position.y + 384 + i / 2 * 106, w, 94)
+		var r := Rect2(b.position.x + (i % 2) * (w + 12), b.position.y + 270 + i / 2 * 118, w, 104)
 		btn(r, "", tapped(_op.bind(o)), COL if s.left > 0 else Color("3a4660"))
-		var nm: String = OPS.get(o, {"+": "add ", "-": "take "}.get(o[0], "xor: flips these, ") + o.substr(1))
-		Art.text(self, G.disp, r.get_center() + Vector2(0, 2), o if not o.begins_with("^") else "^ %s" % String.num_int64(int(o.substr(1)), 2).lpad(8, "0"), 30, Color.WHITE, 1)
-		Art.text(self, G.font, r.get_center() + Vector2(0, 32), nm, 18, Color(1, 1, 1, .6), 1)
+		Art.text(self, G.disp, r.get_center() + Vector2(0, 8), "double it" if o == "x2" else o.replace("-", "−"), 34 if o == "x2" else 44, Color.WHITE, 1)
 
 # ------------------------------------------------------------------ stack: only the top one can move
 
@@ -547,7 +533,7 @@ func _col(i: int) -> void:
 			Snd.play("tick", -4)
 			_ship()
 			if s.moves == ints("moves", "99")[0] and over <= 0:
-				slip("The ship has sailed. Start again.")
+				slip("Too many moves. Try again.")
 				_new_stack()
 	s.pick = -1
 
@@ -590,7 +576,7 @@ func _draw_stack(b: Rect2) -> void:
 	var w := b.size.x / n
 	var h := minf(86, (b.size.y - 110) / cap)
 	var base := b.end.y - 8
-	Art.text(self, G.disp, Vector2(b.get_center().x, b.position.y + 30), "next out: %d" % s.next if over <= 0 else "all aboard", 34, Art.AMBER, 1)
+	Art.text(self, G.disp, Vector2(b.get_center().x, b.position.y + 30), "next out: %d" % s.next if over <= 0 else "all out", 34, Art.AMBER, 1)
 	if p.has("moves"):
 		Art.text(self, G.bold, Vector2(b.get_center().x, b.position.y + 66), "%d moves left" % (ints("moves", "99")[0] - s.moves), 21, Color(1, 1, 1, .7), 1)
 	for i in n:
@@ -686,7 +672,7 @@ func _used(b: int) -> int:
 
 func _bin(b: int) -> void:
 	if s.pick < 0:
-		say("Pick a tenant first.")
+		say("Tap a block first.")
 		return
 	if _used(b) + s.size[s.pick] > s.bins[b]:
 		say("%d will not go in there." % s.size[s.pick])
@@ -796,7 +782,7 @@ func _judge(yes: bool) -> void:
 		Snd.play("good", -4)
 	else:
 		# it goes to the back of the queue
-		slip(p.get("wrong", "No. The first rule that fits decides."))
+		slip(p.get("wrong", "No. Read it once more."))
 		s.a.append(s.a[s.i])
 
 func _hint_rules() -> Array:
@@ -813,8 +799,8 @@ func _draw_rules(b: Rect2) -> void:
 	var y := b.position.y
 	var list: Array = p.rules.split(";")
 	for i in list.size():
-		var th := para(Vector2(b.position.x + 46, y), list[i].strip_edges(), b.size.x - 56, 22, Color(.85, .93, 1))
-		Art.text(self, G.bold, Vector2(b.position.x + 8, y + 22), str(i + 1), 22, Art.AMBER)
+		var th := para(Vector2(b.position.x + 46, y), list[i].strip_edges(), b.size.x - 56, 26, Color(.85, .93, 1))
+		draw_circle(Vector2(b.position.x + 18, y + 17), 7, Art.AMBER)
 		y += th + 14
 	var yes: String = p.get("allow", "Allow")
 	var no: String = p.get("deny", "Deny")
@@ -857,7 +843,7 @@ func _new_graph() -> void:
 			for q in [[a, c], [c, a]]:
 				if best.has(q[0]) and best[q[0]] + s.e[x] < best.get(q[1], 999):
 					best[q[1]] = best[q[0]] + s.e[x]
-	s.best = best.get(n - 1, 0)
+	s.best = best.get(n - 1, 0) + ints("spare", "0")[0]
 
 func _edge(a: int, b: int) -> int:
 	return s.e.get("%d-%d" % [mini(a, b), maxi(a, b)], 0)
@@ -865,7 +851,7 @@ func _edge(a: int, b: int) -> int:
 func _hop(i: int) -> void:
 	var c := _edge(s.at, i)
 	if c == 0:
-		say("There is no link from here to there.")
+		say("There is no road from here to there.")
 		return
 	_keep()
 	s.cost += c
@@ -893,7 +879,7 @@ func _hint_graph() -> Array:
 
 func _draw_graph(b: Rect2) -> void:
 	var g := Rect2(b.position + Vector2(40, 60), b.size - Vector2(80, 110))
-	Art.text(self, G.disp, Vector2(b.get_center().x, b.position.y + 26), "spent %d of %d" % [s.cost, s.best], 32, Art.AMBER, 1)
+	Art.text(self, G.disp, Vector2(b.get_center().x, b.position.y + 26), "spent %d, you have %d" % [s.cost, s.best], 32, Art.AMBER, 1)
 	var at := func(i: int) -> Vector2: return g.position + s.pt[i] * g.size
 	for x in s.e:
 		var a := int(x.get_slice("-", 0))

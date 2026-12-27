@@ -37,31 +37,29 @@ like ops flip
 like lost flip
 
 # ---------------------------------------------------------------- bugs
-@collect bugs | Rare bugs | ENTOMOLOGIST | 2 | met_ento | Ten rare bugs live round the lake. The ENTOMOLOGIST doesn't want them killed. Only written down. | bug | bugs
+@collect bugs | Rare bugs | ENTOMOLOGIST | 2 | met_ento | Ten rare bugs live around the lake. The ENTOMOLOGIST wants to know where. | bug | bugs
 + Find the bugs of Lakeside | bugs>=10 | ento
 + Take your notes to the ENTOMOLOGIST | done_bugs | ento
-= Ten bugs, ten pins on the map, and nobody was stepped on. | 105 tokens, two LTS
+= All ten bugs are in the book. | 105 tokens, two LTS
 @npc insects.a ENTOMOLOGIST =ento
 if done_bugs
-  "There's an eleventh, now you've gone. There's always one more. That's the one real LAW in my field."
+  "I've heard there's an eleventh one!"
 elif bugs>=10
   !set done_bugs
-  "The Heisenbug! You SAW it? And it was still there?"
-  T: I looked at it sideways.
-  "The Bohrbug, always in the same place. The Mandelbug, all legs. The Schroedinbug: it worked for years, and then somebody pointed out that it couldn't." The ENTOMOLOGIST wrote until the pencil was gone. "And you didn't fix a single one of them. You've no idea how rare that is."
+  "All TEN! And you didn't step on a single one!"
   !tokens 105
   !give lts 2
   !xp 145
 elif met_ento
-  "{bugs} of {of:bugs}. Go softly. Some of them stop happening as soon as you watch."
+  "{bugs} of {of:bugs}. Walk softly!"
 else
   !set met_ento
-  "Stop! Don't move your foot! ... No, it's all right. It's just a typo."
-  "Everybody wants them GONE. Nobody ever asks what they were doing there. I'd like to have one of each, in a book. There are ten kinds round this lake."
+  "Careful, don't step on it! There are ten rare bugs around this lake. I want to write them all down in my book. Will you help me?"
+  M: Yes!
 @npc insects.b FEATURE =feature
-"I'm not a bug. I'm a FEATURE. I've got papers. Somebody complained about me in 1998, and so many people had got used to me by then that they wrote me into the manual."
+"I'm not a bug. I'm meant to be like this."
 @npc insects.c STUCK_LOOP =beetleman
-"It was between the contacts of a relay, the very first one. A moth. She taped it into the logbook. I think about that moth a lot."
+"I found a moth in a machine once."
 @col bugs alley:2:1
 @col bugs alley:2:2
 @col bugs alley:2:3
@@ -74,292 +72,275 @@ else
 @col bugs vaultroom.q
 
 # ---------------------------------------------------------------- side: towels
-@case towels | Reserved | BATH GUARD | 2 | met_guard2 | The CONNECTION POOL has twenty places. All of them have a towel on, and nobody is in the water.
+@case towels | Reserved | BATH GUARD | 2 | met_guard2 | The pool is empty, but there's a towel on every place.
 + Do something about the towels | done_pool | towel
-= You borrow it, you use it, you give it back. It's the third part that people forget. | 95 tokens
+= Everybody can swim again. | 95 tokens
 @npc pool.a BATH_GUARD =guard2
 if done_pool
-  "Splashing! Do you hear that? That's SPLASHING! I might have to rescue somebody!"
+  "People are SWIMMING! I might even have to save somebody!"
 elif met_guard2
-  "Twenty places, twenty towels, no swimmers. There's a queue out of the door. They're all timing out."
+  "Twenty towels, and nobody in the water."
 else
   !set met_guard2
-  "We're full, sorry. ... Yes, I know that there's nobody in it. They come at six in the morning, put a towel down, and go home. In case they'd like a swim. Later. In their LIVES."
+  "We're full. Every place has a towel on it. People come at six in the morning, put down a towel, and go home."
 @npc pool.b TOWEL =towel
 if !met_guard2
-  "Somebody's sitting here."
+  "This place is taken."
 elif done_pool
-  "I'm back on the hook. I'm rather enjoying it. You see more."
+  "I'm back on the hook. It's nice here."
 else
-  "Somebody's sitting here," said the towel.
-  T: Who?
-  "They'll be right back. It's only been since March."
-  ? There are twenty of them, all in neat rows, all quite sure.
-  - "If nobody's back in thirty seconds, it goes"
-    * I looked at my watch and counted out loud. At nineteen the towels began to look at one another. At thirty nothing happened. I picked up the first one. The whole queue breathed in.
-    "But what if they come BACK?"
-    T: Then they can stand in the queue. It moves, now.
+  "This place is taken," says the towel.
+  T: By whom?
+  "They'll be right back. They left in March."
+  ? Twenty towels, and nobody is swimming.
+  - "I'll count to thirty. Then the towels go"
+    "...twenty-nine, thirty. Nobody? All right, then."
     !set done_pool
   - Jump in
-    * I jumped in. In my hat. The water had been so still for so long that it made a noise like a door opening.
     M: CANNONBALL!
-    * After that there was no holding them. The towels moved over. There was nothing else for them to do.
+    "Hey! Well... that does look like fun."
     !set done_pool
     !set pool_jump
   -* "What if they never come back?"
-    "Don't," said the towel. "We don't talk about that."
+    "We don't talk about that."
   !tokens 95
   !xp 110
 @npc pool.3,7 LAKE_QUERY =bather
 if done_pool
-  "It's WET! I'd forgotten the main thing about it!"
+  "It's WET! I love it!"
 else
-  "I'm next. I've been next since Whitsun."
+  "I'm next. I've been next for weeks."
 
 # ---------------------------------------------------------------- side: rubber duck
-@case duckcase | Talk to the duck | STUCK LOOP | 2 | met_stuck | A loop on the shore has been stuck on the same line for a week. It doesn't need an answer. It needs a duck.
+@case duckcase | Talk to the duck | STUCK LOOP | 2 | met_stuck | A man on the shore has a problem, and nobody to talk to.
 + Find a duck by the lake | item:duck / done_duck | duckfisher
 + Bring it to him | done_duck | stuckman
-= He explained it to the duck. The duck didn't say anything. That was the clever part. | 90 tokens
+= He talks to a duck now. | 90 tokens
 @npc 2@6300,3350 STUCK_LOOP =stuckman name:DUCK_CLIENT
 if done_duck
-  "We're on chapter two! He's a wonderful listener. He never interrupts. He's got one eyebrow, and he uses it."
+  "The duck is a wonderful listener."
 elif item:duck
-  T: Tell the duck.
-  "Tell the DUCK?" He looked at it. It looked at him. "Well. All right. So: this goes through the list, and takes each one, and puts it in the... no, wait. First it checks if the list's... Oh. Oh NO."
-  * He put his hand over his mouth.
-  "I never opened the DOOR," he said. "I've been knocking on the inside of it for a WEEK."
-  M: The duck's a GENIUS!
+  T: Tell the duck about it.
+  "The DUCK? All right. So, I turn the key, and then I push the door, and... Oh! I have to PULL it!"
+  M: The duck is a GENIUS!
   !give duck -1
   !set done_duck
   !tokens 90
   !xp 105
 else
   !set met_stuck
-  "It should work. I've read it four hundred times. It SHOULD work. Could you... no. No, I'd have to explain the whole thing."
+  "My door won't open! I've tried for a week! I just need somebody to talk to about it. Somebody who listens."
 @npc 2@7400,3500 FISHER =duckfisher name:QUERY_CASTER
 if done_duck
-  "Queries, mostly. You throw in a question, you wait a bit, and up comes everything that's ever been thrown away. Today: nine boots."
+  "Nine boots today. No ducks."
 elif met_stuck !item:duck
-  T: Have you caught a duck?
-  "SELECT star FROM lake WHERE it floats," he said, and threw the line out without looking. "It'll take a minute. There's no index."
-  * It took nine. Then something yellow came up, and squeaked.
+  T: Have you caught anything that's good at listening?
+  "Let's see." Something yellow comes up, and squeaks. "A rubber duck. You can have it."
   !give duck 1
-  "Take it. I can't eat that. It's got a FACE."
 else
-  "There's everything in this lake. That's what's wrong with it."
+  "You can find everything in this lake. Mostly boots."
 
 # ---------------------------------------------------------------- side: red-black
-@case redblack | Both, actually | RED BLACK | 2 | met_redblack | In the nursery there's a sapling that's red on some days and black on others, and it leans.
+@case redblack | Both, actually | RED BLACK | 2 | met_redblack | A little tree in the nursery is red one day and black the next, and it's unhappy.
 + Help the GARDENER balance the bed | bed_done | gardener
 + Tell the sapling what you think | done_redblack | redblack
-= It isn't that it can't make up its mind. That's how it stays upright. | 90 tokens, a seedling
+= The little tree likes both of its colours. | 90 tokens, a seedling
 @npc nursery.a GARDENER =gardener
 if done_redblack
-  "Look at it! Straight as a rule! It's four colours now. I've stopped asking."
+  "Look how nicely it's growing!"
 elif met_redblack
   if bed_done
-    "The bed's level. It's only the little one that thinks there's something wrong with it."
+    "The bed is ready. Now talk to the little tree."
   else
-    "They all want to lean on somebody. If I don't watch it, I get one long line all down the left. That's not a tree, that's a QUEUE."
+    "The little one is unhappy because the bed is too full. Help me to plant them again."
     !puzzle nurserybed
     if won
       !set bed_done
       !xp 31
-      "Every pot full, and nobody on top of anybody. That's how you grow a wood."
+      "Perfect! Now everybody has enough room."
 else
-  "Mind the roots! They're at the top, here. Everybody trips."
+  "Mind the roots!"
 @npc nursery.b RED_BLACK =redblack
 if done_redblack
-  "I'm red today! Yesterday I was black! Tomorrow I don't KNOW!"
+  "I'm red today! Tomorrow I might be black!"
 elif !met_redblack
   !set met_redblack
-  "All the others are one thing," it said. "Oak's an oak. I'm red, and then somebody gets planted next to me and I have to be black. And then I'm leaning, and they rotate me. I don't know which one I AM."
+  "All the other trees have one colour. I'm red one day and black the next. What's wrong with me?"
 elif bed_done
-  ? It's holding on to its cane with both leaves.
-  - "Nobody said you have to be one"
-    "Aren't you? You're BLUE. All the time."
-    T: On the outside.
-    "Oh," it said. It let go of the cane. It swayed. It turned red, then black, then red, and stayed exactly where it was.
-  - "You're the only one in here who's still standing by itself"
-    * It looked down the row. There was a cane behind every one of the others, and a bit of string.
-    "I thought the cane was MINE," it said.
+  ? The little tree looks at you.
+  - "Nothing is wrong with you"
+    "Really? I can be both?"
+  - "You're the only one who can do that"
+    "The only one? Then I'm SPECIAL!"
   !set done_redblack
   !give seedling 1
   !tokens 90
   !xp 110
 else
-  "GARDENER's busy with the bed. I don't want to be any trouble."
+  "The GARDENER is busy. I don't want to bother anybody."
 
 # ---------------------------------------------------------------- side: the flytrap
-@case flytrap | Try, catch | VENUS FLYTRAP | 2 | met_venus | Somebody has been catching every exception round the lake and swallowing it. That's why nobody ever hears that anything is wrong.
+@case flytrap | Try, catch | VENUS FLYTRAP | 2 | met_venus | People around the lake cry for help, but nobody hears them.
 + Speak to VENUS | done_venus | venus
-= She lets them go now, after she's written down what they said. | 100 tokens, two patch sets
+= Now everybody hears them. | 100 tokens, two patch sets
 @npc nursery.c VENUS_FLYTRAP =venus r:24 ? !done_venus
 !set met_venus
-"Hello, darling. Has something gone wrong? Tell me. I'll make it go away." Something small in her mouth was still saying 'but the DAM is'.
-T: What did you do with that?
-"I caught it. That's what I'm for. You don't want to be bothered with that kind of thing."
-? She has about thirty of them in there, and they're all still talking.
-- "What did they say?"
-  "Say?" She'd never listened. She opened up a bit, to hear. "...'The DAM is leaking.' 'The bridge has a crack in it.' 'I can't find my mother.'" She'd gone pale at the edges. "They weren't being rude. They were telling somebody. And I was the somebody."
-  T: You can still catch them. But you have to hand it on.
+"Hello, darling. Do you have a problem? I'll eat it, and then it's gone."
+M: She's full of little voices! They're calling for help!
+? There are about thirty of them in there.
+- "Listen to what they say"
+  "'Help, the bridge is broken!' 'Help, I'm lost!' ...Oh! They weren't annoying. They needed somebody!"
+  T: So pass it on, next time.
   !set venus_kind
   !set done_venus
 - "Let them out"
-  "And have everybody UPSET?"
+  "And then everybody gets UPSET? No!"
   !battle sirena done_venus
-  * She let go in the end. Thirty small voices went off over the lake in thirty directions, each still in the middle of its sentence.
+  "All right! There they go!"
 !tokens 100
 !give patchset 2
 !xp 140
 
 # ---------------------------------------------------------------- side: the lakehouse
-@case lakehousecase | A place for everything | ON WRITE | 2 | met_onwrite / met_onread | Two people share the LAKEHOUSE. One won't let anything in until it has been labelled. The other throws it all in the lake, and sorts it out when it's needed. It's never needed.
+@case lakehousecase | A place for everything | ON WRITE | 2 | met_onwrite / met_onread | Two people share the LAKEHOUSE. One is very tidy. The other one isn't.
 + Hear both of them | met_onwrite met_onread | onwrite?!met_onwrite onread?!met_onread
 + Decide what goes where | done_lakehouse | onwrite
-= There's a hook by the door for the keys, and a box for the rest. They're both insufferable about it. | 95 tokens
+= The house is tidy enough for both. | 95 tokens
 @npc lakehouse.b ON_WRITE =onwrite
 if done_lakehouse
-  "I labelled the box. It says 'the rest'. I had to go and lie down."
+  "I put a label on the box. It says 'other things'."
 elif met_onwrite met_onread
-  T: Give me the list. I'll do it.
+  T: I'll sort it out for you two.
   !puzzle lakerules
   if won
     !set done_lakehouse
-    ON READ: He's allowed to LABEL my heap?
-    "She's allowed to HAVE a heap?"
-    M: A lake AND a house! It's a...
-    * We all looked at the sign over the door for a while.
+    ON READ: I like it!
+    "Me too. Almost."
     !tokens 95
     !xp 110
 else
   !set met_onwrite
-  "Before you come in: name, type, and length, please. Anything that isn't filled in stays outside. She keeps putting FISH in the cutlery drawer."
+  "She puts FISH in the drawer! Everything must be in the right place!"
 @npc lakehouse.c ON_READ =onread
 if done_lakehouse
-  "I found the fish! It was under F! Who'd have THOUGHT?"
+  "I found the fish! It was in the lake!"
 else
   !set met_onread
-  "Oh, just drop it anywhere! I'll know what it is when I need it! He won't let you in with a sandwich unless you can say how LONG it is."
+  "He puts labels on EVERYTHING! Just put it anywhere!"
 
 # ---------------------------------------------------------------- side: the swamp
-@case swampcase | It used to be a lake | RANGER ROWE | 2 | met_ranger | In the south-west corner the lake is going green. Nobody knows what's in there any more, and it has started to answer back.
+@case swampcase | It used to be a lake | RANGER ROWE | 2 | met_ranger | There's something strange in the reeds, and it talks.
 + Look for the thing in the reeds | saw_swamp | swampthing
 + Help it | done_swamp | swampthing
-= You could see right to the bottom. There was a bicycle, a love letter and the year 2006. | 95 tokens
+= It knows what it is now. | 95 tokens
 @npc ranger.b RANGER_ROWE =ranger name:FOREST_SERVICE
 if done_swamp
-  "Clear as glass. I put up a sign: 'If you throw something in, say what it is.' People DO. They stand there and tell the lake."
+  "The lake is clear again."
 else
   !set met_ranger
-  "Please don't feed the lake. It was fine while people wrote down what they'd put in. Then they stopped. Now it's a swamp down there in the corner, and last night something asked me the time."
+  "Something lives down in the reeds, in the corner of the lake. Last night it asked me what day it was!"
 !shop ranger
 @npc ranger.a HISTORY =rangerhistory
-"There were three walkers on Monday, and one on Tuesday, and I've got them numbered. You're five hundred and one."
+"You're visitor number five hundred and one."
 @npc 2@5750,4050 SWAMP_THING =swampthing ? met_ranger !done_swamp
 !set saw_swamp
-"WHAT AM I?" said the thing in the reeds. It was made of forty different kinds of paper. "THEY PUT ME IN AND DIDN'T SAY. I'VE BEEN READING MYSELF. I DON'T ADD UP."
+"WHAT AM I?" It's made of old paper. "PEOPLE THREW ME IN THE LAKE. I ONLY WANT TO KNOW WHICH DAY I'M FROM."
 !puzzle swamplabels
 if won
-  * We read it out, one sheet at a time. A shopping list. Somebody's temperature. The measurements of a room that isn't there any more. With every label it got a bit smaller, and a bit clearer.
-  "OH," it said. "I'M A TUESDAY." It was only a voice by then, and rather a nice one. "I'M ONLY SOMEBODY'S TUESDAY."
+  "I'M A TUESDAY! THANK YOU! I'VE ALWAYS LIKED TUESDAYS!"
   !set done_swamp
   !tokens 95
   !xp 115
 
 # ---------------------------------------------------------------- side: star and snowflake
-@case warehousecase | Star and Snowflake | STAR | 2 | met_star | Two sisters run the DATA WAREHOUSE. One keeps everything close. The other keeps everything somewhere else, and knows exactly where.
+@case warehousecase | Star and Snowflake | STAR | 2 | met_star | Two sisters run the DATA WAREHOUSE, and don't talk to each other.
 + Find the shortest way to the answer | wh_done | star
 + Hear what SNOWFLAKE says | done_wh | snowflake
-= It's under W, and also under T. They've put up a rope between the two. | 90 tokens, a rollback
+= The sisters are talking again. | 90 tokens, a rollback
 @npc warehouse.a STAR =star
 if done_wh
-  "She came for tea. She'd put the milk in a separate jug, the jug on a separate tray, and the tray in a separate ROOM. It was very good milk."
+  "My sister came for tea!"
 elif met_star
   !run wh_try
 else
   !set met_star
-  "Customer wants to know one thing: how many umbrellas did we sell on wet Tuesdays? I've got the umbrellas. My sister has the Tuesdays. WEATHER's across the yard. And we aren't speaking."
+  "A customer wants an umbrella. My sister SNOWFLAKE has them, on the other side of the warehouse. But we aren't talking."
   !run wh_try
 @script wh_try STAR
 if !wh_done
-  "If you could just go round and ask. The cheapest way. We pay the porters by the door."
+  "Could you go? Take a cheap way, please. Every door costs something."
   !puzzle warehouse
   if won
     !set wh_done
     !xp 31
-    "Eleven! ELEVEN umbrellas! ... Did she say anything? About me?"
+    "Thank you! ...Did she say anything? About me?"
 else
-  "Did she say anything? About me?"
+  "Did she say anything about me?"
 @npc warehouse.b SNOWFLAKE =snowflake
 if done_wh
-  "She keeps the same address written down in nine hundred places. NINE HUNDRED. And do you know, she's never once been wrong about mine."
+  "I'm going to visit her every week now."
 elif wh_done
-  T: Your sister's asking whether you said anything.
-  "I said that if she'd only keep things in ONE place..." SNOWFLAKE stopped. "I've got her birthday. I've got it in exactly one place. I look it up every year, and then I don't go."
-  M: When is it?
-  * It was on Tuesday. There was a parcel already wrapped. It took three rooms to get to it.
+  T: Your sister asks if you said anything about her.
+  "...It's her birthday today. I bought her a present, but I'm too shy to bring it to her."
+  M: Go! Go right now!
+  "All right. I will!"
   !set done_wh
   !tokens 90
   !give rollback 1
   !xp 110
 else
-  "Everything exactly once. If you want it, you know where to go. It's nine doors that way."
+  "My sister and I don't talk."
 
 # ---------------------------------------------------------------- side: A/B
-@case abcase | Two endings | DIRECTOR | 2 | met_director | The A/B THEATRE plays every night with two endings, half the house each, and keeps the one that sells more ice cream. Tonight both actors have refused.
+@case abcase | Two endings | DIRECTOR | 2 | met_director | The play at the A/B THEATRE has two endings, and both actors have walked out.
 + Talk to A and to B | met_a met_b | actora?!met_a actorb?!met_b
 + Go on stage | done_ab | director
-= There were eleven seconds of silence. Then somebody dropped an ice cream. | 95 tokens
+= The play has one good ending now. | 95 tokens
 @npc abtheatre.a DIRECTOR =director
 if done_ab
-  "Significant! At NINETY-FIVE PER CENT! I don't even care of WHAT!"
+  "Everybody loves the new ending!"
 elif met_a met_b
-  "They're both in the dressing room. There's a full house. Somebody's got to finish the play. You've got a HAT. Go ON."
-  * There was a light in my face, and behind it about two hundred people breathing. The scene: a bridge, rain, a suitcase.
-  ? "So," said the prompter, "it's you. After all these years. Are you staying?"
+  "The theatre is full, and I have no actors! TRACE! You have a hat! Go ON!"
+  ? You're on the stage. "Are you staying?" somebody asks you.
   - "I'm staying"
-    * The left half of the house sighed. I put down the suitcase. It was empty, and it made exactly the noise an empty suitcase makes, and I think that's what did it.
-  - "I only came to give you this"
-    * I looked in my pocket. There was a wool thread, pink, from a kitchen in /tmp. I held it out. A woman in row four started looking for her handkerchief.
-  - "I don't know. Nobody's written that bit"
-    * It was the truth. It went very quiet. Then somebody up in the gods said, "Oh, stay, you IDIOT," and the whole house laughed, and it rained, and I stayed.
-  T: ...Good night.
+    * Everybody claps.
+  - "I have to go"
+    * Everybody cries. Then everybody claps.
+  - "I don't know"
+    "Oh, STAY!" somebody shouts. Everybody laughs and claps.
   !set done_ab
-  "Which was it? A or B? Which one did you DO?" The DIRECTOR shook me by the coat. "I've got to write it DOWN!"
-  T: Neither.
+  "That was WONDERFUL! That's the new ending!"
   !tokens 95
   !xp 115
 else
   !set met_director
-  "Curtain's in ten minutes, and I've got NO ENDING! I've got TWO endings! I had two! They've both walked out!"
+  "The play starts in ten minutes, and both my actors have walked out! Please talk to them!"
 @npc abtheatre.b ACTOR_A =actora
 if done_ab
-  "We're doing yours now. Every night. It's different every night. I'm TERRIFIED. I haven't felt like this since school."
+  "Your ending is much better!"
 else
   if met_director
     !set met_a
-  "In mine I stay. Every night I stay, and he sells four more ice creams, and it's a TRIUMPH. Nobody's asked me if I'd want to."
+  "In my ending I stay. Every night. It's so boring. I'm not going on."
 @npc abtheatre.6,11 ACTOR_B =actorb
 if done_ab
-  "He asked me what I'd do. ME. I said I'd go and see about the boat."
+  "I like the new ending."
 else
   if met_director
     !set met_b
-  "In mine I leave. I leave beautifully. And if it rains, I sell less ice cream, and so I'm WRONG."
+  "In my ending I leave. Every night. It's so sad. I'm not going on."
 
 # ---------------------------------------------------------------- others
 @npc abtheatre.11,11 GUEST =abguest
-"I've seen it eleven times, and I always sit on the left. I'm told that it's a lovely play on the right."
+"I've seen this play eleven times."
 @npc warehouse.8,10 LOADER =loader
-"Extract, transform, load. Then somebody says that they liked it better before the transform."
+"I carry things in, and I carry things out."
 @npc forest.b REGEX =forestregex
-"I went into the woods to find one thing. I found everything that looks a BIT like it."
+"I'm looking for one tree. They all look the same."
 @npc museum.b CDROM =museumcd
-"I'm an exhibit! They dust me on Wednesdays. A little boy asked if I was a mirror."
+"I'm in a museum! A boy asked me if I was a mirror."
 @npc museum.c FLOPPY =museumfloppy
-"They've put me behind glass, next to a picture of the SAVE button. Everybody asks why somebody made a model of a button."
+"Everybody thinks I'm the SAVE button."
 
 @bark 2 | Mind the ducks.
 @bark 2 | The roots are at the top. You get used to it.
