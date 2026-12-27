@@ -1,10 +1,22 @@
 @room office | TTY3, second floor | 4aa8ff | 0b1220 | noir | office
 like home
-@obj office.8,9 bed =officebed name:My_bed
+@obj office.g bed =officebed name:My_bed
 if at:replaced
   * My bed. It had been made, with corners. I've never made a corner in my life.
 elif at:mini
   * This wasn't the moment.
+elif temp
+  ? My bed for me, the couch for the kid. Both free.
+  - Get some rest, both of us
+    !fade out .5
+    !heal
+    !wait .5
+    !fade in .5
+    M: You talk in your sleep. I took notes.
+    T: Delete them.
+    !save
+  - Not now
+    * It wasn't going anywhere.
 else
   ? My bed. It's free, and nobody asks how I slept.
   - Lie down
@@ -12,15 +24,22 @@ else
     !heal
     !wait .5
     !fade in .5
-    if temp
-      M: You talk in your sleep. I took notes.
-      T: Delete them.
-    else
-      * I put my hat over my eyes. When I took it off again it was the same night, but I'd got better at it.
+    * I put my hat over my eyes. When I took it off again it was the same night, but I'd got better at it.
     !save
   - Not now
     * It wasn't going anywhere.
-@obj office.9,5 couch =officecouch name:TEMP's_couch ? from:archive
+@obj office.f couch =officesofa name:The_couch ? !from:archive
+? The couch. I've slept on it more often than in the bed. It's closer to the work.
+- Lie down
+  !fade out .5
+  !heal
+  !wait .5
+  !fade in .5
+  * I woke up with the sports page on my face. I felt better. The other team had won.
+  !save
+- Not now
+  * It had a dent my shape. It could wait.
+@obj office.f couch =officecouch name:TEMP's_couch ? from:archive
 if at:replaced
   * Somebody had plumped the cushion.
 elif at:mini
@@ -34,12 +53,13 @@ else
     T: It's a couch.
     M: It's a couch with STATE.
   ? TEMP looked at the couch, and then at me, and then at the couch.
-  - "Get some rest, kid"
+  - "Get some rest, kid. Me too"
     !fade out .5
     !heal
     !wait .5
     !fade in .5
     M: I closed my eyes and predicted a sheep. Then another sheep. It was sheep for hours.
+    * I'd slept too, over there in the bed. No sheep. I'd have remembered a lead.
     !save
   - "Not yet"
     M: I'll cache it.

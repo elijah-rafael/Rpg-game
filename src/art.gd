@@ -100,10 +100,71 @@ static func actor(ci: CanvasItem, c: Vector2, look: Dictionary, r: float, t: flo
 	halo(ci, c, r * 2.7, Color(col, .30 * dim))
 	ci.draw_set_transform(c, rot, sq)
 	var p := shape(look.get("shape", "circle"), r)
+	var hurt: int = o.get("hurt", 0)
+	if hurt > 0:
+		_wreck(ci, look, p, r, t, col, hurt)
+		ci.draw_set_transform(Vector2.ZERO)
+		return
 	ci.draw_colored_polygon(p, INK.lerp(col, .13 + flash * .5))
 	inner(ci, look, r, t, col)
 	neon(ci, closed(p), col, maxf(1.8, r * .085), 1.0)
 	ci.draw_set_transform(Vector2.ZERO)
+
+const WARN := Color("ffd23a")    # half gone
+const DIRE := Color("ff4457")    # a quarter left
+
+## Somebody who has been hit too often: a corner is broken off and the pieces hang about, and cracks run through what
+## is left. 1 is half their health, 2 a quarter: then there is more missing, and they flicker.
+static func _wreck(ci: CanvasItem, look: Dictionary, p: PackedVector2Array, r: float, t: float, col: Color, hurt: int) -> void:
+	var bad := hurt > 1
+	var hot := DIRE if bad else WARN
+	var w := maxf(1.8, r * .085)
+	halo(ci, Vector2.ZERO, r * 2.2, Color(hot, (.34 + .16 * sin(t * 6)) if bad else .20))
+	if bad and (fmod(t, 2.3) < .09 or absf(fmod(t, 2.3) - .2) < .05):
+		col = Color(col.r * .35, col.g * .35, col.b * .35, col.a)
+	# what has broken off, as a jagged bite out of the outline
+	var bites := [PackedVector2Array([Vector2(1.6, -1.6), Vector2(.18, -1.6), Vector2(.30, -.92), Vector2(.52, -.78), Vector2(.46, -.44), Vector2(.80, -.36), Vector2(.92, -.05), Vector2(1.6, -.1)])]
+	var tri: bool = look.get("shape", "") == "tri"
+	if tri:
+		# its corners are at the bottom
+		bites[0] = Transform2D(0, Vector2(1, -1), 0, Vector2(.05, 0)) * bites[0]
+	if bad:
+		bites.append(PackedVector2Array([Vector2(-1.6, 1.6), Vector2(-.22, 1.6), Vector2(-.28, .98), Vector2(-.50, .84), Vector2(-.42, .56), Vector2(-.74, .50), Vector2(-.84, .16), Vector2(-1.6, .2)]))
+	var left := [p]
+	for b in bites:
+		var out: Array = Geometry2D.clip_polygons(left[0], Transform2D(0, Vector2(r, r), 0, Vector2.ZERO) * b)
+		if not out.is_empty():
+			out.sort_custom(func(x, y): return _size(x) > _size(y))
+			left = [out[0]]
+	var body: PackedVector2Array = left[0]
+	ci.draw_colored_polygon(body, INK.lerp(col, .10))
+	inner(ci, look, r * .96, t * (.4 if bad else .8), Color(col, col.a * (.65 if bad else .85)))
+	# cracks, from the breaks inwards
+	var cracks := [[Vector2(.48, -.50), Vector2(.20, -.34), Vector2(.26, -.06), Vector2(-.06, .10), Vector2(-.02, .42)], [Vector2(.20, -.34), Vector2(-.12, -.48), Vector2(-.30, -.34)]]
+	if bad:
+		cracks.append_array([[Vector2(-.44, .54), Vector2(-.30, .22), Vector2(-.52, -.02), Vector2(-.34, -.34), Vector2(-.50, -.62)], [Vector2(-.06, .10), Vector2(.28, .30), Vector2(.36, .66)]])
+	for c in cracks:
+		var q := Transform2D(0, Vector2(r, r), 0, Vector2.ZERO) * PackedVector2Array(c)
+		ci.draw_polyline(q, Color(.01, .01, .02, .9), maxf(3, r * .13), true)
+		ci.draw_polyline(q, Color(hot.lerp(Color.WHITE, .25), .95), maxf(1.3, r * .05), true)
+	neon(ci, closed(body), col, w, 1.0)
+	# the pieces: they drift off, blink out and start again
+	for i in (7 if bad else 4):
+		var k := fposmod(t * (.42 if bad else .28) + i * .371, 1.0)
+		var from := Vector2(.72, .5 if tri else -.66) if i % 2 == 0 or not bad else Vector2(-.66, .74)
+		var d := (from + Vector2(sin(i * 2.4) * .3, cos(i * 1.7) * .3)) * r + from.normalized() * r * .75 * k
+		var z := maxf(2.2, r * (.15 - .015 * i)) * (1 - k * .4)
+		ci.draw_rect(Rect2(d - Vector2(z, z) / 2, Vector2(z, z)), Color(hot if i % 3 == 0 else col, 1 - k))
+
+static func _size(p: PackedVector2Array) -> float:
+	var a := 0.0
+	for i in p.size():
+		a += p[i].cross(p[(i + 1) % p.size()])
+	return absf(a)
+
+## The colour of somebody's health, wherever it is shown.
+static func hp_col(hurt: int) -> Color:
+	return [Color("62e08a"), WARN, DIRE][hurt]
 
 static func arc(ci: CanvasItem, r: float, a0: float, a1: float, col: Color, w: float, c := Vector2.ZERO) -> void:
 	ci.draw_arc(c, r, a0, a1, 24, col, w, true)

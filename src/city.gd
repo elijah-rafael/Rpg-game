@@ -65,6 +65,10 @@ static func info(s: String) -> Array:
 	read()
 	return d.sectors[s]
 
+## More than you can take on yet. The levels themselves are never shown.
+static func dangerous(s: String) -> bool:
+	return G.party.trace.lv < info(s)[3]
+
 static func tint(p: Vector2) -> Color:
 	return info(sector(p))[2]
 

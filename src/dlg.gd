@@ -347,7 +347,7 @@ func _draw() -> void:
 			var talk := 1.0 + (.03 * sin(t * 22) if shown < line.length() else 0.0)
 			draw_circle(pc, 66, Color(.02, .03, .055, .96))
 			draw_arc(pc, 66, 0, TAU, 48, Color(c, .55), 2, true)
-			Art.actor(self, pc, lk, 40, t, {"scale": Vector2(1, talk), "shadow": false})
+			Art.actor(self, pc, lk, 40, t, {"scale": Vector2(1, talk), "shadow": false, "hurt": G.hurt_look(who)})
 			var room := r.size.x - 160 - 28
 			Art.text(self, G.disp, r.position + Vector2(160, 54), who, fit(G.disp, who, 30, room), c.lerp(Color.WHITE, .3))
 			draw_line(r.position + Vector2(160, 70), Vector2(r.end.x - 28, r.position.y + 70), Color(c, .22), 1.5)

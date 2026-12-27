@@ -279,8 +279,8 @@ func _tram(row: Array) -> void:
 		var k := 1 + z1 * K
 		Art.halo(sky, e, 120, Color(Art.BLUE, .3))
 		if G.has_temp:
-			Art.actor(sky, e - d * v * 24, Data.LOOK["TEMP"], 13 * k, world.t, {"shadow": false})
-		Art.actor(sky, e + d * v * 12, Data.LOOK["TRACE"], 15 * k, world.t, {"shadow": false})
+			Art.actor(sky, e - d * v * 24, Data.LOOK["TEMP"], 13 * k, world.t, {"shadow": false, "hurt": G.hurt("temp")})
+		Art.actor(sky, e + d * v * 12, Data.LOOK["TRACE"], 15 * k, world.t, {"shadow": false, "hurt": G.hurt("trace")})
 	if car == 0:
 		Art.halo(sky, put.call(47 * v, 0, 0), 90, Color(1, .95, .8, .45 * f))
 

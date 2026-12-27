@@ -365,7 +365,7 @@ func _party(b: Rect2) -> void:
 		var c: Color = Data.LOOK[d.name].col
 		var r := Rect2(b.position.x, b.position.y + i * (h + 16), b.size.x, h)
 		Art.panel(self, r, c)
-		Art.actor(self, r.position + Vector2(96, 92), Data.LOOK[d.name], 50, t)
+		Art.actor(self, r.position + Vector2(96, 92), Data.LOOK[d.name], 50, t, {"hurt": G.hurt(p)})
 		Art.text(self, G.disp, r.position + Vector2(186, 62), d.name, 36, Color.WHITE)
 		Art.text(self, G.font, r.position + Vector2(186, 96), "level %d    next %d xp" % [d.lv, G.xp_next(d.lv) - d.xp], 20, Color(1, 1, 1, .75))
 		Art.text(self, G.font, r.position + Vector2(186, 126), "investigator, PID 4071" if p == "trace" else "small language model, temp contract", 17, Color(1, 1, 1, .5))
@@ -375,7 +375,11 @@ func _party(b: Rect2) -> void:
 			var q := r.position + Vector2(36, 182 + k * step)
 			draw_line(q + Vector2(0, 11), q + Vector2(r.size.x - 72, 11), Color(c, .15), 1)
 			Art.text(self, G.font, q, rows[k][0], 22, Color(c.lerp(Color.WHITE, .3), .9))
-			Art.text(self, G.bold, Vector2(r.end.x - 190, q.y), str(rows[k][1]), 24, Color.WHITE)
+			Art.text(self, G.bold, Vector2(r.end.x - 190, q.y), str(rows[k][1]), 24, Color.WHITE if k > 0 or G.hurt(p) == 0 else Art.hp_col(G.hurt(p)))
+			if k == 0:
+				var bar := Rect2(q + Vector2(96, -13), Vector2(r.size.x - 72 - 96 - 172, 11))
+				draw_rect(bar, Color(1, 1, 1, .10))
+				draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(d.hp) / d.mhp, 0, 1), bar.size.y)), Art.hp_col(G.hurt(p)))
 		i += 1
 
 func _flags(b: Rect2) -> void:
@@ -407,12 +411,24 @@ func _toggle(id: String) -> void:
 
 func _items(b: Rect2) -> void:
 	Art.text(self, G.bold, b.position + Vector2(0, 24), "%d tokens" % G.tokens, 22, Art.AMBER)
+	# who needs it
+	var who := G.who()
+	var each := b.size.x / who.size()
+	for k in who.size():
+		var d: Dictionary = G.party[who[k]]
+		var c := Art.hp_col(G.hurt(who[k]))
+		var o := b.position + Vector2(k * each, 72)
+		Art.actor(self, o + Vector2(28, 0), Data.LOOK[d.name], 21, t, {"hurt": G.hurt(who[k]), "shadow": false})
+		var w := minf(each - 84, 260)
+		Art.text(self, G.bold, o + Vector2(64, 0), "HP %d / %d" % [d.hp, d.mhp], 19, Color.WHITE if G.hurt(who[k]) == 0 else c)
+		draw_rect(Rect2(o + Vector2(64, 10), Vector2(w, 9)), Color(1, 1, 1, .10))
+		draw_rect(Rect2(o + Vector2(64, 10), Vector2(w * clampf(float(d.hp) / d.mhp, 0, 1), 9)), c)
 	var i := 0
-	scroll_max = maxf(0, G.items.size() * 92 + 54 - b.size.y)
+	scroll_max = maxf(0, G.items.size() * 92 + 124 - b.size.y)
 	scroll = clampf(scroll, 0, scroll_max)
 	for id in G.items:
-		var r := Rect2(b.position.x, b.position.y + 46 + i * 92 - scroll, b.size.x, 80)
-		if r.position.y < b.position.y + 36 or r.end.y > b.end.y + 8:
+		var r := Rect2(b.position.x, b.position.y + 116 + i * 92 - scroll, b.size.x, 80)
+		if r.position.y < b.position.y + 106 or r.end.y > b.end.y + 8:
 			i += 1
 			continue
 		var use: bool = Data.HEALS.has(id)

@@ -4,6 +4,22 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.26 (code 28), 2026-12-27
+
+Asked by Mislav.
+- **TTY3 is an office with a home behind it.** In front: desk with terminal, lamp, files and coffee rings, two chairs for clients,
+  case board, filing cabinets, coat and hat by the door, a neon sign through the blinds. Behind the wall: kitchen, fridge,
+  television, rug, books, the bed in the corner and a couch. The couch is there from the start and turns into TEMP's when it joins
+  (blanket, pillow, lights, notes). Bed or couch: both of them rest. Drawn in `src/home.gd`; nothing stands in the way.
+- **Health.** The bar on the main screen is gone. In the party and items pages and in fights it is green, yellow from 50% and red
+  from 25%. The items page shows who needs healing.
+- **Hurt looks hurt.** From 50% a corner is broken off, with cracks and loose pieces; from 25% there is more missing and they
+  flicker. In the street, on the train, in fights, in talks and in the menu (`Art._wreck`).
+- **They say so too.** 132 lines in `data/hurt.txt` over their heads: how bad it is, patches in the pocket, shops, beds. The first
+  about 3 seconds after it gets worse, then every 70 (yellow) or 40 seconds (red). Test: `tests/hurt.tscn`.
+- **No levels for districts.** The map, the train's list and the card on arrival say DANGEROUS while TRACE is below what a district
+  asks for, and nothing after that.
+
 ## 1.0.25 (code 27), 2026-12-27
 
 - **Memory.** `tests/leak.tscn` does everything one can do again and again (fights won, lost and left, rooms, talks, menus, shops,

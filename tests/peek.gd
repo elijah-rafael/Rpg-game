@@ -2,6 +2,7 @@ extends Node
 ## Pictures of places:  peek.tscn -- /tmp/out  x,y,zoom  room:bar  map  train  tab:case,col ...
 ## bare: from here on only the ground, without buildings and people
 var out := ""
+var left: PackedStringArray = []
 
 func _ready() -> void:
 	G.testing = true
@@ -24,6 +25,33 @@ func _ready() -> void:
 			main.open_menu()
 			main.menu.tab = "map" if q == "map" else "case"
 			await _wait(4)
+		elif q.begins_with("hp:"):
+			# hp:.4,.2 how much TRACE and TEMP have left, from here on (TEMP comes along if it has a number); no picture
+			var n := q.substr(3).split(",")
+			left = n
+			G.has_temp = n.size() > 1
+			G.flags["alley_clear"] = true
+			for k in n.size():
+				var d: Dictionary = G.party[["trace", "temp"][k]]
+				d.hp = maxi(1, int(d.mhp * float(n[k])))
+			continue
+		elif q == "behind":
+			# TEMP a few steps behind
+			var w = main.world
+			w.trail.clear()
+			for k in 60: w.trail.append(w.player.position + Vector2(0, k * 3.2))
+			await _wait(4)
+		elif q.begins_with("talk:"):
+			main.dlg.run(q.substr(5))   # talk:officecouch
+			await get_tree().create_timer(1.5).timeout
+			await _wait(1)
+		elif q == "say":
+			# whatever they mutter next
+			main.world.ache.wait = .01
+			await _wait(24)
+		elif q.begins_with("step:"):
+			G.step = Content.index_of(q.substr(5))
+			continue
 		elif q.begins_with("have:"):
 			# have:cats=3 before whatever comes next; no picture
 			G.vars[q.substr(5).get_slice("=", 0)] = int(q.get_slice("=", 1))
@@ -55,6 +83,9 @@ func _ready() -> void:
 			main.level_to("trace", int(n[1]) if n.size() > 1 else 10)
 			main.level_to("temp", int(n[1]) if n.size() > 1 else 10)
 			G.heal_all()
+			for k in left.size():
+				var d: Dictionary = G.party[["trace", "temp"][k]]
+				d.hp = maxi(1, int(d.mhp * float(left[k])))
 			var b := Battle.new()
 			main._layer(7).add_child(b)
 			b.tint = Art.BLUE
