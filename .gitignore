@@ -11,3 +11,4 @@ keystore*
 export_credentials.cfg
 .env*
 __pycache__/
+*.whl
