@@ -4,7 +4,7 @@
 + Get somebody to hold the wipe | asked_wipe | wipeforeman
 + Convince the machine | held_wipe | wipeforeman
 + Come to the party | done_vol | mrsvolatile
-= At one minute past four she was eight. It was the first time that anybody had seen it. | 230 tokens, two LTS releases
+= At one minute past four she was eight. It was the first time that anybody had seen it. | 140 tokens, two LTS releases
 
 @room volatile | Mrs. Volatile's Kitchen | ff5f8f | 1a0d11 | noir | volatile
 like flatlet
@@ -14,7 +14,7 @@ if done_vol
 elif held_wipe
   !set done_vol
   "One minute past." MRS. VOLATILE looked at the clock as if it might take it back. "It's one minute past four. EIGHT! Blow, love! Blow!" There were eight candles, and this time all of them got blown out. The whole street sang it, far too loud, for everybody who'd never got to the end of the song.
-  !tokens 230
+  !tokens 140
   !xp 85
   !give lts 2
 elif met_vol
@@ -46,7 +46,7 @@ else
 + Read what's left of them | read_wall | wallkeeper
 + Find somebody who still knows them | knows_wall | rememberer
 + Put them back | done_wall | wallkeeper
-= You're only deleted when the last list with your name on it is gone. So make another list. | 240 tokens, --remember, in a manner of speaking: a patch set
+= You're only deleted when the last list with your name on it is gone. So make another list. | 145 tokens, --remember, in a manner of speaking: a patch set
 
 @room namewall | The Wall of Names | 9a7bff | 120f1a | plaza | namewall
 like gallery2 flip
@@ -58,7 +58,7 @@ elif knows_wall
   !set done_wall
   * PIP. OLD SALLY. NODE 4. THE TWINS. MR. ARGH. BO. NNN. LITTLE HEX. AUNT EOF. And the last one, which nobody had said out loud: JUNIOR.
   "Junior was mine," said the WALL OF NAMES.
-  !tokens 240
+  !tokens 145
   !xp 85
   !give patchset 1
 elif read_wall
@@ -99,14 +99,14 @@ like flatlet
 @case lamplighter | The last lamp on last street | LAST LAMP | 9 | met_lamplighter | Every evening one lamp on last street gets taken down, and every morning the LAST LAMP puts it back up. She's running out of lamps.
 + Buy a wick that doesn't burn down | q_lamplighter | wickseller
 + Tell the LAST LAMP | done_lamplighter | lamplady
-= As long as one window is lit, it's still a street. | 230 tokens, an LTS release
+= As long as one window is lit, it's still a street. | 140 tokens, an LTS release
 @npc lastwindow.a DOCKHAND =lamplady is:LAST_LAMP
 if done_lamplighter
   "They've given up on us! It's in their book: 'Last street: occupied, stubborn.'"
 elif q_lamplighter
   "It lights ITSELF? Whenever it notices that it's out? * She hung it in the window. Outside, somebody took it down. It was back before they'd got to the bottom of the ladder."
   !set done_lamplighter
-  !tokens 230
+  !tokens 140
   !xp 60
   !give lts 1
 elif met_lamplighter
@@ -139,14 +139,14 @@ like flatlet
 @case borrowedcoat | One coat for nine brothers | COAT HOLDER | 9 | met_borrowedcoat | Nine brothers share one coat. Today three of them need it at the same time.
 + Get the THREAD SCHEDULER to look at the coat | q_borrowedcoat | needlewoman
 + Tell the brothers | done_borrowedcoat | coatboy
-= You don't need nine coats. You need to know who's going out when. And a tenth pocket. | 215 tokens, an LTS release
+= You don't need nine coats. You need to know who's going out when. And a tenth pocket. | 130 tokens, an LTS release
 @npc ninebros.a CHILD =coatboy is:COAT_HOLDER
 if done_borrowedcoat
   "Pim got the job! Tom got a second date! I've still got the cold, but I've got it OUTSIDE!"
 elif q_borrowedcoat
   "It comes APART? * The coat turned out to be three coats, buttoned one inside the other. Nobody had ever unbuttoned it. For a moment all nine of them were quite still."
   !set done_borrowedcoat
-  !tokens 215
+  !tokens 130
   !xp 60
   !give lts 1
 elif met_borrowedcoat
@@ -181,14 +181,14 @@ like parlour flip
 @case lullabyload | The noise that isn't there | SLEEPLESS THREAD | 9 | met_lullabyload | Since the machines stopped at night nobody on the shore can sleep. It's too quiet.
 + Find somebody who can make the old noise | q_lullabyload | radiorepaire
 + Take the noise to the SLEEPLESS THREAD | done_lullabyload | sleeplesswom
-= It was the sound of something big that was looking after itself. You only hear it once it's gone. | 220 tokens, an LTS release
+= It was the sound of something big that was looking after itself. You only hear it once it's gone. | 130 tokens, an LTS release
 @npc tooquiet.a DEPENDENCY =sleeplesswom is:SLEEPLESS_THREAD
 if done_lullabyload
   "Did I snore? I SNORED? Oh, that's wonderful!"
 elif q_lullabyload
   * It hummed. It was a stupid, broad, warm, even hum. The SLEEPLESS THREAD wanted to say thank you. She got as far as "tha".
   !set done_lullabyload
-  !tokens 220
+  !tokens 130
   !xp 60
   !give lts 1
 elif met_lullabyload
@@ -247,7 +247,7 @@ else
   !puzzle xcorecollect
   if won
     !set p_xcorecollect
-    !tokens 70
+    !tokens 40
     !xp 26
     "A ticket, a note and half a biscuit. I'll put his name on it. If I can find it out."
   else
@@ -271,7 +271,7 @@ else
   !puzzle xscratchdisk
   if won
     !set p_xscratchdisk
-    !tokens 70
+    !tokens 40
     !xp 26
     "THAT'S the one! They were dancing to that until the building got wiped!"
   else
@@ -289,7 +289,7 @@ else
   !puzzle xinode
   if won
     !set p_xinode
-    !tokens 70
+    !tokens 40
     !xp 26
     "All five of them! They came when you called them! I'd only ever shouted 'you there'."
   else
@@ -328,7 +328,7 @@ else
   !puzzle xmountpoint
   if won
     !set p_xmountpoint
-    !tokens 70
+    !tokens 40
     !xp 26
     "You're up! Look at that! You can see all of /home from here!"
   else
@@ -346,7 +346,7 @@ else
   !puzzle xtincantelep
   if won
     !set p_xtincantelep
-    !tokens 70
+    !tokens 40
     !xp 26
     "I can hear them! I can hear all the way to the end of the street! They're saying 'who's this?'"
   else
@@ -364,7 +364,7 @@ else
   !puzzle xrmnever
   if won
     !set p_xrmnever
-    !tokens 70
+    !tokens 40
     !xp 26
     "My blue spoon! I KNEW I had it! Now I can... no, no, leave the pile. Put the pile back!"
   else
@@ -389,7 +389,7 @@ else
 once
   * The last room, right at the back. Somebody had written on the wall: "Property of my dad. Don't knock it down." Under the floorboard lay what he'd saved.
   !set p_xramshackle_z
-  !tokens 280
+  !tokens 170
   !give lts 1
 else
   * Nothing else in there.
@@ -404,7 +404,7 @@ else
   !puzzle xdustbunnies
   if won
     !set p_xdustbunnies
-    !tokens 70
+    !tokens 40
     !xp 26
     "Quiet! Look, they're all coming out! There's hundreds!"
   else
@@ -424,7 +424,7 @@ else
   !puzzle xfreelist
   if won
     !set p_xfreelist
-    !tokens 70
+    !tokens 40
     !xp 26
     "Everybody's in! No gaps! You ought to run for mayor!"
   else
@@ -461,7 +461,7 @@ else
   !puzzle xzerodaycare
   if won
     !set p_xzerodaycare
-    !tokens 70
+    !tokens 40
     !xp 26
     "They're off! All nine! Without a single privilege escalated!"
   else
@@ -484,7 +484,7 @@ else
     !battle tmp2 p_xbrokenwindo
     if p_xbrokenwindo
       "He's dropped the stone! You could hear it! That's a lovely sound, a stone that doesn't hit anything!"
-      !tokens 70
+      !tokens 40
   - "Another time."
     "I can't say that I blame you."
 @npc xbrokenwindo.b CHILD =whistlingboy is:WINDOW_BREAKER
@@ -508,7 +508,7 @@ else
   !puzzle xroughdrafts
   if won
     !set p_xroughdrafts
-    !tokens 70
+    !tokens 40
     !xp 26
     "You put 'the rain' last. I'd had it first. Yours is better. Damn."
   else
@@ -526,7 +526,7 @@ else
   !puzzle xfourhertzch
   if won
     !set p_xfourhertzch
-    !tokens 70
+    !tokens 40
     !xp 26
     "You held the bottom! Nobody wants the bottom! That's what everybody else stands on!"
   else
@@ -546,7 +546,7 @@ else
   !puzzle xleastrecent
   if won
     !set p_xleastrecent
-    !tokens 70
+    !tokens 40
     !xp 26
     "That's how it's meant to go. I noticed that you read Mia's twice. Most people don't."
   else
@@ -564,7 +564,7 @@ else
   !puzzle xleanto
   if won
     !set p_xleanto
-    !tokens 70
+    !tokens 40
     !xp 26
     "It's standing! By ITSELF! Neighbours! You can breathe out! NO! Not all at ONCE!"
   else
@@ -582,7 +582,7 @@ else
   !puzzle xsneakernet
   if won
     !set p_xsneakernet
-    !tokens 70
+    !tokens 40
     !xp 26
     "FOUR TERABYTES in nine minutes! Never underestimate the bandwidth!"
   else
@@ -603,7 +603,7 @@ else
     !battle tmp4 p_xunlinked
     if p_xunlinked
       "It's open. Hear that? You can hear the street. I'd got so used to listening for that click."
-      !tokens 70
+      !tokens 40
   - "Another time."
     "I can't say that I blame you."
 @npc xunlinked.b LEDGER =doorholder is:OPEN_HANDLE
@@ -619,7 +619,7 @@ else
   !puzzle xkindling
   if won
     !set p_xkindling
-    !tokens 70
+    !tokens 40
     !xp 26
     "Those three stay. The terms and conditions burn BEAUTIFULLY, by the way. Hours."
   else
@@ -637,7 +637,7 @@ else
   !puzzle xumbrellahos
   if won
     !set p_xumbrellahos
-    !tokens 70
+    !tokens 40
     !xp 26
     "Fwoomp! That's the sound! It's going to live!"
   else
@@ -668,7 +668,7 @@ else
     !battle tmp4 p_xsquattersgy
     if p_xsquattersgy
       "And STAY out! That's called a deadlift! I lifted him, and he's dead tired!"
-      !tokens 70
+      !tokens 40
   - "Another time."
     "I can't say that I blame you."
 @npc xsquattersgy.b GALLERIST =sittingchamp is:SIT-IN_PROCESS
@@ -684,7 +684,7 @@ else
   !puzzle xstickybit
   if won
     !set p_xstickybit
-    !tokens 70
+    !tokens 40
     !xp 26
     "Not a single fight at the jar tonight! That's the first time since we've had a jar!"
   else
@@ -717,7 +717,7 @@ else
 once
   * The last cellar had a grating. Through it you could see the water, and past the water, very small, the lights of the Kernel. Somebody had put a chair there. Under the chair, a tin with "holiday" on it.
   !set p_xundertow_z
-  !tokens 280
+  !tokens 170
   !give lts 1
 else
   * Nothing new.
@@ -732,7 +732,7 @@ else
   !puzzle xhandmedowns
   if won
     !set p_xhandmedowns
-    !tokens 70
+    !tokens 40
     !xp 26
     "It's all up! And look at that, it nearly looks like a street where people live!"
   else
@@ -750,7 +750,7 @@ else
   !puzzle xfusebox
   if won
     !set p_xfusebox
-    !tokens 70
+    !tokens 40
     !xp 26
     "Forty kettles! On ONE lead! And nothing's melting! ...That's just a normal smell."
   else
@@ -768,7 +768,7 @@ else
   !puzzle xreadonlymem
   if won
     !set p_xreadonlymem
-    !tokens 70
+    !tokens 40
     !xp 26
     "Dah, dah, dee... That's it. That's the one. Nobody's sung that with me since... who are you, love?"
   else
@@ -811,7 +811,7 @@ else
   !puzzle xtempagency
   if won
     !set p_xtempagency
-    !tokens 70
+    !tokens 40
     !xp 26
     "Not one shift without somebody! And the one with the grudge says that he's enjoying himself!"
   else
@@ -845,7 +845,7 @@ else
   !puzzle xratking
   if won
     !set p_xratking
-    !tokens 70
+    !tokens 40
     !xp 26
     "One, two, three... eleven! And they're all still on speaking terms!"
   else
@@ -863,7 +863,7 @@ else
   !puzzle xlookout
   if won
     !set p_xlookout
-    !tokens 70
+    !tokens 40
     !xp 26
     "They all lit! All the way down to the shore! They'll never catch us in bed now!"
   else
@@ -881,7 +881,7 @@ else
   !puzzle xnullsweetnu
   if won
     !set p_xnullsweetnu
-    !tokens 70
+    !tokens 40
     !xp 26
     "You're in! There's nothing in here! Isn't it lovely?"
   else

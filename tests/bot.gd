@@ -330,6 +330,13 @@ func _roam(dt: float) -> void:
 		target = ""
 	var ent = w.find(best[1].id) if best[1] is Dictionary else null
 	if ent: g = ent.position
+	if w.id == "city" and not jump and City.on_isle(g) != City.on_isle(pl):
+		# only the boat goes to the Kernel and back
+		var over := G.flags.has("crossed")
+		var boat = w.find(("islequay" if over else "isleboat") if City.on_isle(pl) else ("quay2" if over else "cityboat"))
+		if boat:
+			ent = boat
+			g = boat.position
 	var far := g.distance_to(pl)
 	if ent and ent.d.get("hidden", false) and ent.revealed <= 0 and far < 240 and ping_t <= 0:
 		ping_t = 1.2

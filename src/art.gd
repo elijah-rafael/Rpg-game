@@ -29,10 +29,10 @@ static func halo(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	ci.draw_texture_rect(G.glow, Rect2(c - Vector2(r, r), Vector2(r, r) * 2), false, col)
 
 static func text(ci: CanvasItem, f: Font, p: Vector2, s: String, size: int, col: Color, align := 0, w := -1.0) -> void:
-	# align: 0 left, 1 centred on p.x
-	if align == 1:
+	# align: 0 left, 1 centred on p.x, 2 ends at p.x
+	if align > 0:
 		var tw := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		p.x -= tw * .5
+		p.x -= tw * .5 * align
 	ci.draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, w, size, col)
 
 static func panel(ci: CanvasItem, r: Rect2, col: Color, fill := Color(.025, .035, .065, .94), cut := 12.0) -> void:

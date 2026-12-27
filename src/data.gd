@@ -63,16 +63,17 @@ const FLAGS := {
 	"background": ["--background", "Recover 2 Cycles at the start of each turn."],
 	"noroot": ["--no-preserve-root", "Attack +45%, but blocks only stop half."],
 	"retry": ["--retry", "The first missed attack tap of each battle counts as good."],
+	"enterprise": ["--enterprise", "Attack +10%, defence +4. The licence says ACME."],
 	"trap": ["--trap", "States you break stay open one turn longer."],
 }
 
 ## name, things, flags with their price
 ## Bought for good, for everybody in the party: [name, what it does, first price, {stat: how much}, how often]
 const UPGRADES := {
-	"ram": ["More RAM", "+10 max HP for both of you. For good.", 240, {"mhp": 10}, 5],
-	"core": ["Another core", "+2 power for both of you. For good.", 320, {"pow": 2}, 4],
-	"sink": ["Heat sink", "+2 defence for both of you. For good.", 280, {"def": 2}, 4],
-	"bus": ["Wider bus", "+4 max cycles for both of you. For good.", 260, {"mcyc": 4}, 4],
+	"ram": ["More RAM", "+10 max HP for both of you. For good.", 240, {"mhp": 10}, 6],
+	"core": ["Another core", "+2 power for both of you. For good.", 320, {"pow": 2}, 5],
+	"sink": ["Heat sink", "+2 defence for both of you. For good.", 280, {"def": 2}, 5],
+	"bus": ["Wider bus", "+4 max cycles for both of you. For good.", 260, {"mcyc": 4}, 5],
 }
 const SHOPS := {
 	"apt": ["APT", ["hotfix", "servicepack", "java", "rollback", "overclock"], [["debug", 90]]],
@@ -83,7 +84,7 @@ const SHOPS := {
 	"chandler": ["CHANDLER", ["servicepack", "java", "doublejava", "rollback", "overclock"], [["lockfile", 260]], ["ram", "core"]],
 	"saas": ["EVERYTHING AS A SERVICE", ["servicepack", "lts", "patchset", "doublejava", "rollback", "overclock"], [["warm", 480], ["parallel", 520]], ["ram", "core", "sink", "bus"]],
 	"ranger": ["RANGER", ["servicepack", "lts", "doublejava", "rollback"], [["background", 560]], ["ram", "sink", "bus"]],
-	"hatter": ["UNDER THE COUNTER", ["hotfix", "java", "rollback"], [["dryrun", 140]]],
+	"hatter": ["UNDER THE COUNTER", ["hotfix", "java", "rollback"], [["dryrun", 140], ["enterprise", 9000]]],
 	"screws": ["NUTS & VOLTS", ["hotfix", "servicepack", "java", "overclock"], [["force", 210]]],
 	"bait": ["THE SWITCH", ["hotfix", "servicepack", "java", "rollback"], [["recursive", 260]]],
 	"pies": ["HOT FIX PIES", ["hotfix", "servicepack", "doublejava"], [["retry", 380]]],

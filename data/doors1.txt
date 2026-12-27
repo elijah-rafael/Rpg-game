@@ -11,14 +11,14 @@ once
     "Hm. And how does it scale?"
     T: It doesn't. That's the point of people.
     "...I've had eleven thousand pitches in this lift," said the ELEVATOR ALGORITHM, "and nobody ever said that." The stopwatch went back in a pocket.
-    !tokens 120
+    !tokens 45
     !xp 31
   - "It's like a hat, but for shoes"
     "SOLD!" said the ELEVATOR ALGORITHM. "Here's an advance! No, don't explain it, you'll spoil it!"
-    !tokens 180
+    !tokens 65
   - "I only want the third floor"
     "Bold! Minimal! I love it. We'll be in touch."
-    !tokens 60
+    !tokens 20
 else
   "Thirty seconds! Oh, it's you. You've had yours. Mind the gap."
 @npc pitch.b FOUNDER =rider is:NINTH_PITCH
@@ -54,7 +54,7 @@ else
   !puzzle privacy
   if won
     !set p_comply
-    !tokens 120
+    !tokens 45
     !xp 38
     "You've done this before!"
     T: I just thought about whether I'd want them to know.
@@ -76,7 +76,7 @@ else
   !puzzle price
   if won
     !set p_price
-    !tokens 130
+    !tokens 50
     !xp 38
   else
     "It's nothing to be ashamed of. We've got a whole building full of people who can't do it either."
@@ -106,7 +106,7 @@ once
   ? A blue circle was projected on the wall.
   - "It's a circle"
     "YES!" cried the LOGO GENERATOR. "He SEES it!"
-    !tokens 150
+    !tokens 55
   - "I liked the old one"
     "Everybody will say that for a week, and then they'll say it about this one. It's the only law we've got."
     !xp 24
@@ -148,7 +148,7 @@ else
   T: Good morning.
   * The cursor blinked twice. A drawer opened.
   !set payroll
-  !tokens 260
+  !tokens 90
   !xp 75
   !give doublejava 2
 
@@ -205,7 +205,7 @@ else
   !puzzle bees
   if won
     !set p_bees
-    !tokens 145
+    !tokens 50
     !xp 50
     !give lts 1
     "They're humming your name! It's got one Z too many, but it's meant kindly."
@@ -247,7 +247,7 @@ else
   !puzzle owls
   if won
     !set p_owls
-    !tokens 145
+    !tokens 50
     !xp 50
     "She ANSWERED. Nine years I've sat here with this thermos!"
   else
@@ -266,7 +266,7 @@ once
   - "Happy birthday"
     "It isn't the..." He stopped. "Thank you. Nobody's been able to work out when to say it."
     !xp 55
-    !tokens 140
+    !tokens 50
   - "Why don't you move further in?"
     "Somebody has to be the last one. If I went, it would be him next door. He's got children."
     !xp 50
@@ -295,7 +295,7 @@ else
   !puzzle winerack
   if won
     !set p_wine
-    !tokens 200
+    !tokens 70
     !xp 65
     !give lts 2
     "You made ROOM! There was room all along! It was only badly packed!"
@@ -329,7 +329,7 @@ else
   !puzzle callers
   if won
     !set p_buttle
-    !tokens 200
+    !tokens 70
     !xp 65
   else
     "Sir has just let in the wolves. It happens to everybody once."
@@ -348,7 +348,7 @@ else
   !puzzle nocturne
   if won
     !set p_piano
-    !tokens 210
+    !tokens 75
     !xp 65
     "It was a DUET," whispered the LOOPED SAMPLE. "All these years. It was for two."
   else
@@ -365,7 +365,7 @@ once
   "But did you feel that somebody was DOING something?"
   T: ...Yes.
   "That's the whole play!" He bowed.
-  !tokens 160
+  !tokens 55
 else
   "Eight shows a week. Not one bomb. We don't know if it's us."
 @npc theatre3.q DIRECTOR =director3 is:THEATRE_DIRECTOR
@@ -390,6 +390,6 @@ if squatted
 else
   * Nobody was there. But there was a bed, made up very neatly on the floor beside the real one, and a jar with a few tokens in it. The label said "RENT". I took it down to the KEEP-ALIVE, and he told me to keep it, and he had to clean his glasses.
   !set squatted
-  !tokens 420
+  !tokens 150
   !xp 110
   !give patchset 1

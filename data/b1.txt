@@ -4,7 +4,7 @@
 + Find out what's running | saw_run | billreader
 + Switch it off | off_run | loopkeeper
 + Tell her | done_bill | shopkeeper
-= Two functions had been calling each other all weekend. They'd both thought that the other one had started it. | 380 tokens, a patch set
+= Two functions had been calling each other all weekend. They'd both thought that the other one had started it. | 120 tokens, a patch set
 
 @room invoiceclinic | The Invoice Clinic | ff5a4a | 1a0c0b | bar | invoiceclinic
 like office
@@ -14,7 +14,7 @@ if done_bill
 elif off_run
   !set done_bill
   "They've crossed it OUT? All of it? 'As a one-time courtesy.' Oh, you... I haven't got eleven million. I haven't got eleven. Here. That's what I'd put aside for the first instalment. And there's a button for you."
-  !tokens 380
+  !tokens 120
   !xp 120
   !give patchset 1
 elif met_shopk
@@ -54,7 +54,7 @@ else
 once
   * The breaker was behind the last door, under dust. A note was stuck on it: "Budget alarm. TODO: switch on." TRACE pulled it. Two voices, somewhere, both said "Finally." On the floor lay a month's worth of tips.
   !set p_loophouse_z
-  !tokens 480
+  !tokens 150
   !give lts 1
 else
   * TRACE had already been through it.
@@ -63,7 +63,7 @@ else
 + Follow the order down | saw_deleg | agentone agenttwo
 + Find the end of the line | saw_last | agentlast
 + Bring the tea | done_deleg | teaclient
-= The last one in the line had never asked what the tea was for. It was for somebody who was thirsty. | 390 tokens, two double javas
+= The last one in the line had never asked what the tea was for. It was for somebody who was thirsty. | 125 tokens, two double javas
 
 @room agagents | The Agency of Agents | 4fe0e6 | 0b1818 | plaza | agagents
 like lounge flip
@@ -73,7 +73,7 @@ if done_deleg
 elif saw_last
   !set done_deleg
   "TEA! It's HOT! Who... YOU? You just went and MADE it?" All over the room four hundred little voices said "Great job!" to each other. "I've had a summary every hour since Monday. They were EXCELLENT summaries."
-  !tokens 390
+  !tokens 125
   !xp 125
   !give doublejava 2
 elif met_deleg
@@ -126,7 +126,7 @@ else
   !puzzle xsharedrespo
   if won
     !set p_xsharedrespo
-    !tokens 120
+    !tokens 40
     !xp 36
     "One and a half per cent of it's ours. That's a RECORD. I'll have to report that upstairs."
   else
@@ -144,7 +144,7 @@ else
   !puzzle xpayasyouglo
   if won
     !set p_xpayasyouglo
-    !tokens 120
+    !tokens 40
     !xp 36
     "That'll be nought point nought nought four. Per lamp. Per look."
   else
@@ -172,7 +172,7 @@ else
   !puzzle xscaleupscal
   if won
     !set p_xscaleupscal
-    !tokens 120
+    !tokens 40
     !xp 36
     "Everybody's in! It's neither taller nor wider! You just... PUT them properly? Is that legal?"
   else
@@ -190,7 +190,7 @@ else
   !puzzle xblameless
   if won
     !set p_xblameless
-    !tokens 120
+    !tokens 40
     !xp 36
     "And that's the timeline. Nobody did it. ROOT CAUSE BRIAN."
   else
@@ -200,7 +200,7 @@ else
 @obj xblameless.e box
 once
   * A folder: "Lessons learned". It was a very old folder. It held the same lesson eleven times.
-  !tokens 96
+  !tokens 30
 else
   * Nothing new.
 
@@ -215,7 +215,7 @@ else
 once
   * The last hall had one plug in it, with a sign: "Do not unplug. This is the internet." On the floor lay the cleaner's hoover, and the cleaner's lost wages, still in the envelope.
   !set p_xuseastish_z
-  !tokens 480
+  !tokens 150
   !give lts 1
 else
   * Nothing else in there.
@@ -230,7 +230,7 @@ else
   !puzzle xtermssurfac
   if won
     !set p_xtermssurfac
-    !tokens 120
+    !tokens 40
     !xp 36
     "You STOPPED. On the words! It's not supposed to be possible! I'll have to polish it again."
   else
@@ -275,7 +275,7 @@ else
   !puzzle xsinglesigno
   if won
     !set p_xsinglesigno
-    !tokens 120
+    !tokens 40
     !xp 36
     "Signed! Everywhere! Even in places you've never heard of! There's a gym in it!"
   else
@@ -284,14 +284,14 @@ else
 @case goldenbun | The code is in the locker | LOCKED ACCOUNT | 1 | met_goldenbun | A locked account at SINGLE SIGN-ON can't get at its telephone without the code, and the code is on its telephone.
 + Find somebody who'll vouch for him without a code | q_goldenbun | bakertwo
 + Tell the LOCKED ACCOUNT | done_goldenbun | lockedoutman
-= Something you have, something you know, and somebody who knows you. The third one's the oldest. | 360 tokens, two LTS releases
+= Something you have, something you know, and somebody who knows you. The third one's the oldest. | 115 tokens, two LTS releases
 @npc xsinglesigno.b MANAGER =lockedoutman is:LOCKED_ACCOUNT
 if done_goldenbun
   "I go to the bakery on foot now. I leave the telephone in the locker."
 elif q_goldenbun
   "He said that? 'He always leaves the seeds'? * The locker thought about it. Then it clicked. 'I do. I leave the seeds. I'd no idea that anybody...'"
   !set done_goldenbun
-  !tokens 360
+  !tokens 115
   !xp 80
   !give lts 2
 elif met_goldenbun
@@ -333,7 +333,7 @@ else
     !battle cld4 p_xmonkeyhouse
     if p_xmonkeyhouse
       "He took out two lifts and a bank, and nobody noticed! That's what we call RESILIENCE!"
-      !tokens 120
+      !tokens 40
   - "Another time."
     "I can't say that I blame you."
 @npc xmonkeyhouse.b GARDENER =bananabudget is:BANANA_BUDGET
@@ -349,7 +349,7 @@ else
   !puzzle xthreepillar
   if won
     !set p_xthreepillar
-    !tokens 120
+    !tokens 40
     !xp 36
     "You followed it all the way through! From the click to the crash! With ONE lamp!"
   else
@@ -367,7 +367,7 @@ else
   !puzzle xeventuallyc
   if won
     !set p_xeventuallyc
-    !tokens 120
+    !tokens 40
     !xp 36
     "FIVE! We all say five! It took eleven minutes, and now it's as if we'd always known!"
   else
@@ -387,7 +387,7 @@ else
   !puzzle xfreetier
   if won
     !set p_xfreetier
-    !tokens 120
+    !tokens 40
     !xp 36
     "You turned EVERYTHING off! Even the little address at the back that nobody knows about! People have lost farms to that address!"
   else
@@ -411,7 +411,7 @@ else
   !puzzle xkpigallery
   if won
     !set p_xkpigallery
-    !tokens 120
+    !tokens 40
     !xp 36
     "Somebody went and opened that door. A man came out. He asked what year it was."
   else
@@ -448,7 +448,7 @@ else
   !puzzle xtwofactorba
   if won
     !set p_xtwofactorba
-    !tokens 120
+    !tokens 40
     !xp 36
     "That's your tune! It's really you! One bun!"
   else
@@ -477,7 +477,7 @@ else
   !puzzle xinfinitescr
   if won
     !set p_xinfinitescr
-    !tokens 120
+    !tokens 40
     !xp 36
     "There IS a bottom? What's it say? 'You're all caught up.' * The INFINITE SCROLL put down the shuttle, and rang home."
   else
@@ -495,7 +495,7 @@ else
   !puzzle xorchestrato
   if won
     !set p_xorchestrato
-    !tokens 120
+    !tokens 40
     !xp 36
     "Three! Desired: three! Actual: three! That's what happiness is!"
   else
@@ -506,14 +506,14 @@ else
 @case unhappytuba | A place for a tuba | SIX O'CLOCK TUBA | 1 | met_unhappytuba | The SIX O'CLOCK TUBA has been thrown out of the ORCHESTRATOR for lack of lungs. It would like to play somewhere, once, for somebody.
 + Find somebody who'd stop for a tuba | q_unhappytuba | scroller
 + Bring the SIX O'CLOCK TUBA the news | done_unhappytuba | tuba
-= One note, very low. Four thousand people looked up from what they were reading. Some of them never went back to it. | 370 tokens, two LTS releases
+= One note, very low. Four thousand people looked up from what they were reading. Some of them never went back to it. | 120 tokens, two LTS releases
 @npc xorchestrato.c MASSEUR =tuba is:SIX_O'CLOCK_TUBA
 if done_unhappytuba
   "I play at six every evening. They open the windows for it."
 elif q_unhappytuba
   "The INFINITE FEED? Stopped? At the THOUGHT of it? * The SIX O'CLOCK TUBA breathed in, and the windows leaned outwards. It was one note. Somewhere downstairs, a thumb came to rest."
   !set done_unhappytuba
-  !tokens 370
+  !tokens 120
   !xp 80
   !give lts 2
 elif met_unhappytuba
@@ -532,7 +532,7 @@ else
   !puzzle xquotaoffice
   if won
     !set p_xquotaoffice
-    !tokens 120
+    !tokens 40
     !xp 36
     "All of it inside the limit! And not one letter to me! I'll have to find a hobby!"
   else
@@ -551,7 +551,7 @@ else
 once
   * Behind the last door lay whatever people had wanted to keep and never to see. On one box: "Our wedding. Retrieval: standard, 3 to 5 regrets." On the shelf, a forgotten pay tin.
   !set p_xglacier_z
-  !tokens 480
+  !tokens 150
   !give lts 1
 else
   * Nothing else in there.
@@ -566,7 +566,7 @@ else
   !puzzle xvendorlocki
   if won
     !set p_xvendorlocki
-    !tokens 120
+    !tokens 40
     !xp 36
     "You're OUT? With your BOXES? I'll need to speak to the door."
   else
@@ -584,7 +584,7 @@ else
   !puzzle xallsystems
   if won
     !set p_xallsystems
-    !tokens 120
+    !tokens 40
     !xp 36
     "They're showing what's REALLY going on? All of them on? It IS all green? Then I haven't been lying since... four minutes ago!"
   else
@@ -610,7 +610,7 @@ else
   !puzzle xhumaninloop
   if won
     !set p_xhumaninloop
-    !tokens 120
+    !tokens 40
     !xp 36
     "You READ them? ...The eleven pianos had already gone through once. They're in the lobby."
   else

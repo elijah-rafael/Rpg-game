@@ -190,6 +190,8 @@ func start_practice() -> void:
 
 func _add_foe(n: String, i: int, count: int) -> void:
 	var d: Dictionary = Data.FOES[n].duplicate(true)
+	# after a lost fight the other side is not what it was either: down to two thirds after three tries
+	d.hp = maxi(1, int(d.hp * lerpf(1.0, mercy, .7)))
 	d.mh = d.hp
 	# some things can only be answered by somebody who is not here
 	if d.has("modes") and not G.has_temp:
@@ -509,7 +511,7 @@ func dmg_calc(pw: float, df: float, m: float) -> int:
 	return maxi(1, int(round(dmg_base(pw, df, m) * randf_range(.93, 1.07))))
 
 func power(by: String) -> float:
-	return G.stat(by, "pow") * (1.12 if G.gear("sudo") else 1.0) * (1.3 if boost > 0 else 1.0)
+	return G.stat(by, "pow") * (1.12 if G.gear("sudo") else 1.0) * (1.1 if G.gear("enterprise") else 1.0) * (1.3 if boost > 0 else 1.0)
 
 ## `id` is the move and `q` how well it was timed: together they decide what the target's state does to it.
 func hurt_foe(f: Dictionary, by: String, m: float, crit_ok := true, tag := "", id := "", q := 0) -> void:

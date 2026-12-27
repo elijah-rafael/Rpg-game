@@ -282,7 +282,7 @@ func _watch(dt: float) -> void:
 	if not w.walkable(pl, 10): bug("standing in a wall", "%s %s" % [w.id, (pl / 48).round()])
 	if w.id != place_was or pl.distance_to(pos_was) > 200:
 		place_was = w.id
-		if not _way_out(w, pl): bug("nowhere to go from here", "%s %s" % [w.id, pl.round()])
+		if not _way_out(w, pl) and not (w.id == "city" and _way_out_fine(w, pl)): bug("nowhere to go from here", "%s %s" % [w.id, pl.round()])
 		if M.world.cam.position.distance_to(M.world.cam_clamp(pl)) > 500 and w.id != "city": bug("camera far from the hero", w.id)
 	pos_was = pl
 	if w.near and M.hud.bub_a > .9 and M.hud.handles():
@@ -327,6 +327,19 @@ func _way_out(w, p: Vector2) -> bool:
 			elif w.id != "city" and Maps.at(w.m, Vector2i((Vector2(y) * S / Maps.CELL).floor())) == "X": ok = true
 	for y in seen: known[y] = ok
 	return ok
+
+## The grid is coarse and closes narrow alleys: ask the city itself before calling it a trap.
+func _way_out_fine(w, p: Vector2) -> bool:
+	var seen := {Vector2i.ZERO: true}
+	var q := [Vector2i.ZERO]
+	while not q.is_empty() and seen.size() < 20000:
+		var x: Vector2i = q.pop_back()
+		for o in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var y: Vector2i = x + o
+			if seen.has(y) or not w.walkable(p + Vector2(y) * 12, 17): continue
+			seen[y] = true
+			q.append(y)
+	return seen.size() >= 20000
 
 func _nudged(at: Vector2) -> void:
 	var d: String = M.world.near.d.id if M.world.near else ""

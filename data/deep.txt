@@ -11,7 +11,7 @@
 + Find the hatch in the Cloud | page5 | diary5?from:cabin
 + Find the hatch at Lakeside | page6 | diary6?from:gatehouse
 + Find the hatch in Root Hills | done_deep | o1?from:gather
-= There was a fifth one in the family. He'd only ever wanted to do the small things that were safe. | O1 comes when called, 600 tokens
+= There was a fifth one in the family. He'd only ever wanted to do the small things that were safe. | O1 comes when called, 360 tokens
 
 @npc 4@3740,7300 PLUMBER =plumber ? past:flat
 if done_deep
@@ -43,7 +43,7 @@ else
   if won
     !set got4
     !give servicepack 2
-    !tokens 60
+    !tokens 35
 @foe deep4.d usr4
 @obj deep4.z paper =diary1 name:A_page
 if !page1
@@ -68,7 +68,7 @@ else
     !set got7
     !give servicepack 2
     !give java 2
-    !tokens 110
+    !tokens 65
 @foe deep7.d blg4
 @obj deep7.z paper =diary2 name:A_page
 if !page2
@@ -93,7 +93,7 @@ else
     !set got8
     !give lts 1
     !give doublejava 1
-    !tokens 170
+    !tokens 100
 @foe deep8.d dck4
 @obj deep8.z paper =diary3 name:A_page
 if !page3
@@ -118,7 +118,7 @@ else
   if won
     !set got9
     !give lts 2
-    !tokens 230
+    !tokens 140
 @foe deep9.d tmp4
 @obj deep9.z paper =diary4 name:A_page
 if !page4
@@ -144,7 +144,7 @@ else
     !set got1
     !give lts 2
     !give overclock 2
-    !tokens 260
+    !tokens 155
 @foe deep1.d cld4
 @obj deep1.z paper =diary5 name:A_page
 if !page5
@@ -169,7 +169,7 @@ else
     !set got2
     !give patchset 2
     !give lts 1
-    !tokens 280
+    !tokens 170
 @foe deep2.d lak4
 @obj deep2.z paper =diary6 name:A_page
 if !page6
@@ -194,7 +194,7 @@ else
     !set got3
     !give patchset 3
     !give overclock 2
-    !tokens 300
+    !tokens 180
 @foe deep3.d hil4
 @npc deep3.z O1 =o1
 if done_deep
@@ -221,5 +221,5 @@ else
     "I can't fight," said O1. "But I can put things straight, behind you, while you do. If you shout, I'll come. I won't be fast."
   !friend o1
   !set done_deep
-  !tokens 600
+  !tokens 360
   !xp 130
