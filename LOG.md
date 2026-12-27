@@ -4,6 +4,22 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.24 (code 26), 2026-12-27
+
+- **Hundreds of whole games, start to finish** (`tests/marathon.tscn`): five goals (main story, main and side cases, main and
+  collections, everything, exploring), three ways to fight (reads what the enemy is doing, always the same attack, never opens the
+  bag) and timing from very good to poor. Minigames by touch, with their hints. A first round of 52 on
+  1.0.23, then 230 on this version while it was being tuned: all 230 reached the last page. On average, tries lost in the main
+  story: 0 with good timing, 4 with sloppy timing, 16 with poor timing, 44 for poor timing and always the same attack. The
+  completionists closed every case and collection and entered all 501 places; 236 of 241 minigames came up on their way.
+- **Stuck for good, fixed.** A player who always attacks the same way and taps badly lost to THE COLLECTOR 40 times in a row: a retry
+  only made the enemy hit softer. Now every lost try also takes health off it, down to about two thirds after three.
+- **Tokens.** Side case players ended with 27,000 unspent and completionists with 53,000. Cases, finds and doors in the later sectors
+  pay between a quarter and three quarters of what they did, and every permanent upgrade has one more step.
+  For the really rich there is a new flag under the counter at Chmod Hatters: `--enterprise`, 9,000 tokens.
+- **Bosses.** WATCHDOG, SYMLINK, THE REDACTOR, THE GOLDEN MASTER and THE DECISION TREE hit a tenth to a fifth harder: hardly anybody
+  was in trouble with them.
+
 ## 1.0.23 (code 25), 2026-12-26
 
 - **Every minigame played by five kinds of player** (`tests/minigames.tscn`: puzzler, careful, casual, hurried, beginner), 241

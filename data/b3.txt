@@ -4,7 +4,7 @@
 + Ask the butler who keeps count | saw_spoon | spoonbutler
 + Fetch the spoons from the cellar at FREE & EASY | p_freeeasy_z | spoonbox
 + Bring them back | done_spoon | ladyalloc
-= If you lend something, write down to whom. It isn't mistrust. It's so that you know whom you've got to visit. | 520 tokens, a patch set
+= If you lend something, write down to whom. It isn't mistrust. It's so that you know whom you've got to visit. | 145 tokens, a patch set
 
 @room silverspoon | The Silver Spoon | cfe6ff | 16181a | bar | silverspoon
 like diner
@@ -14,7 +14,7 @@ if done_spoon
 elif p_freeeasy_z
   !set done_spoon
   "Forty! And one that isn't mine!" LADY ALLOC held it up against the light. There was a small dent in it. "It's from the kitchen maid. She must have put in her own, because one was missing. Forty years ago. And never said a word." It was quiet for a moment. "I'll take that one round myself."
-  !tokens 520
+  !tokens 145
   !xp 180
   !give patchset 1
 elif met_spoon
@@ -44,7 +44,7 @@ else
 once
   * In the last room everything was laid out neatly, in rows, as if somebody were still expecting guests. A tablecloth. Forty places. Forty silver spoons, and one more, with a dent in it. TRACE wrapped them up in the hat.
   !set p_freeeasy_z
-  !tokens 680
+  !tokens 190
   !give lts 1
 else
   * TRACE had already been through it.
@@ -53,7 +53,7 @@ else
 + Look behind the wallpaper | saw_anc | younglord
 + Ask the one who painted him out | knows_anc | overpainter
 + Tell the DERIVED LORD | done_anc | younglord
-= The twelfth lord gave away the house, and went to live in /tmp. They painted a vase over him. | 540 tokens, three LTS releases
+= The twelfth lord gave away the house, and went to live in /tmp. They painted a vase over him. | 150 tokens, three LTS releases
 
 @room ancestors | The Portrait Room | 9a7bff | 120f1a | plaza | ancestors
 like gallery2 flip
@@ -66,13 +66,13 @@ elif knows_anc
   - "Hang him up."
     !set done_anc
     "Yes. In the middle. With a lamp." It was the first time that he'd sounded like a lord. "And I'd like that address in /tmp."
-    !tokens 540
+    !tokens 150
     !xp 190
     !give lts 3
   - "Ask him yourself. You've got his name."
     !set done_anc
     "I can't ask him, he's... Oh. I SEE. What would HE do." He was already taking the vase off the wall. "He'd give me this back, and tell me to go outside."
-    !tokens 540
+    !tokens 150
     !xp 190
     !give lts 3
 elif saw_anc
@@ -115,14 +115,14 @@ like theatre flip
 @case silentpiano | The piano nobody may play | LOCKED INSTRUMENT | 3 | met_silentpiano | In the music room there's a piano with a sign on it: "Do not touch". Nobody remembers why. The LOCKED INSTRUMENT would so like to.
 + Find the PIANO TUNER, who put up the sign | q_silentpiano | pianotuner
 + Tell the LOCKED INSTRUMENT | done_silentpiano | pianolady
-= The sign had been meant for one afternoon, while the varnish dried. That was in her grandmother's time. | 530 tokens, two LTS releases
+= The sign had been meant for one afternoon, while the varnish dried. That was in her grandmother's time. | 150 tokens, two LTS releases
 @npc musicroom.a PAGE =pianolady is:LOCKED_INSTRUMENT
 if done_silentpiano
   "I've learnt a second one. It's called D."
 elif q_silentpiano
   "The VARNISH? It was the varnish? * She sat down. She put one finger on the C. It was out of tune, and it was the loveliest thing that had ever happened in that room."
   !set done_silentpiano
-  !tokens 530
+  !tokens 150
   !xp 110
   !give lts 2
 elif met_silentpiano
@@ -155,14 +155,14 @@ like lounge flip
 @case goldfish | A fish called Persistent | LORD GOLDFISH | 3 | met_goldfish | A lord on the hill has lost his goldfish. It's the eleventh one that he's called Persistent.
 + Ask the POND CACHE where they go | q_goldfish | pondkeeper
 + Tell the lord | done_goldfish | goldfishlord
-= They hadn't died. They'd got out into the big pond, one after another, and they were doing splendidly. | 525 tokens, two LTS releases
+= They hadn't died. They'd got out into the big pond, one after another, and they were doing splendidly. | 150 tokens, two LTS releases
 @npc persistence.a PROFESSOR =goldfishlord is:LORD_GOLDFISH
 if done_goldfish
   "I read by the pond now. They come to the edge for chapter four."
 elif q_goldfish
   "All ELEVEN? In the big pond? And they've got... CHILDREN? * The lord had to hold on to the curtain. 'I read to an empty bowl for years, and they'd just... moved up in the world.'"
   !set done_goldfish
-  !tokens 525
+  !tokens 150
   !xp 110
   !give lts 2
 elif met_goldfish
@@ -195,14 +195,14 @@ like gym
 @case lastletter | The invitation without a date | INVITE LIST | 3 | met_lastletter | A lord wants to invite everybody on the hill to a ball, and wants to be sure that every single one has got the letter before he opens the door.
 + Ask the INK SUPPLY how one can ever be sure | q_lastletter | inkmaker
 + Tell the lord | done_lastletter | letterlord
-= You can't be certain that they know that you know that they know. You open the door, and you put the lights on. | 520 tokens, two LTS releases
+= You can't be certain that they know that you know that they know. You open the door, and you put the lights on. | 145 tokens, two LTS releases
 @npc ballroom.a DOCKHAND =letterlord is:INVITE_LIST
 if done_lastletter
   "There were two hundred of them! And three who hadn't got a letter at all! They were the nicest ones!"
 elif q_lastletter
   "One can never be sure? NEVER? Then one may as well... * He put down the pen. He went and opened both doors, and switched on every lamp in the house. After a while somebody came in. 'We saw the lights,' they said."
   !set done_lastletter
-  !tokens 520
+  !tokens 145
   !xp 110
   !give lts 2
 elif met_lastletter
@@ -258,7 +258,7 @@ else
   !puzzle xabstractgar
   if won
     !set p_xabstractgar
-    !tokens 170
+    !tokens 50
     !xp 50
     "A FLOWER! It's concrete! It's got PETALS! Don't tell Her Ladyship, she'll want an interface for it!"
   else
@@ -293,7 +293,7 @@ else
     !battle hil2 p_xpollingclub
     if p_xpollingclub
       "Has it gone? Has it gone? Has it... it HAS! Good heavens. That's never happened before."
-      !tokens 170
+      !tokens 50
   - "Another time."
     "I can't say that I blame you."
 @npc xpollingclub.b GARDENER =polohorse is:EVENT-DRIVEN_HORSE
@@ -309,7 +309,7 @@ else
   !puzzle xjailbutnice
   if won
     !set p_xjailbutnice
-    !tokens 170
+    !tokens 50
     !xp 50
     "There's MORE? It goes ON? There's a STREET? With people in it who don't work for me?"
   else
@@ -327,7 +327,7 @@ else
   !puzzle xsupernode
   if won
     !set p_xsupernode
-    !tokens 170
+    !tokens 50
     !xp 50
     "THREE handshakes! To the man who does the drains! We're practically FAMILY! How dreadful!"
   else
@@ -345,7 +345,7 @@ else
   !puzzle xbutleroverf
   if won
     !set p_xbutleroverf
-    !tokens 170
+    !tokens 50
     !xp 50
     "Every one of them indoors! And one could still open a door! You're wasted on murder, sir."
   else
@@ -363,7 +363,7 @@ else
   !puzzle xinheritance
   if won
     !set p_xinheritance
-    !tokens 170
+    !tokens 50
     !xp 50
     "Percival! From nothing at all, by way of an animal! I've always suspected it."
   else
@@ -383,7 +383,7 @@ else
   !puzzle xobservers
   if won
     !set p_xobservers
-    !tokens 170
+    !tokens 50
     !xp 50
     "A HOLE! In the HEDGE! And 'Duke'! I'll have to notify everybody! In no particular order!"
   else
@@ -401,7 +401,7 @@ else
   !puzzle xmemoized
   if won
     !set p_xmemoized
-    !tokens 170
+    !tokens 50
     !xp 50
     "That's it, with the little laugh at the end! He doesn't even need to be in the room!"
   else
@@ -419,7 +419,7 @@ else
   !puzzle xprivatememb
   if won
     !set p_xprivatememb
-    !tokens 170
+    !tokens 50
     !xp 50
     "One had to throw out a LORD. I've waited for that my entire life."
   else
@@ -438,7 +438,7 @@ else
 once
   * The oldest cellar held one bottle, one glass and one candle. The label said: "For whoever comes down here to look." Next to it lay the forgotten wages of a hundred years of cellar boys.
   !set p_xgrandcru_z
-  !tokens 680
+  !tokens 190
   !give lts 1
 else
   * It was as empty as it looked.
@@ -461,7 +461,7 @@ else
   !puzzle ximmutableto
   if won
     !set p_ximmutableto
-    !tokens 170
+    !tokens 50
     !xp 50
     "All the old hedges, out of the way! One can see the SEA! I'd no idea there was a sea!"
   else
@@ -479,7 +479,7 @@ else
   !puzzle xprotocolsch
   if won
     !set p_xprotocolsch
-    !tokens 170
+    !tokens 50
     !xp 50
     "ENCHANTED! Two hundred and fifty! That means 'how perfectly all right'!"
   else
@@ -499,7 +499,7 @@ else
   !puzzle xcr0quet
   if won
     !set p_xcr0quet
-    !tokens 170
+    !tokens 50
     !xp 50
     "ALL of them? You... walked round the back? There's a BACK?"
   else
@@ -531,7 +531,7 @@ else
   !puzzle xrestorefrom
   if won
     !set p_xrestorefrom
-    !tokens 170
+    !tokens 50
     !xp 50
     "It restored! She's got her smile back! Do you know how often that works the first time? NEVER!"
   else
@@ -559,7 +559,7 @@ else
   !puzzle xdemeterdeme
   if won
     !set p_xdemeterdeme
-    !tokens 170
+    !tokens 50
     !xp 50
     "No." In only four weeks! That's a landmark ruling!
   else
@@ -596,7 +596,7 @@ else
   !puzzle xsecretsmana
   if won
     !set p_xsecretsmana
-    !tokens 170
+    !tokens 50
     !xp 50
     "Changed, and nobody's noticed! That's all that I ever ask of an evening!"
   else
@@ -631,7 +631,7 @@ else
     !battle hil3 p_xconsensus
     if p_xconsensus
       "He wanted to vote TWICE. A Byzantine! In THIS economy!"
-      !tokens 170
+      !tokens 50
   - "Another time."
     "I can't say that I blame you."
 @npc xconsensus.b INTERN =followerone is:FOLLOWER_ONE
@@ -659,7 +659,7 @@ else
   !puzzle xepochsons
   if won
     !set p_xepochsons
-    !tokens 170
+    !tokens 50
     !xp 50
     "That's the chime for 2038. Three, fourteen, and seven. After that it goes round to 1901, and everybody'll need new hats."
   else
@@ -677,7 +677,7 @@ else
   !puzzle xmarblepipel
   if won
     !set p_xmarblepipel
-    !tokens 170
+    !tokens 50
     !xp 50
     "Not one marble in the wrong lane! Speculation's allowed when you're this good!"
   else
@@ -695,7 +695,7 @@ else
   !puzzle xsinglesourc
   if won
     !set p_xsinglesourc
-    !tokens 170
+    !tokens 50
     !xp 50
     "ASSERT was sent for." It's never said that before. It isn't "ASSERT left", then. Somebody SENT for him.
   else
@@ -713,7 +713,7 @@ else
   !puzzle xdeepcopypor
   if won
     !set p_xdeepcopypor
-    !tokens 170
+    !tokens 50
     !xp 50
     "There. Every face lit. And there's one behind it, and one behind that."
   else
@@ -723,7 +723,7 @@ else
 @obj xdeepcopypor.e paper
 once
   * A little portrait of a man with a badge. On the back: "Sitter was asked to smile. Sitter said: this would not be true."
-  !tokens 136
+  !tokens 40
 else
   * Nothing new.
 
@@ -740,7 +740,7 @@ else
     !battle hil2 p_xunsafe
     if p_xunsafe
       "You HIT it! In front of me! With your actual... may I have a go? * The UNSAFE BLOCK kicked what was left of it. 'Oh, that's MARVELLOUS.'"
-      !tokens 170
+      !tokens 50
   - "Another time."
     "I can't say that I blame you."
 @npc xunsafe.b LOADER =manwithrawpo is:RAW_POINTER
@@ -756,7 +756,7 @@ else
   !puzzle xdesignpatte
   if won
     !set p_xdesignpatte
-    !tokens 170
+    !tokens 50
     !xp 50
     "It's a shed! It's STILL a shed! With a visitor, a bridge and a façade, but you can get the mower in!"
   else
@@ -807,7 +807,7 @@ else
   !puzzle xhedgesort
   if won
     !set p_xhedgesort
-    !tokens 170
+    !tokens 50
     !xp 50
     "I'd have been at it until autumn! I'm going to go home and... what do people DO at home?"
   else

@@ -4,7 +4,7 @@
 + Find the pattern | saw_labels | headlabeller
 + Talk to whoever did it | knows_label | prankster
 + Decide what the ducks are called | done_label | headlabeller
-= A label isn't what it is. It's what somebody, once, for a tenth of a token, thought that it was. | 420 tokens, two LTS releases
+= A label isn't what it is. It's what somebody, once, for a tenth of a token, thought that it was. | 135 tokens, two LTS releases
 
 @room mirrorlake | The Mirror Lake House | 8fc4ff | 11151a | plaza | mirrorlake
 like lounge
@@ -20,14 +20,14 @@ elif knows_label
   - "Duck."
     !set done_label
     "Duck." The HEAD LABELLER went outside to write it, and stayed out there for an hour. Looking at them.
-    !tokens 420
+    !tokens 135
     !xp 145
     !give lts 2
   - "Muffin. It suits them."
     !set muffin
     !set done_label
     "Muffin... It DOES suit them. Oh, the wood's going to be so confused."
-    !tokens 420
+    !tokens 135
     !xp 145
     !give lts 2
 elif saw_labels
@@ -66,14 +66,14 @@ like glasshouse
 @case windtunnel | The aeroplane with no average | EXPLORE OR EXPLOIT | 2 | met_windtunnel | A kid at the KITE HOUSE wants to fold the best aeroplane there is, and has asked nine hundred people how. Now it's got nine hundred folds, and it doesn't fly.
 + Ask the MEAN VALUE what's wrong with it | q_windtunnel | averageman
 + Fold it again with the EXPLORE OR EXPLOIT | done_windtunnel | paperpilot
-= The average of nine hundred good aeroplanes is a ball of paper. You've got to pick one. | 450 tokens, two LTS releases
+= The average of nine hundred good aeroplanes is a ball of paper. You've got to pick one. | 145 tokens, two LTS releases
 @npc kitehouse.a CLONE =paperpilot is:EXPLORE_OR_EXPLOIT
 if done_windtunnel
   "That one's called 'Four Folds'. I'm not telling anybody how."
 elif q_windtunnel
   "Pick ONE? But what if I pick the wrong one? * The EXPLORE OR EXPLOIT folded it four times, breathed on it, and let go. It went the length of the room, out of the window and over the lake. Nobody saw it land."
   !set done_windtunnel
-  !tokens 450
+  !tokens 145
   !xp 90
   !give lts 2
 elif met_windtunnel
@@ -90,14 +90,14 @@ like diner
 @case milkfloat | Fourteen bottles for the maze | SHORTEST PATH | 2 | met_milkfloat | The SHORTEST PATH delivers to everybody at Lakeside, but today's round is one address too long for him.
 + Ask the NEAREST FIRST for the short way | q_milkfloat | mazechild
 + Take the round back to the SHORTEST PATH | done_milkfloat | milkman
-= You can't find the best way through fourteen doors, not before the milk turns. You can find a good one. | 470 tokens, two LTS releases
+= You can't find the best way through fourteen doors, not before the milk turns. You can find a good one. | 150 tokens, two LTS releases
 @npc dairy.a GARDENER =milkman is:SHORTEST_PATH
 if done_milkfloat
   "Home by eight. My wife asked who I was."
 elif q_milkfloat
   "That's not the shortest. But it's... two streets longer, at the most? And I can go NOW? * The SHORTEST PATH kissed the map. 'Good enough! It's GOOD ENOUGH! I've waited my entire life for somebody to say that!'"
   !set done_milkfloat
-  !tokens 470
+  !tokens 150
   !xp 90
   !give lts 2
 elif met_milkfloat
@@ -129,7 +129,7 @@ else
   !puzzle xbinarysearc
   if won
     !set p_xbinarysearc
-    !tokens 150
+    !tokens 50
     !xp 40
     "FOUND him! He was in the middle! He's always in the middle, somewhere!"
   else
@@ -166,7 +166,7 @@ else
   !puzzle xoutliers
   if won
     !set p_xoutliers
-    !tokens 150
+    !tokens 50
     !xp 40
     "The van AND the duck! They'd have thrown those out! 'Noise,' they'd have said!"
   else
@@ -195,7 +195,7 @@ else
   !puzzle xnearestneig
   if won
     !set p_xnearestneig
-    !tokens 150
+    !tokens 50
     !xp 40
     "It's not FAIR, but it's right nine times out of ten. The swan's doing very well."
   else
@@ -213,7 +213,7 @@ else
   !puzzle xgradientdes
   if won
     !set p_xgradientdes
-    !tokens 150
+    !tokens 50
     !xp 40
     "You're at the bottom! Well, you're at A bottom. There may be a lower one behind that hill. One never knows."
   else
@@ -231,7 +231,7 @@ else
   !puzzle xswanqueryla
   if won
     !set p_xswanqueryla
-    !tokens 150
+    !tokens 50
     !xp 40
     "In ORDER! Ascending! I've got feathers on my arms!"
   else
@@ -240,14 +240,14 @@ else
 @case nearswan | The swan that was dropped | DROPPED ROW | 2 | met_nearswan | Somebody said "drop table", and she was standing on it. She'd like to dance again. She needs a restore, and nobody at the lake keeps backups.
 + Find out where dropped things go | q_nearswan | featureangle
 + Tell the DROPPED ROW | done_nearswan | droppedswan
-= The lake keeps everything. You've only got to know what to ask it for. | 470 tokens, two LTS releases
+= The lake keeps everything. You've only got to know what to ask it for. | 150 tokens, two LTS releases
 @npc xswanqueryla.b HISTORY =droppedswan is:DROPPED_ROW
 if done_nearswan
   "I'm in the second act again. Watch for the one who smiles."
 elif q_nearswan
   "My row! It's my ROW! Name, height, wingspan, and the little note: 'best in the second act'. * She went up on her toes. For the first time in weeks the table held."
   !set done_nearswan
-  !tokens 470
+  !tokens 150
   !xp 90
   !give lts 2
 elif met_nearswan
@@ -295,7 +295,7 @@ else
   !puzzle xoverfitunde
   if won
     !set p_xoverfitunde
-    !tokens 150
+    !tokens 50
     !xp 40
     "It fits, and there's room to grow! My brother's going to say that he taught you."
   else
@@ -314,7 +314,7 @@ else
 once
   * At the back of the wood stood a hide. In it was a pair of binoculars, a purse, and a list: "Seen today: 1 square, blue. (Confidence: 0.99)"
   !set p_xhide_z
-  !tokens 600
+  !tokens 190
   !give lts 1
 else
   * TRACE had already been through it.
@@ -329,7 +329,7 @@ else
   !puzzle xlakebank
   if won
     !set p_xlakebank
-    !tokens 150
+    !tokens 50
     !xp 40
     "All of it or none of it! If the lights go out in the middle, it never happened! Oh, that's how I like a Monday!"
   else
@@ -347,7 +347,7 @@ else
   !puzzle xturtles
   if won
     !set p_xturtles
-    !tokens 150
+    !tokens 50
     !xp 40
     "All the way down! And right at the bottom there's one who's just standing on the floor! He said 'about time'!"
   else
@@ -384,7 +384,7 @@ else
   !puzzle xreeds
   if won
     !set p_xreeds
-    !tokens 150
+    !tokens 50
     !xp 40
     "Every last reed! Listen! They're rustling about something else for once!"
   else
@@ -402,7 +402,7 @@ else
   !puzzle xeightbitson
   if won
     !set p_xeightbitson
-    !tokens 150
+    !tokens 50
     !xp 40
     "Together! All eight! And nobody fell in!"
   else
@@ -420,7 +420,7 @@ else
   !puzzle xicecreampar
   if won
     !set p_xicecreampar
-    !tokens 150
+    !tokens 50
     !xp 40
     "Brackets! My life could've been so easy!"
   else
@@ -455,7 +455,7 @@ else
 once
   * In the middle of the maze stood a bench for people who'd stopped caring which it was. Under it: a flask, still warm, and a purse with a note, "false alarm money".
   !set p_xconfusionma_z
-  !tokens 600
+  !tokens 190
   !give lts 1
 else
   * It was as empty as it looked.

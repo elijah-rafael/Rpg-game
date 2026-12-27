@@ -106,6 +106,7 @@ func stat(p: String, s: String) -> int:
 		"def":
 			if gear("force"): v = int(v * .75)
 			if gear("strict"): v += 3 + party[p].lv / 4
+			if gear("enterprise"): v += 4
 		"spd":
 			if gear("async"): v += 5
 		"nice":
