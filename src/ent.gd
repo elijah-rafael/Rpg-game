@@ -306,22 +306,6 @@ func _station(c: Color) -> void:
 		draw_circle(Vector2.from_angle(a) * 62, 3.5, Color(1, .92, .75))
 	Art.text(self, G.disp, Vector2(0, 9), "TRAIN", 26, c.lerp(Color.WHITE, .5), 1)
 
-## Two cells long, with its head at the top: a pillow and a blanket. A couch has a back on the right and two arms as well.
-func _bed(o: Vector2, c: Color, couch: bool) -> void:
-	Art.halo(self, o, 80, Color(c, .22))
-	draw_rect(Rect2(o + Vector2(-19, -45), Vector2(38, 90)), Color(.05, .065, .11))
-	Art.neon(self, Art.closed(Build.rect(o.x - 19, o.y - 45, 38, 90)), c, 1.8, .6)
-	if couch:
-		draw_rect(Rect2(o + Vector2(9, -43), Vector2(8, 86)), Color(c, .4))
-		for y in [-43, 35]:
-			draw_rect(Rect2(o + Vector2(-17, y), Vector2(26, 8)), Color(c, .4))
-		draw_line(o + Vector2(-17, 0), o + Vector2(9, 0), Color(c, .5), 2)
-		draw_rect(Rect2(o + Vector2(-13, -32), Vector2(18, 14)), Color(c, .75))
-	else:
-		draw_rect(Rect2(o + Vector2(-13, -40), Vector2(26, 15)), Color(1, 1, 1, .7))
-		draw_rect(Rect2(o + Vector2(-17, -18), Vector2(34, 61)), Color(c, .3))
-		draw_line(o + Vector2(-17, -11), o + Vector2(17, -11), Color(c, .7), 4)
-
 func _obj(fade: float) -> void:
 	match d.look:
 		"door": _door()
@@ -348,8 +332,7 @@ func _obj(fade: float) -> void:
 			for i in 3:
 				draw_circle(Vector2(-12 + i * 12, 8), 2.5, [Color("62e08a"), Art.AMBER, Color("ff5060")][(int(t * 2) + i) % 3])
 			draw_rect(Rect2(-15, -12, 30, 12), Color(c, .22))
-		"bed": _bed(World.BEDS.bed.get_center(), Color("8fd0ff"), false)
-		"couch": _bed(World.BEDS.couch.get_center(), Color("ffb545"), true)
+		"bed", "couch": pass      # drawn with the rest of the furniture, in home.gd
 		"screen":
 			var c := Color("4fe0e6")
 			Art.halo(self, Vector2.ZERO, 80, Color(c, .25))

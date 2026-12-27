@@ -163,13 +163,6 @@ func _draw() -> void:
 			draw_rect(Rect2(ins, y0, 4, gh + 16), Color(_tint(id), .6 + .4 * hot))
 			para(Vector2(ins + 18, y0 + 5), g, gw, 20, Color(1, 1, 1, .85).lerp(_tint(id), hot * (.5 + .5 * sin(t * 8))))
 			y0 += gh + 22
-		draw_rect(Rect2(ins, y0, 12 + 86 * G.who().size(), 22), Color(.02, .03, .055, .72))
-		var hx := ins + 12
-		for p in G.who():
-			var c: Color = Data.LOOK[G.party[p].name].col
-			draw_rect(Rect2(hx, y0 + 8, 74, 6), Color(c, .2))
-			draw_rect(Rect2(hx, y0 + 8, 74.0 * G.party[p].hp / G.party[p].mhp, 6), Color(c, .85))
-			hx += 86
 		# case file
 		var br := Rect2(v.x - ins - 80, tp, 80, 80)
 		Art.panel(self, br, Color("8fb8e8"), Color(.03, .045, .08, .85), 10)
@@ -198,7 +191,15 @@ func _draw() -> void:
 	if place_t > 0:
 		var a := minf(1, minf(place_t, (3.2 - place_t) * 3))
 		Art.text(self, G.disp, Vector2(v.x / 2, tp + 170), place, fit(G.disp, place, 48, v.x - 60), Color(1, 1, 1, .9 * a), 1)
-		Art.text(self, G.font, Vector2(v.x / 2, tp + 202), place_sub, 19, Color((Color(.8, .9, 1) * place_c).lerp(Color.WHITE, .25), .9 * a), 1)
+		if place_c == Color.WHITE:
+			Art.text(self, G.font, Vector2(v.x / 2, tp + 202), place_sub, 19, Color(Color(.8, .9, 1).lerp(Color.WHITE, .25), .9 * a), 1)
+		else:
+			# a warning, not to be missed
+			var ww := G.disp.get_string_size(place_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 36
+			var wr := Rect2(v.x / 2 - ww / 2, tp + 184, ww, 42)
+			draw_rect(wr, Color(.10, .015, .025, .9 * a))
+			draw_rect(wr, Color(place_c, a * (.7 + .3 * sin(t * 8))), false, 2)
+			Art.text(self, G.disp, Vector2(v.x / 2, tp + 216), place_sub, 32, Color(place_c, a), 1)
 	var y := tp + 230
 	for x in toasts.slice(0, SHOWN):
 		var a := clampf(x[1], 0, 1)

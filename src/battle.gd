@@ -1927,13 +1927,13 @@ func _hero(p: String) -> void:
 	var lk: Dictionary = Data.LOOK[G.party[p].name]
 	var pos := at(p)
 	if G.party[p].hp <= 0:
-		Art.actor(self, pos + Vector2(0, 14), lk, 40, 0, {"rot": 1.3, "dim": .35})
+		Art.actor(self, pos + Vector2(0, 14), lk, 40, 0, {"rot": 1.3, "dim": .35, "hurt": 2})
 		return
 	if actor == p:
 		draw_arc(pos + Vector2(0, 44), 66, 0, TAU, 40, Color(lk.col, .5 + .3 * sin(t * 5)), 2.5, true)
 	var bob := sin(beat * PI) * 3
 	var j := Vector2(randf_range(-6, 6), 0) if h.hurt > .4 else Vector2.ZERO
-	Art.actor(self, pos + Vector2(0, bob) + j, lk, 60, t, {"scale": h.sq, "flash": h.flash * .7})
+	Art.actor(self, pos + Vector2(0, bob) + j, lk, 60, t, {"scale": h.sq, "flash": h.flash * .7, "hurt": G.hurt(p)})
 	for x in fx:
 		if x.p != p:
 			continue
@@ -2418,14 +2418,14 @@ func _status(v: Vector2) -> void:
 	for p in heroes:
 		var d: Dictionary = G.party[p]
 		var c: Color = Data.LOOK[d.name].col
-		var low: bool = d.hp <= d.mhp * .3
+		var hurt := G.hurt(p)
 		var r := Rect2(16 if p == "trace" else 32 + w, cy, w, 96)
 		Art.panel(self, r, c, Color(.02, .03, .055, .88), 8)
 		Art.text(self, G.disp, r.position + Vector2(16, 31), "%s  %d" % [d.name, d.lv], 21, c.lerp(Color.WHITE, .4))
 		for i in 2:
 			var now: int = d.cyc if i else d.hp
 			var most: int = d.mcyc if i else d.mhp
-			var bc := Color("7fb0ff") if i else (Color("ff5f6f") if low else Color("62e08a"))
+			var bc := Color("7fb0ff") if i else Art.hp_col(hurt)
 			var y := r.position.y + 56 + i * 26
 			var bx := r.position.x + 62
 			var bw := w - 62 - (90 if most < 100 else 112)
@@ -2433,7 +2433,7 @@ func _status(v: Vector2) -> void:
 			draw_rect(Rect2(bx, y - 11, bw, 9), Color(1, 1, 1, .10))
 			draw_rect(Rect2(bx, y - 11, bw * now / most, 9), bc)
 			var hs := "%d/%d" % [now, most]
-			Art.text(self, G.bold, Vector2(r.end.x - 14 - G.bold.get_string_size(hs, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x, y), hs, 19, Color("ff7080") if low and not i else Color.WHITE)
+			Art.text(self, G.bold, Vector2(r.end.x - 14 - G.bold.get_string_size(hs, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x, y), hs, 19, Color.WHITE if i or hurt == 0 else Art.hp_col(hurt))
 	# everybody still standing, in the order they will act
 	Art.text(self, G.font, Vector2(20, tp + 14), "turn order", 16, Color(1, 1, 1, .6))
 	for i in order.size():
@@ -2617,7 +2617,7 @@ func _menu_result(v: Vector2) -> void:
 		if q[0] > b.rang:
 			b.rang = q[0]
 			Snd.play("levelup", -8)
-		Art.actor(self, Vector2(r.position.x + 58, y + 24), Data.LOOK[d.name], 24, t)
+		Art.actor(self, Vector2(r.position.x + 58, y + 24), Data.LOOK[d.name], 24, t, {"hurt": G.hurt(b.p)})
 		var x := r.position.x + 102
 		var w := r.end.x - 34 - x
 		Art.text(self, G.bold, Vector2(x, y + 6), "%s   level %d" % [d.name, q[0]], 23, Color.WHITE)

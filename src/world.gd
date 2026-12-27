@@ -21,7 +21,6 @@ var hero: Node2D
 var cam: Camera2D
 var zoom := .9                   # a tall screen is narrow, so pull back a little
 var ents: Array[Ent] = []
-const BEDS := {"bed": Rect2(-68, -21, 40, 90), "couch": Rect2(28, -21, 40, 90)}       # seen from where they are used; not in the plan, as the couch comes with TEMP
 var solids: Array = []           # polygons, for cheap point tests
 var grid := {}                   # coarse buckets into solids
 var bmat: ShaderMaterial
@@ -37,6 +36,7 @@ var fx: Node2D
 var crowd: Node2D
 var boats: Boats
 var labels: Labels
+var ache := Ache.new()
 var t := 0.0
 var move := Vector2.ZERO         # wanted direction, 0..1, from the joystick
 var facing := Vector2(0, 1)
@@ -84,6 +84,7 @@ func build(map_id: String) -> void:
 			e.setup(d, self, p)
 			ents.append(e)
 			ents_root.add_child(e)
+	ache.world = self
 	labels = Labels.new()
 	labels.world = self
 	labels.z_index = Labels.Z
@@ -240,10 +241,12 @@ func _build_room() -> void:
 	en.material = bmat
 	en.z_index = 395
 	add_child(en)
-	for o in Content.ents:
-		if o.m == id and BEDS.has(o.get("look", "")) and G.cond(o.c):
-			var at_: Vector2 = o.p * Maps.CELL + BEDS[o.look].position
-			solids.append(Build.rect(at_.x, at_.y, 40, 90))
+	if id == "office":
+		var home := Home.new()
+		home.world = self
+		add_child(home)
+		for r in Home.SOLID:
+			solids.append(Build.rect(r.position.x, r.position.y, r.size.x, r.size.y))
 	_index_solids()
 
 func _room_block(ch: String, r: Rect2, i: int) -> void:
@@ -540,6 +543,7 @@ func _process(dt: float) -> void:
 		p.r += dt * 520
 		_ping_hits(p)
 	pings = pings.filter(func(p): return p.r < G.PING_RANGE)
+	ache.step(dt)
 	if m.get("sweep", "") != "" and not frozen():
 		_sweep(dt)
 	hero.queue_redraw()
@@ -726,6 +730,8 @@ func _ride(dt: float) -> void:
 		sector = r.to
 		safe_t = 2.0
 		G.pos = player.position
+		if City.dangerous(r.to):
+			G.main.enter_sector(r.to)     # the name went by on the way, but not the warning
 
 func _take_bit(e: Ent) -> void:
 	G.flags[e.d.id] = true
@@ -862,10 +868,10 @@ func _draw_hero() -> void:
 	if G.has_temp and trail.size() > 17:
 		var lk: Dictionary = Data.LOOK["TEMP"].duplicate()
 		lk.ctx = clampf(.12 + G.ch() * .07, .12, .95)
-		Art.actor(hero, trail[17] - player.position + Vector2(0, -bob * 1.4), lk, 19, t)
+		Art.actor(hero, trail[17] - player.position + Vector2(0, -bob * 1.4), lk, 19, t, {"hurt": G.hurt("temp")})
 	Art.halo(hero, Vector2.ZERO, 150, Color(Art.BLUE, .10))
 	var tilt := facing.x * .10 * mv
-	Art.actor(hero, Vector2(0, bob), Data.LOOK["TRACE"], 22, t, {"rot": tilt, "scale": Vector2(1 + .04 * mv, 1 - .04 * mv)})
+	Art.actor(hero, Vector2(0, bob), Data.LOOK["TRACE"], 22, t, {"rot": tilt, "scale": Vector2(1 + .04 * mv, 1 - .04 * mv), "hurt": G.hurt("trace")})
 
 func _draw_fx() -> void:
 	for p in pings:

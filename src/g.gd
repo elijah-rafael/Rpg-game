@@ -91,6 +91,18 @@ func reset() -> void:
 func who() -> Array:
 	return ["trace", "temp"] if has_temp else ["trace"]
 
+## How badly somebody is doing: 0 well enough, 1 at half their health or less, 2 at a quarter or less.
+func hurt(p: String) -> int:
+	var d: Dictionary = party[p]
+	return 2 if d.hp * 4 <= d.mhp else (1 if d.hp * 2 <= d.mhp else 0)
+
+## The same by the name people see. Only the two heroes are ever hurt outside a fight.
+func hurt_look(who_: String) -> int:
+	for p in who():
+		if party[p].name == who_:
+			return hurt(p)
+	return 0
+
 func gear(id: String) -> bool:
 	return equipped.has(id)
 

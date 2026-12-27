@@ -71,3 +71,4 @@ func _draw() -> void:
 		world.crowd.draw_saying(self)
 	for e in first:
 		e.draw_words(self)
+	world.ache.draw(self)

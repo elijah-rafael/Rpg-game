@@ -42,6 +42,7 @@ xvfb-run godot --path . --resolution 720x1600 res://tests/heard.tscn         # w
 xvfb-run godot --path . res://tests/ferry.tscn                                # the boat to the Kernel and back, and its door
 godot --headless --path . res://tests/ships.tscn                             # two hours at sea: does any ship hit anything
 godot --headless --path . res://tests/bubbles.tscn                           # do the door bubbles point at their doors
+godot --headless --path . res://tests/hurt.tscn                              # what the heroes mutter when hurt: how often, repeats, width
 godot --headless --path . res://tests/share.tscn                             # room of its own for everybody and everything, free doorsteps
 godot --headless --fixed-fps 30 --path . res://tests/players.tscn -- 1 .05 poker min:30   # testers with other habits: story, quitter, poker, masher
 godot --headless --fixed-fps 60 --path . res://tests/minigames.tscn -- 1 0/4 all hints   # five kinds of player at every minigame (part 0 of 4)

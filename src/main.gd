@@ -143,15 +143,12 @@ func _draw_card() -> void:
 ## Walking across an avenue into another part of town.
 func enter_sector(id: String) -> void:
 	var d := City.info(id)
-	var lv: int = G.party.trace.lv
-	var sub: String = d[1]
-	if d[3] > 1 or id == "4":
-		sub += "   Lv %d to %d" % [d[3], d[4]]
-	hud.show_place(d[0], sub, Color("ff5060") if lv < d[3] - 1 else Color.WHITE)
+	var risky := City.dangerous(id)
+	hud.show_place(d[0], "DANGEROUS" if risky else d[1], Color("ff5060") if risky else Color.WHITE)
 	G.flags["seen_" + id] = true
-	if lv < d[3] - 1 and not G.flags.has("warned_" + id):
+	if risky and not G.flags.has("warned_" + id):
 		G.flags["warned_" + id] = true
-		hint("Trouble here starts at level %d. You are level %d." % [d[3], lv])
+		hint("The trouble around here is too strong for you. Come back when you're stronger.")
 	if world and not world.busy:
 		Snd.music(place_music())
 

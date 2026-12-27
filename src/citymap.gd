@@ -3,6 +3,7 @@ class_name CityMap
 
 static var mesh: ArrayMesh
 const SEA := Color(.022, .098, .165)
+const RED := Color("ff5a68")
 const ALL := Rect2(100, 100, 16200, 13000)
 
 static func _make() -> void:
@@ -51,31 +52,29 @@ static func draw(ci: CanvasItem, at: Vector2, w: float) -> Transform2D:
 	for q in City.d.rail:
 		rail.append(tf * q)
 	ci.draw_polyline(rail, Color(City.ICE, .75), 2.5, true)
-	var lv: int = G.party.trace.lv
 	for s in City.d.sectors:
 		if s in ["5", "6"]:
 			continue
 		var d: Array = City.info(s)
 		var o: Vector2 = tf * {"1": Vector2(2750, 3000), "2": Vector2(8100, 3180), "3": Vector2(13300, 3250), "4": Vector2(2750, 7850), "7": Vector2(2750, 10250), "8": Vector2(8100, 9500), "9": Vector2(13200, 9300)}[s]
 		var tw := G.disp.get_string_size(d[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		ci.draw_rect(Rect2(o + Vector2(-tw / 2 - 7, -19), Vector2(tw + 14, 41)), Color(.02, .025, .045, .78))
+		var risky := City.dangerous(s)
+		ci.draw_rect(Rect2(o + Vector2(-tw / 2 - 7, -19), Vector2(tw + 14, 41 if risky else 25)), Color(.02, .025, .045, .78))
 		Art.text(ci, G.disp, o, d[0], 20, d[2].lerp(Color.WHITE, .3), 1)
-		Art.text(ci, G.bold, o + Vector2(0, 16), "Lv %d-%d" % [d[3], d[4]], 14, level_tint(d[3], d[4], lv), 1)
+		if risky:
+			Art.text(ci, G.bold, o + Vector2(0, 16), "DANGEROUS", 14, RED, 1)
 	# the Kernel: what it is, and whether you can go in
 	var open: bool = G.cond("from:crossing")
+	var note := "RESTRICTED" if not open else ("DANGEROUS" if City.dangerous("5") else "")
 	var o: Vector2 = tf * (City.ISLE + Vector2(860, 0))
 	var tw := G.disp.get_string_size("THE KERNEL", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	ci.draw_rect(Rect2(o + Vector2(0, -21), Vector2(tw + 14, 41)), Color(.02, .025, .045, .78))
+	ci.draw_rect(Rect2(o + Vector2(0, -21), Vector2(tw + 14, 41 if note != "" else 25)), Color(.02, .025, .045, .78))
 	Art.text(ci, G.disp, o + Vector2(7, -2), "THE KERNEL", 20, City.ICE)
-	var d: Array = City.info("5")
-	Art.text(ci, G.bold, o + Vector2(7, 14), "Lv %d-%d" % [d[3], d[4]] if open else "RESTRICTED", 14, level_tint(d[3], d[4], lv) if open else Color("ff5a68"))
+	if note != "":
+		Art.text(ci, G.bold, o + Vector2(7, 14), note, 14, RED)
 	# the ferry
 	var a: Vector2 = tf * Vector2(7770, 8420)
 	var b: Vector2 = tf * Vector2(8200, 7380)
 	for i in 5:
 		ci.draw_line(a.lerp(b, i / 5.0), a.lerp(b, (i + .55) / 5.0), City.ICE, 2, true)
 	return tf
-
-## Green where you are past it, white where you belong, red where you are not ready yet.
-static func level_tint(lo: int, hi: int, lv: int) -> Color:
-	return Color("80e0a0") if lv > hi else (Color.WHITE if lv >= lo - 1 else Color("ff5a68"))

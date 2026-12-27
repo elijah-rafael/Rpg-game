@@ -159,10 +159,12 @@ func _train(v: Vector2) -> void:
 		btn(r, "", out.bind(s), d[2], 24, not here)
 		_stop(Vector2(r.position.x + 38, r.get_center().y), s, here)
 		Art.text(self, G.bold, Vector2(r.position.x + 74, r.get_center().y + 8), d[0] + ("  (here)" if here else ""), 24, Color(1, 1, 1, .5 if here else 1))
-		var note := "Lv %d-%d" % [d[3], d[4]]
-		Art.text(self, G.bold, Vector2(r.end.x - 112, r.get_center().y + 7), note, 20, CityMap.level_tint(d[3], d[4], G.party.trace.lv))
+		var risky := City.dangerous(s)
+		if risky:
+			var nw := G.bold.get_string_size("DANGEROUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			Art.text(self, G.bold, Vector2(r.end.x - 20 - nw, r.get_center().y + 7), "DANGEROUS", 17, CityMap.RED)
 		if want.has(s):
-			Art.text(self, G.bold, Vector2(r.end.x - 196, r.get_center().y + 7), "CASE", 18, want[s])
+			Art.text(self, G.bold, Vector2(r.end.x - (178 if risky else 72), r.get_center().y + 7), "CASE", 18, want[s])
 		var q: Vector2 = tf * City.stop(s)
 		if not here:
 			hit(Rect2(q - Vector2(28, 28), Vector2(56, 56)), out.bind(s))

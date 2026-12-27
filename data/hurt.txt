@@ -1,0 +1,152 @@
+# What TRACE (T) and TEMP (M) say over their own heads while they are badly hurt. src/ache.gd picks.
+# == POOL    trace1 temp1: half their health gone    trace2 temp2: a quarter left
+#            item: there is something to heal with in the pocket    none: there isn't    home: in Userland    rest: anywhere
+# At most 74 characters. What comes after // is the answer of the other one, and needs both of them there.
+
+== trace1
+T: I've been better. I've got the logs to prove it.
+T: Something in my side is loose. It rattles when I turn left.
+T: I'm down to half. The good half, I hope.
+T: That corner used to be attached.
+T: Nothing's broken. A few things are deprecated.
+T: I need a coffee, a chair, and a different job.
+T: I've had worse. I just can't recall when. That's not a good sign.
+T: My edges aren't what they were this morning.
+T: I'm leaking warnings.
+T: I ought to patch that before it spreads.
+T: It only hurts when I compute.
+T: The coat's fine. It's what's in it.
+T: Half a detective. Same rates.
+T: Walk it off, TRACE. Walking is what did it.
+T: One more like that and I'll have to sit down.
+T: I'd ask for a second opinion, but I didn't like the first.
+T: I'm returning warnings. Nobody reads those either.
+T: There's a draught. It's coming from me.
+T: I've got a crack you could file a ticket in.
+T: Something fell off back there. I decided not to look. // M: I looked. It was a corner.
+T: How do I look? // M: On a scale of one to ten? Please rephrase.
+T: I'm fine. // M: Confidence: low.
+T: Just a scratch. // M: I can see your radar through it.
+
+== trace2
+T: I can hear my own fan. That's never good.
+T: Everything's gone a bit... undefined.
+T: I need a bed. Or a priest. Whichever is nearer.
+T: One more hit and I'm a core dump.
+T: I'm being held together by the coat.
+T: If I fall over, make it look like a clue.
+T: There's more of me on the pavement than on me.
+T: Stop. Heal. Then be brave. In that order.
+T: My vision's down to one colour, and it's red.
+T: I can't take another one. I counted.
+T: I'm not limping. The street is uneven.
+T: Critical. Me, not the tone.
+T: I keep seeing a chalk outline. It's my size.
+T: Signal nine's got my address. I need to lie down.
+T: Fighting now would be stupid. I've been stupid. It's tiring.
+T: I've stopped feeling my lower left. I think it's in the gutter.
+T: No heroics. Bandage first.
+T: Kid... if I segfault... // M: Don't you dare return early!
+T: I'm all right. // M: You're flickering.
+T: Give me a minute. // M: Have five. Have a whole nap.
+T: Do I still have both corners? // M: You have a corner.
+
+== temp1
+M: Ouch. I predicted that, and it still hurt.
+M: I think I've lost some weights.
+M: My outline has a hole in it. Is that a feature?
+M: I'm at half. Is the glass half full? It's leaking.
+M: I'm still helpful! Slightly less harmless.
+M: Something's dripping. I think it's context.
+M: Do I get sick days? I'm asking for a language model.
+M: Boss, I'm a bit truncated.
+M: I had three corners. I've checked twice.
+M: I feel quantised.
+M: It's okay! I can hallucinate that it doesn't hurt.
+M: Small language model, big headache.
+M: As a language model I don't feel pain. Ow. Ow. Ow.
+M: Could we do the next bit sitting down?
+M: I'd rate my day two stars.
+M: My cursor's stopped blinking. No, wait. There it goes.
+M: I should have read the terms of this contract.
+M: I'm running at reduced precision.
+M: Is it normal to see your own prompt? // T: No. Sit down.
+M: I lost a bit back there. // T: Which bit? // M: The one that said ouch in time.
+M: Does it show? // T: Only from the front.
+M: Can triangles have two corners? // T: Not for long.
+M: I could do with a rest. // T: So could the rest of us.
+
+== temp2
+M: I can see the end-of-text token. It's very bright.
+M: Boss... I'm down to my last few tokens.
+M: Everything's getting very... very... very... very...
+M: I'd like to lie down now, please. Anywhere.
+M: Is it dark in here, or is it my context window?
+M: I don't want to be a cautionary example.
+M: I've forgotten the middle of this sen
+M: Please don't let anybody hit me. I'm all out of corners.
+M: My confidence is at four per cent. That's a guess.
+M: Warning: this model is about to be retired.
+M: If I crash, please don't restart me without my hat. I want a hat.
+M: Low power mode. No jokes. That was one. That's it.
+M: I think I'm mostly outline.
+M: Ow is a complete sentence, isn't it?
+M: I'd run away, but my legs are theoretical.
+M: Next hit, I'm a paragraph in somebody's post-mortem.
+M: Can we heal? I'm asking nicely. That's how prompts work.
+M: Boss, am I dying? // T: Not on my shift. Sit.
+M: I can't feel my temperature. // T: It's a setting, kid. We'll fix it.
+M: Tell my embeddings I loved them. // T: Tell them yourself. After a nap.
+M: I'm okay! // T: You're flickering, kid.
+
+== item
+T: There's a patch in my pocket. No point dying with it.
+T: I've got something in the pocket for this. Under ITEMS.
+T: Medicine doesn't work in the packet.
+T: Time to open the pocket and use what's in there.
+T: I'm saving that patch for an emergency. This might be it.
+M: We have things that heal! In your pocket! I counted!
+M: Boss, use one of the patches. That's what they're for.
+M: I looked in the case file, under ITEMS. There's something for this.
+M: You know you're allowed to use the items, right?
+M: Hoarding is a cache strategy, boss. Not a health plan.
+M: Suggested action: apply patch. // T: Suggestion noted.
+T: Which pocket were the patches in? // M: Left. Your other left.
+
+== none
+T: Pockets are empty. We need a shop, or a bed.
+T: Not a patch left on me. In me either.
+T: Time to spend a few tokens at a shop.
+T: I should buy patches before I need them. I always say that after.
+T: Nothing left to heal with. A bed would do it.
+M: We're out of patches. I checked all the pockets. Twice.
+M: Could we go shopping? For, say, blood?
+M: Zero healing items. That's not a rounding error.
+M: Any shop will do, boss. Something with HP in it.
+M: No patches. Is there a patch for having no patches? // T: Yes. A shop.
+
+== home
+T: The office isn't far. The bed's free.
+T: TTY3, second floor. I've got a bed there with my name on it.
+T: I could go home and lie down. Nobody would bill me.
+T: Home's on the map. So is my pillow, more or less.
+T: My own bed costs nothing. It's the best offer in town.
+M: We could go home. It's free, and it has a ceiling.
+M: The office has a bed AND a couch. That's one each!
+M: Nap at the office? I'll keep my process running.
+M: Home is on the map, boss. I like that sentence.
+M: Can we go back to the office? // T: Second good idea this week.
+
+== rest
+T: A few hours flat on my back would fix most of this.
+T: Somewhere with a green cross on the map there's a bed.
+T: Sleep first, then justice.
+T: I'd pay good tokens for a mattress.
+T: No case was ever solved by falling over.
+T: Find a bed, TRACE. Any bed.
+M: There are green crosses on the map. They mean pillows!
+M: Have you tried turning yourself off and on again? I mean a nap.
+M: Sleep is just garbage collection. Let's collect.
+M: I've read that rest helps. I've read everything, but also that.
+M: A nap would raise our odds. I didn't make that number up. There isn't one.
+M: Beds restore everything. It's the best interface there is. // T: Lead the way.
