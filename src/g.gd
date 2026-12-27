@@ -85,7 +85,7 @@ func reset() -> void:
 	pos = START
 	party = {
 		"trace": {"name": "TRACE", "lv": 1, "xp": 0, "hp": 32, "mhp": 32, "cyc": 12, "mcyc": 12, "pow": 7, "def": 4, "spd": 8, "nice": 5},
-		"temp": {"name": "TEMP", "lv": 2, "xp": 0, "hp": 30, "mhp": 30, "cyc": 16, "mcyc": 16, "pow": 8, "def": 3, "spd": 7, "nice": 8},
+		"temp": {"name": "TEMP", "lv": 1, "xp": 0, "hp": 25, "mhp": 25, "cyc": 13, "mcyc": 13, "pow": 6, "def": 2, "spd": 6, "nice": 7},
 	}
 
 func who() -> Array:
@@ -169,8 +169,54 @@ func xp_next(lv: int) -> int:
 ## The level somebody usually has at the end of each chapter.
 const EXPECT := [2, 4, 7, 9, 12, 14, 17, 20, 22, 24, 27, 29, 30]
 
-func pace(p: String) -> float:
-	return clampf(1.0 + (EXPECT[clampi(ch() - 1, 0, 12)] - int(party[p].lv)) * .35, .4, 1.9)
+func pace() -> float:
+	return clampf(1.0 + (EXPECT[clampi(ch() - 1, 0, 12)] - int(party.trace.lv)) * .35, .4, 1.9)
+
+## Experience and levels are shared: TRACE's count, and TEMP has the same for as long as it is there.
+## Returns how many levels that was.
+func earn(xp: int) -> int:
+	var d: Dictionary = party.trace
+	var ups := 0
+	if d.lv < TOP:
+		d.xp += xp
+	while d.lv < TOP and d.xp >= xp_next(d.lv):
+		d.xp -= xp_next(d.lv)
+		for p in who():
+			grow(p)
+		ups += 1
+	if has_temp:
+		# not level_with: that would hand back what the new level has just cost
+		party.temp.xp = d.xp
+	return ups
+
+## Puts both on the same level and the same experience, up to whoever has more: when TEMP joins or comes back, and in
+## games saved before 1.0.27, where each had their own.
+func level_with() -> void:
+	if not has_temp:
+		return
+	var a: Dictionary = party.trace
+	var b: Dictionary = party.temp
+	if b.lv > a.lv:
+		a.xp = b.xp
+	elif b.lv == a.lv:
+		a.xp = maxi(a.xp, b.xp)
+	while a.lv < b.lv:
+		grow("trace")
+	while b.lv < a.lv:
+		grow("temp")
+	b.xp = a.xp
+
+func grow(p: String) -> void:
+	var d: Dictionary = party[p]
+	d.lv += 1
+	var up := {"mhp": 6, "mcyc": 2, "pow": 2, "def": 1, "spd": 1, "nice": 1} if p == "trace" else {"mhp": 5, "mcyc": 3, "pow": 2, "def": 1, "spd": 1, "nice": 1}
+	if d.lv > 12:
+		# later on people get tougher rather than stronger
+		up.mhp += 3
+	for k in up:
+		d[k] += up[k]
+	d.hp = mini(d.mhp, d.hp + int(d.mhp * .4))
+	d.cyc = mini(d.mcyc, d.cyc + int(d.mcyc * .4))
 
 ## The chapter we are in.
 func ch() -> int:
@@ -257,6 +303,7 @@ func load_game() -> bool:
 	for p in d.party:
 		for k in d.party[p]:
 			party[p][k] = d.party[p][k] if k == "name" else int(d.party[p][k])
+	level_with()
 	follow = d.get("follow", "")
 	follow_main = d.get("follow_main", true)
 	case_order = d.get("case_order", [])

@@ -140,6 +140,12 @@ def sfx():
     S["heal"] = seq([76, 79, 83, 88], .06) * .5
     S["win"] = seq([69, 72, 76, 81, 79, 81], .13, "stab", .22) * .8 + 0
     S["levelup"] = seq([64, 68, 71, 76, 80, 83], .08, "bell", .5) * .6
+    # a new level: brass up to a chord that stays, with bells on it
+    y = np.zeros(int(2.7 * SR))
+    for m, at, d, inst, g in ((64, 0, .1, "horn", .8), (68, .12, .1, "horn", .8), (71, .24, .1, "horn", .8), (76, .36, 1.3, "horn", .8), (68, .36, 1.3, "horn", .5), (71, .36, 1.3, "horn", .5),
+            (52, .36, 1.3, "horn", .6), (88, .36, .5, "bell", .4), (92, .48, .5, "bell", .35), (95, .60, .5, "bell", .35), (100, .72, .8, "bell", .35)):
+        n = note(inst, m, d) * g; i = int(at * SR); k = min(len(n), len(y) - i); y[i:i + k] += n[:k]
+    S["fanfare"] = y * np.clip((2.7 - np.arange(len(y)) / SR) / .5, 0, 1) * .5
     S["sweep"] = noise(1.6, 9) * np.sin(np.pi * T(1.6) / 1.6) ** 2 * 1.6
     S["key"] = fade(noise(.04, 2), 90) * .8
     for k, y in S.items():

@@ -100,11 +100,7 @@ func battle(enc: String, _b := "", pick := -1, story := false, f := "") -> Strin
 	var got := Battle.worth((pool[pick] if pick >= 0 else pool.pick_random()).map(func(n): return Data.FOES[n]), randf() < .3)
 	tally("fought", got[0])
 	G.tokens += got[1]
-	for p in G.who():
-		G.party[p].xp += got[0]
-		while G.party[p].lv < G.TOP and G.party[p].xp >= G.xp_next(G.party[p].lv):
-			G.party[p].xp -= G.xp_next(G.party[p].lv)
-			level_up(p)
+	G.earn(got[0])
 	world.refresh()
 	return "win"
 """

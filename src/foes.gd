@@ -7,7 +7,7 @@ static var enc := {}
 static var bosses := {}
 static var wild := {}
 
-## What a party of level L is made of, give or take: the yardstick for everything here. (Main.level_up adds these up.)
+## What a party of level L is made of, give or take: the yardstick for everything here. (G.grow adds these up.)
 static func hero_pow(l: float) -> float: return 7.5 + 2.45 * (l - 1)
 static func hero_def(l: float) -> float: return 3.7 + 1.25 * (l - 1)
 static func hero_hp(l: float) -> float: return 31 + 6.8 * (l - 1) + 3 * maxf(0, l - 12)

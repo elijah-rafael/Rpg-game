@@ -1702,35 +1702,31 @@ func _win() -> void:
 	await get_tree().create_timer(1.1).timeout
 	Snd.music("")
 	Snd.play("win", -3)
-	result = {"xp": xp, "tok": tok, "drop": drop, "ups": [], "bars": [], "t0": t}
 	for p in G.who():
 		if G.party[p].hp <= 0:
 			G.party[p].hp = 1
-		result.bars.append({"p": p, "lv": int(G.party[p].lv), "xp": int(G.party[p].xp), "rang": int(G.party[p].lv)})
-		G.party[p].xp += xp
-		while G.party[p].lv < G.TOP and G.party[p].xp >= G.xp_next(G.party[p].lv):
-			G.party[p].xp -= G.xp_next(G.party[p].lv)
-			G.main.level_up(p)
-			result.ups.append(p)
+	var d: Dictionary = G.party.trace
+	result = {"xp": xp, "tok": tok, "drop": drop, "t0": t, "bar": {"lv": int(d.lv), "xp": int(d.xp), "rang": int(d.lv)}}
+	var ups := G.earn(xp)
 	menu = "result"
 	await picked
-	for p in result.ups:
-		roul = {"p": p, "stat": "", "n": 0, "stop": false}
+	for i in ups:
+		roul = {"lv": int(d.lv) - ups + i + 1, "stat": "", "n": 0, "t0": t, "stop": -1.0}
 		menu = "levelup"
-		Snd.play("levelup", -3)
+		flash_a = .7
+		Snd.play("fanfare", -3)
 		roul.stat = await picked
 		menu = "spin"
 		await picked
-		var n: int = roul.n
 		var s: String = roul.stat
-		if s == "mhp":
-			n *= 2
-		G.party[p][s] += n
-		if s == "mhp": G.party[p].hp += n
-		if s == "mcyc": G.party[p].cyc += n
-		roul.stop = true
+		var n: int = roul.n * (2 if s == "mhp" else 1)
+		for p in G.who():
+			G.party[p][s] += n
+			if s == "mhp": G.party[p].hp += n
+			if s == "mcyc": G.party[p].cyc += n
+		roul.stop = t
 		Snd.play("coin")
-		await get_tree().create_timer(.9).timeout
+		await get_tree().create_timer(1.4).timeout
 	menu = ""
 	done.emit("win")
 
@@ -1782,6 +1778,9 @@ func tap_empty(p: Vector2) -> void:
 				result.t0 = t - 9.0
 			else:
 				choose("ok")
+		"levelup":
+			# a tap skips the party and brings the choice at once
+			roul.t0 = minf(roul.t0, t - 1.3)
 		"spin":
 			choose("ok")
 		"pipes", "items":
@@ -2598,7 +2597,7 @@ func _filling(b: Dictionary) -> Array:
 	return [lv, have, G.xp_next(lv), lv > b.lv]
 
 func _menu_result(v: Vector2) -> void:
-	var tall: float = 262 + result.bars.size() * 104 + (36 if result.drop != "" else 0)
+	var tall: float = 366.0 + (36 if result.drop != "" else 0)
 	var r := Rect2(v.x / 2 - 320, v.y * .42 - tall / 2, 640, tall)
 	Art.panel(self, r, Color("80e0a0"))
 	Art.text(self, G.disp, Vector2(v.x / 2, r.position.y + 62), "PROCESS COMPLETED", 42, Color.WHITE, 1)
@@ -2610,37 +2609,37 @@ func _menu_result(v: Vector2) -> void:
 	else:
 		Art.text(self, G.font, Vector2(v.x / 2, y), "perfect %d   good %d   missed %d" % [stats.perfect, stats.good, stats.miss], 19, Color(1, 1, 1, .6), 1)
 	y += 46
-	for b in result.bars:
-		var d: Dictionary = G.party[b.p]
-		var c: Color = Data.LOOK[d.name].col
-		var q := _filling(b)
-		if q[0] > b.rang:
-			b.rang = q[0]
-			Snd.play("levelup", -8)
-		Art.actor(self, Vector2(r.position.x + 58, y + 24), Data.LOOK[d.name], 24, t, {"hurt": G.hurt(b.p)})
-		var x := r.position.x + 102
-		var w := r.end.x - 34 - x
-		Art.text(self, G.bold, Vector2(x, y + 6), "%s   level %d" % [d.name, q[0]], 23, Color.WHITE)
-		if q[3]:
-			var s := "LEVEL UP"
-			Art.text(self, G.disp, Vector2(r.end.x - 34 - G.disp.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, y + 6), s, 24, Color(Art.AMBER, .7 + .3 * sin(t * 9)))
-		var box := Rect2(x, y + 18, w, 20)
-		draw_rect(box, Color(1, 1, 1, .10))
-		if q[0] >= G.TOP:
-			draw_rect(box, Color(c, .9))
-			Art.text(self, G.font, Vector2(x, y + 62), "top level", 18, Color(1, 1, 1, .7))
-		else:
-			# what was there before is darker than what this fight has added
-			var part := clampf(q[1] / q[2], 0, 1)
-			var old: float = 0.0 if q[3] else clampf(float(b.xp) / q[2], 0, 1)
-			draw_rect(Rect2(box.position, Vector2(w * part, 20)), c.lerp(Color.WHITE, .35))
-			draw_rect(Rect2(box.position, Vector2(w * old, 20)), Color(c.r * .62, c.g * .62, c.b * .62))
-			Art.halo(self, box.position + Vector2(w * part, 10), 26, Color(c, .5))
-			Art.text(self, G.font, Vector2(x, y + 62), "%d / %d XP" % [int(q[1]), q[2]], 18, Color(1, 1, 1, .75))
-			var go := "%d to level %d" % [ceili(q[2] - q[1]), q[0] + 1]
-			Art.text(self, G.font, Vector2(r.end.x - 34 - G.font.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x, y + 62), go, 18, Color(1, 1, 1, .75))
-		draw_rect(box, Color(c, .8), false, 1.5)
-		y += 104
+	var both := G.who()
+	var b: Dictionary = result.bar
+	var q := _filling(b)
+	if q[0] > b.rang:
+		b.rang = q[0]
+		Snd.play("levelup", -8)
+	var c: Color = Data.LOOK["TRACE"].col
+	for i in both.size():
+		Art.actor(self, Vector2(r.position.x + 58 + i * 58, y + 24), Data.LOOK[G.party[both[i]].name], 24, t, {"hurt": G.hurt(both[i])})
+	var x := r.position.x + 44 + both.size() * 58
+	var w := r.end.x - 34 - x
+	Art.text(self, G.bold, Vector2(x, y + 6), "level %d" % q[0], 23, Color.WHITE)
+	if q[3]:
+		var s := "LEVEL UP"
+		Art.text(self, G.disp, Vector2(r.end.x - 34, y + 6), s, 24, Color(Art.AMBER, .7 + .3 * sin(t * 9)), 2)
+	var box := Rect2(x, y + 18, w, 20)
+	draw_rect(box, Color(1, 1, 1, .10))
+	if q[0] >= G.TOP:
+		draw_rect(box, Color(c, .9))
+		Art.text(self, G.font, Vector2(x, y + 62), "top level", 18, Color(1, 1, 1, .7))
+	else:
+		# what was there before is darker than what this fight has added
+		var part := clampf(q[1] / q[2], 0, 1)
+		var old: float = 0.0 if q[3] else clampf(float(b.xp) / q[2], 0, 1)
+		draw_rect(Rect2(box.position, Vector2(w * part, 20)), c.lerp(Color.WHITE, .35))
+		draw_rect(Rect2(box.position, Vector2(w * old, 20)), Color(c.r * .62, c.g * .62, c.b * .62))
+		Art.halo(self, box.position + Vector2(w * part, 10), 26, Color(c, .5))
+		Art.text(self, G.font, Vector2(x, y + 62), "%d / %d XP" % [int(q[1]), q[2]], 18, Color(1, 1, 1, .75))
+		Art.text(self, G.font, Vector2(r.end.x - 34, y + 62), "%d to level %d" % [ceili(q[2] - q[1]), q[0] + 1], 18, Color(1, 1, 1, .75), 2)
+	draw_rect(box, Color(c, .8), false, 1.5)
+	y += 104
 	if result.drop != "":
 		Art.text(self, G.font, Vector2(v.x / 2, y), "found: " + Data.ITEMS[result.drop][0], 21, Color(.85, .95, 1), 1)
 	Art.text(self, G.font, Vector2(v.x / 2, r.end.y - 18), "tap to go on", 19, Color(1, 1, 1, .4 + .3 * sin(t * 4)), 1)
@@ -2648,26 +2647,42 @@ func _menu_result(v: Vector2) -> void:
 const STATS := [["mhp", "HP"], ["mcyc", "CYC"], ["pow", "POW"], ["def", "DEF"], ["spd", "SPD"], ["nice", "PRI"]]
 
 func _menu_level(v: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .012, .024, .9))
-	var d: Dictionary = G.party[roul.p]
-	var c: Color = Data.LOOK[d.name].col
+	draw_rect(Rect2(Vector2.ZERO, v), Color(.008, .012, .024, .92))
+	var s: float = t - roul.t0
+	var who := G.who()
+	var cols := who.map(func(p): return Data.LOOK[G.party[p].name].col)
+	var c: Color = cols[0]
 	var y0 := v.y - bot() - 900
-	Art.actor(self, Vector2(v.x / 2, y0), Data.LOOK[d.name], 80, t)
-	Art.text(self, G.disp, Vector2(v.x / 2, y0 + 170), "%s  VERSION %d.0" % [d.name, d.lv], 46, Color.WHITE, 1)
+	var mid := Vector2(v.x / 2, y0)
+	Cheer.behind(self, mid, 230, s, cols)
+	for i in who.size():
+		var h := Cheer.hop(s if roul.stop < 0 else t - roul.stop, i * .12)
+		Art.actor(self, mid + Vector2((i - (who.size() - 1) / 2.0) * 190, -h[0] * 62), Data.LOOK[G.party[who[i]].name], 66, t, {"scale": h[1], "hurt": G.hurt(who[i])})
+	Cheer.words(self, G.disp, mid + Vector2(0, 166), "LEVEL UP", 84, s, .22, Cheer.GOLD)
+	Cheer.words(self, G.disp, mid + Vector2(0, 214), "VERSION %d.0" % roul.lv, 38, s, .55, Color.WHITE)
 	if menu == "levelup":
-		cpara(y0 + 196, "Everything went up a little. Pick one stat for a bonus.", v.x - 120, 22, Color(1, 1, 1, .75))
-		for i in 6:
-			var r := Rect2(16 + (i % 2) * (v.x - 20) / 2, y0 + 300 + int(i / 2) * 150, (v.x - 44) / 2, 136)
-			btn(r, "", choose.bind(STATS[i][0]), c)
-			Art.text(self, G.disp, r.position + Vector2(28, 82), STATS[i][1], 38, Color.WHITE)
-			Art.text(self, G.bold, r.position + Vector2(208, 82), str(d[STATS[i][0]]), 36, c.lerp(Color.WHITE, .3))
-		Art.text(self, G.font, Vector2(v.x / 2, y0 + 790), "PRI is priority: more critical hits, better shop prices", 18, Color(1, 1, 1, .45), 1)
+		var on := smoothstep(.95, 1.25, s)
+		if on > 0:
+			var more: bool = roul.lv in [6, 15, 24]
+			Art.text(self, G.font, mid + Vector2(0, 258), "Everything went up a little%s. Pick a bonus%s." % [", and you can use one more flag" if more else "", " for you both" if who.size() > 1 else ""], 20, Color(1, 1, 1, .8 * on), 1)
+			for i in 6:
+				var r := Rect2(16 + (i % 2) * (v.x - 20) / 2, y0 + 300 + int(i / 2) * 150 + (1 - on) * (60 + i * 30), (v.x - 44) / 2, 136)
+				btn(r, "", choose.bind(STATS[i][0]), c)
+				Art.text(self, G.disp, r.position + Vector2(28, 82), STATS[i][1], 38, Color.WHITE)
+				for k in who.size():
+					Art.text(self, G.bold, Vector2(r.end.x - 26, r.position.y + (82 if who.size() == 1 else 60 + k * 42)), str(G.party[who[k]][STATS[i][0]]), 34, cols[k].lerp(Color.WHITE, .3), 2)
+			Art.text(self, G.font, Vector2(v.x / 2, y0 + 790), "PRI is priority: more critical hits, better shop prices", 18, Color(1, 1, 1, .45 * on), 1)
 	else:
-		if not roul.stop:
+		var still: bool = roul.stop >= 0
+		if not still:
 			roul.n = [1, 2, 3, 2, 4, 1, 2, 3][int(t * 9) % 8]
 		var nm := ""
-		for s in STATS:
-			if s[0] == roul.stat:
-				nm = s[1]
-		Art.text(self, G.disp, Vector2(v.x / 2, y0 + 440), "%s  +%d" % [nm, roul.n * (2 if roul.stat == "mhp" else 1)], 110, c.lerp(Color.WHITE, .4), 1)
-		Art.text(self, G.font, Vector2(v.x / 2, y0 + 530), "tap to stop it", 26, Color(1, 1, 1, .6), 1)
+		for x in STATS:
+			if x[0] == roul.stat:
+				nm = x[1]
+		Art.swell(self, G.disp, Vector2(v.x / 2, y0 + 450), "%s  +%d" % [nm, roul.n * (2 if roul.stat == "mhp" else 1)], 110, Cheer.slam(t - roul.stop) if still else 1.0, Cheer.GOLD if still else c.lerp(Color.WHITE, .4))
+		if not still:
+			Art.text(self, G.font, Vector2(v.x / 2, y0 + 530), "tap to stop it", 26, Color(1, 1, 1, .6), 1)
+		elif who.size() > 1:
+			Art.text(self, G.bold, Vector2(v.x / 2, y0 + 530), "for both of you", 26, Color(1, 1, 1, .8), 1)
+	Cheer.bits(self, mid, 150, s if roul.stop < 0 else t - roul.stop, cols)

@@ -45,6 +45,10 @@ func _ready() -> void:
 			main.dlg.run(q.substr(5))   # talk:officecouch
 			await get_tree().create_timer(1.5).timeout
 			await _wait(1)
+		elif q.begins_with("cheer:"):
+			main.hud.cheer()
+			await get_tree().create_timer(float(q.substr(6))).timeout
+			await _wait(1)
 		elif q == "say":
 			# whatever they mutter next
 			main.world.ache.wait = .01
@@ -77,7 +81,7 @@ func _ready() -> void:
 			_later(z)
 		elif q.begins_with("fight:"):
 			var n := q.substr(6).split(",")
-			G.has_temp = n.size() < 3 or n[2] in ["won", "coach", "do", "pipes"]
+			G.has_temp = n.size() < 3 or n[2] in ["won", "level", "spin", "stopped", "coach", "do", "pipes"]
 			for f in ["m_patch", "m_fork", "m_tee", "m_race", "m_watch", "m_reason", "tut_solo", "tut_duo"] + Battle.STATES.keys().map(func(x): return "st_" + x):
 				G.flags[f] = true
 			main.level_to("trace", int(n[1]) if n.size() > 1 else 10)
@@ -97,6 +101,22 @@ func _ready() -> void:
 				G.party.trace.xp = 20
 				b._win()
 				await get_tree().create_timer(float(n[3])).timeout
+			if n.size() > 3 and n[2] in ["level", "spin", "stopped"]:
+				# fight:usr1,3,level,1.5  a new level, so many seconds after it went off
+				b.over = true
+				G.party.trace.xp = G.xp_next(G.party.trace.lv) - 1
+				b._win()
+				while b.menu != "result": await get_tree().process_frame
+				await _wait(3)
+				b.choose("ok")
+				while b.menu != "levelup": await get_tree().process_frame
+				if n[2] != "level":
+					b.choose("pow")
+					await _wait(3)
+					b.menu = "spin"     # the fight that was cut short is still asking for a move
+					if n[2] == "stopped": b.choose("ok")
+				await get_tree().create_timer(float(n[3])).timeout
+				b.menu = "levelup" if n[2] == "level" else "spin"
 			if n.size() > 3 and n[2] == "coach":
 				# fight:usr1,3,coach,PING  the panel of a lesson
 				b._explain(b.LESSONS[n[3]][0], b.LESSONS[n[3]][1], false, n[3])

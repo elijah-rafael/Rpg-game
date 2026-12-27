@@ -23,6 +23,8 @@ const REACHABLE := 104.0         # how near somebody has to be to be tapped with
 var beside_taps: Array = []
 var idle := 0.0                  # how long since anything new turned up in the alley
 var found := -1
+var cheer_t := -1.0             # since a new level went off in the street, or -1
+var cheers := false              # there is one to celebrate, as soon as nobody is talking
 var asked := false               # the hint about the ping is up, and stays up until it has been done
 var waved := false               # show a finger tapping
 
@@ -36,6 +38,10 @@ func show_place(a: String, b: String, c := Color.WHITE) -> void:
 	place_c = c
 	place_sub = b
 	place_t = 3.2
+
+## A new level from something other than a fight.
+func cheer() -> void:
+	cheers = true
 
 func handles() -> bool:
 	return visible and G.main.world != null and not G.main.world.busy and not G.main.moving
@@ -93,6 +99,14 @@ func _process(dt: float) -> void:
 			x[1] -= dt
 	toasts = toasts.filter(func(x): return x[1] > 0)
 	var w = G.main.world
+	if cheers and visible and handles() and w:
+		cheers = false
+		cheer_t = 0.0
+		Snd.play("fanfare", -5)
+	elif cheer_t >= 0:
+		cheer_t += dt
+		if cheer_t > 3.4 or not handles():
+			cheer_t = -1.0
 	_teach(w, dt)
 	bub_a = move_toward(bub_a, 1.0 if w and w.near and handles() else 0.0, dt * 7)
 	if w and stick_id < 0 and handles() and not G.testing:
@@ -188,6 +202,13 @@ func _draw() -> void:
 		var kp := origin + stick.limit_length(1) * REACH
 		draw_circle(kp, 34, Color(.35, .65, 1, .20))
 		Art.neon(self, Art.closed(Transform2D(0, kp) * Art.shape("square", 26)), Art.BLUE, 2)
+	if cheer_t >= 0:
+		var a := clampf((3.4 - cheer_t) * 2, 0, 1)
+		var cols := G.who().map(func(p): return Data.LOOK[G.party[p].name].col)
+		var o: Vector2 = w.to_screen(w.player.position)
+		Cheer.behind(self, o, 150, cheer_t, cols, a * .8)
+		Cheer.bits(self, o, 120, cheer_t, cols)
+		Cheer.words(self, G.disp, o + Vector2(0, -118), "LEVEL %d" % G.party.trace.lv, 64, cheer_t, .15, Color(Cheer.GOLD, a))
 	if place_t > 0:
 		var a := minf(1, minf(place_t, (3.2 - place_t) * 3))
 		Art.text(self, G.disp, Vector2(v.x / 2, tp + 170), place, fit(G.disp, place, 48, v.x - 60), Color(1, 1, 1, .9 * a), 1)
