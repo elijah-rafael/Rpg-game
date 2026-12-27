@@ -9,6 +9,7 @@ const TRIM := {"ping": -7.0, "perfect": -6.0, "coin": -6.0, "kill": -5.5, "quest
 var pool: Array[AudioStreamPlayer] = []
 var next := 0
 var cache := {}
+var lately: Array[String] = []   # the songs in the cache, the latest last
 var mus: AudioStreamPlayer
 var old: AudioStreamPlayer
 var cur := ""
@@ -73,6 +74,11 @@ func music(n: String, restart := false) -> void:
 		mus.stop()
 		return
 	var s := _get_stream(n)
+	# a song takes more than a megabyte and there are 31: keep the last few, the others are read again when they are needed
+	lately.erase(n)
+	lately.append(n)
+	if lately.size() > 4:
+		cache.erase(lately.pop_front())
 	if s is AudioStreamOggVorbis:
 		s.loop = true
 	mus.stream = s

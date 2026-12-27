@@ -4,6 +4,18 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.25 (code 27), 2026-12-27
+
+- **Memory.** `tests/leak.tscn` does everything one can do again and again (fights won, lost and left, rooms, talks, menus, shops,
+  minigames, the train, a walk through every sector, pop-ups, songs, back to the title) and looks at what stays behind.
+- A leak: every enemy attack stayed in memory for good, because an attack and its cues held on to each other. About 500 KB in a
+  long fight.
+- Two things that piled up to a limit: words that swell and shrink kept the letters of every size they went through, up to 2 MB
+  each, and every song stayed loaded once it had been heard. Swelling words are drawn in one size and scaled now, and only the
+  last four songs are kept.
+- The same main story, 91 fights: 335 MB at the end before, 237 MB now. What still grows is letters in new sizes and scripts that
+  have been read, and both come to an end.
+
 ## 1.0.24 (code 26), 2026-12-27
 
 - **Hundreds of whole games, start to finish** (`tests/marathon.tscn`): five goals (main story, main and side cases, main and

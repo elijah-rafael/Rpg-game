@@ -46,6 +46,7 @@ godot --headless --path . res://tests/share.tscn                             # r
 godot --headless --fixed-fps 30 --path . res://tests/players.tscn -- 1 .05 poker min:30   # testers with other habits: story, quitter, poker, masher
 godot --headless --fixed-fps 60 --path . res://tests/minigames.tscn -- 1 0/4 all hints   # five kinds of player at every minigame (part 0 of 4)
 godot --headless --fixed-fps 30 --path . res://tests/marathon.tscn -- 1 .08 goal:all hand:reads jump   # the whole game, start to finish (goal main, side, collect, explore, all; hand reads, plain, tired)
+godot --headless --fixed-fps 30 --path . res://tests/leak.tscn -- 1 .01 calm only:fight rounds:14   # does anything pile up in memory (without "only:": everything, a long run)
 godot --headless --path . res://tests/alley.tscn   # nothing to read, enter or talk to around the opening scene
 godot --headless --path . res://tests/tunes.tscn                             # which song plays where
 godot --headless --fixed-fps 30 --path . res://tests/bot.tscn -- 61 .08 all  # plays the whole game: seed, clumsiness, side cases too

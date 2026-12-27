@@ -152,7 +152,7 @@ func enter_sector(id: String) -> void:
 	if lv < d[3] - 1 and not G.flags.has("warned_" + id):
 		G.flags["warned_" + id] = true
 		hint("Trouble here starts at level %d. You are level %d." % [d[3], lv])
-	if not world.busy:
+	if world and not world.busy:
 		Snd.music(place_music())
 
 func place_music() -> String:

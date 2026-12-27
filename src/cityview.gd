@@ -99,6 +99,7 @@ func _exit_tree() -> void:
 	for k in jobs:
 		WorkerThreadPool.wait_for_task_completion(jobs[k])
 	jobs.clear()
+	got.clear()
 
 func _fetch(k: Vector2i) -> void:
 	var data := City.chunk(k)

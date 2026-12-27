@@ -298,6 +298,15 @@ func until(b: float) -> void:
 	while beat < b and not over:
 		await get_tree().process_frame
 
+## An attack knows its cues, and what a cue calls knows the attack: neither would ever leave the memory without this.
+func _forget() -> void:
+	for h in atk.get("hits", []):
+		h.cue.clear()
+	atk = {}
+
+func _exit_tree() -> void:
+	_forget()
+
 func next_beat(lead := .4) -> float:
 	return ceil(beat + lead)
 
@@ -1471,7 +1480,7 @@ func _foe_turn(f: Dictionary, forced := [], again := false) -> void:
 	await until(beat + .9)
 	for c in cues:
 		c.res = "x"
-	atk = {}
+	_forget()
 	f.tell = ""
 	await until(beat + .5)
 
@@ -1849,15 +1858,15 @@ func _draw() -> void:
 	for p in parts:
 		draw_rect(Rect2(p.p, Vector2(p.z, p.z)), Color(p.c, 1 - p.t / p.l))
 	for p in pops:
-		var s: int = int(p.z * (1.2 - .2 * minf(1, p.t * 9)))
+		var k := 1 - .167 * minf(1, p.t * 9)
 		var q := Vector2(p.p.x, p.y)
 		var a := clampf((1 - p.t / POP) * 3, 0, 1)
 		if p.tag != "":
 			var tq := q - Vector2(0, p.z * .95)
 			Art.text(self, G.disp, tq + Vector2(1.5, 1.5), p.tag, TAG, Color(0, 0, 0, a * .8), 1)
 			Art.text(self, G.disp, tq, p.tag, TAG, Color(p.tc, a), 1)
-		Art.text(self, G.disp, q + Vector2(2, 2), p.s, s, Color(0, 0, 0, a * .8), 1)
-		Art.text(self, G.disp, q, p.s, s, Color(p.c, a), 1)
+		Art.swell(self, G.disp, q + Vector2(2, 2), p.s, int(p.z * 1.2), k, Color(0, 0, 0, a * .8))
+		Art.swell(self, G.disp, q, p.s, int(p.z * 1.2), k, Color(p.c, a))
 	_status(v)
 	match menu:
 		"cmd": _menu_cmd(v)
@@ -2362,14 +2371,14 @@ func _timing(v: Vector2) -> void:
 	if word != "":
 		if near > 0:
 			Art.halo(self, Vector2(cx, y0 + 62), 200 + 160 * near, Color(col, .28 * near))
-		var sz := 54 + int(14 * near)
+		var sz := 54 + 14 * near
 		if frozen:
 			word = "TAP NOW" if word == "TAP" else word
-			sz = 66 + int(5 * sin(t * 8))
+			sz = 66 + 5 * sin(t * 8)
 			for i in 2:
 				var k := fposmod(t * .9 + i * .5, 1.0)
 				draw_arc(Vector2(cx, y0 + 62), 60 + 210 * k, 0, TAU, 60, Color(col, .5 * (1 - k)), 3, true)
-		Art.text(self, G.disp, Vector2(cx, y0 + 80), word, sz, col.lerp(Color.WHITE, .3 + .5 * near), 1)
+		Art.swell(self, G.disp, Vector2(cx, y0 + 80), word, 68, sz / 68, col.lerp(Color.WHITE, .3 + .5 * near))
 		if G.party.trace.lv < 3 or coaching:
 			Art.text(self, G.font, Vector2(cx, y0 + 108), "anywhere on the screen", 17, Color(1, 1, 1, .4), 1)
 	for x in ripples:
