@@ -159,24 +159,17 @@ func place_music() -> String:
 
 func level_to(p: String, lv: int) -> void:
 	while G.party[p].lv < lv:
-		level_up(p)
+		G.grow(p)
 
-## Experience from anything but a fight. Everybody gets it.
+## Experience from anything but a fight.
 ## Whoever is ahead of the story learns less from it, and whoever is behind learns more, so that side cases help
 ## without making the rest of the game a walk.
 func gain_xp(n: int) -> void:
-	if G.testing: tally("told", int(n * G.pace("trace")))
-	toast("+%d XP" % int(n * G.pace("trace")))
-	for p in G.who():
-		var d: Dictionary = G.party[p]
-		if d.lv >= G.TOP:
-			continue
-		d.xp += int(n * G.pace(p))
-		while d.lv < G.TOP and d.xp >= G.xp_next(d.lv):
-			d.xp -= G.xp_next(d.lv)
-			level_up(p)
-			toast("%s is level %d" % [d.name, d.lv])
-			Snd.play("quest", -4)
+	var got := int(n * G.pace())
+	if G.testing: tally("told", got)
+	toast("+%d XP" % got)
+	if G.earn(got) > 0:
+		hud.cheer()
 
 ## For tests/bot.gd: where the experience on the way through each level came from.
 var ledger := {}
@@ -184,18 +177,6 @@ func tally(what: String, xp: int) -> void:
 	var l: Dictionary = ledger.get_or_add(int(G.party.trace.lv), {})
 	l[what] = l.get(what, 0) + xp
 	l["n_" + what] = l.get("n_" + what, 0) + 1
-
-func level_up(p: String) -> void:
-	var d: Dictionary = G.party[p]
-	d.lv += 1
-	var up := {"mhp": 6, "mcyc": 2, "pow": 2, "def": 1, "spd": 1, "nice": 1} if p == "trace" else {"mhp": 5, "mcyc": 3, "pow": 2, "def": 1, "spd": 1, "nice": 1}
-	if d.lv > 12:
-		# later on people get tougher rather than stronger
-		up.mhp += 3
-	for k in up:
-		d[k] += up[k]
-	d.hp = mini(d.mhp, d.hp + int(d.mhp * .4))
-	d.cyc = mini(d.mcyc, d.cyc + int(d.mcyc * .4))
 
 # ------------------------------------------------------------------ places
 

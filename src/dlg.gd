@@ -252,8 +252,9 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 		"join":
 			G.has_temp = true
 			G.flags.erase("temp_near")
-			G.party.temp.lv = maxi(G.party.temp.lv, G.party.trace.lv)
-			M.level_to("temp", G.party.trace.lv)
+			G.level_with()
+			G.party.temp.hp = G.party.temp.mhp
+			G.party.temp.cyc = G.party.temp.mcyc
 			M.world.refresh()
 		"battle":
 			var r: String = await M.battle(a[1], "", -1, true, a[2] if a.size() > 2 else "")

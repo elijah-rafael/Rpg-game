@@ -4,6 +4,16 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.27 (code 29), 2026-12-27
+
+Asked by Mislav.
+- **One level for both.** TEMP joins with TRACE's level and experience and they go up together (`G.earn`, `G.level_with`). One bar
+  after a fight, one bar on top of the party page. In older saves where the two differed, the one behind catches up; nobody loses
+  anything. The bonus after a level is picked once and counts for both.
+- **A new level is celebrated.** Light turning behind the two, rings, bits in their colours, both hop, big words and a short brass
+  fanfare; the choice of a bonus comes after that, or at once with a tap. A level from a case or a talk now gets a small party in
+  the street instead of a line of text (`src/cheer.gd`).
+
 ## 1.0.26 (code 28), 2026-12-27
 
 Asked by Mislav.

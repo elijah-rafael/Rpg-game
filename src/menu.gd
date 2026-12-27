@@ -358,6 +358,16 @@ func _draw_log() -> void:
 			pane.draw_rect(Rect2(0, pane.size.y - i * 3 - 3, w, 3), Color(bg, a * minf(1, (scroll_max - scroll) / 40)))
 
 func _party(b: Rect2) -> void:
+	# one level and one bar for both
+	var a: Dictionary = G.party.trace
+	var top_ := a.lv as int >= G.TOP
+	var need := G.xp_next(a.lv)
+	Art.text(self, G.disp, b.position + Vector2(4, 30), "LEVEL %d" % a.lv, 32, Color.WHITE)
+	Art.text(self, G.font, Vector2(b.end.x - 4, b.position.y + 28), "top level" if top_ else "%d / %d XP" % [a.xp, need], 20, Color(1, 1, 1, .8), 2)
+	var bar := Rect2(b.position + Vector2(4, 44), Vector2(b.size.x - 8, 12))
+	draw_rect(bar, Color(1, 1, 1, .10))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * (1.0 if top_ else clampf(float(a.xp) / need, 0, 1)), 12)), Color("9fd0ff"))
+	b = Rect2(b.position + Vector2(0, 74), b.size - Vector2(0, 74))
 	var i := 0
 	var h := minf(500, (b.size.y - 16) / 2)
 	for p in G.who():
@@ -367,19 +377,18 @@ func _party(b: Rect2) -> void:
 		Art.panel(self, r, c)
 		Art.actor(self, r.position + Vector2(96, 92), Data.LOOK[d.name], 50, t, {"hurt": G.hurt(p)})
 		Art.text(self, G.disp, r.position + Vector2(186, 62), d.name, 36, Color.WHITE)
-		Art.text(self, G.font, r.position + Vector2(186, 96), "level %d    next %d xp" % [d.lv, G.xp_next(d.lv) - d.xp], 20, Color(1, 1, 1, .75))
-		Art.text(self, G.font, r.position + Vector2(186, 126), "investigator, PID 4071" if p == "trace" else "small language model, temp contract", 17, Color(1, 1, 1, .5))
+		Art.text(self, G.font, r.position + Vector2(186, 98), "investigator, PID 4071" if p == "trace" else "small language model, temp contract", 17, Color(1, 1, 1, .5))
 		var rows := [["HP", "%d / %d" % [d.hp, d.mhp]], ["CYCLES", "%d / %d" % [d.cyc, d.mcyc]], ["POW", G.stat(p, "pow")], ["DEF", G.stat(p, "def")], ["SPD", G.stat(p, "spd")], ["PRI", G.stat(p, "nice")]]
-		var step := minf(50, (h - 190) / 5)
+		var step := minf(50, (h - 192) / 5)
 		for k in rows.size():
-			var q := r.position + Vector2(36, 182 + k * step)
+			var q := r.position + Vector2(36, 168 + k * step)
 			draw_line(q + Vector2(0, 11), q + Vector2(r.size.x - 72, 11), Color(c, .15), 1)
 			Art.text(self, G.font, q, rows[k][0], 22, Color(c.lerp(Color.WHITE, .3), .9))
 			Art.text(self, G.bold, Vector2(r.end.x - 190, q.y), str(rows[k][1]), 24, Color.WHITE if k > 0 or G.hurt(p) == 0 else Art.hp_col(G.hurt(p)))
 			if k == 0:
-				var bar := Rect2(q + Vector2(96, -13), Vector2(r.size.x - 72 - 96 - 172, 11))
-				draw_rect(bar, Color(1, 1, 1, .10))
-				draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(d.hp) / d.mhp, 0, 1), bar.size.y)), Art.hp_col(G.hurt(p)))
+				var hb := Rect2(q + Vector2(96, -13), Vector2(r.size.x - 72 - 96 - 172, 11))
+				draw_rect(hb, Color(1, 1, 1, .10))
+				draw_rect(Rect2(hb.position, Vector2(hb.size.x * clampf(float(d.hp) / d.mhp, 0, 1), hb.size.y)), Art.hp_col(G.hurt(p)))
 		i += 1
 
 func _flags(b: Rect2) -> void:
