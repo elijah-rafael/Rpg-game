@@ -15,6 +15,7 @@ class_name Content
 ##   @script label                                     lines without an owner
 ##   @chapter 1 NAME
 ##   @main id | what to do | who or what to find | what the log says afterwards      "+ part | done when"
+##   @recap, @pin, @string                             the case board, see data/board.txt
 ##   @case id | Title | WHO | sector | opens when | about      "+ step | done when | where"     "= ending | paid"
 ##   @collect id | Title | WHO | sector | opens when | about | one of them | many of them
 ## Lines:  "said by the owner   T: TRACE   M: TEMP   NAME: others   * narration   !command
@@ -22,7 +23,7 @@ class_name Content
 ##   ? question, then "- answer ?? cond" or "-* answer" (comes back to the question), each with an indented block
 ##   ?clue question, then "- clue" blocks and "- else"
 
-const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "doors0", "b4", "b7", "b8", "b9", "b1", "b2", "b3", "ward", "folk"]
+const FILES := ["people", "city", "main1", "main2", "main3", "main4", "s4", "s7", "s8", "s9", "s1", "s2", "s3", "bounty", "deep", "doors4", "doors8", "doors1", "doors0", "b4", "b7", "b8", "b9", "b1", "b2", "b3", "ward", "folk", "board"]
 
 static var looks := {}
 static var rooms := {}           # id -> {name, col, floor, music, map, door, ...}
@@ -35,6 +36,9 @@ static var owner_of := {}        # label -> LOOK that says the quoted lines
 static var steps: Array = []     # the main case: {id, ch, name, todo, find, log, parts}
 static var step_at := {}
 static var chapters := {}
+static var recaps := {}          # chapter -> what happened before it, in a few sentences
+static var pins: Array = []      # what hangs on the case board: {id, note, at, c, what, name, text}
+static var strings: Array = []   # [pin, pin]
 static var cases := {}           # side cases and collections
 static var case_ids: Array = []
 static var bark := {}
@@ -260,6 +264,13 @@ static func _file(f: String, txt: String) -> void:
 				into = "script"
 			"chapter":
 				chapters[int(rest.get_slice(" ", 0))] = rest.substr(rest.get_slice(" ", 0).length() + 1)
+			"recap":
+				var q := _bars(rest)
+				recaps[int(q[0])] = q[1]
+			"pin":
+				var q := _bars(rest)
+				pins.append({"id": q[0], "note": q[1] == "note", "at": Vector2(float(q[2].get_slice(",", 0)), float(q[2].get_slice(",", 1))), "c": q[3], "what": q[4], "name": q[5], "text": q[6]})
+			"string": strings.append(rest.split(" ", false))
 			"main":
 				var q := _bars(rest)
 				case_ = {"id": q[0], "ch": chapters.size(), "todo": q[1], "find": q[2].split(" ", false), "log": q[3] if q.size() > 3 else "", "parts": []}

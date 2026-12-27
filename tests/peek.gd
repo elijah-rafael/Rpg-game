@@ -63,6 +63,7 @@ func _ready() -> void:
 			continue
 		elif q.begins_with("tab:"):
 			# tab:set  tab:party  tab:case,cats
+			if main.board.visible: main.board.close()
 			if main.menu == null: main.open_menu()
 			main.menu.tab = q.substr(4).get_slice(",", 0)
 			main.menu.case = ""
@@ -71,6 +72,21 @@ func _ready() -> void:
 			elif "," in q:
 				main.menu.case = q.get_slice(",", 1)
 			await _wait(6)
+		elif q.begins_with("board"):
+			# board  board,assert (the pin that is tapped)  board:.9 (seconds after it opened, with everything new)
+			main.set_meta("look", true)
+			if main.board.visible: main.board.close()
+			main.open_board()
+			main.board.read = q.get_slice(",", 1) if "," in q else ""
+			await get_tree().create_timer(float(q.get_slice(":", 1)) if ":" in q else 12.0).timeout
+			await _wait(2)
+		elif q.begins_with("chapter:"):
+			main.set_meta("look", true)
+			if main.board.visible: main.board.close()
+			main.chapter(int(q.substr(8)))
+			await get_tree().create_timer(2.0).timeout
+			await _wait(2)
+			main.card_done = true
 		elif q.begins_with("puz:"):
 			main.set_meta("look", true)
 			var z := Puzzle.new()

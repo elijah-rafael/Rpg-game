@@ -1,46 +1,46 @@
 # The buildings that stand in every block since 1.0.3, sector 4.
 
-@case umbrellas | One umbrella, three owners | LOST PROPERTY | 4 | met_brolly | A black umbrella was handed in on Wednesday morning, soaked. Three people say that it's theirs.
+@case umbrellas | One umbrella, three owners | LOST PROPERTY | 4 | met_brolly | Somebody lost an umbrella. Three people say that it's theirs.
 + Hear the three of them out | heard_brolly | brollyman brollywoman brollykid
 + Say whose it is | done_brolly | brollyclerk
-= The umbrella had been standing over somebody who didn't need it any more. The kid had held it until morning. | 70 tokens, a service pack
+= The kid gets to keep the umbrella. | 70 tokens, a service pack
 
 @room brolly | Lost Umbrellas | 4fe0e6 | 0b1818 | plaza | brolly
 like backroom flip
 @npc brolly.a BARISTA =brollyclerk is:LOST_PROPERTY
 if done_brolly
-  "I've kept the card in the drawer. 'Held over a chalk outline, five hours, by a child.' It's the best card that we've got."
+  "The kid was the only honest one."
 elif heard_brolly
   "So. Whose is it?"
-  ? The CHANGE REQUEST had the card and the pencil ready.
-  - "The gentleman's. He knew the maker."
-    "The maker's name is on the handle, detective. Anybody can read a handle."
-  - "The lady's. She wants it most."
-    "Everybody wants it. It's raining."
-  - "The kid's. The rest of them never said where it had been."
+  ? Who gets the umbrella?
+  - "The gentleman with the hat"
+    "He doesn't even know where he lost it."
+  - "The lady"
+    "She only wants it because she's wet."
+  - "The kid"
     !set done_brolly
-    "Hash Street. All night. Over a chalk line, so that the rain wouldn't wash it off." The CHANGE REQUEST wrote it on the card, and pressed very hard. "I found chalk on the tip. I'd been waiting for one of them to say it."
+    "Yes! The kid held it over a chalk man, all night, so that the rain wouldn't wash him away."
     !tokens 70
     !xp 9
     !give servicepack 1
 elif met_brolly
-  "All three are sitting right here. They're not talking to each other."
+  "All three of them are sitting right here. Ask them."
 else
   !set met_brolly
-  "Handed in on Wednesday morning. Black, wet, one careful owner. Three careful owners, by now." The CHANGE REQUEST nodded at the bench. "Ask them where it's BEEN. Not whose it is. Everybody knows whose it is."
+  "Somebody found this umbrella on Wednesday. Now three people want it. Will you talk to them?"
 @npc brolly.b TOKENIZER =brollyman is:HAT_TOKEN
 if done_brolly
   "I've bought a hat instead."
 else
-  "It's a Fox. You can see it on the handle. I lost it... somewhere. In the rain. On a day."
+  "It's mine! I lost it... somewhere. On some day."
   !set heard_bman
   if heard_bman heard_bwoman heard_bkid
     !set heard_brolly
 @npc brolly.c NURSE =brollywoman is:WET_SOCKET
 if done_brolly
-  "I'm still wet. But it's an honest sort of wet."
+  "I'm still wet."
 else
-  "It's mine, because I NEED it. Look at my hair! Have you seen my hair?"
+  "It's mine, because I NEED it! Look at my hair!"
   !set heard_bwoman
   if heard_bman heard_bwoman heard_bkid
     !set heard_brolly
@@ -48,55 +48,55 @@ else
 if done_brolly
   "Can I still hold it over things?"
 else
-  "There was a man made of chalk, on Hash Street. He was getting washed off. Somebody had to." The kid looked at the wet shoes. "It isn't mine. I found it. I'd only like to put it back over him."
+  "There was a man made of chalk on Hash Street, and the rain was washing him away. So I held an umbrella over him. It isn't mine. I found it."
   !set heard_bkid
   if heard_bman heard_bwoman heard_bkid
     !set heard_brolly
 
-@case pathcase | Everybody's lost their $PATH | ENV | 4 | met_env | Since this morning nobody in ENV's house can find anything. Not the bread, not the door, not "ls".
+@case pathcase | Everybody's lost their $PATH | ENV | 4 | met_env | ENV can't find anything in the house any more. Not the bread, and not even the kitchen.
 + Find out who changed it | saw_path | exporter
 + Take back what's sitting on the old path | beat_path | exporter
 + Tell ENV | done_env | env0
-= You always add to the path. You never replace it. Otherwise nobody finds the way home. | 80 tokens, a rollback
+= ENV can find the kitchen again. | 80 tokens, a rollback
 
 @room envhouse | Environment Variables | ffcf6b | 1a160e | bar | envhouse
 like flatlet flip
 @npc envhouse.a DEPENDENCY =env0 is:ENV
 if done_env
-  "The bread's where bread is, the door's where the door is! I've put a sign over it: APPEND!"
+  "Everything is where it belongs!"
 elif beat_path
   !set done_env
-  "'ls'! I said 'ls' and it WORKED! I can see all my THINGS!" ENV hugged a loaf of bread. "PATH equals DOLLAR PATH colon and then the new bit. I'll have it sewn on a cushion."
+  "I can see all my THINGS! There's the bread! There's the kitchen!"
   !tokens 80
   !xp 10
   !give rollback 1
 elif met_env
-  "Command not found. Command not found. That's all I've had since breakfast. Try the Export Office. It says so on the roof."
+  "I still can't find anything. Ask at the Export Office."
 else
   !set met_env
-  "I can't find the kitchen. I know that I've got one. I went to bed, and the list of all the places where things are was as long as your arm. I got up, and there was ONE place on it. It's a cupboard. It's empty."
-  T: Who can change your list?
-  "Anybody who shouts it before the shop opens. Try the export office."
+  "I can't find my kitchen! I had a list of where everything is. Now there's only one thing on it: a cupboard. And it's empty!"
+  T: Who changed your list?
+  "Ask at the Export Office."
 @npc envhouse.b TENANT =lodgershell is:CHILD_SHELL
-"I only inherited it. I've got my own copy. If I change it, he doesn't notice. If he changes it, I'm too young to have noticed."
+"I live here, too. I've got my own list, so I'm fine."
 
 @room exportoff | Export Office | ff944d | 1a110b | plaza | exportoff
 like office flip
 @npc exportoff.a GUEST =exporter is:EXPORT_COMMAND
 if beat_path
-  "I put the colon in now. Every time. I've got it on my wrist."
+  "I'll never delete anybody's list again."
 elif saw_path
-  "It's still sitting in there. On every address he's ever had."
-  ? Go in and get it?
-  - "Stand back."
+  "That thing is still sitting on his list."
+  ? Go and chase it away?
+  - "Yes"
     !battle usr4 beat_path
     if beat_path
-      "All the old places are back! His kitchen! His door! There was even a pub on it!"
-  - "In a minute."
+      "The list is back! With his kitchen and everything!"
+  - "Not now"
 else
   !set saw_path
-  "It was me. I only wanted to add ONE place. I forgot to write that the old ones stay. There's a colon, you see. It's a very small colon."
-  "And now something's moved in at all the addresses that nobody can find any more. Somebody ought to have a word with it."
+  "It was me. I wanted to add ONE thing to his list, and I deleted all the rest by mistake."
+  "And now something has moved in there. It bites!"
 
 @room xlintroller | The Linter's Dry Cleaning | 36b8b0 | 091413 | noir | xlintroller
 like glasshouse flip
@@ -104,38 +104,38 @@ like glasshouse flip
 if p_xlintroller
   "Your cuffs are lovely now. I notice cuffs."
 else
-  "You've got trailing whitespace. There, on the cuff. No, don't move, I'll get it."
+  "There's a spot on your coat! Can you help me? Dirty clothes get cleaned, and clean ones go back."
   !puzzle xlintroller
   if won
     !set p_xlintroller
     !tokens 25
     !xp 4
-    "Not one mix-up. I had a man in here last week who cleaned a tab. It went EVERYWHERE."
+    "All right! Everything is clean!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 
-@case doubleknot | The other man's shirt | SWAPPED POINTER | 4 | met_doubleknot | A customer at The Linter's Dry Cleaning got back a shirt that isn't theirs. In the pocket is a beer mat from THE SEMICOLON.
+@case doubleknot | The other man's shirt | SWAPPED POINTER | 4 | met_doubleknot | A customer at the dry cleaner's got the wrong shirt back.
 + Ask the LOCAL VARIABLE at THE SEMICOLON about the shirt | q_doubleknot | regular
 + Tell the customer at The Linter's Dry Cleaning | done_doubleknot | waitingcusto
-= Two men had been wearing each other's shirts for eleven years. Neither of them had said anything. | 95 tokens, a service pack
+= Both men have their own shirts again. | 95 tokens, a service pack
 @npc xlintroller.b CHILD =waitingcusto is:SWAPPED_POINTER
 if done_doubleknot
-  "We're going for a drink on Friday. We're each bringing a shirt."
+  "We're having a drink together on Friday."
 elif q_doubleknot
-  "He's been wearing MINE? For eleven YEARS? * The SWAPPED POINTER looked at the collar for some time. 'And he ironed it.'"
+  "So HE had my shirt? For eleven years? And he even ironed it!"
   !set done_doubleknot
   !tokens 95
   !xp 8
   !give servicepack 1
 elif met_doubleknot
-  "I'm sitting here in a stranger's shirt. It fits. That's what's so awful."
+  "This shirt isn't mine. But it fits!"
 else
   !set met_doubleknot
-  "I handed in one shirt. They gave me back a shirt and nineteen suggestions. It isn't my shirt."
-  "There's a beer mat in the pocket. THE SEMICOLON. And on the back it says: 'line 4,012'. Does that mean anything to you?"
+  "This isn't my shirt! They gave me somebody else's."
+  "There's a beer mat in the pocket, from THE SEMICOLON. Maybe they know whose it is?"
 @obj xlintroller.e box
 once
-  * A ticket stub on the counter. On the back somebody had written: "Style is what's left when you've stopped arguing about it."
+  * There's something useful behind the counter.
   !give hotfix 1
 else
   * Nothing new.
@@ -144,25 +144,25 @@ else
 like depot flip
 @npc xheaplockers.a FISHER =lockerlady is:HEAP_LOCKERS
 if p_xheaplockers
-  "Every one of them's full, and nobody knows with what."
+  "It all fits!"
 else
-  "You ask for a locker, I give you a locker. You bring back the key. That's the whole job. Nobody ever brings back the key."
+  "Everybody brings me their things, and nobody ever picks them up. Can you make it all fit?"
   !puzzle xheaplockers
   if won
     !set p_xheaplockers
     !tokens 25
     !xp 4
-    "Look at that. Not a gap anywhere. I may cry."
+    "Look at that! It all fits!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xheaplockers.b DOCKHAND =manwithkeys is:LEAKING_PROCESS
-"I have forty keys. I know that three of them are mine. I'm afraid to hand any of them back in case it's one of the three."
+"I have forty keys. Three of them are mine. I don't know which."
 @obj xheaplockers.e box
 once
-  * One locker stood open. Inside: an umbrella, a sandwich from another year, and eleven keys to other lockers.
+  * An open locker. There's an umbrella in it, and something useful.
   !give hotfix 1
 else
-  * Nothing else in there.
+  * Nothing new.
 
 @room xsemicolon | The Semicolon | ff5f8f | 1a0d11 | noir | xsemicolon
 like office flip
@@ -171,17 +171,17 @@ like office flip
 !shop xsemicolon
 @npc xsemicolon.b GALLERIST =regular is:LOCAL_VARIABLE
 if q_doubleknot
-  "I've got my own shirt back. It's gone a bit tight."
+  "I've got my own shirt back!"
 elif met_doubleknot
-  "That's my beer mat. That's my LINE. Where did you get... oh. That's my shirt. Then whose have I got on?"
+  "That's MY shirt! Then whose shirt am I wearing? We must have mixed them up when we got dressed."
   !puzzle q_doubleknot
   if won
     !set q_doubleknot
-    "That's how it was! It was raining, and there was one semicolon between the two numbers! Here. Take it to him. I'll keep my coat closed."
+    "Yes, that's how it happened! Take him his shirt."
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 else
-  "I left one of those out once. One! The whole district stopped. They looked for it for three days. It was on line 4,012."
+  "It's quiet here. I like it."
 @npc xsemicolon.c DOCKHAND =pythonfancie is:INDENTATION_FAN
 "We don't use them at my place. We just stand very carefully in line."
 
@@ -189,39 +189,39 @@ else
 like bar flip
 @npc xstackexchan.a DIRECTOR =clerk2 is:CHANGE_REQUEST
 if p_xstackexchan
-  "That's the tidiest it's been since we opened. Don't touch it."
+  "It's so tidy now! Don't touch it."
 else
-  "You want to change something? Put it on top. You want it back? Take it off the top. You want the one at the bottom? Oh dear."
+  "All these crates are in the wrong order. Can you help me?"
   !puzzle xstackexchan
   if won
     !set p_xstackexchan
     !tokens 25
     !xp 4
-    "Last in, first out, and you got the first in out first. I'd frame it, but it would have to go on top."
+    "Now they're in the right order! Thank you!"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xstackexchan.c HISTORY =angryman is:DUPLICATE_QUESTION
-"I asked a question in here. They told me somebody had asked it before, in 2009. I said, so what was the answer? 'Never mind, fixed it.'"
+"I asked a question here. They said that somebody had asked it before. But they didn't tell me the answer!"
 
-@case umbrellaqueue | The one that reads the same both ways | TOP ANSWER | 4 | met_umbrellaqueue | TOP ANSWER has been looking for the toilet at STACK EXCHANGE since Monday. All it's been told is that it has a name you can read from both ends.
+@case umbrellaqueue | The one that reads the same both ways | TOP ANSWER | 4 | met_umbrellaqueue | Somebody at STACK EXCHANGE is looking for the toilet. It's urgent.
 + Ask somebody who's the same forwards and backwards | q_umbrellaqueue | otto
 + Tell the TOP ANSWER | done_umbrellaqueue | politelady
-= "Loo" would have been too easy. It was behind the door marked "pull up". | 90 tokens, a service pack
+= The door says "Pull". Everybody had been pushing. | 90 tokens, a service pack
 @npc xstackexchan.d LOREM =politelady is:TOP_ANSWER
 if done_umbrellaqueue
-  "I've written it up as an answer. It got one vote. That was me."
+  "I feel so much better."
 elif q_umbrellaqueue
-  "Pull up"? P, U, L... It IS! It's the same from both ends! * She was already gone. After a while, from far away, came the sound of a very grateful woman.
+  "PULL? I've been pushing for an hour! Thank you!" And off she runs.
   !set done_umbrellaqueue
   !tokens 90
   !xp 8
   !give servicepack 1
 elif met_umbrellaqueue
-  "Somebody who's the same forwards and backwards. There can't be many of them. I'll cross my legs."
+  "Please hurry. I'll cross my legs."
 else
   !set met_umbrellaqueue
-  "Four hundred people have told me that I'm asking the wrong question. I only wanted to know where the toilet is."
-  "One gentleman was kinder. He said: 'It's got a name that's the same from both ends. Ask one of those.' And then he was marked as a duplicate."
+  "Four hundred people have told me that it's a bad question. I only want to know where the toilet is!"
+  "Somebody said that OTTO knows. He's at THE REGULAR EXPRESSION BAR. Please ask him!"
 
 @room xnulltermina | The Null Terminator | ff5a4a | 1a0c0b | plaza | xnulltermina
 like school flip
@@ -229,24 +229,24 @@ like school flip
 if p_xnulltermina
   "Very quiet since you were here. Quiet is what we sell."
 else
-  "Every string comes to an end, sir. I see to it that it's a dignified one. The ones without an end, those are the ones that worry me. They just go on into the neighbours."
-  * Something without an end had got into the cold room. It was still reading.
-  ? Step in?
+  "It's always very quiet here, sir. Only not today."
+  * Something is making a noise in the cold room.
+  ? Help out?
   - "Leave this to me."
     !battle usr3 p_xnulltermina
     if p_xnulltermina
-      "Finished. May it rest in place."
+      "Thank you. Now it's quiet again."
       !tokens 25
   - "Another time."
-    "I can't say that I blame you."
+    "I understand."
 @npc xnulltermina.b CLONE =widowedstrin is:TRUNCATED_STRING
-"He was such a long man. They only had a short box. They copied him in anyway."
+"He was so tall, and the box was so short."
 @obj xnulltermina.e box
 once
   * A brass plate on the counter: "\0".
   !tokens 20
 else
-  * It was as empty as it looked.
+  * Nothing new.
 
 @room xbooleans | Boolean's Two Doors | 4aa8ff | 0b131a | bar | xbooleans
 like lounge
@@ -254,23 +254,23 @@ like lounge
 if p_xbooleans
   "Still true."
 else
-  "One of us always tells the truth."
-  ? TRUE looked at FALSE. FALSE looked at the floor.
-  - "And the other one always lies?"
-    "No, the other one is just false. People mix that up."
+  "I always tell the truth."
+  ? His brother looks at the floor.
+  - "And he always lies?"
+    "No. He's just shy."
     !xp 3
     !set p_xbooleans
-  - "Which of you do I ask for the way out?"
-    "It's behind you. It's a door. People do overthink us."
+  - "Where's the way out?"
+    "Behind you. It's the door."
     !xp 3
     !set p_xbooleans
 @npc xbooleans.b CHILD =twinfalse is:FALSE
 "That's not my brother."
 @npc xbooleans.c WELDER =maybe is:MAYBE
-"They won't let me in the family. 'There's no third one,' they say. Then who's been doing the washing up?"
+"They don't want me in the family. Maybe one day."
 @obj xbooleans.e box
 once
-  * The visitors' book. Every single entry said either YES or NO. Nobody had been asked a question.
+  * The guest book. Everybody just wrote "Yes" or "No".
   !tokens 20
 else
   * Nothing new.
@@ -279,17 +279,17 @@ else
 like chapelette flip
 @npc xoverflowgym.a BUSY_PROCESS =trainer is:EIGHT-BIT_TRAINER
 if p_xoverflowgym
-  "I tell them all, know your limit. Mine's 255."
+  "You know when to stop. That's good."
 else
-  "Two hundred and fifty-four... two hundred and fifty-five... one more! ONE MORE!"
+  "Two hundred and fifty-four, two hundred and fifty-five... One more!"
   !puzzle xoverflowgym
   if won
     !set p_xoverflowgym
     !tokens 25
     !xp 4
-    "THAT'S the number! And you didn't go round to zero! They always go round to zero!"
+    "THAT'S the right number! Well done!"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xoverflowgym.b WIDOW =lifter is:OVERFLOWN_COUNTER
 "I did one more. I'm back at nothing. It's a lovely feeling, actually. So light."
 @obj xoverflowgym.e box
@@ -303,62 +303,62 @@ else
 like cache
 @npc xsplace.a MANAGER =landlady is:EXPRESSION_KEEPER
 if p_xsplace
-  "Otto's not speaking to me. It was worth it."
+  "Now they've all got a table."
 else
-  "I've got regulars. I've got expressions. Nobody's got a clue what any of them mean, me included, and I wrote half of them."
+  "I have a guest list, but I can't read my own writing. Three of the names end in 'o'. Can you find them?"
   !puzzle xsplace
   if won
     !set p_xsplace
     !tokens 25
     !xp 4
-    "Dodo, Jojo and Hobo. And here's me been giving Otto free beer since spring."
+    "Yes, that's them! Thank you!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xsplace.b GARDENER =otto is:REGEX_OTTO
 if q_umbrellaqueue
-  "They always push."
+  "They always push. Every time."
 elif met_umbrellaqueue
-  "The toilet? At STACK EXCHANGE? Oh, everybody asks ME, just because of the name."
-  ? REGEX OTTO held up three beer mats. On each of them stood a door sign.
-  - "Exit, pursued."
-    "No, no. Read it backwards. 'Deus...' It's gibberish."
-  - "Pull up."
-    "P-U-L-L-U-P. See? Same from the back! That's the door. Everybody pushes. It says PULL."
+  "The toilet at STACK EXCHANGE? Everybody asks me that!"
+  ? What does he mean?
+  - "Is it far away?"
+    "No, no. Everybody finds the door. They just can't open it."
+  - "Is the door locked?"
+    "It isn't. Everybody pushes, but it says PULL!"
     !set q_umbrellaqueue
 else
-  "I'm the same forwards and backwards. That should be good for ONE drink."
+  "OTTO. You can read it from both sides!"
 
 @room xcompilersre | Compiler's Rest | ffc98a | 1a1610 | noir | xcompilersre
 like socket flip
 @npc xcompilersre.a VALET =housekeeper is:PROGRESS_SPINNER
-"Everybody's waiting for something to finish. Might as well do it lying down."
+"Are you waiting for something? You can lie down while you wait."
 ? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
 - "Just for a moment." ?? tokens>=10
   !tokens -10
   !heal
-  * The bed had been warmed by a machine that was thinking very hard.
+  * A warm bed. Very nice.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xcompilersre.b HISTORY =yawningman is:LONG_COMPILE
-"I set it going, and I've got twenty minutes. I've had these twenty minutes nine times today."
+"I'm waiting for my program to finish. I've been waiting since yesterday."
 @npc xcompilersre.c PAGE =fencer is:COMPILE-TIME_FENCER
-"We fight with swords while it compiles. On chairs. It's tradition. If it ever gets fast, I'll have to learn to work."
+"We play with swords while we wait. On chairs!"
 
 @room xhelloworldp | Hello World Primary | ffcf6b | 1a160e | bar | xhelloworldp
 like school flip
 @npc xhelloworldp.a TEACHER =teacher2 is:HELLO_WORLD_TEACHER
 if p_xhelloworldp
-  "They'll all be asking for you now. 'When is the blue square coming?'"
+  "They all want to see you again!"
 else
-  "Everybody's first words are in this building. They're all the same two. We've got forty thousand of them up on the wall, and I still get something in my eye."
+  "This is where the little ones learn to say hello. They'd love to sing something with you!"
   !puzzle xhelloworldp
   if won
     !set p_xhelloworldp
     !tokens 25
     !xp 4
-    "Hello, detective! That's what it says. It says it to you."
+    "They're waving at you!"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xhelloworldp.b CHILD =pupilseven is:FIRST_PROGRAM
 "Hello world!"
 @npc xhelloworldp.c CHILD =pupileight is:SECOND_PROGRAM
@@ -370,25 +370,25 @@ else
 like theatre
 @npc xundefinedbe.a DIRECTOR =director2 is:UNDEFINED_DIRECTOR
 if p_xundefinedbe
-  "Same time tomorrow! Or not! Or both!"
+  "Same time tomorrow! Or not!"
 else
-  "We have no script. We have no plan. We're allowed by the standard to do ANYTHING. Last night we made demons fly out of a man's nose. Tonight, who knows!"
-  ? A stage, a chair, and forty people waiting. The UNDEFINED DIRECTOR pushed TRACE into the light.
-  - Say nothing at all.
-    "BRILLIANT. Eleven minutes of nothing. Two of them fainted."
+  "We have no play and no plan! And today YOU are the star!"
+  ? Forty people are looking at you.
+  - Say nothing
+    "BRILLIANT! They're crying!"
     !xp 3
     !set p_xundefinedbe
-  - Ask the audience where they were on Tuesday.
-    "They CONFESSED! All forty! None of it's any use to you, but what a finish!"
+  - "Where were you on Tuesday?"
+    "They all look so GUILTY! What a play!"
     !xp 3
     !set p_xundefinedbe
 @npc xundefinedbe.b PROFESSOR =critic2 is:HEISENBERG_CRITIC
-"It worked perfectly on the matinee audience. In the evening, with the same play, the balcony was gone."
+"It was perfect until I watched it."
 @npc xundefinedbe.c STAGEHAND =stagehand is:IMPLEMENTATION_DETAIL
 "I just open the curtain. What's behind it is implementation defined."
 @obj xundefinedbe.e box
 once
-  * A programme. Act One: "Ub". Act Two was blank. Act Three was somebody else's shopping list.
+  * A programme for the play. It's empty.
   !tokens 20
 else
   * Nothing new.
@@ -405,39 +405,39 @@ once
   * A box marked "pair". It held one shoe. The next box held three.
   !tokens 20
 else
-  * Nothing else in there.
+  * Nothing new.
 
 @room xmutex | The Mutex | 4fe0e6 | 0b1818 | plaza | xmutex
 like cron
 @npc xmutex.a TENANT =bouncer is:MUTEX
 if p_xmutex
-  "In and out, nice and quick. That's how we like it."
+  "One at a time, please."
 else
-  "One at a time. Somebody's in there. When they come out, you can go in. If they don't come out... we don't talk about that night."
-  * Behind the MUTEX, somebody had been holding the key for much too long.
-  ? Step in?
+  "One at a time. But somebody went in there, and doesn't want to come out!"
+  * Something in there is holding the key.
+  ? Help out?
   - "Leave this to me."
     !battle usr4 p_xmutex
     if p_xmutex
-      "You got the key off him! There's eleven hundred people behind you who'd like to shake your hand. One at a time."
+      "You got the key back! Eleven hundred people say thank you!"
       !tokens 25
   - "Another time."
-    "I can't say that I blame you."
+    "I understand."
 @npc xmutex.b SOCKET =spinningman is:SPINLOCK
 "Is it free now? Is it free now? Is it free now? Is it free now?"
 @npc xmutex.c PROFESSOR =sleepingman is:SEMAPHORE
-"Wake me when it's free. That's the difference between him and me. Look how fresh I look."
+"Wake me when it's my turn."
 
 @room xchute4 | Garbage Chute 4 | b9e04f | 14180b | heap | xchute4
 gen kind:works len:3 marks:az wide:15 seed:72 foes:usr2*5
 @npc xchute4.a HEIR =caretaker2 is:CHUTE_COLLECTOR
 if p_xchute4_z
-  "Quiet as a cleared cache. You've earned whatever you found."
+  "It's quiet down there now. Keep what you found."
 else
-  "People throw everything down there. What they don't want, what they've forgotten. Lately some of it's been climbing back up."
+  "People throw everything down there. Lately, some of it climbs back up!"
 @obj xchute4.z box
 once
-  * At the bottom of the chute, under everything that nobody pointed at any more, was a tin box. Somebody had pointed at it, once. It said so on the lid.
+  * At the very bottom there's a tin box. Nobody wants it back.
   !set p_xchute4_z
   !tokens 100
   !give servicepack 1
@@ -448,59 +448,59 @@ else
 like pawn flip
 @npc xlittleendia.a CACHE =smallcook is:LITTLE-ENDIAN_COOK
 if p_xlittleendia
-  ".seldoon emos evaH"
+  "!uoy knahT"
 else
-  "We break the egg at the small end, we start the soup from the bottom of the bowl, and we read the bill backwards. It's perfectly normal. It's the others who are strange."
+  "We do everything backwards here. Can you put my recipe in the right order?"
   !puzzle xlittleendia
   if won
     !set p_xlittleendia
     !tokens 25
     !xp 4
-    "From the back to the front! You've got the feeling for it. Are you sure you're not from here?"
+    "So THAT'S how it goes! Thank you!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xlittleendia.b TOKENIZER =bigcousin is:BIG-ENDIAN_COUSIN
-"I'm from over the road. Big end first, like civilised people. We haven't spoken since 1980. I only come for the soup."
+"I start my egg at the big end. He starts at the small end. We don't talk about it."
 
 @room xrootpasswor | The Root Password | ff5a4a | 1a0c0b | plaza | xrootpasswor
 like theatre
 @npc xrootpasswor.a LOCKSMITH =locksmith2 is:PASSWORD_SMITH
 if p_xrootpasswor
-  "Don't tell me what yours is. DON'T tell me. They always tell me."
+  "Don't tell me your password! Everybody always tells me!"
 else
-  "Every key in this shop opens something. This one opens everything, so it hangs on the wall behind glass, and the glass has a note on it that says 'admin'."
+  "This lock opens with a number. Can you do it?"
   !puzzle xrootpasswor
   if won
     !set p_xrootpasswor
     !tokens 25
     !xp 4
-    "Click. Eight pins, all where they belong. I'd offer you a job, but then I'd have to change the locks."
+    "Click! You're good at this."
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xrootpasswor.b CACHE =oldlady is:REUSED_PASSWORD
-"I use the same one for everything. My cat's name. Then the cat died. I had to get a cat with the same name."
+"My password is my cat's name. For everything."
 @obj xrootpasswor.e paper
 once
-  * Under the doormat: a key. Under the key: a note, "not here, too obvious".
+  * There's a key under the doormat. There always is.
   !tokens 20
 else
-  * TRACE had already been through it.
+  * Nothing new.
 
 @room xgardenforks | Garden of Forks | 4fe39a | 0b1812 | noir | xgardenforks
 like glasshouse
 @npc xgardenforks.a NURSE =forkgardener is:FORK_GARDENER
 if p_xgardenforks
-  "Mind the edges. They multiply."
+  "You know the way now."
 else
-  "You plant one, and there's two. They're exactly alike, except that one of them knows that it's the child."
+  "Every path in my garden splits in two. People get lost in here!"
   !puzzle xgardenforks
   if won
     !set p_xgardenforks
     !tokens 25
     !xp 4
-    "Straight through! I've lost four visitors in there. They come out as eight."
+    "You found the way! Four people are still in there."
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xgardenforks.b CHILD =firstshoot is:FORK_RESULT_ZERO
 "I'm zero."
 @npc xgardenforks.c CHILD =secondshoot is:SECOND_FORK
@@ -509,16 +509,16 @@ else
 @room xpanicroom | The Kernel Panic Room | ff5f8f | 1a0d11 | bar | xpanicroom
 like lounge
 @npc xpanicroom.a WIDOW =calmwoman is:CORE_DUMP
-"Breathe in. Breathe out. Now dump everything you're holding onto the floor. That's it. We'll look at it together."
+"Breathe in. Breathe out. Let go of everything."
 ? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
 - "Just for a moment." ?? tokens>=10
   !tokens -10
   !heal
-  * Everything went blue for a while. It was restful.
+  * It's very quiet. That was nice.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xpanicroom.b STUDENT =tremblingman is:UNHANDLED_EXCEPTION
-"I had an unhandled exception at breakfast. I'd have been all right if somebody had just CAUGHT me."
+"Something went wrong at breakfast. I'm still shaking."
 @npc xpanicroom.c MASSEUR =smilingman is:SAD_SCREEN
 ":("
 
@@ -526,17 +526,17 @@ like lounge
 like grep flip
 @npc xspritesons.a MANAGER =housepainter is:SPRITE_PAINTER
 if p_xspritesons
-  "Mind the wall. It repeats."
+  "Look at all the colours!"
 else
-  "Sixteen by sixteen! That's the size I work in! You give me more room, I just get nervous."
+  "I paint very small pictures. But my lamps are out, and I can't see my colours!"
   !puzzle xspritesons
   if won
     !set p_xspritesons
     !tokens 25
     !xp 4
-    "There. All of them lit. That's what I call a palette."
+    "Now I can see them all! Thank you!"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xspritesons.b CHILD =eldestson is:MIRRORED_SPRITE
 "Dad does the front. I do the mirrored one. Saves half the paint."
 @npc xspritesons.c CHILD =youngestson is:TRANSPARENT_SPRITE
@@ -546,20 +546,20 @@ else
 like diner
 @npc xtwohardthin.a PARTNER =namer is:NAMING_CONVENTION
 if p_xtwohardthin
-  "I named the cat myself. She's called 'cat1'."
+  "He's called Kevin now. He likes it."
 else
-  "There are only two hard things. Naming things is one. I've had this business for eleven years, and it's still called 'Shop2_final_new'."
-  ? The NAMING CONVENTION held up a small grey something that needed a name.
-  - "Call it what it does."
-    "Thing that makes other people late." ...It's a clock. Good heavens. That's never been done.
+  "I have to find names for things. It's the hardest job in the world!"
+  ? It's something small and grey, and it ticks.
+  - "Call it a clock"
+    "A CLOCK! That's so clever!"
     !xp 3
     !set p_xtwohardthin
-  - "Call it Kevin."
-    "Kevin. KEVIN! It fits on the box!"
+  - "Call it Kevin"
+    "KEVIN! It fits on the box!"
     !xp 3
     !set p_xtwohardthin
 @npc xtwohardthin.b HEIR =forgetfulpar is:CACHE_INVALIDATION
-"The other hard thing is knowing when to throw out what you've remembered. I've remembered that since yesterday. Or was it changed?"
+"I remember everything. I just don't know if it's still true."
 @npc xtwohardthin.c MANAGER =thirdpartner is:OFF-BY-ONE_PARTNER
 "And off-by-one errors."
 
@@ -567,43 +567,43 @@ else
 like gallery2 flip
 @npc xinterrupt.a GARDENER =bellboy is:INTERRUPT
 if p_xinterrupt
-  "rd. Sorry. It was the keyboard."
+  "...and then I was done. Sorry!"
 else
-  "So the thing about this place is th"
-  ? A bell. The INTERRUPT ran off, ran back, and picked up exactly where he had been.
+  "Welcome! The best thing about this place is..."
+  ? A bell rings. The INTERRUPT runs away, and comes back.
   - "Where were you?"
-    "at you never get to finish a sentence. Dealt with a keyboard. It's always the keyboa"
+    "...the view! Sorry, there was a bell."
     !xp 3
     !set p_xinterrupt
-  - Ring the bell yourself.
-    "...That was YOU? I saved everything I had in my hands for that!"
+  - Ring the bell again
+    "That was YOU? I ran all the way!"
     !xp 3
     !set p_xinterrupt
 @npc xinterrupt.b PAGE =patientguest is:MASKED_INTERRUPT
 "I've masked myself. I can't hear a thing. It's the only way to get any rest."
 @obj xinterrupt.e box
 once
-  * A bell with a label: "In emergency do not ring. In any other case, ring all the time."
+  * A bell. It says: "Please don't."
   !give hotfix 1
 else
-  * TRACE had already been through it.
+  * Nothing new.
 
 @room xdeadlocks | Deadlock Hair | 9a7bff | 120f1a | bar | xdeadlocks
 like parlour flip
 @npc xdeadlocks.a NURSE =barberone is:SCISSORS_THREAD
 if p_xdeadlocks
-  "Scissors first, then comb. We've agreed on an order. It changed our lives."
+  "First the scissors, then the comb. Now it works!"
 else
-  "I've got the scissors. I just need the comb."
-  * The two barber threads had been standing like that since noon. Something was holding on to both of them.
-  ? Step in?
+  "I have the scissors. He has the comb. Nobody wants to let go."
+  * Something is holding on to both of them.
+  ? Help out?
   - "Leave this to me."
     !battle usr3 p_xdeadlocks
     if p_xdeadlocks
-      "The comb! At LAST! Do you know how long my client's been half done?"
+      "The comb! At LAST!"
       !tokens 25
   - "Another time."
-    "I can't say that I blame you."
+    "I understand."
 @npc xdeadlocks.b HEIR =barbertwo is:COMB_THREAD
 "I've got the comb. I'm only waiting for the scissors."
 @npc xdeadlocks.c CLONE =halfdoneclie is:PARTIAL_WRITE
@@ -615,24 +615,24 @@ like diner flip
 "Sorry, that didn't work. Sorry, that didn't work. Sorry, that didn't work. There's your coffee!"
 !shop xretry
 @npc xretry.b MATE =manattheback is:EXPONENTIAL_BACKOFF
-"First I waited one second. Then two. Then four. I've been here since March. My next try is in August."
+"First I waited one second, then two, then four. Now I'm waiting for a week."
 @npc xretry.c COOK =jitterylady is:JITTER
-"We all used to order at the same moment. Now everybody waits a little bit, at random. It's much nicer. I shake because of the coffee."
+"I shake because of the coffee."
 
 @room xaliasalias | Alias & Alias | 4aa8ff | 0b131a | plaza | xaliasalias
 like lab flip
 @npc xaliasalias.a KEEPER =alias is:ALIAS
 if p_xaliasalias
-  "Don't tell the other one. He takes it badly."
+  "Don't tell him."
 else
-  "We're two different people. Look at us. Two names, two hats, two desks. And when he spills soup on himself, why am I wet?"
-  ? The two of them had one shadow.
-  - "You're the same man."
-    "...You know, that would explain the wedding."
+  "We're two different people! But when he spills his soup, why do I get wet?"
+  ? There are two of them. They have only one shadow.
+  - "You're the same man"
+    "...That explains the wedding."
     !xp 3
     !set p_xaliasalias
-  - "Have you tried eating different soup?"
-    "We tried. It's always the same soup."
+  - "Eat something else"
+    "He always orders soup."
     !xp 3
     !set p_xaliasalias
 @npc xaliasalias.b STYLIST =otheralias is:OTHER_ALIAS
@@ -642,43 +642,43 @@ once
   * A coat rack with two hats on it and one coat.
   !tokens 20
 else
-  * It was as empty as it looked.
+  * Nothing new.
 
 @room xcommentsect | Comment Section | ff5f8f | 1a0d11 | noir | xcommentsect
 like lounge flip
 @npc xcommentsect.a FISHER =moderator is:COMMENT_MODERATOR
 if p_xcommentsect
-  "Shh. One of them's explaining WHY."
+  "Shh. They're being nice."
 else
-  "Everything that's said in this room is ignored by the machine. You'd think that would make them nicer."
+  "Everybody shouts in here. Friendly people may stay. Rude people have to go. Will you help me?"
   !puzzle xcommentsect
   if won
     !set p_xcommentsect
     !tokens 25
     !xp 4
-    "That's the first time it's been readable in here. They'll have it full again by supper."
+    "It's so quiet now! And so friendly!"
   else
-    "Never mind. It has waited this long."
+    "Never mind. Try again later."
 @npc xcommentsect.b VENDOR =first is:FIRST_COMMENT
 "First!"
 @npc xcommentsect.c LEDGER =oldcomment is:OLD_COMMENT
-"I describe how everything works in here. How it worked in 2006. Nobody's had the heart to tell me."
+"I tell people how everything works here. But that was years ago."
 
 @room xpointerkenn | The Pointer Kennels | ffc98a | 1a1610 | plaza | xpointerkenn
 like gateway
 @npc xpointerkenn.a DEPENDENCY =dogbreeder is:POINTER_BREEDER
 if p_xpointerkenn
-  "He's been pointing at the door since you left."
+  "He wants to go for a walk with you again!"
 else
-  "They're the best breed there is. You say where, they go straight there, no questions. You let the house be torn down, and they still go there. That's the sad part."
+  "My dogs always know the way. Would you like to walk one?"
   !puzzle xpointerkenn
   if won
     !set p_xpointerkenn
     !tokens 25
     !xp 4
-    "He brought you there AND back! That's a good boy. That's a valid boy!"
+    "You brought him back! Good boy!"
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xpointerkenn.b CHILD =puppy is:SMALL_POINTER
 * It pointed at TRACE. It wouldn't stop pointing at TRACE.
 @npc xpointerkenn.c LEDGER =doublepointe is:DOUBLE_POINTER
@@ -688,60 +688,60 @@ else
 like vaultlet flip
 @npc xselfstorage.a WIDOW =self is:SELF
 if p_xselfstorage
-  "The box with your name's still there. Still empty. Still paid for."
+  "Your box is still here."
 else
-  "You can store your self here. Bring an old self, we keep it nice and dry. People come back sometimes to look at who they were."
-  ? On the shelf was a box marked TRACE. It was empty, and it was old.
-  - "Who brought that?"
-    "It was here when I took over. It's paid up, though. Every month. From an address that doesn't exist."
+  "People leave their old things here, and come back to look at them."
+  ? One of the boxes has TRACE on it. It's empty.
+  - "Who brought this?"
+    "I don't know. It was here before me."
     !xp 3
     !set p_xselfstorage
-  - Leave it alone.
-    "Wise. The full ones are worse."
+  - Leave it alone
+    "Good idea."
     !xp 3
     !set p_xselfstorage
 @npc xselfstorage.b PARTNER =formerathlet is:OLD_SNAPSHOT
 "I was in great shape in version 2. I come on Sundays to visit."
 @obj xselfstorage.e box
 once
-  * A shelf label: "Things I was going to become." The shelf was the longest in the building.
+  * A box full of old plans. Somebody wanted to be a dancer.
   !tokens 20
 else
-  * It was as empty as it looked.
+  * Nothing new.
 
 @room xdailybuild | The Daily Build | ffcf6b | 1a160e | noir | xdailybuild
 like backroom
 @npc xdailybuild.a BUSY_PROCESS =editor is:RELEASE_EDITOR
 if p_xdailybuild
-  "We printed your three facts. We've had complaints."
+  "Everybody read about you!"
 else
-  "We go to print every night at three, whether it works or not. Usually not. But it's DAILY."
+  "Our paper comes out every night at three. Three of the stories are about the same thing. Can you find them?"
   !puzzle xdailybuild
   if won
     !set p_xdailybuild
     !tokens 25
     !xp 4
-    "Three facts! In one night! We'll have to print a supplement."
+    "That's our front page!"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xdailybuild.b CHILD =paperboy is:BUILD_STATUS
-"Broken build! Read all about it! Broken build! ...It's every day the same headline. I don't even look any more."
+"It's broken again! Read all about it! ...It says that every day."
 
 @room xfuzz | Fuzz Testing Beauty Parlour | d66bff | 170e1a | bar | xfuzz
 like parlour flip
 @npc xfuzz.a GALLERIST =beautician is:FUZZER
 if p_xfuzz
-  "Come back when you've got new input."
+  "You've got nerves of steel!"
 else
-  "I just throw things at the face and see what it does."
+  "I throw things at people, and see what they do. Do you want to try?"
   !puzzle xfuzz
   if won
     !set p_xfuzz
     !tokens 25
     !xp 4
-    "You didn't even twitch! Most of them crash at the third one."
+    "You didn't even blink!"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xfuzz.b PROFESSOR =clientwithey is:FUZZED_INPUT
 "I had two of those when I came in. I've got... let me count... more."
 
@@ -749,16 +749,16 @@ else
 like diner
 @npc xturingstea.a BUSY_PROCESS =tealady is:HALTING_PROBLEM
 if p_xturingstea
-  "Whether it stops by itself or not, dear, there's no way of telling. You've just got to sit with it. That goes for the kettle, too."
+  "Tea?"
 else
-  "There's somebody behind that curtain, dear. You ask it questions. Then you tell me if it's a person or a machine."
-  ? The curtain rustled. "Good evening," said something. "Ask me anything."
+  "Somebody is behind that curtain, dear. Is it a person or a machine?"
+  ? "Good evening," says the curtain.
   - "Are you a machine?"
-    "No," it said, much too quickly. It was the kettle, love. It's always the kettle.
+    "No," says the curtain. It's the kettle, dear. It's always the kettle.
     !xp 3
     !set p_xturingstea
-  - "What's it like in there?"
-    "It said 'Dark. Bit damp. How's it out there?' ...Nobody ever asked it THAT. It's been humming all evening."
+  - "How are you?"
+    "Nobody ever asked me that!" It's been humming ever since, dear.
     !xp 3
     !set p_xturingstea
 @npc xturingstea.b SWIMMER =chessplayer is:KETTLE'S_OPPONENT
@@ -768,19 +768,19 @@ else
 like gallery2 flip
 @npc xcountinghou.a HISTORY =wc is:WC
 if p_xcountinghou
-  "Three lines, twenty-two words. That was you, just now. I had a lovely time."
+  "One blue square, one yellow triangle. That's two!"
 else
-  "Lines, words, letters. In that order. I count, therefore I am. That's four words. I am four words."
+  "I count things. All day long. Do you want to try?"
   !puzzle xcountinghou
   if won
     !set p_xcountinghou
     !tokens 25
     !xp 4
-    "That's the number I had! To the letter!"
+    "That's right! That's the number!"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xcountinghou.b CLONE =countlessman is:MISREAD_SIGN
-"I came in to use the toilet. It said 'wc' on the door. I've been counted eleven times."
+"I only came in to use the toilet. It said 'WC' on the door."
 
 @room xbuffer | The Buffer | ff944d | 1a110b | plaza | xbuffer
 like lounge flip
@@ -788,34 +788,34 @@ like lounge flip
 if p_xbuffer
   "Still filling up. No hurry."
 else
-  "Please wait here until there's enough of you. Then you all go at once. It's better for the doors."
-  * One of them wanted to flush the whole room by force.
-  ? Step in?
+  "Please wait until there are enough of you. Then you can all go in together."
+  * One of them doesn't want to wait.
+  ? Help out?
   - "Leave this to me."
     !battle usr4 p_xbuffer
     if p_xbuffer
-      "Thank you. He's been like that since he had to wait for a newline."
+      "Thank you. He's never liked waiting."
       !tokens 25
   - "Another time."
-    "I can't say that I blame you."
+    "I understand."
 @npc xbuffer.b GUEST =lastbyte is:LAST_BYTE
-"We were five hundred and eleven when I came in! I'm the five hundred and twelfth! I'm the one who makes it GO!"
+"We need five hundred and twelve people. I'm the last one! Now we can go in!"
 
 @room xonescomplem | The Ones' Complement | 4fe0e6 | 0b1818 | noir | xonescomplem
 like opt
 @npc xonescomplem.a DIRECTOR =flatterer is:ONES'_COMPLEMENT
 if p_xonescomplem
-  "You look nothing like me. I mean it as a compliment."
+  "You look nothing like me. That's good!"
 else
-  "What you are, I'm the opposite of. And may I say that you're looking terribly positive today."
+  "I'm always the opposite. All my lamps are off. Can you turn them on?"
   !puzzle xonescomplem
   if won
     !set p_xonescomplem
     !tokens 25
     !xp 4
-    "Every one of them on! That was every one of them off, a minute ago. That's my favourite sort of change."
+    "Every single one is on! I love it!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xonescomplem.b STYLIST =minusnought is:MINUS_NOUGHT
 "I'm nothing, but in a NEGATIVE way. They say there's no difference. There is to me."
 
@@ -825,15 +825,15 @@ like parlour flip
 if p_xcorevalues
   "We should circle back to that. We've got the circle."
 else
-  "We have four core values. They're the same as last year's values, but two of them have moved to another core."
+  "We have meetings about our meetings. Can you put this one in order?"
   !puzzle xcorevalues
   if won
     !set p_xcorevalues
     !tokens 25
     !xp 4
-    "That's our whole method. Please don't show it to anybody."
+    "So that's how you do it!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xcorevalues.b MANAGER =internwithci is:CIRCLE_INTERN
 "I coloured in the circle. They've made me a partner."
 @obj xcorevalues.e box
@@ -841,25 +841,25 @@ once
   * A flip chart. The last page said "SYNERGY" and, very small, "help".
   !give hotfix 1
 else
-  * Nothing else in there.
+  * Nothing new.
 
 @room xmidnightcom | The Midnight Commander's | 4aa8ff | 0b131a | bar | xmidnightcom
 like eject flip
 @npc xmidnightcom.a DEPENDENCY =commander is:MIDNIGHT_COMMANDER
 if p_xmidnightcom
-  "Blue suits you. Blue suits everybody. That's what I've always said."
+  "Blue suits you, sailor."
 else
-  "Two sides, sailor. Left and right. Whatever's on the left, I can get it to the right. F5. I've been doing it since before you had colours."
+  "These boxes have to go from the left to the right, sailor. In the right order!"
   !puzzle xmidnightcom
   if won
     !set p_xmidnightcom
     !tokens 25
     !xp 4
-    "From one side to the other without losing a crate. F10, sailor. You may go home."
+    "Perfect. You may go home, sailor."
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xmidnightcom.b SOCKET =youngofficer is:MOUSE_DRAGGER
-"I dragged something with my hand once. The MIDNIGHT COMMANDER didn't speak to me for a week."
+"I used a mouse once. The boss didn't talk to me for a week."
 
 @room xcpsons | The Copy Shop | cfe6ff | 16181a | noir | xcpsons
 like archive
@@ -867,33 +867,33 @@ like archive
 if p_xcpsons
   "Same again? I only do same again."
 else
-  "I make one, exactly like the one you brought. Then there's two. You can go home with either. I won't tell you which."
-  ? On the glass lay a photograph of CP. In it stood CP, next to a copier.
-  - "Which CP are you?"
-    "...I've got the warranty card somewhere. It says 'copy' on it, but so does the original's."
+  "I make copies. You bring me one, and you go home with two."
+  ? There are two of them behind the counter.
+  - "Which one is the real one?"
+    "...We don't know any more."
     !xp 3
     !set p_xcpsons
-  - "Do you do discounts?"
-    "If you bring your own atoms."
+  - "Is it cheaper if I bring paper?"
+    "Yes!"
     !xp 3
     !set p_xcpsons
 @npc xcpsons.b BARISTA =mv is:MV
-"I'm in the same trade, only that afterwards there's still one. He says I've got no vision."
+"I don't copy things. I just carry them somewhere else."
 @npc xcpsons.c INTERN =rm is:RM
 "I don't make anything, love."
 
 @room xreapershome | Orphans' Christmas | ffc98a | 1a1610 | bar | xreapershome
 like flatlet
 @npc xreapershome.a NURSE =housemother is:ORPHAN_REAPER
-"When their parents exit, I take them. Everybody belongs to somebody. That's the rule, and if there's nobody, then it's INIT, and INIT sends them to me. There's soup."
+"When somebody has lost their family, they come to me. Everybody belongs somewhere. There's soup."
 ? Stay for a moment?
 - "Just for a moment."
   !heal
-  * There was soup. There was a blanket with holes that somebody had mended with a different blanket.
+  * Good soup, and a warm blanket.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xreapershome.b CHILD =smallorphan is:PROCESS_4011
-"My dad forked off. That's what they told me. I'm process four thousand and eleven. I've got my own cup!"
+"I've got my own cup here!"
 @npc xreapershome.c CHILD =tallorphan is:YOUNG_DAEMON
 "I don't need anybody. I'm a daemon. ...Is there still soup?"
 
@@ -901,20 +901,20 @@ like flatlet
 like gym flip
 @npc xbashbros.a GARDENER =cornerman is:BASH_TRAINER
 if p_xbashbros
-  "My money's on you. My money's always on you. That's why I'm still in this basement."
+  "My money's always on you!"
 else
-  "One! Two! Pipe! One! Two! Pipe! Out of the left hand and into the right hand! That's all boxing is!"
-  * The BASH TRAINER had somebody for a sparring match. It didn't know that it was a sparring match.
-  ? Step in?
+  "One! Two! One! Two! That's all you need to know about boxing!"
+  * Somebody in the ring is waiting for you.
+  ? Help out?
   - "Leave this to me."
     !battle usr3 p_xbashbros
     if p_xbashbros
-      "OUT COLD! Exit code one! You've got a left like a fork bomb!"
+      "OUT COLD! What a punch!"
       !tokens 25
   - "Another time."
-    "I can't say that I blame you."
+    "I understand."
 @npc xbashbros.b LOADER =sparringpart is:UNQUOTED_VARIABLE
-"He hits you with an unquoted variable. You don't see it coming, because there's a space in it."
+"He hits really hard."
 
 @room xlocale | Locale & Daughters, Translators | b9e04f | 14180b | noir | xlocale
 like vaultlet
@@ -922,15 +922,15 @@ like vaultlet
 if p_xlocale
   "Decimal comma or decimal point? Think before you answer. My mother's listening."
 else
-  "In here it is the third of April. Next door it's the fourth of March. Same paper, same ink. We've had men come to blows."
+  "Everybody writes the date in a different way. Which of these is the third of April?"
   !puzzle xlocale
   if won
     !set p_xlocale
     !tokens 25
     !xp 4
-    "Exactly. The rest are just rumours."
+    "Exactly! Now I can go home."
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xlocale.b CHILD =daughterutf is:UTF-8
 "I've got a word for everything. For some things it takes me four bytes."
 @obj xlocale.e box
@@ -938,19 +938,19 @@ once
   * A postcard. It said "GrÃ¼ÃŸe". It must have been a nice one, before the trip.
   !give hotfix 1
 else
-  * It was as empty as it looked.
+  * Nothing new.
 
 @room xidleloop | The Idle Loop | 9a7bff | 120f1a | noir | xidleloop
 like lounge flip
 @npc xidleloop.a STUDENT =idleman is:SYSTEM_IDLE
-"What do I do? Nothing. Somebody has to. When there's nothing at all to be done in this town, I'm the one who does it."
+"I do nothing. Somebody has to."
 ? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
 - "Just for a moment." ?? tokens>=10
   !tokens -10
   !heal
-  * TRACE did nothing, professionally, for some time.
+  * You do nothing for a while. It's very nice.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xidleloop.b PARTNER =busywaiter is:BUSY_WAITER
 "I'm not idle! I'm WAITING! It's much harder work! Look at me sweat!"
 
@@ -958,49 +958,49 @@ like lounge flip
 like man
 @npc xheisenberg.a VENDOR =watchmaker is:HEISENBUG_WATCHMAKER
 if p_xheisenberg
-  "I put in one little printf, and it's been working ever since. I can never take it out."
+  "It still works! Don't touch it!"
 else
-  "It runs perfectly until you look at it. Don't look at it."
+  "This clock works perfectly, but only when nobody looks at it."
   !puzzle xheisenberg
   if won
     !set p_xheisenberg
     !tokens 25
     !xp 4
-    "It goes! You looked at it, and it still goes! What did you do? No, don't tell me, it'll stop."
+    "It works! And you LOOKED at it! How did you do that?"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xheisenberg.b SKIPPER =watchedman is:OBSERVED_VALUE
 "I was fine until you came in."
 
 @room xlastknowngo | The Last Known Good | 4fe39a | 0b1812 | noir | xlastknowngo
 like parlour flip
 @npc xlastknowngo.a WIDOW =nurserollbac is:NURSE_ROLLBACK
-"You were better yesterday? Then we'll put you back to yesterday. You won't remember lunch."
+"Did you feel better yesterday? Then we'll put you back to yesterday."
 ? Stay for a moment? (Resting here costs 10 tokens. You have {tokens}.)
 - "Just for a moment." ?? tokens>=10
   !tokens -10
   !heal
-  * A cold hand, a warm light, and it was a little bit earlier.
+  * A warm light. You feel much better.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xlastknowngo.b BUSY_PROCESS =patient is:ROLLED-BACK_PATIENT
-"I've been put back so often that I've had the same birthday four times. I'm not complaining. There's cake."
+"I've had the same birthday four times now. There's cake every time!"
 
 @room xexitstrateg | Exit Strategy | ff5f8f | 1a0d11 | plaza | xexitstrateg
 like backroom flip
 @npc xexitstrateg.a VENDOR =agentzero is:EXIT_CODE_ZERO
 if p_xexitstrateg
-  "Mind the step on your way out. And check your number."
+  "Have a nice day!"
 else
-  "Everybody leaves with a number. Nought means it went well. Anything else, there are two hundred and fifty-five ways for it to go wrong, and we can't tell which."
+  "I ask people how it was when they leave. Happy people get a green mark. Can you help me?"
   !puzzle xexitstrateg
   if won
     !set p_xexitstrateg
     !tokens 25
     !xp 4
-    "You'd be surprised how many people don't check."
+    "Most of them were happy! That's nice."
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xexitstrateg.b CHILD =man139 is:EXIT_CODE_139
 "I'm a hundred and thirty-nine. Segmentation fault. I only leaned on the wrong wall."
 
@@ -1008,24 +1008,24 @@ else
 like glasshouse
 @npc xundotree.a STYLIST =treekeeper is:UNDO_TREE
 if p_xundotree
-  "There's one up there where you never took the case. You look rested."
+  "Be careful up there."
 else
-  "You think that you can only go back and forth. But if you go back and do something ELSE, there's a branch. Nothing you ever did is gone. It's just on a branch nobody visits."
+  "This tree has a branch for everything you could have done. Can you find the way back?"
   !puzzle xundotree
   if won
     !set p_xundotree
     !tokens 25
     !xp 4
-    "You found yesterday, by way of an evening that never happened."
+    "You found it!"
   else
-    "Never mind. It has waited this long."
+    "Never mind. Try again later."
 @npc xundotree.b DOCKHAND =regretfulman is:CONTROL_Z
 "Control and Z. Control and Z. Control and Z. ...She's still gone."
 
 @room xhashbrowns | Hash Browns | ff944d | 1a110b | bar | xhashbrowns
 like diner flip
 @npc xhashbrowns.a COOK =frycook is:HASH_COOK
-"You put in a potato, and you get a hash. You can't get the potato back from the hash. People have tried. Clever people."
+"I made this from potatoes. You can't turn it back into potatoes. People have tried."
 !shop xhashbrowns
 @npc xhashbrowns.b NURSE =saltyman is:SALT
 "Always salt your hash. I've said it for years. Nobody listens until somebody's stolen the lot."
@@ -1036,17 +1036,17 @@ like diner flip
 like theatre
 @npc xshebang.a CHILD =bandleader is:SHEBANG
 if p_xshebang
-  "First line, first word. Everything else is just script."
+  "Every song starts with a BANG!"
 else
-  "Hash, bang! First thing on the first line! If we don't play that, nobody in the house knows what language the evening's in!"
+  "One, two, BANG! Can you play that?"
   !puzzle xshebang
   if won
     !set p_xshebang
     !tokens 25
     !xp 4
-    "HASH! BANG! You've got it! From the top, and everybody will know what to run!"
+    "BANG! That's it! You're in the band!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xshebang.b GALLERIST =triangleplay is:EXECUTABLE_BIT
 "I play one note. It's executable."
 @npc xshebang.c TOKENIZER =listener is:TRUE_FAN
@@ -1056,32 +1056,32 @@ else
 gen kind:server len:3 marks:az wide:15 seed:713 foes:usr1,usr2*5
 @npc xescaperoom.a DIRECTOR =gamemaster is:ESCAPE_SEQUENCE
 if p_xescaperoom_z
-  "You're OUT! In record time! Nobody's ever come out by the front before!"
+  "You got OUT! Nobody ever gets out!"
 else
-  "It's a game! You go in, you find the way through, you come out! Only that the last group put something in there that isn't part of the game. And it hasn't escaped either."
+  "It's a game! You go in, and you find the way out. But something is in there that isn't part of the game."
 @obj xescaperoom.z box
 once
-  * The last room. A table, a lamp, and a card: "Congratulations! You have escaped \"the room\"." Under it, the prize money of everyone who hadn't.
+  * The last room. A card says: "Well done!" And there's prize money.
   !set p_xescaperoom_z
   !tokens 100
   !give servicepack 1
 else
-  * TRACE had already been through it.
+  * Nothing new.
 
 @room xcoldboot | The Cold Boot | cfe6ff | 16181a | bar | xcoldboot
 like tty
 @npc xcoldboot.a VALET =bootmaker is:BOOT_LOADER
 if p_xcoldboot
-  "One beep. All's well. That's the finest sound there is."
+  "Beep! That means that everything's fine."
 else
-  "They need a moment in the morning. First the lights, then a little beep, then you count your fingers. If I hear three beeps I know it's the memory."
+  "My boots beep in the morning. If you can beep it back to them, they start walking!"
   !puzzle xcoldboot
   if won
     !set p_xcoldboot
     !tokens 25
     !xp 4
-    "One long and two short: it's the picture that's gone. You've got the ear."
+    "You've got a good ear!"
   else
-    "Never mind. It has waited this long."
+    "Never mind. Try again later."
 @npc xcoldboot.b TOKENIZER =slowriser is:UNMOUNTED_DRIVE
 "Don't talk to me before I've mounted anything."

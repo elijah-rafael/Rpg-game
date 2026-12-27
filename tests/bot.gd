@@ -148,6 +148,7 @@ func finish(how: String) -> void:
 	get_tree().quit()
 
 func _process(dt: float) -> void:
+	if M and M.card_a > .9: M.card_done = true        # a chapter's card waits for a tap
 	t += dt
 	step_t += dt
 	acted -= dt
@@ -166,6 +167,9 @@ func _process(dt: float) -> void:
 		say("STUCK at %s: map %s pos %s to %s busy %s moving %s dlg '%s' %s" % [Content.steps[step].id if step < Content.steps.size() else "end", G.map, G.pos.round(), path_to, M.world.busy, M.moving, M.dlg.mode, M.dlg.line])
 		say("   points %s   btl %s" % [Cases.points("main").map(func(e): return [e.id, e.m, e.p]), [M.btl.menu, M.btl.beat, M.btl.over] if M.btl else ""])
 		finish("STUCK")
+		return
+	if M.board.visible:
+		M.board.close()
 		return
 	if M.screens.visible:
 		match M.screens.mode:

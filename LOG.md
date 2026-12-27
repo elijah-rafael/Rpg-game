@@ -4,6 +4,18 @@
 small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
 still show the old numbers.
 
+## 1.0.28 (code 30), 2026-12-27
+
+Asked by Mislav: too complicated, too much talk, and a real case board.
+- **Puzzles** need no coding and no knowledge of the story. All 241 rewritten or shortened: everyday things, everything needed is on
+  the screen, one short line says what to do. The hint is always there.
+- **Dialogue** cut from 75,700 to 41,400 words, in plain sentences. TRACE thinks aloud only when alone.
+- **Chapter cards.** A new chapter starts with its name and the story so far in two or three sentences, until a tap.
+- **Main case page**: what to do now, what happened last, the story so far by chapter, who is who.
+- **The case board** in the office opens over the whole screen: 32 polaroids and sticky notes, red string, what is new goes up while
+  you watch. A tap on one says what it means. SOLVED at the end. Also in the case file. All in `data/board.txt`, drawn by
+  `src/board.gd`, test `tests/board.tscn`.
+
 ## 1.0.27 (code 29), 2026-12-27
 
 Asked by Mislav.

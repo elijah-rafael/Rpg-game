@@ -5,127 +5,127 @@
 like init flip
 @npc pitch.a VALET =liftman1 is:ELEVATOR_ALGORITHM
 once
-  "Going up! Always up! We don't do down. Down's a different company." The doors shut. "You've got thirty seconds. What's your idea?"
-  ? The ELEVATOR ALGORITHM had a stopwatch, and a cheque book.
-  - "People who don't disappear"
-    "Hm. And how does it scale?"
-    T: It doesn't. That's the point of people.
-    "...I've had eleven thousand pitches in this lift," said the ELEVATOR ALGORITHM, "and nobody ever said that." The stopwatch went back in a pocket.
+  "Going up! You have thirty seconds. What's your big idea?"
+  ? The doors are shutting.
+  - "A city where nobody disappears"
+    "Hm. Can you make money with that?"
+    T: No.
+    "...I've heard eleven thousand ideas in this lift, and that's the first good one."
     !tokens 45
     !xp 31
-  - "It's like a hat, but for shoes"
-    "SOLD!" said the ELEVATOR ALGORITHM. "Here's an advance! No, don't explain it, you'll spoil it!"
+  - "A hat, but for shoes"
+    "SOLD! Here's some money!"
     !tokens 65
   - "I only want the third floor"
-    "Bold! Minimal! I love it. We'll be in touch."
+    "Short and simple! I love it!"
     !tokens 20
 else
-  "Thirty seconds! Oh, it's you. You've had yours. Mind the gap."
+  "You again! You've had your thirty seconds."
 @npc pitch.b FOUNDER =rider is:NINTH_PITCH
-"I got in in the spring, with a good idea. I'm on my ninth version. I've taken the idea out, it was slowing us down."
+"I had a good idea in spring. I've changed it nine times. Now it's gone."
 @npc pitch.c INTERN =lobbyist is:LIMITED_ACCESS
-"There are forty-one floors, and I've got a pass for the lobby. It's a very NICE lobby."
+"I'm only allowed on the ground floor. It's a very NICE ground floor."
 
 @room mindful | A Mindful Pause | a8d8a0 | 10160f | plaza | mindful
 like eject
 @npc mindful.a MASSEUR =guru is:GC_PAUSE
-? "Stop the world," said the GC PAUSE softly. "Everybody. Hold still. Let go of whatever you're not holding on to any more." (Resting here costs 30 tokens. You have {tokens}.)
+? "Everybody, hold still. Now let go." (Resting here costs 30 tokens. You have {tokens}.)
 - Let go ?? tokens>=30
   !tokens -30
   !heal
-  "Lovely. That took two hundred milliseconds. Nobody noticed. They never notice, unless they were in the middle of something."
-- "What if you still need it?"
-  "If nobody's holding it, nobody needs it. That's how we know." The GC PAUSE smiled for a bit too long.
-  T: And who checks?
-- "I'm on duty"
-  "So was the last one. We're holding his shoes."
+  "Lovely. Nobody noticed a thing."
+- "What if I still need it?"
+  "If nobody is holding it, nobody needs it."
+  T: And who checks that?
+- "I'm working"
+  "So was the last one. He left his shoes here."
 @npc mindful.q BUSY_PROCESS =napper is:COUNTDOWN
-"I've got six minutes to relax. I've got five minutes to relax. I've got FOUR minutes to relax."
+"I have six minutes to relax. Now I have five. Now I have FOUR!"
 @npc mindful.b PERFECT =yogi is:LIVE_MIGRATION
-"I can touch my toes, and I can be paused, moved to another building and carried on. You feel nothing. My plants noticed."
+"They moved me to another building while I was sleeping. I didn't notice!"
 
 @room comply | Compliance | f2f6ff | 12161c | noir | comply
 like https flip
 @npc comply.a PARTNER =officer1 is:COMPLIANCE_CHECK
 if p_comply
-  "All in order. I've never been able to say that before. I've got nothing planned for afterwards."
+  "Everything is right! That has never happened before."
 else
-  "Nine people want to know something about nine other people. I say yes, or I say no. The auditors are here at four, and I've been hiding behind the ficus."
+  "People want to read other people's files. Some of them may, and some may not. Can you help me?"
   !puzzle privacy
   if won
     !set p_comply
     !tokens 45
     !xp 38
     "You've done this before!"
-    T: I just thought about whether I'd want them to know.
-    "Is THAT how it works?"
+    T: I just asked myself if I'd like it.
+    "It's that SIMPLE?"
   else
-    "I'll shred it. No! I'll KEEP it. No..."
+    "Oh dear."
 @npc comply.b CLERK_OF_BILLS =cookielady is:CONSENT_BANNER
-"Would you like a cookie? You must say yes, or manage your preferences. There are eleven hundred of them. ...Everybody has the cookie."
+"Would you like a cookie? You have to say yes."
 @npc comply.c GUEST =forgotten is:DELETION_REQUEST
-"I've a right to be forgotten! I filled in the form! They sent me a letter every week to say that it's being processed." He lowered his voice. "Then my neighbour got forgotten WITHOUT asking. So now I'm not so sure."
+"I asked them to forget me. They write me a letter every week to say they're still working on it."
 
 @room pricing | The Pricing Calculator | ffcf6b | 17130a | noir | pricing
 like tokenizer
 @npc pricing.b SALES =pricer is:PRICING_CALCULATOR
 if p_price
-  "Exactly to the token. You've ruined me. Nobody's supposed to be able to do that."
+  "You paid exactly the right price. Nobody ever does that!"
 else
-  "What does it cost? That's a wonderful question. It depends. On the hour, the region, the size, and on how you say it. Try and get it to come out where YOU want it. Go on. Nobody ever has."
+  "What does it cost? That depends! Try to get it exactly right."
   !puzzle price
   if won
     !set p_price
     !tokens 50
     !xp 38
   else
-    "It's nothing to be ashamed of. We've got a whole building full of people who can't do it either."
+    "Nobody ever gets it right."
 @npc pricing.4,8 STUCK_LOOP =shopper is:FREE_TIER
-"The first year's free. The first year's FREE. I keep saying it to myself. What happens at the end of the first year? They only look at one another."
+"The first year is free! What happens after that? Nobody will tell me."
 
 @room openplan | Open Plan | 9fe8ff | 0d161a | plaza | openplan
 like ops flip
 @npc openplan.a MANAGER =openboss is:OPEN_PLAN
 once
-  "No walls! Everybody can hear everybody! We've never been so close. That's why they've all got headphones on."
+  "No walls! Everybody can hear everybody! That's why they all wear headphones."
   T: Who sat there?
-  "That's a hot desk."
-  T: It's got a photograph on it.
-  "...It's a very hot desk," said the OPEN PLAN, and moved the plant in front of it.
+  "Nobody. That chair is always free."
+  T: There's a photo on the desk.
+  "...I never noticed that."
   !xp 26
 else
-  "My door's always open! There isn't one."
+  "My door is always open! We don't have one."
 @npc openplan.b ON_CALL =headphones is:DO_NOT_DISTURB
-"There's nothing playing. I just don't want to be asked if I've got a minute. ...You've got a kind face. No. No, I haven't got a minute."
+"There's no music on. I just don't want to talk to anybody."
 
 @room rebrand | Brand New Brand | ff5f8f | 190c12 | bar | rebrand
 like press flip
 @npc rebrand.a DIRECTOR =brander is:LOGO_GENERATOR
 once
-  "We took the old logo, and we asked: what if it was a circle? It was already a circle. So we asked: what if it was a circle that KNOWS it's a circle? Six months. Four million."
-  ? A blue circle was projected on the wall.
+  "We changed the logo! Before, it was a circle. Now it's a NEW circle! It cost four million."
+  ? There's a blue circle on the wall.
   - "It's a circle"
-    "YES!" cried the LOGO GENERATOR. "He SEES it!"
+    "YES! He SEES it!"
     !tokens 55
   - "I liked the old one"
-    "Everybody will say that for a week, and then they'll say it about this one. It's the only law we've got."
+    "Everybody says that, for a week."
     !xp 24
-  - "What was wrong with it?"
-    "Nothing! Nobody was TALKING about it!"
+  - "Why did you change it?"
+    "Nobody was TALKING about it!"
     !xp 24
 else
-  "We're looking at making it slightly rounder."
+  "We want to make it even rounder."
 @npc rebrand.b ACTOR_B =font is:TYPEFACE
-"They said that I'm friendly but serious. Human, but clean. I'm a letter A. I don't know what they want from me."
+"They want me to look friendly, but serious. I'm just a letter A!"
 
 @room hoodies | Hoodie & Son | 8090b0 | 11141b | plaza | hoodies
 like apt flip
 @npc hoodies.a VALET =hoodieman is:DARK_MODE_TAILOR
 once
-  "Grey, darker grey, and conference. Bespoke. It takes eleven fittings to make it look as if you'd slept in it."
+  "Grey, dark grey, or very dark grey?"
 !shop hoodies
 @npc hoodies.b COFOUNDER =hooded is:PAPER_VALUATION
-"I'm worth nine figures. On paper. The paper's worth more than I am, actually, it's very nice paper."
+"I'm worth millions. On paper. It's very nice paper."
 @npc hoodies.c STUDENT =son1 is:CHILD_CLASS
 "I'd like to make a tie. Just once. Don't tell Dad."
 
@@ -133,20 +133,20 @@ once
 gen kind:office len:5 marks:abcz wide:15 seed:13 foes:cld1,cld2*6
 @npc floor13.a CLERK_OF_BILLS =movers1 is:FLOOR_MIGRATION
 once
-  "We're moving everybody off the old floor and on to the new one. It takes a weekend. That was the weekend of the nineteenth. In nineteen ninety-nine."
-  "There's still one machine up there that nobody dares to switch off, because the salaries come out of it. Take care. The furniture's been reorganised so often that it bites."
+  "We're moving everybody to the new floor. It should have taken a weekend. That was years ago."
+  "There's one old machine up there that nobody dares to switch off. Be careful!"
 else
   if payroll
-    "You found the PLUG? And you left it IN? Oh, thank you. Thank you."
+    "You found it? And you left it ON? Thank you!"
   else
-    "Up there, at the back. If it's beige, don't touch it."
+    "It's up there, at the back. Don't switch it off!"
 @obj floor13.z machine
 if payroll
-  * It hummed. Somewhere out there, sixty thousand people were being paid.
+  * The old machine hums happily.
 else
-  * It was beige. There was a cup of coffee on it, still warm, and a chair. On the screen it said: "OK, who's paying you? I'm paying you. I've been paying you all since 1974. Nobody ever says good morning."
+  * An old machine. The screen says: "I pay everybody's wages. Nobody ever says good morning to me."
   T: Good morning.
-  * The cursor blinked twice. A drawer opened.
+  * The machine beeps happily. A drawer opens.
   !set payroll
   !tokens 90
   !xp 75
@@ -156,42 +156,42 @@ else
 like bar flip
 @npc skybar.b BARISTA =skytender is:PREMIUM_TIER
 once
-  "Nothing on the menu has a price. If you've got to ask, there's a man who comes and explains it to you in a small room."
+  "There are no prices on the menu. That's a bad sign."
   !give doublejava 1
-  "That one's on the house. The house is on somebody else."
+  "But this one is free."
 else
-  "On a clear day you can see all the way to the invoice."
+  "You can see the whole city from here!"
 @npc skybar.d SRE =pagerman is:ON-CALL_ENGINEER
-"I'm not drinking. I'm on call. This is water. It's been water since I was twenty-six." It buzzed. He didn't look at it. It buzzed again, and he was gone, and the water was still going round in the glass.
+"This is only water. They can call me at any time." His phone rings, and he's gone.
 @npc skybar.f STEWARD =polite1 is:EAGER_ASSISTANT
-"I'd love to help you with that!" said the EAGER ASSISTANT. I hadn't said anything. "What a great silence!"
+"What a great question!" You haven't said anything.
 @npc skybar.g FOUNDER =tab1 is:SEED_FUND
-"I put money into forty companies. Thirty-eight will die, one will break even, and one will ruin a whole industry. I tell my mother I'm in gardening."
+"I buy companies. My mother thinks I'm a gardener."
 
 # ================================================================ 2 LAKESIDE
 @room ices | Cold Start Ices | cfe6ff | 0f151d | plaza | ices
 like noodles flip
 @npc ices.a COOK =icelady is:COLD_START
 once
-  "The first one always takes ages, dear. After that they come right away. If nobody comes for five minutes I've got to warm up all over again."
+  "The first one always takes a while, dear. After that they come quickly."
 !shop ices
 @npc ices.b LAKE_QUERY =icekid is:THREE-SCOOP_STACK
 "I had three scoops! It's a stack! I can only eat the top one!"
 @npc ices.f FISHER =icegran is:A/B_TEST
-"They had thirty-one flavours when I was young. Then they compared the sales, and now there's vanilla, and vanilla B."
+"There used to be thirty-one flavours. Now there's only vanilla."
 
 @room pedalo | Pedalo Hire | 4aa8ff | 0a1220 | plaza | pedalo
 like grep
 @npc pedalo.a BATH_GUARD =pedaloman is:BOAT_POOL
 once
-  "Number nine, come in, your time is up! ...Number nine?" The BOAT POOL looked at his list. "I haven't got a number nine. Why did I say that?"
-  T: How many boats have you got?
-  "Eleven." He looked at the hooks on the wall. "Twelve hooks."
+  "Number nine, come in, please! ...Number nine?"
+  T: How many boats do you have?
+  "Eleven. But there are twelve hooks on the wall. That's strange."
   !xp 36
 else
-  "I've taken the hook down. I couldn't look at it. Then I put it back up again."
+  "There's still one hook too many."
 @npc pedalo.b SWIMMER =pedaller is:MERGE_COMMIT
-"You both pedal, and it goes where neither of you wants to go. It's called a merge."
+"We both steer. So we go where nobody wants to go."
 @npc pedalo.c CHILD =swanfan is:DEPRECATED_FAN
 "I want the SWAN! I don't care that it's been deprecated!"
 
@@ -199,79 +199,79 @@ else
 like pipes flip
 @npc bees.a KEEPER =beekeeper is:HIVE_CLUSTER
 if p_bees
-  "B, U, double Z. Perfect. They'll be insufferable."
+  "They like you!"
 else
-  "Nobody tells them what to do, you know. Each one follows the last, and leaves a little smell, and in the end the whole swarm knows the shortest way to the clover. This lot can also spell. More or less."
+  "My bees always find the shortest way to the flowers. Can you?"
   !puzzle bees
   if won
     !set p_bees
     !tokens 50
     !xp 50
     !give lts 1
-    "They're humming your name! It's got one Z too many, but it's meant kindly."
+    "That's the way! They're humming your name!"
   else
-    "They've written 'definately' again."
+    "They're laughing at you."
 @npc bees.b STAR =queenbee is:ELECTED_LEADER
-"I don't rule. I'm the one who's elected if two of us agree and the third one's asleep."
+"I'm not really the boss. They just voted for me."
 @npc bees.c ENTOMOLOGIST =beefan is:FEATURE_FAN
 "This one's not a bug! This one's a FEATURE! Look at its little trousers!"
 
 @room tearoom | The Tea Tree Rooms | 62e08a | 0c150e | plaza | tearoom
 like man flip
 @npc tearoom.a WIDOW =teahost is:CAKE_SLICER
-? "One root, two branches, and a cake on every leaf. Shall I bring you the depth first, or the breadth?" (Resting here costs 30 tokens. You have {tokens}.)
-- "Depth" ?? tokens>=30
-  * It was one slice of everything in a straight line down to the plate, and the plate was a biscuit.
+? "Would you like one big cake, or many small ones?" (Resting here costs 30 tokens. You have {tokens}.)
+- "One big one" ?? tokens>=30
+  * It's a very big cake.
   !tokens -30
   !heal
-  "Most gentlemen do."
-- "Breadth" ?? tokens>=30
-  * She brought the top layer of eleven different cakes. I've been in fights that took less out of me.
+  "Good choice!"
+- "Many small ones" ?? tokens>=30
+  * Eleven different cakes. You can hardly walk.
   !tokens -30
   !heal
-  "How adventurous!"
+  "How brave!"
 - "Only tea"
-  "There's no ONLY about it, dear."
+  "As you like, dear."
 @npc tearoom.b JOURNAL =teafriend is:WEEKLY_REMINDER
-"We've met here every Wednesday since we were girls. There are four of us." She looked at the three cups. "Four of us," she said again, more to the cups than to me.
+"The four of us have tea here every Wednesday." She looks at the three cups. "The four of us..."
 @npc tearoom.c GARDENER =pruner is:TREE_PRUNER
-"People cry when I cut. But a tree that never gets pruned knows everything about yesterday and nothing about tomorrow. Pass the jam."
+"People are sad when I cut a tree. But it helps the tree!"
 
 @room owls | The Night Owls | 9a7bff | 110d1b | noir | owls
 like archive
 @npc owls.a RANGER_ROWE =owllady is:NIGHT_WATCHER
 if p_owls
-  "Hoo," said something in the dark, and the NIGHT WATCHER wrote it down with a shaking hand.
+  "Hoo," says something in the dark. She writes it down.
 else
-  "Ssh. If you call them properly, they call back. If you call them wrongly, they correct you. In public."
+  "Shh. If you call the owls the right way, they answer."
   !puzzle owls
   if won
     !set p_owls
     !tokens 50
     !xp 50
-    "She ANSWERED. Nine years I've sat here with this thermos!"
+    "She ANSWERED! I've waited nine years for this!"
   else
-    "They've gone quiet. They do that. They're judging us."
+    "They don't believe you."
 @npc owls.b SLEEPER =owlman is:DAY_SHIFT_WATCHER
-"I take the day shift. There aren't any owls by day. It's very restful. I'm only here at night because I like her sandwiches."
+"There are no owls. I'm only here for the sandwiches."
 @npc owls.c NOBODY =owlbox is:NESTED_BOX
-* Something looked out at me. It had very large eyes, and one of them was a small red light. It went back in.
+* Two big eyes look at you. Then they're gone.
 
 @room edgecase | The Edge Case | 8088a0 | 11131a | noir | edgecase
 like pawn flip
 @npc edgecase.a NOBODY =edgeman is:EDGE_CASE
 once
-  "Nobody's ever tested this far out. I'm at the last address there is. Nought, minus one, a name with an apostrophe, the thirtieth of February. That's my birthday. I've never had a cake."
-  ? He was standing with his back to the wall. There was a good deal of nothing behind it.
+  "I live at the very end of the city. Nobody ever comes here. And I've never had a birthday cake."
+  ? He looks a bit lonely.
   - "Happy birthday"
-    "It isn't the..." He stopped. "Thank you. Nobody's been able to work out when to say it."
+    "It isn't my... Thank you! Nobody ever said that to me!"
     !xp 55
     !tokens 50
-  - "Why don't you move further in?"
-    "Somebody has to be the last one. If I went, it would be him next door. He's got children."
+  - "Why don't you move?"
+    "Somebody has to live here."
     !xp 50
 else
-  "If anything goes wrong anywhere, it'll go wrong here first. You can come and watch, if you like. Bring a chair."
+  "If something goes wrong, it always goes wrong here first."
 @npc edgecase.b IMPOSTOR =surname is:MRS_NULL
 "It's my NAME. N, U, double L. I've had three hundred letters that begin 'Dear blank'."
 
@@ -280,42 +280,42 @@ else
 like cache flip
 @npc bespoke.a STYLIST =tailor is:KEY_TAILOR
 once
-  "Sir has the shoulders of a much smaller process." There was a tape round me before I could speak. "This is what they wore to the last Christmas ball. The host counted ninety coats in and eighty-eight guests out. We've still got the two coats."
+  "This is what people wear to the big parties here. Two coats were left over last time. Nobody came to get them."
 !shop bespoke
 @npc bespoke.b PERFECT =suited is:ACCESS_LEVELS
-"One suit is for the public. One's for the family. One's private, and that's got my name in it. People only ever ask to see the first."
+"I have one suit for the street, one for my family, and one that nobody may see."
 
 @room wine | The Wine Cache | d66bff | 160b1a | noir | wine
 like libc flip
 @npc wine.a COMMODORE =sommelier is:HEAP_SOMMELIER
 if p_wine
-  "The oldest at the bottom, the newest at the top, and nobody has had to be thrown out. It's a poem."
+  "Everything has its place now!"
 else
-  "The cellar's full. If something new comes in, something old must go, and it's always the one nobody has asked for in the longest time. I can't bear it. They know that I'm coming, you know. They go quite still."
+  "My wine cellar is full! Something new is coming, and there's no room. Can you help me?"
   !puzzle winerack
   if won
     !set p_wine
     !tokens 70
     !xp 65
     !give lts 2
-    "You made ROOM! There was room all along! It was only badly packed!"
+    "There was enough room all along!"
   else
-    "Then I'll drink one. For their sake."
+    "Then I'll have to drink one."
 @npc wine.b GALLERIST =taster is:OVERFLOW_CRITIC
-"Notes of blackberry, wet stone and buffer overflow. A long finish. It doesn't actually finish. Could somebody stop it?"
+"I taste blackberries, and stone, and more blackberries."
 @npc wine.c BUTLER_1 =corker is:LABEL_SWAPPER
-"Between ourselves, sir, they can't tell the difference. We switched the labels in '09. It was the happiest night of my life."
+"Between you and me: they can't taste the difference."
 
 @room grooming | Watchdog Grooming | ffb08a | 180f0b | plaza | grooming
 like ledger
 @npc grooming.a STYLIST =groomer is:WATCHDOG_GROOMER
 once
-  "You have to pat him every ten seconds. If you forget, he thinks that you're dead, and he restarts the whole house. It's LOVE, really."
-  M: Can I pat him? Can I? Can I pat him?
+  "You have to pat him every ten seconds. If you forget, he switches off the whole house!"
+  M: Can I pat him? Can I?
   "Every ten seconds, dear."
   !xp 45
 else
-  "He's a good boy. He's a VERY good boy. ...Eight, nine. He's a good boy."
+  "Good boy. Eight, nine... Good boy!"
 @npc grooming.b CAT =groomcat is:CAT_WITH_AN_APPOINTMENT
 * It looked at the dogs. It looked at me. It had an appointment.
 
@@ -323,18 +323,18 @@ else
 like http flip
 @npc buttle.a PROFESSOR =headbutler is:HEAD_SERVICE
 if p_buttle
-  "Impeccable, sir. If ever you should tire of the truth, there's a tailcoat here in your size."
+  "Perfect, sir. You could be a butler."
 else
-  "A butler answers the door. He doesn't answer questions. The art is to know, of nine callers, whom to admit. Would sir care to try?"
+  "A butler has to know who may come in: family, and nobody else. Would you like to try, sir?"
   !puzzle callers
   if won
     !set p_buttle
     !tokens 70
     !xp 65
   else
-    "Sir has just let in the wolves. It happens to everybody once."
+    "You let in a stranger, sir."
 @npc buttle.b STUDENT =trainee1 is:SERVICE_IN_TRAINING
-"We learn to cough. It's a whole term. There's one that means 'Dinner is served', and one that means 'Sir, the house is on fire', and they're VERY close."
+"We learn to cough politely. It takes a whole year."
 @npc buttle.c BUTLER_1 =trainee2 is:FAILING_TEST
 "I've failed it eleven times. I keep telling them what I think."
 
@@ -342,53 +342,53 @@ else
 like tokenizer flip
 @npc pianola.b GALLERIST =pianist is:LOOPED_SAMPLE
 if p_piano
-  * The piano played it again by itself, a little slower, with the mistake left in.
+  * The piano plays by itself.
 else
-  "It plays by itself. It has done since before I was born. Everybody sits here and moves their hands. But lately it stops, just there, and waits. As if somebody ought to come in."
+  "This piano plays by itself. But it always stops here, and waits. Maybe somebody has to answer?"
   !puzzle nocturne
   if won
     !set p_piano
     !tokens 75
     !xp 65
-    "It was a DUET," whispered the LOOPED SAMPLE. "All these years. It was for two."
+    "It wanted somebody to play WITH! All these years!"
   else
-    "It'll wait. It's very good at waiting."
+    "It can wait."
 @npc pianola.8,5 DEACON =metronome is:SYSTEM_CLOCK
-"Tick. Tick. Tick. I've no opinion about music. I just think that it should happen on time."
+"Tick. Tick. Tick. I don't really like music."
 
 @room theatre3 | Security Theatre | ff5a4a | 180c0a | bar | theatre3
 like eject flip
 @npc theatre3.a ACTOR_A =guard31 is:SECURITY_THEATRE
 once
-  "HALT! Take off your shoes! Take off your hat! Now put on the shoes!" He leaned over. "Was that good? Did you feel safer?"
+  "HALT! Take off your shoes! Now put them back on! ...Do you feel safe now?"
   T: No.
-  "But did you feel that somebody was DOING something?"
+  "But did it look good?"
   T: ...Yes.
-  "That's the whole play!" He bowed.
+  "Then I've done my job!"
   !tokens 55
 else
-  "Eight shows a week. Not one bomb. We don't know if it's us."
+  "Nothing ever happened here. Maybe because of us!"
 @npc theatre3.q DIRECTOR =director3 is:THEATRE_DIRECTOR
 "The locks are painted on. The camera's a potato. But the LIGHTING!"
 @npc theatre3.b ACTOR_B =guard32 is:DISABLED_CHECK
-"I'm the one who looks the other way. It's a small part, but the plot depends on it."
+"I look the other way. That's my job."
 
 @room secondhome | The Second Home | 707890 | 10121a | noir | secondhome
 gen kind:gallery len:5 marks:abcz wide:15 seed:66 foes:hil1,hil2*6
 @npc secondhome.a BUTLER_1 =caretaker is:KEEP-ALIVE
 once
-  "They come one week a year. The other fifty-one I keep the beds warm. Only this year, sir, the beds were warm when I GOT here."
-  "There's something living upstairs. It's answering the telephone. It's been very good about the messages."
+  "The owners only come here for one week a year. But this time the beds were warm when I got here."
+  "Something lives upstairs. It answers the phone!"
 else
   if squatted
-    "Eleven messages, sir, all of them written down. In a lovely hand. I almost wish that you hadn't."
+    "It wrote down all the messages for us. That was nice of it."
   else
-    "Up the stairs and right through to the back, sir. I'd come along, but I'm fond of living."
+    "Up the stairs, sir. I'll stay here."
 @obj secondhome.z body
 if squatted
-  * There was a dent in the pillow. Next to it lay a list: "Fed the fish. Watered the fern. Somebody rang about your mother. Please ring back."
+  * A note says: "I fed the fish. Your mother called."
 else
-  * Nobody was there. But there was a bed, made up very neatly on the floor beside the real one, and a jar with a few tokens in it. The label said "RENT". I took it down to the KEEP-ALIVE, and he told me to keep it, and he had to clean his glasses.
+  * A tidy little bed, and a jar with a few tokens in it. The jar says "Rent". The KEEP-ALIVE says that you can keep it.
   !set squatted
   !tokens 150
   !xp 110

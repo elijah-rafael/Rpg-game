@@ -1,29 +1,29 @@
 # The buildings that stand in every block since 1.0.3, sector 7.
 
-@case pumps | The pump that never sleeps | EVENT PUMP | 7 | met_pump | A pump at the Works has been asking "are you done?" for six days, nine thousand times a second. Whoever it's asking isn't answering.
+@case pumps | The pump that never sleeps | EVENT PUMP | 7 | met_pump | A pump has been asking "Are you ready?" for six days, and nobody answers.
 + Find who it's asking | saw_valve | valveman
 + Get the valve to say something | valve_ok | valveman
 + Tell the pump that it can stop asking | done_pump | pumpkeeper
-= Don't ask nine thousand times a second. Lie down. Somebody will wake you. | 90 tokens, a --backoff of a kind: two double javas
+= The pump is asleep. A bell will wake it. | 90 tokens, a --backoff of a kind: two double javas
 
 @room pumphouse | The Pump House | 36b8b0 | 091413 | noir | pumphouse
 like workshop flip
 @npc pumphouse.a INTERN =pumpkeeper is:EVENT_PUMP
 if done_pump
-  "Listen to that! Nothing! It's sleeping until it gets called. I'd forgotten what my own voice sounds like."
+  "Listen! It's quiet! She's asleep!"
 elif valve_ok
   !set done_pump
-  "He's DONE? He's been done since THURSDAY?" The EVENT PUMP laid a hand on the pump. "Did you hear that, old girl? He'll ring you. You can put your head down." For the first time in six days, it was quiet enough to hear the rain.
+  "The valve is ready? Since THURSDAY? Did you hear that, old girl? You can go to sleep!"
   !tokens 90
   !xp 31
   !give doublejava 2
 elif met_pump
-  "The VALVE. Round at CLOSED VALVE & CO. I can't leave, she gets worse when I'm not here."
+  "The valve is at CLOSED VALVE & CO. I can't leave her alone here."
 else
   !set met_pump
-  "ARE YOU DONE ARE YOU DONE ARE YOU DONE. Six days! She's not even pumping! She's using all the power in the street just for ASKING!"
-  M: What's she waiting for?
-  "The valve. It was going to say when it's open. It hasn't said one word."
+  "ARE YOU READY? ARE YOU READY? She's been asking for six days!"
+  M: Whom is she asking?
+  "The valve! But it never answers!"
 @npc pumphouse.b NURSE =deaffitter is:DEAF_FITTER
 "WHAT? NO, I'M FINE! I DON'T HEAR IT ANY MORE!"
 
@@ -31,94 +31,94 @@ else
 like pipes
 @npc valveco.a HEIR =valveman is:ALARM_VALVE
 if valve_ok
-  "There's a bell now. I ring it once. ONCE. It's wonderful, only having to say something once."
+  "I ring it once, and everybody knows. Wonderful!"
 else
   !set saw_valve
-  "Done? I've been done since Thursday. I said so! I said it to the bell. Isn't the bell working?" There was a bell. There was no wire on the bell.
+  "I've been ready since Thursday! I rang the bell! ...Oh. The wire is broken."
   !puzzle valvebell
   if won
     !set valve_ok
-    "Ding! Oh, I do like that. You go and tell her. No, wait. I'll ring."
+    "Ding! It works! Go and tell the pump!"
   else
-    "I could shout, but it's nine streets."
+    "I could shout. But it's nine streets away."
 
-@case tripled | Three of everyone | REDUNDANT CLERK ONE | 7 | met_tri | At the Department of Redundancy Department three clerks do every sum, and then they vote. Today all three of them got something different.
+@case tripled | Three of everyone | REDUNDANT CLERK ONE | 7 | met_tri | Three clerks do the same sum, to be sure. Today each of them has a different answer.
 + Ask all three for their sum | asked_tri | clerkone clerktwo clerkthree
 + Work out the sum by hand | sum_tri | clerkone
 + Get rid of what's been nudging the bits | done_tri | clerkthree
-= Two is a quarrel, three is a vote. And if all three of them are wrong, somebody has been at the window. | 95 tokens, a service pack
+= Something at the window made them nervous. It's gone. | 95 tokens, a service pack
 
 @room redundancy | Department of Redundancy Department | 4aa8ff | 0b131a | noir | redundancy
 like office
 @npc redundancy.a MASSEUR =clerkone is:REDUNDANT_CLERK_ONE
 if done_tri
-  "Forty-two. We're unanimous. It's a bit dull, being unanimous."
+  "Sixteen! We all say sixteen."
 elif sum_tri
-  "It's forty-two! I had it nearly right. The last bit was over. Somebody must've knocked it. FLIPPED BIT sits by the window..."
+  "It's sixteen! I was so close! Somebody must have bumped me. FLIPPED BIT sits at the window..."
 elif asked_tri
-  "We could work it out again. By hand. From the start. Nobody's done that since the department was founded."
+  "Let's do it again. Slowly."
   !puzzle trisum
   if won
     !set sum_tri
-    "FORTY-TWO! Then all three of us were out by one bit! A different one! That isn't bad arithmetic. That's somebody THROWING things."
+    "SIXTEEN! So all three of us were wrong! Something is throwing things at us!"
   else
-    "We'll need a fourth opinion."
+    "We need somebody else to try."
 else
   !set met_tri
   !set tri_1
-  "Forty-three. I've checked it. REDUNDANT CLERK TWO says forty. That's never happened before. One of us can be wrong. That's what the others are FOR."
+  "I say seventeen. But the others say something else! That never happens!"
   if tri_1 tri_2 tri_3
     !set asked_tri
 @npc redundancy.b COOK =clerktwo is:REDUNDANT_CLERK_TWO
 if done_tri
-  "Forty-two. I was second to say so. As always."
+  "Sixteen. I said it second."
 else
   !set tri_2
-  "Forty. I'm sure. I'm as sure as two men."
+  "Fifteen. I'm sure. Very sure."
   if tri_1 tri_2 tri_3
     !set asked_tri
 @npc redundancy.c MATE =clerkthree is:FLIPPED_BIT
 if done_tri
-  "I've asked for a lead curtain."
+  "It's much warmer without the window."
 elif sum_tri
-  "By the window? Now you mention it... there's something out on the ledge. It flicks at me. I thought that it was the weather."
-  ? The window was open a hand's width. Something on the ledge took aim.
-  - Open it the rest of the way.
+  "Yes, there's something at my window. It throws things at me. I thought it was the weather."
+  ? Something outside is looking at you.
+  - Open the window
     !battle blg3 done_tri
     if done_tri
-      "A cosmic ray! With LEGS! Sixteen years I've sat next to that window! How many sums..." FLIPPED BIT went pale. "We'd better do the sums again. All of them. Three times."
+      "It had LEGS! And I sat next to it for sixteen years!"
       !tokens 95
       !xp 32
       !give servicepack 1
-  - Shut it.
+  - Shut the window
     "It's still looking at me."
 else
   !set tri_3
-  "A hundred and six. There's a bit of a draught here."
+  "Forty. There's cold air coming from somewhere."
   if tri_1 tri_2 tri_3
     !set asked_tri
 
 @room assay | The Assay Office | ffcf6b | 1a160e | plaza | assay
 like lab flip
 
-@case goldsample | The one good sample | TEST SAMPLE | 7 | met_goldsample | At the ASSAY OFFICE they compare everything the Works makes with one golden sample. This morning the golden sample is wrong.
+@case goldsample | The one good sample | TEST SAMPLE | 7 | met_goldsample | Every bolt has to look like the golden bolt. But today the golden bolt has a dent.
 + Ask the GOLD PLATER what was done to it | q_goldsample | platerman
 + Tell the TEST SAMPLE | done_goldsample | sampler
-= Somebody had "updated the snapshot" so that the test would pass. It's the quickest way to be right. | 110 tokens, a service pack
+= The old golden bolt is back. | 110 tokens, a service pack
 @npc assay.a WIDOW =sampler is:TEST_SAMPLE
 if done_goldsample
-  "It's under glass now. And there's a sign: 'If the test fails, maybe it's the bolt.'"
+  "It's behind glass now. Nobody touches it."
 elif q_goldsample
-  "He updated the SAMPLE? Because the bolts had a dent? * The TEST SAMPLE took off both gloves, folded them, and sat down on the floor. 'Then I've been throwing away the good ones since six.'"
+  "He changed the golden bolt? Then I've been throwing away the GOOD ones all day!"
   !set done_goldsample
   !tokens 110
   !xp 24
   !give servicepack 1
 elif met_goldsample
-  "The GOLD PLATER's across the yard, at GOLD PLATING. Nobody else is allowed to touch it."
+  "The GOLD PLATER is in the house called GOLD PLATING. Nobody else is allowed to touch it."
 else
   !set met_goldsample
-  "Every bolt gets held up next to THIS one. If it looks the same, it's good. This morning all of them failed. Eleven thousand bolts. Then I looked at the golden one, and it's got a DENT."
+  "Every bolt has to look like this golden one. Today they were all wrong. Eleven thousand of them! Then I looked at the golden bolt, and it has a DENT!"
 @npc assay.b GALLERIST =boltcarrier is:LOAD_TEST
 "Eleven thousand of them. In, out. In, out. My arms have got their own opinion."
 
@@ -126,39 +126,39 @@ else
 like workshop
 @npc goldplate.a MASSEUR =platerman is:GOLD_PLATER
 if q_goldsample
-  "I don't press that button any more. I've put gold on it."
+  "I'll never do that again."
 elif met_goldsample
-  "They all failed! All of them! And there's this button, 'accept new sample'. So I pressed it. And then they all passed. I was home by four."
+  "All the bolts were wrong. So I changed the golden one, and then they were all right! I was home by four. Do you want the old one back?"
   !puzzle q_goldsample
   if won
     !set q_goldsample
-    "There's the old one, it was underneath the whole time! Undented! Oh, he'll be... no, he won't be pleased. But he'll be right."
+    "Here it is! Take it to him. He'll be so angry with me."
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 else
-  "It's only a thin coat. Nobody asks what's under it."
+  "Everything looks better with a little gold on it."
 
 @room shiftgate | Shift Gate | 4aa8ff | 0b131a | plaza | shiftgate
 like office flip
 
-@case nightbell | Who rings at four? | NIGHTLY REMINDER | 7 | met_nightbell | Every night at four the bell at SHIFT GATE rings, and forty people get up for nothing. The NIGHTLY REMINDER hasn't slept since the spring.
+@case nightbell | Who rings at four? | NIGHTLY REMINDER | 7 | met_nightbell | Every night at four a bell rings, and forty people get up for nothing.
 + Ask the ALARM FOUNDER who has a string on it | q_nightbell | bellfounder
 + Tell the NIGHTLY REMINDER | done_nightbell | nightporter
-= It had been a reminder to switch off the reminder. The man who had set it retired in March. | 95 tokens, a service pack
+= Nobody has to get up at four any more. | 95 tokens, a service pack
 @npc shiftgate.a VALET =nightporter is:NIGHTLY_REMINDER
 if done_nightbell
-  "I slept until noon! I dreamt of nothing! It was the best nothing I've ever had!"
+  "I slept until noon!"
 elif q_nightbell
-  "A reminder? To turn off the REMINDER? * The NIGHTLY REMINDER laughed until the lamp shook. Then the NIGHTLY REMINDER fell asleep, standing up, with a very small smile."
+  "It was a reminder to turn off the reminder?" The poor thing laughs, and then falls asleep, standing up.
   !set done_nightbell
   !tokens 95
   !xp 24
   !give servicepack 1
 elif met_nightbell
-  "The ALARM FOUNDER has got the FOUNDRY of all the bells in the Works. If anybody knows who pulls on this one, then it's them."
+  "The ALARM FOUNDER makes all the bells here, at the FOUNDRY. Maybe they know who pulls the string."
 else
   !set met_nightbell
-  "Four o'clock. Ding. They all get up, they stand there, nothing's on fire, they go back to bed. Every night! And I've got to write a report about it!"
+  "Four o'clock. Ding! Everybody gets up. Nothing's wrong. Everybody goes back to bed. EVERY night!"
 @npc shiftgate.b VENDOR =maninpyjamas is:LOW-PRIORITY_ALERT
 "Is it on fire? No? Goodnight."
 
@@ -166,39 +166,39 @@ else
 like pipes flip
 @npc bellfound.a STUDENT =bellfounder is:ALARM_FOUNDER
 if q_nightbell
-  "I put a label on every string now. A label with a NAME."
+  "I write a name on every string now."
 elif met_nightbell
-  "Four o'clock at the SHIFT GATE? That's not a fault. It's a job. It's in somebody's table. We've just got to follow the string."
+  "Somebody has a string on that bell. Let's follow it!"
   !puzzle q_nightbell
   if won
     !set q_nightbell
-    "It goes to a desk! It says: 'Remind me to turn this off. Yours, G.' G's been retired since March. He keeps bees."
+    "It goes to an old desk. There's a note: 'Remember to turn off the bell.' He moved away in March!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 else
-  "I cast them, I hang them, and then somebody ties a string on, and nobody writes down who."
+  "I make bells. Then somebody ties a string to them, and I never know who."
 
 @room nearhalf | The Left Bank | 36b8b0 | 091413 | plaza | nearhalf
 like workshop
 
-@case halfbridge | A bridge from both ends | BRIDGE INTERFACE | 7 | met_halfbridge | Two crews are building one bridge, each from its own side. One of them measures in thumbs.
+@case halfbridge | A bridge from both ends | BRIDGE INTERFACE | 7 | met_halfbridge | Two teams are building one bridge, from both sides. It doesn't fit together.
 + Ask the crew on the OTHER SIDE what they measure in | q_halfbridge | bridgelass
 + Bring the numbers to the bridge | done_halfbridge | bridgelad
-= They met in the middle. That's only happened because somebody had asked. | 110 tokens, a service pack
+= The bridge meets in the middle. | 110 tokens, a service pack
 @npc nearhalf.a TOKENIZER =bridgelad is:BRIDGE_INTERFACE
 if done_halfbridge
-  "It meets! You can walk over it! We went to see them. They've got better tea."
+  "It fits! You can walk over it! They have better tea on the other side."
 elif q_halfbridge
-  "THUMBS? They measure in THUMBS? * The BRIDGE INTERFACE multiplied something on a glove, rubbed it out, and multiplied it again. 'Then we've got to go up by... oh, that's nothing! That's only a storey and a half!'"
+  "They measure with their THUMBS? Oh! Then we just have to go up a little!"
   !set done_halfbridge
   !tokens 110
   !xp 24
   !give servicepack 1
 elif met_halfbridge
-  "They're at THE OTHER HALF. We've never actually been over there. There's no bridge."
+  "They're in the house called THE OTHER HALF. We've never been there."
 else
   !set met_halfbridge
-  "We're coming from the left, they're coming from the right. On Friday we meet in the middle. I've just done the sum. We're missing each other by a storey and a half."
+  "We're building from the left, and they're building from the right. But our half is too low! What are they DOING over there?"
 @npc nearhalf.b DEPENDENCY =riveter is:INTERFACE_RIVET
 "He's had that number on his glove since Tuesday. Nobody's allowed to wash up."
 
@@ -206,33 +206,33 @@ else
 like workshop flip
 @npc farhalf.a INTERN =bridgelass is:OTHER_INTERFACE
 if q_halfbridge
-  "We've written the unit next to the number. It looks a bit fussy. I love it."
+  "Next time we'll ask first."
 elif met_halfbridge
-  "What do we measure in? In thumbs, of course. What do THEY measure in? ...They never said. We never asked. We thought that it was obvious."
+  "We measure with our thumbs, of course! Don't they? Wait, let's work out the right number."
   !puzzle q_halfbridge
   if won
     !set q_halfbridge
-    "That's it, that's the number! And nobody ever has to know about it! Tell them quickly, before the crane gets there!"
+    "That's the number! Tell them, quick!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 else
-  "We're nearly there! It's going to be beautiful! Nineteen hundred thumbs!"
+  "We're nearly there! It's going to be beautiful!"
 
 @room xhellskitche | Dependency Hell's Kitchen | ff5a4a | 1a0c0b | bar | xhellskitche
 like diner flip
 @npc xhellskitche.a LOADER =souschef is:DEPENDENCY_CHEF
 if p_xhellskitche
-  "One sandwich. Fourteen hundred ingredients. Smells good, though."
+  "Do you want a sandwich?"
 else
-  "To make a cheese sandwich I need bread 3 or higher. The cheese only goes with bread 2. The butter wants to bring its own knife. Its OWN knife!"
+  "One cheese sandwich! What comes first? I always get confused!"
   !puzzle xhellskitche
   if won
     !set p_xhellskitche
     !tokens 30
     !xp 11
-    "It resolved. Nobody breathe. Nobody update ANYTHING."
+    "It's a SANDWICH! Nobody touch it!"
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xhellskitche.b PARTNER =hungryfitter is:PENDING_DOWNLOAD
 "I ordered a glass of water. They're still downloading the glass."
 
@@ -240,17 +240,17 @@ else
 like depot
 @npc xleftpad.a VALET =padmaker is:LEFT_PAD
 if p_xleftpad
-  "Eleven lines. The entire thing is eleven lines. We don't talk about it."
+  "It's still running. Thank you."
 else
-  "We make the bit of nothing that goes on the left of things. Eleven of us. One day we went home early, and half the world fell over."
+  "We only have one machine. When it stops, half the city stops. And it has just stopped!"
   !puzzle xleftpad
   if won
     !set p_xleftpad
     !tokens 30
     !xp 11
-    "It's running! Do you know how many people are breathing out just now?"
+    "It's running! Half the city says thank you!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xleftpad.b WELDER =apprenticeri is:RIGHT_PAD
 "I wanted to do the right side. They said there was no call for it."
 
@@ -258,32 +258,32 @@ else
 gen kind:works len:3 marks:az wide:15 seed:814 foes:blg1,blg2*5
 @npc xhotpath.a HEIR =overseer is:WORKS_THROTTLE
 if p_xhotpath_z
-  "It's cooler already. They tell me the whole Works is running eleven per cent faster. That was YOU."
+  "It's much cooler now! Everything is faster!"
 else
-  "Ninety per cent of the time is spent on ten per cent of the road, and that's the ten per cent. It runs so hot that things have started to LIVE in it."
+  "It's so hot at the end of this road that things have started to LIVE there."
 @obj xhotpath.z box
 once
-  * At the hot end, somebody had left a jacket, a flask and a profile of the whole road with one bend circled in red. "It was HERE all along."
+  * Somebody left a jacket and some money here.
   !set p_xhotpath_z
   !tokens 120
   !give servicepack 1
 else
-  * TRACE had already been through it.
+  * Nothing new.
 
 @room xunsignedwor | Union of Unsigned Workers | 4aa8ff | 0b131a | bar | xunsignedwor
 like bar flip
 @npc xunsignedwor.a LOREM =shopstewardu is:UNSIGNED_UNION
 if p_xunsignedwor
-  "Solidarity, friend. All positive."
+  "Thank you, friend!"
 else
-  "None of us is negative! That's in the rules! You may think it, but you can't store it!"
-  ? The UNSIGNED UNION had a list of demands. There were nought of them. The one after that was four billion.
-  - "Ask for one less than nothing."
-    "...FOUR BILLION, TWO HUNDRED AND NINETY-FOUR MILLION! Lads! LADS! We've WON!"
+  "We want something from the boss! We just don't know what."
+  ? They're all looking at you.
+  - "Ask for nothing at all"
+    "NOTHING! ...He said YES! We've WON!"
     !xp 7
     !set p_xunsignedwor
-  - "Ask for one thing, and mean it."
-    "A chair. We'd like a chair. Nobody's ever said it could be ONE thing."
+  - "Ask for one small thing"
+    "A chair! We'd like a chair! That's a great idea!"
     !xp 7
     !set p_xunsignedwor
 @npc xunsignedwor.c STUDENT =signedman is:SIGNED_INTEGER
@@ -293,17 +293,17 @@ else
 like workshop
 @npc xmakefiletab.a BUSY_PROCESS =joiner is:TAB_JOINER
 if p_xmakefiletab
-  ".PHONY, that's what I call people who use spaces."
+  "Everything is where it should be."
 else
-  "Eight spaces isn't a tab. It looks like a tab. You can lay your cheek on the bench, and it'll look like a tab. And then the whole house comes down: 'missing separator. Stop.'"
+  "Big boxes go left, small boxes go right. My boy never gets it right. Can you do it?"
   !puzzle xmakefiletab
   if won
     !set p_xmakefiletab
     !tokens 30
     !xp 11
-    "You could work here. You've got the thumb for it."
+    "You could work here!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xmakefiletab.b BUSY_PROCESS =target is:BUILD_TARGET
 "I'm up to date! Nothing to be done for me!"
 
@@ -311,35 +311,35 @@ else
 like pipes
 @npc xassertionbo.a VENDOR =boilerman is:ASSERTION_BOILER
 if p_xassertionbo
-  "They switch me off for release. 'It's never gone wrong,' they say. BECAUSE I'M HERE."
+  "Everything's fine. That's because of me."
 else
-  "I check the pressure's below ten. If it isn't, everybody goes home, for ever. That's what they call a safety valve in here."
+  "If the boiler gets too hot, it goes BOOM. All the lamps have to be on. Can you help me?"
   !puzzle xassertionbo
   if won
     !set p_xassertionbo
     !tokens 30
     !xp 11
-    "All in the green! No bang! I had my hat on and everything."
+    "They're all on! No boom!"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xassertionbo.b KEEPER =smokingstoke is:DEBUG_STOKER
-"There used to be an inspector called ASSERT coming round. He'd stand there and say, 'This is true.' You felt better after."
+"ASSERT used to come here. He looked at everything, and said: 'This is safe.' I always slept better after that."
 
 @room xcontinuousd | Continuous Delivery | d66bff | 170e1a | plaza | xcontinuousd
 like depot flip
 @npc xcontinuousd.a VENDOR =dispatcher is:JOB_DISPATCHER
 if p_xcontinuousd
-  "Listen! There goes another one!"
+  "There goes another one!"
 else
-  "It leaves the building the moment it's finished. Sometimes a bit before. We used to deliver twice a year, and there was a party. Now it's forty times a day, and nobody's had cake since spring."
+  "Forty trucks a day! Everything has to fit, and it has to be quick! Can you help me?"
   !puzzle xcontinuousd
   if won
     !set p_xcontinuousd
     !tokens 30
     !xp 11
-    "Off it goes! Nobody's checked it! It'll be fine! It's always nearly fine!"
+    "Off it goes!"
   else
-    "Never mind. It has waited this long."
+    "Never mind. Try again later."
 @npc xcontinuousd.b MATE =driverwhonev is:NONSTOP_PIPELINE
 "Can't talk! Got to hand this over! There's another one! There's another one!"
 @obj xcontinuousd.e box
@@ -353,50 +353,50 @@ else
 like ssh flip
 @npc xrubberduck.a BARISTA =landlordquac is:DUCK_LANDLORD
 if p_xrubberduck
-  "It's been asking after you. In its way."
+  "The duck asked about you."
 else
-  "Whatever's bothering you, tell it to the duck. It's on the bar. It doesn't say a word. By the second sentence they usually go 'oh', and leave. I sell hardly any beer."
-  ? On the bar sat a rubber duck. It looked as if it had time.
-  - Tell it about ASSERT.
-    * TRACE told it all of it. Halfway through, TRACE said "oh". Then: "No. Lost it." The duck did not judge.
+  "If you have a problem, tell it to the duck. It's sitting on the bar."
+  ? A rubber duck. It has time.
+  - Tell it about ASSERT
+    * You tell the duck everything. It listens very well.
     !xp 7
     !set p_xrubberduck
-  - Say nothing.
-    * They looked at each other for a while. It was one of the better conversations that week.
+  - Just look at it
+    * You look at each other for a while. That was nice.
     !xp 7
     !set p_xrubberduck
 @npc xrubberduck.b WELDER =stuckfitter is:STUCK_FITTER
-"So I say to the duck: 'First it opens the valve, then it checks whether there's a... oh.' Excuse me. OH!"
+"So I told the duck: first I open the door, and then... OH! I have to open the door FIRST!"
 
 @room xpeepholeco | Peephole & Co, Opticians | 4fe0e6 | 0b1818 | noir | xpeepholeco
 like chapelette flip
 @npc xpeepholeco.a GARDENER =optician is:PEEPHOLE_OPTIMISER
 if p_xpeepholeco
-  "I can see that you put down your left foot for no reason."
+  "You lift your left foot too high."
 else
-  "I only look at a few instructions at a time, through a very small hole. You'd be amazed by what you can save. 'Add nothing.' 'Multiply by one.' People do that ALL DAY."
+  "People do so many things for nothing! Three of these jobs do nothing at all. Can you see them?"
   !puzzle xpeepholeco
   if won
     !set p_xpeepholeco
     !tokens 30
     !xp 11
-    "Gone, all four. And you've not lost a thing. That's my entire life, that is."
+    "Gone! And nobody will miss them!"
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xpeepholeco.b LOADER =shortsighted is:SHORT-SIGHTED_WELDER
-"He took my glasses and gave me back better ones. There's no glass in them. It turned out that I never looked through them."
+"He gave me better glasses. There's no glass in them. I can see just as well!"
 
 @room xnightly | The Nightly | 9a7bff | 120f1a | plaza | xnightly
 like parlour flip
 @npc xnightly.a MERKLE =matron is:NIGHTLY_MATRON
-"They're not finished, you see. They get put together at two in the morning and by breakfast they've got to go back. But they've seen things that nobody else has."
+"Everybody here gets built at night, and taken apart at breakfast. They don't mind."
 ? Stay for a moment? (Resting here costs 15 tokens. You have {tokens}.)
 - "Just for a moment." ?? tokens>=15
   !tokens -15
   !heal
-  * The mattress was unstable. It had features, though.
+  * The bed wobbles. But it's a bed.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xnightly.b VALET =unstablelad is:UNSTABLE_BUILD
 "I can fly! In tonight's version! Don't tell anyone, they'll take it out!"
 
@@ -404,18 +404,18 @@ like parlour flip
 like gym
 @npc xshipit.a PARTNER =foremannobra is:SHIP_IT
 if p_xshipit
-  "Out the door! OUT! We'll fix it in the field! It's a lovely field!"
+  "Out the door with it! We'll fix it later!"
 else
-  "You see a bug, I see a KNOWN ISSUE! Write it on the list and OUT the door!"
-  * Something was sitting on the conveyor, and it was not on the list of known issues.
-  ? Step in?
+  "It's not perfect? Never mind! Out the DOOR!"
+  * Something is sitting on the belt. It doesn't look finished, and it's angry.
+  ? Help out?
   - "Leave this to me."
     !battle blg4 p_xshipit
     if p_xshipit
-      "WONTFIX! That's what I call fixing it!"
+      "THAT'S how you fix it!"
       !tokens 30
   - "Another time."
-    "I can't say that I blame you."
+    "I understand."
 @npc xshipit.b MERKLE =listkeeper is:KNOWN_ISSUES
 "Known issue four hundred and six: 'The list is too long.'"
 
@@ -423,59 +423,59 @@ else
 like office flip
 @npc xstronglytyp.a WIDOW =typist is:TYPE_CHECKER
 if p_xstronglytyp
-  "You're still a square. I've made my peace with it."
+  "You're a square. I wrote it down."
 else
-  "You're a square, and in the second box it says circle. I can't let that through. I don't care that you're nearly a circle."
+  "Numbers go left, words go right. It has to be EXACT. Can you do it?"
   !puzzle xstronglytyp
   if won
     !set p_xstronglytyp
     !tokens 30
     !xp 11
-    "Every one in its box. Do you hear that? That's the sound of nothing going wrong at three in the morning."
+    "Everything is in the right box. I'm so happy."
   else
-    "Never mind. It has waited this long."
+    "Never mind. Try again later."
 @npc xstronglytyp.b WIDOW =ducktypist is:DUCK_TYPER
-"I'm next door. If it walks like one and quacks like one, I take it. I've got a goose in accounts."
+"If it looks like a duck, then it's a duck. That's what I say."
 
 @room xundefinedre | Linker's Lost Relatives | ff5f8f | 1a0d11 | bar | xundefinedre
 like glasshouse flip
 @npc xundefinedre.a CHILD =searcher is:SYMBOL_SEARCH
 if p_xundefinedre
-  "Undefined reference to 'Mum'. That one got to me."
+  "Somebody found their mother here yesterday."
 else
-  "They're all looking for somebody. They know the name. They know exactly how he's spelled. Nobody's ever defined him."
+  "Everybody here is looking for somebody. Can you help me to find the way to this one?"
   !puzzle xundefinedre
   if won
     !set p_xundefinedre
     !tokens 30
     !xp 11
-    "THERE you are! He's been in the library the whole time! They always are!"
+    "THERE he is! He was in the library the whole time!"
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xundefinedre.b KEEPER =missingsymbo is:MANGLED_SYMBOL
 "I'm not missing. I'm here. They're calling me '_Z3foov' and I don't always turn round."
 @obj xundefinedre.e box
 once
-  * A wall of small notes. "WANTED: main. Multiple definitions found. Please come forward, ONE of you."
+  * A wall full of little notes: "Has anybody seen him?"
   !tokens 24
 else
-  * It was as empty as it looked.
+  * Nothing new.
 
 @room xcrosscompil | Cross Compilers' Chapel | ffcf6b | 1a160e | noir | xcrosscompil
 like chapelette flip
 @npc xcrosscompil.a FISHER =reverendtarg is:REVEREND_TARGET
 if p_xcrosscompil
-  "Go in peace, and link statically."
+  "Go in peace."
 else
-  "We build here for a place that none of us will ever see. We're told that it's smaller there, and that the bytes run the other way. We must have faith. And a toolchain."
+  "We ring our bell for people far away. We don't know if they hear it. Will you ring it with me?"
   !puzzle xcrosscompil
   if won
     !set p_xcrosscompil
     !tokens 30
     !xp 11
-    "It carried! Somebody over there heard it! In their own instruction set!"
+    "Listen! Somebody rang back!"
   else
-    "Nearly. It'll keep."
+    "Nearly! Try again."
 @npc xcrosscompil.b CLONE =believer2 is:X86_BELIEVER
 "I've got a cousin on ARM. He writes that he hardly ever gets hot."
 @npc xcrosscompil.c BUSY_PROCESS =doubter is:LOCAL_SUCCESS
@@ -485,16 +485,16 @@ else
 like stalls flip
 @npc xbikeshed.a SWIMMER =chairman is:BIKESHED_CHAIR
 if p_xbikeshed
-  "We're now talking about what we call the colour."
+  "It's blue now. We're talking about the door."
 else
-  "The power plant took us four minutes. All in favour. Now: what colour do we paint the bike shed? That was in October."
-  ? Eleven people looked at TRACE. Eleven paint pots stood on the table.
+  "We've been talking since October. What colour should the bike shed be?"
+  ? Eleven people look at you.
   - "Blue."
-    "BLUE? ...Has anybody written down blue? All this time, and nobody's... I'd like to set up a working group."
+    "BLUE! Why didn't WE think of that?"
     !xp 7
     !set p_xbikeshed
-  - "Is there a bike?"
-    "...I'd like the minutes to show that nobody's ever asked that."
+  - "Do you have a bike?"
+    "...No."
     !xp 7
     !set p_xbikeshed
 @npc xbikeshed.b MATE =memberforgre is:VOTE_FOR_GREEN
@@ -506,17 +506,17 @@ else
 like workshop flip
 @npc xmacroworksh.a TOKENIZER =hygienist is:MACRO_HYGIENE
 if p_xmacroworksh
-  "#define TIRED me"
+  "Wash your hands!"
 else
-  "Always put brackets round it. ALWAYS. A lad here wrote 'two plus two times two' without. We found his boots on the roof."
+  "Everything has to be clean and exact. This number, too. Can you do it?"
   !puzzle xmacroworksh
   if won
     !set p_xmacroworksh
     !tokens 30
     !xp 11
-    "You put brackets round it! I saw you! My mother would've loved you."
+    "Clean and exact! My mother would like you."
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xmacroworksh.b SOCKET =twiceman is:SIDE_EFFECT
 "You asked me once. I answered twice. It's got side effects. It's got side effects."
 
@@ -524,33 +524,33 @@ else
 gen kind:office len:3 marks:az wide:15 seed:671 foes:blg1,blg2*5
 @npc xfriday1659.a KEEPER =lastmanin is:FRIDAY_DEPLOY
 if p_xfriday1659_z
-  "All green? On a FRIDAY? I'm going to go home and tell nobody, because nobody will believe me."
+  "Everything works? On a FRIDAY?"
 else
-  "I pushed the button and I went to get my coat. It'd only been a small change. A LABEL. When I came back, the corridor was longer than before."
+  "I changed ONE little thing, and went home. Now the cellar is full of monsters!"
 @obj xfriday1659.z box
 once
-  * The last room had one desk, with the change on it. It said: "Change label from 'Ok' to 'OK'." Under it lay the overtime pay for everyone who'd come in because of it.
+  * There's a note on the last desk: "I only changed one letter." And there's some money.
   !set p_xfriday1659_z
   !tokens 120
   !give servicepack 1
 else
-  * TRACE had already been through it.
+  * Nothing new.
 
 @room xzeroalloc | The Garbage-Free Zone | cfe6ff | 16181a | noir | xzeroalloc
 like archive
 @npc xzeroalloc.a CACHE =cleanfreak is:GARBAGE-FREE_ZONE
 if p_xzeroalloc
-  "You brought NOTHING in and you take NOTHING out. That's how it should be."
+  "Nothing new came in. Nothing was thrown away. Perfect!"
 else
-  "Nothing's thrown away in here, because nothing's ever picked up. I've had this one cup since I started. I just change what's in it."
+  "I never throw anything away, and I never buy a new box. But this pile is a mess. Can you help me?"
   !puzzle xzeroalloc
   if won
     !set p_xzeroalloc
     !tokens 30
     !xp 11
-    "And not a single new box! I could kiss you! In place!"
+    "And not ONE new box! I love it!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xzeroalloc.b MATE =teadrinker is:REUSED_OBJECT
 "It's a very good cup. This morning it was a hat."
 
@@ -560,14 +560,14 @@ like gym flip
 if p_xtestdummies
   "Yes!"
 else
-  "Hello! I'm not real! I say 'yes' to everything! Go on, ask me something!"
-  ? The MOCK OBJECT smiled. It had been told to.
-  - "Are you the database?"
+  "Hello! I always say yes! Ask me something!"
+  ? It smiles at you.
+  - "Are you real?"
     "Yes!"
     !xp 7
     !set p_xtestdummies
-  - "Is anything in here real?"
-    "Yes! ...Was that wrong? They never check that."
+  - "Do you ever say no?"
+    "Yes! ...Was that wrong?"
     !xp 7
     !set p_xtestdummies
 @npc xtestdummies.b MANAGER =dummytwo is:SECOND_MOCK
@@ -579,12 +579,12 @@ once
   * A certificate on the wall: "100% covered". It hung over a hole.
   !give hotfix 1
 else
-  * Nothing else in there.
+  * Nothing new.
 
 @room xflakys | Flaky's Pies | ffc98a | 1a1610 | bar | xflakys
 like diner
 @npc xflakys.a VALET =pieman2 is:FLAKY_TEST
-"Sometimes they come out right. I don't change anything. Same oven, same dough. You just run it again."
+"Sometimes my pies are good, and sometimes they aren't. I don't change anything!"
 !shop xflakys
 @npc xflakys.b MANAGER =repeatcustom is:RETRY_UNTIL_GREEN
 "Third try! That's a good one! Mark it as passed!"
@@ -593,19 +593,19 @@ like diner
 like gym flip
 @npc xcachelineda.a PAGE =caller is:CACHE_LINE_CALLER
 if p_xcachelineda
-  "Stay close to the ones you came with! It's faster that way!"
+  "Stay together!"
 else
-  "Sixty-four in a row! Nice and close! If you only need one, you still get the whole line! And TURN!"
+  "Everybody in a line! Do you know the steps?"
   !puzzle xcachelineda
   if won
     !set p_xcachelineda
     !tokens 30
     !xp 11
-    "Right on the line! Not one of you fell over the edge!"
+    "Perfect! And nobody fell over!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xcachelineda.b CHILD =leftdancer is:FALSE_SHARER
-"He keeps moving, so I have to start over. We're not even dancing TOGETHER. We're just on the same line. It's called false sharing, and it's ruining my evenings."
+"Every time he moves, I have to start again!"
 @npc xcachelineda.c GUEST =rightdancer is:OTHER_FALSE_SHARER
 "I haven't touched them!"
 
@@ -613,35 +613,35 @@ else
 like lounge flip
 @npc xprofiler.a GARDENER =doctorflame is:PROFILER
 if p_xprofiler
-  "It's never what they think it is. In eleven years: never once."
+  "People never know where their time goes."
 else
-  "Lie down. Tell me how you spend your time. Not how you THINK you spend your time."
+  "Lie down. Where does all your time go? Turn on the lamps, and we'll see."
   !puzzle xprofiler
   if won
     !set p_xprofiler
     !tokens 30
     !xp 11
-    "There. See how wide that is? That's you, looking for your keys."
+    "There! That's you, looking for your keys."
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xprofiler.b PAGE =surprisedman is:HOT_FUNCTION
-"It's not the maths! It's the DATES! I spend forty per cent of my life working out what day it is!"
+"I spend half my life working out what day it is!"
 
 @room xpullyoursel | Bootstrapper's Yard | 4aa8ff | 0b131a | noir | xpullyoursel
 like depot flip
 @npc xpullyoursel.a MANAGER =selfbuiltman is:SELF-HOSTED_COMPILER
 if p_xpullyoursel
-  "Trust me. I've seen my own source. ...I THINK it was my own source."
+  "I pulled myself up!"
 else
-  "I built myself. With a slightly worse version of me. And HE was built by a worse one. If you go back far enough, it's somebody with a switch and a bad back."
+  "My boots are at the bottom of this pile. I can't go out without them!"
   !puzzle xpullyoursel
   if won
     !set p_xpullyoursel
     !tokens 30
     !xp 11
-    "One after another! Each one builds the next! That's the only trick there is!"
+    "My boots! Thank you!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xpullyoursel.b GARDENER =suspiciousma is:TRUSTING_TRUST
 "And who compiled the compiler that checked the compiler? Reflect on THAT."
 
@@ -651,15 +651,15 @@ like glasshouse flip
 if p_xsandbox
   "It says here that you never left."
 else
-  "They can do whatever they like in here. It can't get out. That's sand. That's not our sand. Don't let them tell you that it's our sand."
+  "They can do whatever they like in there, but they can't get out. Do you want to try?"
   !puzzle xsandbox
   if won
     !set p_xsandbox
     !tokens 30
     !xp 11
-    "Nobody's meant to get out! ...I'll have to write you up. Well done. Sit down, I'll write you up."
+    "You got OUT? Oh dear. Don't tell the others."
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xsandbox.b CHILD =sandchild is:SANDBOX_ROOT
 "I made a CASTLE! I've got root in the castle!"
 @npc xsandbox.c CHILD =othersandchi is:OTHER_SANDBOX
@@ -669,25 +669,25 @@ else
 like parlour
 @npc xlegacysuppo.a GARDENER =carer is:LEGACY_CARER
 if p_xlegacysuppo
-  "He asked after you. In capitals. He only has capitals."
+  "He asked about you! HE SHOUTS WHEN HE'S HAPPY!"
 else
-  "You can't just switch them off. There's a bank that still rings that one up every night at two. If he doesn't answer, nobody in Ohio gets paid."
+  "He's very old, and he only talks in beeps. Can you answer him?"
   !puzzle xlegacysuppo
   if won
     !set p_xlegacysuppo
     !tokens 30
     !xp 11
-    "That's it! That's what he says to them! Somebody else knows it now. I can take a holiday!"
+    "He understood you! Look, he's happy!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xlegacysuppo.b BUSY_PROCESS =oldmainframe is:MAINFRAME_JOB
 "THIS PROGRAM WILL OUTLIVE US ALL. STOP RUN."
 @obj xlegacysuppo.e box
 once
-  * A deck of cards with holes in them, tied with string. On top: "DO NOT DROP".
+  * A pile of old cards with holes in them. A note says: "Please don't drop."
   !tokens 24
 else
-  * TRACE had already been through it.
+  * Nothing new.
 
 @room xgreedys | Greedy's | 4fe39a | 0b1812 | bar | xgreedys
 like diner flip
@@ -695,33 +695,33 @@ like diner flip
 if p_xgreedys
   "You going to eat that?"
 else
-  "I take the biggest thing that I can see. Then I take the next biggest. Do I end up with the best dinner? Now and then. Do I end up with dinner? ALWAYS."
+  "I always take the biggest one first! But then the rest doesn't fit. Can you do it?"
   !puzzle xgreedys
   if won
     !set p_xgreedys
     !tokens 30
     !xp 11
-    "It fits! That doesn't always work. Don't tell the children."
+    "It all fits! And I can eat ALL of it!"
   else
-    "No hurry. It isn't going anywhere, and neither am I."
+    "No hurry. Try again later."
 @npc xgreedys.b BARISTA =dynamicdiner is:DYNAMIC_PROGRAM
-"I first work out every smaller dinner I could have. Then I never have to think about it again. I write it on the tablecloth."
+"I think about dinner for so long that it gets cold."
 
 @room xchangelog | The Changelog | cfe6ff | 16181a | bar | xchangelog
 like archive flip
 @npc xchangelog.a CHILD =chronicler is:CHANGELOG
 if p_xchangelog
-  "A blue square came in. It helped." That's what I wrote about you. It's got WHAT and WHY.
+  "I wrote about you! 'A blue square came in. It helped.'"
 else
-  "Various fixes and improvements." Somebody wrote that. In MY book. I've been looking for him for six years.
+  "I write down everything we fix. Which of these lines are about doors? There are three."
   !puzzle xchangelog
   if won
     !set p_xchangelog
     !tokens 30
     !xp 11
-    "There! That's the difference between a record and a shrug!"
+    "Thank you! Now I know what we did about the doors."
   else
-    "That's all right. Nobody gets it the first time."
+    "That's all right. Try again."
 @npc xchangelog.b HEIR =ashamedman is:VARIOUS_FIXES
 "It was me. 'Various fixes'. I was tired. Please don't tell."
 
@@ -729,17 +729,17 @@ else
 like gallery2 flip
 @npc xfeatureflag.a VALET =flagseller is:FEATURE_FLAGS
 if p_xfeatureflag
-  "I've got one that turns off the rain. It's only for Premium."
+  "One of these switches turns off the rain. It's very expensive."
 else
-  "Every one of these turns something on, for some people. This one's off for everybody. We've forgotten what it does. We dust it."
+  "So many switches! We've forgotten what they do. Turn them all on, and let's see!"
   !puzzle xfeatureflag
   if won
     !set p_xfeatureflag
     !tokens 30
     !xp 11
-    "EVERYTHING on! At the same TIME! Nobody's ever... did you feel that? Was that the floor?"
+    "EVERYTHING is on! Did the floor just move?"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xfeatureflag.b PARTNER =fivepercente is:ROLLOUT_GROUP
 "I'm in the five per cent! I've got a slightly rounder door!"
 
@@ -747,68 +747,68 @@ else
 like lounge
 @npc xtwopizzas.a CLONE =teamlead is:TWO-PIZZA_TEAM
 if p_xtwopizzas
-  "We finished the pump. It took the two of them a day."
+  "We finished the pump! It only took a day!"
 else
-  "If it can't be fed with two pizzas, the team's too big. There's nineteen of us. We've bought very big pizzas."
+  "Nineteen people in one team, and nothing gets done! Who really wants to work?"
   !puzzle xtwopizzas
   if won
     !set p_xtwopizzas
     !tokens 30
     !xp 11
-    "Two people. And two pizzas! It WORKS!"
+    "A small team! And there's enough pizza!"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xtwopizzas.b HEIR =yogaman is:SCRUM_YOGA
 "I still think that it's yoga."
 
 @room xwarmstandby | Warm Standby | ffc98a | 1a1610 | noir | xwarmstandby
 like parlour
 @npc xwarmstandby.a KEEPER =understudy is:HOT_STANDBY
-"I know everything that he knows, half a second later. I've never once been on. I just stand here, warm."
+"If he gets ill, I do his job. He never gets ill. So I just stand here."
 ? Stay for a moment? (Resting here costs 15 tokens. You have {tokens}.)
 - "Just for a moment." ?? tokens>=15
   !tokens -15
   !heal
-  * The bed was already warm. It had been kept that way for years, just in case.
+  * Somebody has kept the bed warm for years.
 - "No time."
-  "That's what everybody says."
+  "Another time, then."
 @npc xwarmstandby.b LOREM =leadingman is:PRIMARY_SERVER
-"I'm fine, thank you. Why does everybody ask me that? Why's he LOOKING at me like that?"
+"I'm fine! Why is he LOOKING at me like that?"
 
 @room xobfuscators | The Obfuscators | b9e04f | 14180b | noir | xobfuscators
 like backroom flip
 @npc xobfuscators.a BUSY_PROCESS =a2 is:A
 if p_xobfuscators
-  "f(you) = ok;"
+  "Gd mrng!"
 else
-  "q? b(b(c)); if(!d) e; You get me?"
+  "Hlp! Nd nmbr!"
   !puzzle xobfuscators
   if won
     !set p_xobfuscators
     !tokens 30
     !xp 11
-    "...Oh, you want it PLAIN? Why didn't you say so! It said 'good evening'."
+    "...Oh, I should talk NORMALLY? Why didn't you say so?"
   else
-    "Never mind. It has waited this long."
+    "Never mind. Try again later."
 @npc xobfuscators.b VALET =aa is:AA
-"He used to have lovely long names. Then somebody told him that they were easy to read."
+"He used to have a very long name. Now he's just A."
 
 @room xpair | Pair Workshop | 4aa8ff | 0b131a | noir | xpair
 like workshop flip
 @npc xpair.a LOADER =driverone is:PAIR_DRIVER
 if p_xpair
-  "I do the hands. You looked as if you could use a second pair, too."
+  "We're a good team, aren't we?"
 else
-  "I do the hands."
-  * Neither of them had seen what was sitting under the bench.
-  ? Step in?
+  "I use my hands, and he uses his head."
+  * There's something under their bench.
+  ? Help out?
   - "Leave this to me."
     !battle blg4 p_xpair
     if p_xpair
-      "WE saw it. After you'd gone for it. Together we'd have... no, we wouldn't."
+      "WE saw it first! ...You hit it first."
       !tokens 30
   - "Another time."
-    "I can't say that I blame you."
+    "I understand."
 @npc xpair.b GARDENER =navigatortwo is:PAIR_NAVIGATOR
 "I do the 'are you sure?'. Are you sure?"
 
@@ -816,17 +816,17 @@ else
 like theatre flip
 @npc xstandup.a COOK =comic is:DAILY_STAND-UP
 if p_xstandup
-  "You've got thirty seconds! What are your blockers?"
+  "You've got thirty seconds! Make me laugh!"
 else
-  "Yesterday I told jokes. Today I'll tell jokes. No blockers! ...Is this on?"
+  "I tell jokes about meetings. But I forgot what happened first! Can you help me?"
   !puzzle xstandup
   if won
     !set p_xstandup
     !tokens 30
     !xp 11
-    "HA! That's it! That's the entire set! You've been to one!"
+    "HA! That's it! That's the joke!"
   else
-    "Close! Well. Closer than the last one."
+    "That was close! Try again!"
 @npc xstandup.b INTERN =heckler is:OFFLINE_COMMENT
 "Can we take this offline?"
 @npc xstandup.c CACHE =backrow is:LONG_MEETING
@@ -835,21 +835,21 @@ else
 @room xcanteenb | Works Canteen B | ff944d | 1a110b | bar | xcanteenb
 like diner
 @npc xcanteenb.a FISHER =dinnerlady is:BLUE-GREEN_CANTEEN
-"We're the blue canteen, that one's the green canteen. Whoever's not serving gets washed. Then they swap. You never notice, except for the gravy."
+"We have a blue kitchen and a green kitchen. When one is dirty, we use the other."
 !shop xcanteenb
 @npc xcanteenb.b MATE =switchedman is:SWITCHED_USER
-"I sat down in the blue one, and I got up in the green one. My soup's still over there."
+"I sat down in the blue room, and got up in the green one. My soup is still over there."
 
 @room xnosuchfeatu | The Undocumented Feature | 9a7bff | 120f1a | heap | xnosuchfeatu
 gen kind:gallery len:3 marks:az wide:15 seed:227 foes:blg1,blg2*5
 @npc xnosuchfeatu.a KEEPER =tourguide is:UNDOCUMENTED_FEATURE
 if p_xnosuchfeatu_z
-  "It's now officially 'supported'. They've put up a rope."
+  "Now it's famous!"
 else
-  "There's a corridor behind the third shelf that isn't on the plan. The builders say that they never built it. It's popular. There's just something living in it that isn't on the plan either."
+  "Behind that shelf there's a corridor that isn't on any map. Something lives in there!"
 @obj xnosuchfeatu.z paper
 once
-  * The end of the corridor. A chair, a lamp, a window that looked out on the canteen's kitchen. Somebody had spent every lunch here for years, and never told. They'd left a tip.
+  * A chair, a lamp and a window. Somebody had their lunch here every day. They left some money.
   !set p_xnosuchfeatu_z
   !tokens 120
   !give servicepack 1
@@ -860,16 +860,16 @@ else
 like gateway flip
 @npc xmergewindow.a MANAGER =windowclerk is:MERGE_WINDOW
 if p_xmergewindow
-  "Next window's in eight weeks. No. No. I don't care who your maintainer is."
+  "Come back in eight weeks."
 else
-  "Open for two weeks, shut for eight. Everybody comes on the last evening, and everybody's surprised."
+  "We're only open for two weeks. Everybody comes on the last evening, and everything has to go in!"
   !puzzle xmergewindow
   if won
     !set p_xmergewindow
     !tokens 30
     !xp 11
-    "And SHUT. Beautiful. The man himself hasn't shouted at anybody."
+    "And SHUT! Beautiful!"
   else
-    "Leave it for now. Come back with a clear head."
+    "Come back later and try again."
 @npc xmergewindow.b STYLIST =lateman is:LATE_PATCH
 "It's only one line! It's a TINY line! I've got a note!"

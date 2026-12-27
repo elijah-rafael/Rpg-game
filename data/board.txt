@@ -1,0 +1,81 @@
+# TRACE's case board (src/board.gd): what hangs on it, when it goes up, and what is tied to what. The recaps are shown
+# when a chapter starts, on the board, and on the page of the main case.
+#
+#   @recap chapter | what happened before it
+#   @pin id | photo or note | column,row | when | photo: WHO or a drawing, note: what it says | name under the photo | what it means
+#   @string pin pin
+
+@recap 1 | There's an outline in the alley next to my office. Somebody was removed there, and nobody knows who.
+@recap 2 | It was ASSERT, a safety inspector. O.S. & Co took him on Tuesday night, and now nobody remembers him. Only CACHE MISS does. She hired me to find him.
+@recap 3 | ASSERT warned everybody: the city's big move on Sunday isn't safe. So a white truck took him away. It came from the Build Works.
+@recap 4 | O.S. took thirty workers, too. He works for his brother, O3. But where did all the people go?
+@recap 5 | 4,106 people are missing. On Sunday the city moves to a new machine, and they'll be left behind. The trail leads to the Docks.
+@recap 6 | The truck took the missing people to /tmp. The bridge is closed, so we go there under the sea.
+@recap 7 | ASSERT is alive! He wrote a letter from /tmp. The missing people should be there, too.
+@recap 8 | We found ASSERT and almost four thousand others. O3 is behind it all. He used MY case files to choose who has to go. He's having a party in the Cloud.
+@recap 9 | O3 sent TEMP to copy me, and TEMP didn't know. Now TEMP has run away. And I still have to stop O3.
+@recap 10 | TEMP is back, and we beat my copy. O3 is only afraid of one man: his father, O0. He lives by the lake.
+@recap 11 | O3 can't remove anybody whose name is read out loud. We have the book with all the names. Now we need the key to the Kernel, where O3 is.
+@recap 12 | It's Saturday night. We have the names, and we have the key. Now we need our friends, to read out all the names.
+
+@pin alley | photo | 0,0 | past:alley | outline | The alley | An outline, but no body. The name tag was empty.
+@pin nobody | note | 1,0 | past:bar | Nobody remembers him! | | Nine years in the same bar, and the barman has forgotten him.
+@pin assert | photo | 2,0 | past:alley | ASSERT | ASSERT | A safety inspector. He's the one who was removed.
+@pin register | note | 3,0 | past:registry | Cut out of the register | | Somebody cut ASSERT out of the list of everybody in the city.
+@pin miss | photo | 4,0 | past:office | CACHE MISS | CACHE MISS | She hired me. She's the only one who remembers ASSERT.
+
+@pin tuesday | note | 0,1 | past:flat | Taken on Tuesday, 23:59 | | The clocks were stopped for eleven minutes. That's when they took him.
+@pin truck | photo | 1,1 | past:redactor | truck | White truck | It came from the Build Works, and took ASSERT away.
+@pin os | photo | 2,1 | past:osco | O.S. | O.S. | His company removes people. He works for his brother, O3.
+@pin workers | note | 3,1 | past:canteen | 30 workers are gone, too | | They disappeared from the Build Works, and the boss hadn't noticed.
+@pin temp | photo | 4,1 | past:agency | TEMP | TEMP | My partner. Reads fast, and talks a lot.
+
+@pin missing | note | 0,2 | past:testfloor | 4,106 people are missing! | | That's how many O3 has had removed.
+@pin otwo | photo | 1,2 | past:o2meet | O2 | O2 | Another brother. Very polite. He offered me a job.
+@pin othree | photo | 2,2 | past:osco | O3 | O3 | THE BOSS. He wants to remove everybody that nobody would miss.
+@pin move | note | 3,2 | past:linker | Sunday, 03:00: the city moves | | The whole city moves to a new machine. Whoever isn't on the list stays behind.
+@pin ofast | photo | 4,2 | past:ofast | O'FAST | O'FAST | The third brother. He drove the truck.
+
+@pin crates | photo | 0,3 | past:yard | crates | Pier 9 | The crates only had coats and lunchboxes in them. No people.
+@pin tmp | note | 1,3 | past:ofast | They're in /tmp! | | O'FAST drove all the missing people there.
+@pin seven | note | 2,3 | past:gala | Only room for 7 in 10 | | O3 says that the new machine is too small for everybody.
+@pin files | note | 3,3 | past:lost2 | The list comes from MY files | | Whoever I never wrote about counts as "nobody". That's how O3 chose them.
+@pin mini | photo | 4,3 | past:replaced | TRACE-MINI | TRACE-MINI | A cheap copy of me. It took my office.
+
+@pin gran | photo | 0,4 | past:gran | GRAN REFCOUNT | GRAN | She never forgets anybody.
+@pin alive | note | 1,4 | past:letters | ASSERT is ALIVE! | | He wrote me a letter from /tmp.
+@pin sisters | photo | 2,4 | past:lost | SISTER FSCK | The sisters | They save people every night. Almost four thousand are safe with them.
+@pin copy | note | 3,4 | past:office2 | CACHE MISS is a copy | | The real one was taken on Tuesday, together with ASSERT.
+@pin kernel | photo | 4,4 | past:museum | island | The Kernel | The city is run from this island. That's where O3 will do it.
+
+@pin ozero | photo | 0,5 | past:cabin | O0 | O0 | The father of the O brothers. He never throws anything away.
+@pin volatile | photo | 1,5 | past:volatile | VOLATILE | VOLATILE | O3 can't make her disappear, whatever he does.
+@pin aloud | note | 2,5 | past:volatile | Read a name out loud, and it's safe! | | O3 can't remove anybody whose name everybody hears.
+@pin book | photo | 3,5 | past:museum | book | All the names | The name of everybody in the city is in this book.
+@pin key | photo | 4,5 | past:mainframe | key | The key | It opens the door in the Kernel.
+
+@pin ines | photo | 1,6 | past:ines | INES | ines | She made me, six years ago. She had the key to the Kernel.
+@pin tonight | note | 3,6 | past:gather | Tonight we ALL read the names! | | The Works, the Docks and /tmp are all with us.
+
+@string alley assert
+@string assert miss
+@string assert tuesday
+@string tuesday truck
+@string truck os
+@string os othree
+@string workers os
+@string otwo othree
+@string ofast othree
+@string missing othree
+@string move othree
+@string ofast tmp
+@string crates tmp
+@string tmp alive
+@string alive sisters
+@string files othree
+@string mini files
+@string volatile aloud
+@string aloud book
+@string key kernel
+@string ines key
+@string tonight book

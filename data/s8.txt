@@ -30,28 +30,27 @@ like pawn
 like dotcache
 
 # ---------------------------------------------------------------- packets
-@collect packets | Messages in bottles | UDP | 8 | met_udp | UDP threw ten messages in the direction of the sea. Whether they arrived is, in UDP's opinion, not UDP's problem. | bottle | bottles
+@collect packets | Messages in bottles | UDP | 8 | met_udp | UDP threw ten messages into the sea. Did anybody find them? | bottle | bottles
 + Pick up the bottles along the Docks | packets>=10 | udp
 + Give them to UDP | done_bottle | udp
-= All ten arrived. In the wrong order, but all ten. | UDP comes when called, 80 tokens
+= All ten bottles are found. | UDP comes when called, 80 tokens
 @npc 8@8080,8960 UDP =udp
 if done_bottle
-  "I sent you a birthday card! Maybe! I don't know when it is!"
+  "I sent you a birthday card! I hope you get it!"
 elif packets>=10
   !set done_bottle
-  "ALL of them? They all ARRIVED?" UDP had to sit down. "I never knew! I've been throwing things for thirty years! I just always hoped!"
-  * We read them. "HELLO." "ARE YOU THERE." "I SAW A WHALE." "HELLO." "NO REASON."
-  "I'm going to write to everybody," said UDP. "If you're ever in a fight, shout! I'll throw something! I can't promise that you'll get it!"
+  "ALL of them? Somebody FOUND them? I've thrown bottles for thirty years, and I never knew!"
+  "If you're ever in a fight, call me! I'll throw something!"
   !friend udp
   !tokens 80
   !xp 50
 elif met_udp
-  "{packets} of {of:packets}! That's better odds than usual!"
+  "{packets} of {of:packets}! That's more than I hoped!"
 else
   !set met_udp
-  "CATCH!" It went past my ear and into the harbour. "Did you get it?"
-  T: No.
-  "Oh well!" UDP was in a wonderful mood. "I threw ten this morning. Important ones! They'll be all along the water by now. If you see any, could you tell them hello?"
+  "CATCH!" UDP throws a bottle. It misses you and falls into the sea. "Oh well!"
+  T: What's in the bottles?
+  "Messages! I threw ten this morning! They're all along the water. Can you look for them?"
 @col packets alley:8:1
 @col packets alley:8:2
 @col packets alley:8:3
@@ -64,41 +63,39 @@ else
 @col packets seabed.12,9
 
 # ---------------------------------------------------------------- side: a proper handshake
-@case handshake | A proper handshake | TCP | 8 | met_tcp | TCP has a letter for POSTMASTER at Port 25, and won't send it until everybody has agreed that everybody is ready.
+@case handshake | A proper handshake | TCP | 8 | met_tcp | TCP has a letter for POSTMASTER, and wants to be very sure that it gets there.
 + Take the letter to Port 25 | letter_sent | postmaster
 + Bring TCP the receipt | done_tcp | tcp
-= Sent. Received. Received that you received it. | 70 tokens
+= The letter is delivered. | 70 tokens
 @npc http.b TCP =tcp
 if done_tcp
-  "Did you get home safely last time? Good. I ask everybody. Then I ask again."
+  "Did you get home safely last time? Good."
 elif letter_sent
   !set done_tcp
-  T: He got it.
-  "He GOT it. And does he know that I know that he's got it?"
-  T: He does now.
-  * TCP let go of a breath that must have been years old.
+  T: POSTMASTER got your letter.
+  "Are you sure?"
+  T: Yes.
+  "Really sure? ...Thank you!"
   !tokens 70
   !xp 45
 elif met_tcp
-  "You still have it? You're sure? Could you say that you're sure?"
+  "Do you still have the letter? Are you sure?"
 else
   !set met_tcp
-  "Hello. Can you hear me?"
-  T: Yes.
-  "Good. I can hear that you can hear me. Can you hear that?" TCP shook my hand three times. "I've a letter for POSTMASTER. It's important. My brother says just throw it. THROW it!"
+  "Hello. Can you hear me? Good. I have a letter for POSTMASTER, at Port 25. It must not get lost!"
   !give letter 1
-  "Take it by hand. Come back and tell me. And tell HIM that you're going to tell me."
+  "Take it there, please. And then come back and tell me."
 @npc smtp.a POSTMASTER =postmaster
 if met_tcp !letter_sent
   if item:letter
     !give letter -1
-    "HELO. From TCP? He knocks three times every morning to see if I'm awake." POSTMASTER opened it. "It says: 'Dear friend. No news. I only wanted to be certain.'"
-    ? POSTMASTER is reading it for a second time.
+    "A letter from TCP! It says: 'How are you?' He writes every day."
+    ? POSTMASTER is smiling.
     - "Any answer?"
-      "Yes. '250 OK.' He'll know." POSTMASTER put the letter in a drawer. The drawer was full of them. They'd all been opened very carefully.
+      "Yes! Tell him I'm fine."
       !set letter_sent
-    - "You could just go round there"
-      "Round THERE?" POSTMASTER looked at the door as if it had only just been put in. "I... Tell him 250 OK. And tell him Thursday."
+    - "You could visit him"
+      "Visit him? ...What a good idea! Tell him: on Thursday!"
       !set letter_sent
       !set tcp_thursday
     !xp 12
@@ -107,290 +104,277 @@ elif !met_spam past:harbour
 elif met_spam !done_spam
   !run spam_try
 else
-  "HELO. Mind the sacks. It's mostly for people who won a prize."
+  "Hello! Mind the sacks."
 
 # ---------------------------------------------------------------- side: spam
-@case spam | Dear friend | POSTMASTER | 8 | met_spam | Port 25 is up to its knees in letters from a prince. There isn't a prince.
+@case spam | Dear friend | POSTMASTER | 8 | met_spam | The post office at Port 25 is full of junk mail.
 + Help POSTMASTER sort the bags | spam_sorted | postmaster
 + See what's moving in the last bag | done_spam | spambag
-= Nine in ten were rubbish. The tenth was somebody's mother. That's why you have to look. | 80 tokens, two patch sets
+= The junk mail is gone. | 80 tokens, two patch sets
 @script spam_start POSTMASTER
 !set met_spam
-"HELO. I can't get to the counter. Eleven thousand since breakfast. They all begin 'Dear friend', and I've none of them ever met."
+"Help! I got eleven thousand letters this morning, and most of them are junk!"
 !run spam_try
 @script spam_try POSTMASTER
 !puzzle spam
 if won
   !set spam_sorted
   !xp 14
-  "That's the lot, except for that one." There was one bag left in the corner. It was breathing.
+  "Thank you! Only one bag left. ...Wait. That bag is moving."
 @npc smtp.q SPAM =spambag ? spam_sorted !done_spam
-"DEAR FRIEND! You have been SELECTED! Act NOW! I am a widow with FOUR MILLION..."
-T: Do you ever get an answer?
-"...No," said the bag. "Not since I started. RE: RE: RE: PLEASE."
+"DEAR FRIEND! You have WON! Just send me your money!"
 !battle spam done_spam
-* It burst. Under all the paper there was one small letter in a different hand. "Dear Tomas, are you eating? Mum."
+M: There was a real letter in it! "Dear Tomas, are you eating? Love, Mum." I'll make sure he gets it!
 !tokens 80
 !give patchset 2
 !xp 40
 @npc smtp.b MAILER-DAEMON =mailer
-"I'm afraid it couldn't be delivered. I'm always the one who has to say it. People think I'm the REASON."
+"I bring the bad news. Nobody likes me for it."
 
 # ---------------------------------------------------------------- side: the old lock and the new
-@case oldlock | The guard at Port 22 | TELNET | 8 | met_telnet | TELNET stood at this door for thirty years and shouted every password out loud. Now there's somebody new, and TELNET won't go home.
+@case oldlock | The guard at Port 22 | TELNET | 8 | met_telnet | TELNET used to guard Port 22. Now there's a new guard, and TELNET has nothing to do.
 + Talk to the new guard | met_ssh | ssh
 + Find TELNET something to do | done_telnet | telnet
-= The whole dock can hear him, and for once that's the idea. | --trap or 75 tokens
+= TELNET is happy now. | --trap or 75 tokens
 @npc 8@6620,9240 TELNET =telnet
 if done_telnet
   if telnet_horn
-    "FOG FROM THE EAST! SHIP TO PORT! YOUR PASSWORD IS... no, I don't do that any more! MIND THE STEP!"
+    "SHIP ON THE LEFT! MIND THE ROCK!"
   else
-    "They've given me a chair. It's a good chair. People tell me things, and I don't repeat them. It's very hard."
+    "I sit here, and people talk to me. It's nice."
 elif met_ssh
-  T: SSH says you can't be on the door.
-  "I KNOW THAT!" All along the quay people turned round. "I know. I heard what I did. I read out everybody's secrets, every night, to anybody who was listening. I thought that was what you did with a voice."
-  ? He's still standing to attention.
-  - "HELMSMAN needs a foghorn"
-    "A what?"
-    T: Somebody who shouts true things as loud as possible, so that nobody hits a rock.
-    "OH," said TELNET, and three windows opened. "OH, THAT I CAN DO."
+  T: SSH says you shouted everybody's password.
+  "I KNOW! I'm sorry. I'm just very loud."
+  ? He looks sad.
+  - "HELMSMAN needs somebody loud, to warn the ships"
+    "Loud? I CAN DO THAT!"
     !set telnet_horn
     !set done_telnet
     !gear trap
     !xp 45
-  - "Go home. You've done your shift"
-    "Thirty years," he said, and it was the quietest I ever heard him. "Nobody ever said the shift was over."
+  - "You've worked long enough. Go home"
+    "Thirty years. Nobody ever told me I could stop. Thank you."
     !set done_telnet
     !tokens 75
     !xp 40
 else
   !set met_telnet
-  "WHO GOES THERE? TRACE! YOUR PASSWORD IS..." He put his hand over his mouth. "Sorry. SORRY. It just comes out."
-  "I used to have that door. Now there's a young one with a KEY. I'm only standing here. It's a public quay."
+  "HELLO, TRACE! YOUR PASSWORD IS... Oh. Sorry. I always do that."
+  "I was the guard here for thirty years. Now there's somebody new. He's inside."
 @npc ssh.a SSH =ssh
 if done_telnet
   if telnet_horn
-    "I can hear him from in here. With the door shut. It's oddly reassuring."
+    "I can hear him even in here. It's nice."
   else
-    "He told me something yesterday. In CONFIDENCE. I've never been so proud."
+    "TELNET told me a secret yesterday. Quietly!"
 elif met_telnet
   !set met_ssh
-  "I don't dislike him. He taught me how to stand. But he shouts. I had to tell a sailor that his wife's name was all over the harbour. If you could find him something where shouting is the POINT..."
+  "TELNET is nice. But he shouts. Everybody could hear all the passwords! Can you find him a job where shouting is good?"
 else
-  "The authenticity of host 'TRACE' can't be established. Are you sure you want to continue? ... Everybody says yes. Nobody ever checks."
+  "Hello. I keep secrets. That's my job."
 @npc ssh.b NEWKEY =newkey
-"I've got two halves. One I give to everybody. The other I've never shown to a soul. It's not a secret that I have a secret, that's the clever part."
+"I have two keys. One is for everybody. The other one is only for me."
 
 # ---------------------------------------------------------------- side: the heart that says too much
-@case bleed | Heartbleed | NURSE | 8 | met_nurse | There's a patient at Port 443 who answers every question with rather more than you asked.
+@case bleed | Heartbleed | NURSE | 8 | met_nurse | A patient at Port 443 talks too much, and somebody is using that.
 + Ask the patient something | asked_heart | heart
 + Find what's drinking from it | done_bleed | bleeder
-= Ask for three letters, get three letters. That's all it needed. Somebody to check. | --keep-alive, 95 tokens
+= The patient is better. | --keep-alive, 95 tokens
 @npc https.a NURSE =nurse
 if done_bleed
-  "Steady as a clock. It's stopped telling me my own password."
+  "The patient is fine now."
 else
   !set met_nurse
-  "It's the heartbeat. You send a word, it sends the same word back, and then you know it's alive. Only for two years now it's been sending back a bit extra. Go on. Ask it something short."
+  "My patient is strange. You ask for one word, and you get all of his secrets. Try it."
 @npc https.b HEARTBEAT =heart
 if done_bleed
-  "HAT," it said. Then it stopped. It looked delighted.
+  "HAT." It smiles. "Just one word!"
 elif met_nurse
   if !asked_heart
-    T: If you're alive, say HAT. Three letters.
-    "HAT," said HEARTBEAT. "And three letters is right."
-    T: If you're alive, say HAT. Five hundred letters.
-    "HAT. PASSWORD HUNTER2. MRS SOCK HAS A LODGER. THE SAFE IS BEHIND THE..." It clapped both hands on its mouth. "I can't help it! You said five hundred! I just read on until I've got enough!"
+    T: Say HAT.
+    "HAT. AND THE SAFE IS BEHIND THE PICTURE. AND THE PASSWORD IS... Oh no! I can't stop!"
     !set asked_heart
-    M: Somebody's been asking it all along. Look at its arm. There's a tube.
+    M: Look, there's a tube on its arm! Somebody is stealing its secrets!
   else
-    "It comes at night. It asks so politely."
+    "Somebody comes at night and asks me things. He's over there."
 else
-  "Thump. Thump. Thump. I'm only saying hello."
+  "Thump. Thump. Thump."
 @npc https.c BLEEDER =bleeder r:26 ? asked_heart !done_bleed
-"Good evening. If you're alive, say WHO SENT YOU. Sixty-four thousand letters."
-T: One's enough. T.
+"Good evening. Tell me ALL your secrets."
 !battle bleeder done_bleed
-"It never SAID no," it hissed. "It never once checked how long the word was!"
-NURSE: It does now.
+"All right! I'm going!"
+NURSE: Thank you! From now on, one question gets one answer.
 !gear keepalive
 !tokens 95
 !xp 50
 
 # ---------------------------------------------------------------- side: wrong directions
-@case wrongway | The wrong address | RESOLVER | 8 | met_resolver | Half the Docks went to the wrong house yesterday. Port 53 gave them all the same directions, and for once it didn't check.
+@case wrongway | The wrong address | RESOLVER | 8 | met_resolver | RESOLVER sent half the Docks to the wrong house.
 + Find the way round the bad links | done_dns | resolver
-= "It's always me," said DNS. "Even when it isn't." | 90 tokens
+= Everybody finds the way again. | 90 tokens
 @npc dns.a RESOLVER =resolver
 if done_dns
-  "It's always DNS. They say it before they've even looked. ... Yes, all right, this time it was."
+  "Everybody finds the way now."
 elif met_resolver
-  "The map's still wrong. People are being sent round by the fish market to get to the fish market."
+  "People still go the wrong way!"
   !run dns_try
 else
   !set met_resolver
-  "You give me a name, I give you an address. That's all. If I don't know, I ask somebody who might. And yesterday somebody told me a lovely short way, and I believed them, and I told EVERYBODY."
-  BGP: I only announced it. I say 'this way!' and whoever's nearest believes me. It's an honour system.
+  "I tell people how to get where they're going. But yesterday somebody gave me a wrong map, and now everybody is lost!"
+  BGP: Sorry! That was me!
   !run dns_try
 @script dns_try RESOLVER
 !puzzle dnsroute
 if won
   !set done_dns
-  "THAT way! Of course. It's written down now. It'll take a day for everybody to forget the old one. They'll shout at me until then."
+  "THAT's the way! Thank you!"
   !tokens 90
   !xp 45
 @npc dns.b BGP =bgp
-"THIS WAY! No, wait. THAT way! ... Everybody's moving. I've never got used to it."
+"THIS WAY! No, wait. THAT WAY!"
 @npc dns.c TTL =ttl
-"Three. When I get to nothing, I stop believing it and go and ask again. Two. Everybody should do that. One."
+"Three, two, one... time to ask again."
 
 # ---------------------------------------------------------------- side: the thing under pier 21
-@case kraken | Something under Pier 21 | MATE | 8 | met_mate | Boats that stop at Port 21 come away lighter. The MATE says that it has a great many arms, and opinions.
+@case kraken | Something under Pier 21 | MATE | 8 | met_mate | Something with a lot of arms is stealing crates under Pier 21.
 + Go and look under the floor of Port 21 | saw_kraken | kraken
 + Come to some arrangement | done_kraken | kraken
-= Two hundred and six crates, sorted by size. It only wanted somebody to say which pile they go on. | 95 tokens, --greedy or --lockfile
+= The crates are safe. | 95 tokens, --greedy or --lockfile
 @npc ftp.a MATE =mate
 if done_kraken
   if kraken_job
-    "Fastest unloading on the coast. It does six boats at once. It hums."
+    "It works for us now! Six boats at once!"
   else
-    "Quiet now. You can hear the water. I sort of miss it."
+    "It's quiet now. Almost too quiet."
 else
   !set met_mate
-  "Two connections, that's how it works here. One to say what you want, one to carry it. Only now there's something on the SECOND one. I put a crate down, I turn round, and an arm takes it."
+  "There's something in the water. I put a crate down, I turn around, and an ARM takes it!"
 @npc ftp.b KRAKEN =kraken r:28 ? met_mate !done_kraken
 !set saw_kraken
-"ALL AT ONCE," it said, out of the dark, from about eight places. "EVERYBODY WANTS EVERYTHING ALL AT ONCE."
-? It has a crate in every arm. They're stacked quite beautifully.
-- "What are you doing with them?"
-  "HOLDING. THEY PUT THEM DOWN IN THE WRONG PLACE. NOBODY SAYS WHERE."
-  T: If somebody told you where?
-  "THEN I WOULD PUT THEM THERE." The arms stopped. "I HAVE A LOT OF ARMS. IT IS TERRIBLE TO HAVE THIS MANY ARMS AND NOTHING TO DO."
-  * I went and got the MATE. The MATE brought a list. It was like watching somebody be handed a glass of water.
+"TOO MANY CRATES. NOBODY TELLS ME WHERE THEY GO."
+? It has eight arms, and a crate in every one.
+- "Do you want a job here?"
+  "A JOB? WITH ALL MY ARMS? YES!"
+  T: The MATE will tell you where the crates go.
   !set kraken_job
   !set done_kraken
   !gear greedy
   !tokens 65
   !xp 50
 - "Put them down"
-  "WHERE?"
-  T: Anywhere!
-  "ANYWHERE," said KRAKEN, "IS THE WHOLE PROBLEM."
+  "NO!"
   !battle kraken done_kraken
   !tokens 95
   !xp 50
 
 # ---------------------------------------------------------------- side: time wait
-@case timewait | Two more minutes | WIDOW | 8 | met_widow | Somebody in the SAILORS' MISSION is waiting for somebody who has already said goodbye.
+@case timewait | Two more minutes | WIDOW | 8 | met_widow | An old lady in the SAILORS' MISSION has been waiting for a very long time.
 + Sit with her | done_widow | widow
-= You wait a little longer than you need to. In case there was one more thing. | --priority, 40 tokens
+= She doesn't have to wait any more. | --priority, 40 tokens
 @npc mission.c WIDOW =widow
 if done_widow
-  "I've started going for walks. I still listen. But I walk."
+  "I go for walks now."
 elif !met_widow
   !set met_widow
-  "We finished talking, you know. Quite properly. He said goodbye and I said goodbye. Then you wait for a bit, in case something's still on its way. Two minutes, that's the rule."
+  "My husband said goodbye. I said I'd wait two more minutes, in case he forgot something."
   T: How long have you been waiting?
-  "Two minutes," she said. She looked at the clock on the wall. It had stopped. "It must be nearly time."
+  "Two minutes." She looks at the clock on the wall. It has stopped.
   !set widow_sat
 else
   ? The chair next to her is free.
-  - Sit down and wait with her
-    * We sat. The rain went across the window. Nothing came. After two minutes I reached up and gave the clock a push.
-    * It ticked. She listened to it for a long time.
-    "There," she said. "That's two minutes. He'd said everything, hadn't he."
+  - Sit down, and start the clock again
+    "It's ticking!" You wait together for two minutes. "There. He said everything, didn't he?"
     T: I think so.
-    "Then I can let go of the line." She patted my hand. "Thank you for not saying anything clever."
+    "Then I can go now. Thank you."
     !set done_widow
     !gear polite
     !tokens 40
     !xp 45
-  - "He's not coming back, ma'am"
-    "I know that, dear. I'm not waiting for him to come back. I'm waiting to be SURE."
+  - "He won't come back"
+    "I know, dear. I just want to wait two minutes."
 @npc mission.a COOK =missioncook
-"Soup's on. It's fish. It's always fish. I asked the sea for something else, and it sent a boot."
+"Soup? It's fish. It's always fish."
 @npc mission.b STOWAWAY =stowaway
 if past:lost
-  "I found my mum! She was in a ROW! She was row nine! She'd been row nine the whole TIME!"
+  "I found my mum!"
 elif past:yard
-  "You opened row nine? Was there a red coat? ... No, it's just somebody I know has one."
+  "Did you see a red coat? It's my mum's."
 else
-  "I'm not here. I'm under the table. There's a boat with my mum's coat on it."
+  "Shh! I'm hiding under the table."
 
 # ---------------------------------------------------------------- side: the mail round
-@case mailround | Undeliverable | DEAD LETTER | 8 | past:letters | DEAD LETTER has three letters it can't bear to file. They have names on them, and no addresses.
+@case mailround | Undeliverable | DEAD LETTER | 8 | past:letters | DEAD LETTER has three letters without an address.
 + "To the man who shouts" | mail1 | letterbox1
 + "To whoever has the light" | mail2 | lamplighter2
 + "To Mum, row nine" | mail3 | stowaway2
 + Tell DEAD LETTER | done_mailround | deadletter2
-= Undeliverable only means that nobody has tried hard enough yet. | 110 tokens, a full bag of LTS
+= All three letters are delivered. | 110 tokens, a full bag of LTS
 @npc deadletters.6,6 DEAD_LETTER =deadletter2 name:Desk ? past:letters
 if done_mailround
-  "Look! Empty! I can see the BOTTOM of this one!"
+  "This sack is empty! For the first time ever!"
 elif mail3
   !set done_mailround
-  "All three? By HAND?" It took off its glasses, and wiped the wrong side of them. "I've got two more sacks. No. I'll do them. I'll do them MYSELF."
+  "All three? You're wonderful! I'll deliver the other ones myself now."
   !tokens 110
   !give lts 3
   !xp 60
 else
-  "Three letters. 'To the man who shouts.' 'To whoever has the light.' 'To Mum, row nine.' I know it's silly. But somebody licked those stamps."
+  "Three letters, and no address. 'To the man who shouts.' 'To whoever has the light.' 'To Mum.'"
 @obj 8@6800,9330 paper =letterbox1 name:His_letterbox ? past:letters !mail1
 !set mail1
-* TELNET's letterbox. "To the man who shouts. You shouted my name when I came home from sea, and nobody else had remembered it. Thank you. A sailor."
+* TELNET's letterbox. "To the man who shouts." That's him.
 !xp 7
 @npc beacon.c LAMPLIGHTER =lamplighter2 name:The_lamp_room ? past:letters
 if mail2
-  "It's on the wall, look. Next to the lamp."
+  "Look, it's on my wall."
 elif mail1
   !set mail2
-  "'To whoever has the light. I was on the boat on Tuesday. I couldn't see where we were going, but I could see you.'" The LAMPLIGHTER read it twice. "I nearly didn't light it, on Tuesday. I had a cold."
+  "'To whoever has the light: I was on the boat on Tuesday. I could see you. Thank you.' ...Oh, how nice."
   !xp 7
 else
-  "It hums, up here. You get used to it."
+  "It's quiet up here."
 @npc mission.d STOWAWAY =stowaway2 name:Under_the_table ? past:letters !mail3 mail2
 !set mail3
-"It's for ME? But it says 'to Mum'." The letter came out from under the table again, after a while, very crumpled. "I wrote that. I wrote that MYSELF. It went all the way round. ... Can you take it to her? Properly?"
+"That's MY letter! I wrote it to my mum! Can you take it to her?"
 if past:lost
-  T: She's in LOST and FOUND, in /tmp. She's fine. She's cross about the coat.
+  T: She's at LOST and FOUND. I'll bring it to her.
 else
-  T: I'll take it.
+  T: I'll find her.
 !xp 7
 
 # ---------------------------------------------------------------- others
 @npc chandler.a APT =chandler name:SHIP'S_PACKAGES
-"Rope, lamps, bearings, patience. We're out of patience. What can I get you?"
+"Ropes, lamps, food. What do you need?"
 !shop chandler
 @npc chandler.b LICENSE =licence
-"You may use me, copy me, and pass me on. You just have to say my name when you do. Nobody ever does."
+"You can use me for free. Just say my name."
 @npc registry.a DOCKER =docker
 if at:harbour
-  "O.S. and Co? I only store the pictures of the boxes. For the boxes themselves you want the HARBOUR OFFICE."
+  "O.S. and Co? Ask at the HARBOUR OFFICE."
 else
-  "Every image, every tag. 'latest' is the popular one. It isn't the latest. It never is. It only means that nobody wrote anything else on it."
+  "I have a picture of every box in the harbour."
 @npc registry.b SQUATTER =registrysquat
-"I've registered four thousand names, and I'm not using any of them. One day somebody will want 'leftpad' very badly."
+"I collect names. I have four thousand!"
 @npc http.a TEAPOT =httpteapot name:STATUS_CODE
-"Two hundred! That means it's all fine. Four hundred is your fault. Five hundred is mine. I say five hundred quite a lot, but I say it with a smile."
+"Two hundred means good. Five hundred means bad. I say five hundred a lot."
 @npc http.c REFERER =referer
-"Somebody spelled me wrong on my first day, and it's in the standard now. I've got it on my passport."
+"Somebody spelled my name wrong once. Now it's in my passport."
 @npc customs.b STALE =stalequeuer
-"I've been in this queue so long that what I'm bringing in isn't illegal any more."
+"I've been in this queue for years."
 @npc customs.c 10.0.0.7 =private
-"You won't have heard of me. I'm private. There's millions of us, all called the same. It's fine as long as we never meet."
+"I'm private. You've never heard of me."
 @npc harbour.b DOCKER =harbourdocker
-"A whale once carried me here. Everybody laughs, and then they see the logo."
+"A whale brought me here. Really!"
 @npc beacon.b HEARTBEAT =beaconpulse
-"It's nice up here. You can see everybody being alive."
+"It's nice up here. You can see everybody."
 @npc cable.a CDROM =cablecd
-"I went down there once, in a shiny case. They don't make us any more. I still know all the words, though."
+"I used to be famous. Now I'm a coaster."
 @npc cable.c NAT =nat
-"From outside, there's one of us. Inside, there's forty. I remember who asked for what. It's like being a very good waiter."
+"Forty people live behind me, and I bring everybody their letters."
 @npc garage.b MATE =mechanic
-"I fix what he breaks. I've got the parts numbered. He's got the numbers up to eleven now without stopping."
+"O'FAST breaks things, and I fix them."
 @npc garage.c SPARK =garagespark
-"He once drove so fast he got here before he left. We had to give him his own lunch back."
+"He once drove so fast that he arrived before he left!"
 
 @bark 8 | 0 to 65535, and not a taxi in sight.
 @bark 8 | Smells of salt and solder.
