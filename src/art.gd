@@ -35,6 +35,13 @@ static func text(ci: CanvasItem, f: Font, p: Vector2, s: String, size: int, col:
 		p.x -= tw * .5 * align
 	ci.draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, w, size, col)
 
+## Big words that swell and shrink. Every size a font is ever drawn in keeps a picture of its letters in memory, so these
+## are drawn in one size and scaled. Leaves the transform of ci at zero.
+static func swell(ci: CanvasItem, f: Font, p: Vector2, s: String, size: int, k: float, col: Color) -> void:
+	ci.draw_set_transform(p, 0, Vector2(k, k))
+	text(ci, f, Vector2.ZERO, s, size, col, 1)
+	ci.draw_set_transform(Vector2.ZERO)
+
 static func panel(ci: CanvasItem, r: Rect2, col: Color, fill := Color(.025, .035, .065, .94), cut := 12.0) -> void:
 	var p := PackedVector2Array([r.position + Vector2(cut, 0), Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
 		r.end - Vector2(cut, 0), Vector2(r.position.x, r.end.y), r.position + Vector2(0, cut)])

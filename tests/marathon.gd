@@ -140,7 +140,9 @@ func _process(dt: float) -> void:
 	elif M.btl and was == "": f_level = G.party.trace.lv
 	if G.step < Content.steps.size() and Content.steps[G.step].ch != chapter:
 		chapter = Content.steps[G.step].ch
-		print("CHAPTER %d | %s | %s | %.2f | lv %d/%d | tokens %d | %d min | %d fights | %d lost | %d rests | items %d | flags %d" % [chapter, goal, hand, skill, G.party.trace.lv, G.party.temp.lv, G.tokens, t / 60, fights, losses, rests, G.items.values().reduce(func(a, x): return a + x, 0), G.flag_gear.size()])
+		grids.clear()       # what the tester itself remembers is not the game's memory
+		labels.clear()
+		print("CHAPTER %d | %s | %s | %.2f | lv %d/%d | tokens %d | %d min | %d fights | %d lost | %d rests | items %d | flags %d | memory %d KB" % [chapter, goal, hand, skill, G.party.trace.lv, G.party.temp.lv, G.tokens, t / 60, fights, losses, rests, G.items.values().reduce(func(a, x): return a + x, 0), G.flag_gear.size(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1024])
 	super(dt)
 
 func _note_fight(won: bool) -> void:
