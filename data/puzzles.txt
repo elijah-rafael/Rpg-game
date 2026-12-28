@@ -451,7 +451,7 @@ len: 5
 keys: 4
 seed: 90
 
-# ---- behind the doors of 1.0.2
+# ---- behind the doors of 0.9.2
 @puzzle drivinglesson | sort | The first lesson | Put the steps in order, from 1 to 4.
 + Step 1: Open the door
 + Step 2: Sit down
@@ -493,7 +493,7 @@ target: 31
 steps: 7
 ops: x2 +5 +1
 
-# ================================================================ in every block (1.0.3)
+# ================================================================ in every block (0.9.3)
 @puzzle q_doubleknot | sort | Getting dressed | Put the steps in order. What do you put on first?
 + Socks
 + Shoes, over the socks

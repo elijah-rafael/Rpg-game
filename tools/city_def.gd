@@ -288,7 +288,7 @@ const BUILDINGS := [
 	["buttle", "THE BUTLER SCHOOL", 13669, 2423, "n", 370, 280, 55, ICE, "cut"], ["pianola", "THE PLAYER PIANO", 14381, 1809, "e", 370, 280, 85, SKY, ""], ["theatre3", "SECURITY THEATRE", 14807, 3970, "n", 180, 130, 90, RED, ""],
 	["secondhome", "THE SECOND HOME", 15367, 2311, "w", 320, 240, 55, VIOLET, ""],
 	["tide", "TIDE GAUGE", 5330, 6600, "s", 130, 90, 60, TEAL, ""], ["ferry", "FERRY TICKETS", 5330, 6600, "n", 150, 110, 50, BLUE, ""],
-	# --- and for the blocks along the motorway (1.0.2)
+	# --- and for the blocks along the motorway (0.9.2)
 	["driving", "DEVICE DRIVING SCHOOL", 900, 7750, "w", 200, 180, 120, ACID, ""], ["rethreads", "THE RETHREADER", 5000, 12400, "s", 350, 260, 90, ORANGE, ""], ["signs", "SIGNS, SIGNED", 800, 9280, "w", 350, 260, 90, GOLD, ""],
 	["services", "MOTORWAY SERVICES", 9700, 12800, "e", 320, 250, 80, TEAL, ""], ["motel", "THE HALFWAY HOUSE", 6400, 12800, "w", 320, 250, 80, MAG, ""],
 	["prioq", "THE WAITING ROOM", 14216, 11974, "w", 230, 200, 50, VIOLET, ""], ["thumbs9", "THUMB & DRIVE", 13300, 12810, "e", 230, 200, 50, ROSE, ""], ["kites", "KITE REPAIRS", 13011, 11144, "n", 230, 200, 50, ORANGE, ""],

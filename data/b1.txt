@@ -1,4 +1,4 @@
-# The buildings that stand in every block since 1.0.3, sector 1.
+# The buildings that stand in every block since 0.9.3, sector 1.
 
 @case bigbill | A bill for eleven million | BUTTON SHOP | 1 | met_shopk | A small shop that sells buttons got a bill for eleven million tokens.
 + Find out what's running | saw_run | billreader

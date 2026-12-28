@@ -1,20 +1,20 @@
 # DANGLING POINTER: plan
-A separate game from 0.x (the retired demo, which stays as it is in `demo/`). Own package
+A separate game from the retired demo (which stays as it is in `demo/`). Own package
 (`com.danglingpointer.game2`), own save. Same hero, same way of fighting, new city, new story.
 
 ## Size against the demo
-| | 0.8 | 1.0 target |
+| | the demo | target |
 |---|---|---|
 | map | 5,200 x 4,200 | seven sectors that size, plus a sea, a strait and an island |
 | main case | 5 chapters, 13 steps | 12 chapters, about 55 steps |
-| side cases | 15 | about 50 (7 or 8 a sector); 100 since 1.0.3 |
+| side cases | 15 | about 50 (7 or 8 a sector); 100 since 0.9.3 |
 | collections | 1 (20 bits) | 8 (one a sector, plus 64 bits everywhere) |
-| people to talk to | about 110 | about 300; 1,400 since 1.0.3 |
+| people to talk to | about 110 | about 300; 1,400 since 0.9.3 |
 | rooms and dungeons | 40 | about 110 |
 | enemies / bosses | 11 / 12 | about 55 / 25 |
 | top level | about 10 | 30 |
 
-## Rules carried over from Mislav's feedback on 0.x
+## Rules carried over from Mislav's feedback on the demo
 Portrait. Tap anywhere for timing. Buildings wall to wall, only streets and alleys to walk. No black edges, no
 pop-ins, nobody blocking a passage, named building = door + people inside. Joined roads, light pulses in the paving,
 cars only up on the motorway. Black holes in the paving stay. No subtitle, no chapter pop-ups. Counters exact.
@@ -26,7 +26,7 @@ Nobody is teleported. Tutorial alley at the start, but with little text.
 4 USERLAND       5 the Buffer (sea)    6 the Bottleneck (strait) -> ocean
 7 BUILD WORKS    8 THE DOCKS           9 /tmp         | ocean
 ```
-- Since 1.0.4: motorways only at the city edge, on the ground, and one beside the water in sector 4. What follows was 1.0.0.
+- Since 0.9.4: motorways only at the city edge, on the ground, and one beside the water in sector 4. What follows was 0.8.0.
 - Motorways on pillars run on every sector line: outer C at 130, the two bends (2|3 + 1|4 + 2|5, and 8|9 + 7|8... ) at 200,
   x=5400 straight through at 270. An avenue runs underneath each. They thin out over the hero.
 - Monorail at 350: one closed loop 4-1-2-3-(bridge over the Bottleneck)-9-8-7-4, wavy, a station in each sector under the line.
@@ -64,7 +64,7 @@ dead code elimination under the as-if rule: "if nobody can observe the differenc
 Chapters: 1 OUTLINE (4), 2 AS IF (4), 3 MAKEFILE (7), 4 NIGHTLY (7), 5 MANIFEST (8), 6 DEAD LETTERS (8), 7 NOTHING HERE IS
 PERMANENT (9), 8 HOT PATH (1), 9 DISTILLED (4, 1), 10 RANDOM FOREST (2), 11 ROOT (3), 12 LINK TIME (5).
 
-## Systems new in 1.0
+## Systems new in 0.9
 - Case log with three shelves: MAIN, SIDE, COLLECT. Main pointer can be switched off; one side case or collection can point too.
 - Puzzles (`src/puzzle.gd`): route, lights, sort, grep, bits, stack, diff, echo, pack, rules. Always a way to give up and move on.
 - Showing evidence in conversations, choices that are remembered (kind / hard / clever), several ways through a case.

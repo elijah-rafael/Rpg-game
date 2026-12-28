@@ -1,4 +1,4 @@
-# The buildings that stand in every block since 1.0.3, sector 4.
+# The buildings that stand in every block since 0.9.3, sector 4.
 
 @case umbrellas | One umbrella, three owners | LOST PROPERTY | 4 | met_brolly | Somebody lost an umbrella. Three people say that it's theirs.
 + Hear the three of them out | heard_brolly | brollyman brollywoman brollykid

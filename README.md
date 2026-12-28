@@ -4,7 +4,7 @@ A neon noir RPG set inside an ageing production server. You are TRACE, an invest
 radar ping inside. Godot 4.6.3, GDScript, Compatibility renderer. All art is drawn in code; all audio is synthesised by
 `tools/make_audio.py` (effects) and `tools/make_music.py` (songs).
 
-The first, small version of the game is in [demo/](demo/README.md) as 0.x. It is retired, and has its own Android package
+The first, small version of the game is in [demo/](demo/README.md). It is retired, and has its own version numbers, Android package
 and save, so both can be installed side by side. The package of this game is `com.danglingpointer.game2`: that name stays,
 or updates would no longer install over older builds.
 

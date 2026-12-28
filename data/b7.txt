@@ -1,4 +1,4 @@
-# The buildings that stand in every block since 1.0.3, sector 7.
+# The buildings that stand in every block since 0.9.3, sector 7.
 
 @case pumps | The pump that never sleeps | EVENT PUMP | 7 | met_pump | A pump has been asking "Are you ready?" for six days, and nobody answers.
 + Find who it's asking | saw_valve | valveman

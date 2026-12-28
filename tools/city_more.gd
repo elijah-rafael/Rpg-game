@@ -1,5 +1,5 @@
 extends RefCounted
-## The buildings that give every block a door, and every phone screen two (1.0.3). Columns as in city_def.gd.
+## The buildings that give every block a door, and every phone screen two (0.9.3). Columns as in city_def.gd.
 ## Their people and puzzles are in data/b*.txt.
 
 const BUILDINGS := [

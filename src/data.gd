@@ -94,7 +94,7 @@ const SHOPS := {
 	"ices": ["ICES", ["servicepack", "lts", "patchset", "doublejava"], []],
 	"bespoke": ["BESPOKE", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["mirror", 820]]],
 	"allowlist": ["THE ALLOW LIST", ["lts", "patchset", "doublejava", "rollback", "overclock"], [["werror", 900]], ["ram", "core", "sink", "bus"]],
-	# in every block (1.0.3)
+	# in every block (0.9.3)
 	"xsemicolon": ["THE SEMICOLON", ["hotfix", "java", "servicepack"], []],
 	"xoffbyonesho": ["OFF BY ONE", ["hotfix", "java"], []],
 	"xretry": ["THE RETRY", ["java", "doublejava", "hotfix"], []],

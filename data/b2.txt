@@ -1,4 +1,4 @@
-# The buildings that stand in every block since 1.0.3, sector 2.
+# The buildings that stand in every block since 0.9.3, sector 2.
 
 @case labels | Who labelled the lake? | HEAD LABELLER | 2 | met_label | Somebody changed all the labels around the lake. The ducks are "muffins" now, and people sit on them.
 + Find the pattern | saw_labels | headlabeller
