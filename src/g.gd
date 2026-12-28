@@ -190,7 +190,7 @@ func earn(xp: int) -> int:
 	return ups
 
 ## Puts both on the same level and the same experience, up to whoever has more: when TEMP joins or comes back, and in
-## games saved before 1.0.27, where each had their own.
+## games saved before 0.9.27, where each had their own.
 func level_with() -> void:
 	if not has_temp:
 		return

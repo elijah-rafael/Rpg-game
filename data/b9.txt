@@ -1,4 +1,4 @@
-# The buildings that stand in every block since 1.0.3, sector 9.
+# The buildings that stand in every block since 0.9.3, sector 9.
 
 @case birthday | The birthday that gets wiped | MRS VOLATILE | 9 | met_vol | A girl in /tmp turns eight at four in the morning. But every morning at four, the whole street gets wiped.
 + Get somebody to hold the wipe | asked_wipe | wipeforeman

@@ -1,4 +1,4 @@
-# The quarantine: a few houses in /tmp that somebody has put a wall round (1.0.3). The scanner that decided who is "ill"
+# The quarantine: a few houses in /tmp that somebody has put a wall round (0.9.3). The scanner that decided who is "ill"
 # was told to look for one thing only: people who remember somebody the O family has optimised out.
 
 @case ward | Twenty-three people and a wall | QUARANTINE GUARD | 9 | met_ward | Somebody built a wall around seven houses in /tmp. They say the people in there are ill.

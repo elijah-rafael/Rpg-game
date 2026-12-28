@@ -752,7 +752,7 @@
 #P.....@.....P#
 #######X#######
 
-# ---- plans of 1.0.3, all with people at a b c d and something to find at e
+# ---- plans of 0.9.3, all with people at a b c d and something to find at e
 
 == diner
 #############

@@ -1,10 +1,15 @@
 # Build log
 
-**Renumbered on 2026-12-25.** What was called 2.0.0 to 2.0.5 is now 1.0.0 to 1.0.5, and the "2" is gone from the name. The first,
-small game, once 1.0.0 to 1.8.0, is now the retired demo 0.0.0 to 0.8.0 in `demo/`. Commit messages and APKs from before that day
-still show the old numbers.
+**The numbers changed twice.** The big game was 2.0.0 to 2.0.5 at first and became 1.0.x on 2026-12-25. On 2026-12-28 its 1.0.0
+became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. This log uses the new numbers. The first, small game in
+`demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
+messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
-## 1.0.28 (code 30), 2026-12-27
+## 0.9.28 (code 31), built again, 2026-12-28
+Asked by Mislav: 1.0.x becomes 0.9.x, and the first build 0.8.0.
+- Same game as the build below with its new number. Package id and key are the same: it installs over 1.0.28 and keeps the save.
+
+## 0.9.28 (code 30), 2026-12-27
 
 Asked by Mislav: too complicated, too much talk, and a real case board.
 - **Puzzles** need no coding and no knowledge of the story. All 241 rewritten or shortened: everyday things, everything needed is on
@@ -16,7 +21,7 @@ Asked by Mislav: too complicated, too much talk, and a real case board.
   you watch. A tap on one says what it means. SOLVED at the end. Also in the case file. All in `data/board.txt`, drawn by
   `src/board.gd`, test `tests/board.tscn`.
 
-## 1.0.27 (code 29), 2026-12-27
+## 0.9.27 (code 29), 2026-12-27
 
 Asked by Mislav.
 - **One level for both.** TEMP joins with TRACE's level and experience and they go up together (`G.earn`, `G.level_with`). One bar
@@ -26,7 +31,7 @@ Asked by Mislav.
   fanfare; the choice of a bonus comes after that, or at once with a tap. A level from a case or a talk now gets a small party in
   the street instead of a line of text (`src/cheer.gd`).
 
-## 1.0.26 (code 28), 2026-12-27
+## 0.9.26 (code 28), 2026-12-27
 
 Asked by Mislav.
 - **TTY3 is an office with a home behind it.** In front: desk with terminal, lamp, files and coffee rings, two chairs for clients,
@@ -42,7 +47,7 @@ Asked by Mislav.
 - **No levels for districts.** The map, the train's list and the card on arrival say DANGEROUS while TRACE is below what a district
   asks for, and nothing after that.
 
-## 1.0.25 (code 27), 2026-12-27
+## 0.9.25 (code 27), 2026-12-27
 
 - **Memory.** `tests/leak.tscn` does everything one can do again and again (fights won, lost and left, rooms, talks, menus, shops,
   minigames, the train, a walk through every sector, pop-ups, songs, back to the title) and looks at what stays behind.
@@ -54,12 +59,12 @@ Asked by Mislav.
 - The same main story, 91 fights: 335 MB at the end before, 237 MB now. What still grows is letters in new sizes and scripts that
   have been read, and both come to an end.
 
-## 1.0.24 (code 26), 2026-12-27
+## 0.9.24 (code 26), 2026-12-27
 
 - **Hundreds of whole games, start to finish** (`tests/marathon.tscn`): five goals (main story, main and side cases, main and
   collections, everything, exploring), three ways to fight (reads what the enemy is doing, always the same attack, never opens the
   bag) and timing from very good to poor. Minigames by touch, with their hints. A first round of 52 on
-  1.0.23, then 230 on this version while it was being tuned: all 230 reached the last page. On average, tries lost in the main
+  0.9.23, then 230 on this version while it was being tuned: all 230 reached the last page. On average, tries lost in the main
   story: 0 with good timing, 4 with sloppy timing, 16 with poor timing, 44 for poor timing and always the same attack. The
   completionists closed every case and collection and entered all 501 places; 236 of 241 minigames came up on their way.
 - **Stuck for good, fixed.** A player who always attacks the same way and taps badly lost to THE COLLECTOR 40 times in a row: a retry
@@ -70,7 +75,7 @@ Asked by Mislav.
 - **Bosses.** WATCHDOG, SYMLINK, THE REDACTOR, THE GOLDEN MASTER and THE DECISION TREE hit a tenth to a fifth harder: hardly anybody
   was in trouble with them.
 
-## 1.0.23 (code 25), 2026-12-26
+## 0.9.23 (code 25), 2026-12-26
 
 - **Every minigame played by five kinds of player** (`tests/minigames.tscn`: puzzler, careful, casual, hurried, beginner), 241
   boards of 10 kinds, by touch. The word boards were also answered blind: 74 of 79 right, and the rest reworded.
@@ -85,7 +90,7 @@ Asked by Mislav.
 - **Balance**, counted again: main story without street fights, good timing 19 fights and none lost, sloppy timing 30 fights and 10
   lost, all at bosses. Every encounter can be won with each of three habits; the wanted ones are the hard ones.
 
-## 1.0.22 (code 24), 2026-12-26
+## 0.9.22 (code 24), 2026-12-26
 
 - **Resting has rules now.** The bed in TRACE's office is free and fills everybody's HP and Cycles (and saves). Until now all 38
   places that heal were free and the office had none. Places run by other people charge 10 to 40 tokens depending on the sector;
@@ -95,27 +100,27 @@ Asked by Mislav.
 - **The map shows the office**, and a green cross for every place to rest that has been visited.
 - The number of tokens is off the main screen. It is in the menu under items, in the shops, and wherever something costs tokens.
 
-## 1.0.21 (code 23), 2026-12-26
+## 0.9.21 (code 23), 2026-12-26
 
 - **The ping is the fourth thing to do in the alley.** It is in the box with the other three and gets its tick when the hidden
   thing is picked up. Once the hint about it is up at the bottom, it stays until the ping has been done. An old hint still spoke
   of a PING button that is long gone; that one is out.
 
-## 1.0.20 (code 22), 2026-12-26
+## 0.9.20 (code 22), 2026-12-26
 
 - TRACE starts out of reach of AUDITD, the outline and the tag, so no speech bubble shows before the first step. AUDITD moved a
   hand's breadth to the left for it.
 
-## 1.0.19 (code 21), 2026-12-26
+## 0.9.19 (code 21), 2026-12-26
 
 - **Around the opening alley.** The hole and the road works below it are gone (`tests/alley.tscn` looks for them now). AUDITD
   stands a step away from the cordon.
 - **Light in the narrow streets.** Cron Close, above the alley, had no lines of light running along it, because streets under 74
   wide got none. Now every street from 70 up has them, which adds the other narrow ones of the same width.
 
-## 1.0.18 (code 20), 2026-12-26
+## 0.9.18 (code 20), 2026-12-26
 
-- **A quiet spot for the opening.** The dark city of 1.0.17 is gone again. Instead there is nothing around the alley to read,
+- **A quiet spot for the opening.** The dark city of 0.9.17 is gone again. Instead there is nothing around the alley to read,
   enter or talk to, wherever you walk in it: The Core Dump now stands next door to the east, HEAP LOCKERS and BASH BROS on the
   streets beside it, and street names, people and things to find keep out of what the camera can reach from there (`World.QUIET`).
   Passers-by come back when the scene is done. The monologue is still only TRACE and the words. `tests/alley.tscn` walks the
@@ -123,14 +128,14 @@ Asked by Mislav.
 - The city was baked again, so houses without a name have moved a little everywhere. Old saves that end up in a wall step out
   of it, now never across the motorway.
 
-## 1.0.17 (code 19), 2026-12-26
+## 0.9.17 (code 19), 2026-12-26
 
 - **The opening.** During the monologue there is nothing but TRACE and the words: roof names, door signs and trains were drawn
   above the black and showed through. Then the alley fades in, while the rest of the city stays barely visible all through the
   tutorial, also when a save in the alley is continued. The city comes up together with the camera pulling back after the first
   fight. Passers-by don't talk until then.
 
-## 1.0.16 (code 18), 2026-12-26
+## 0.9.16 (code 18), 2026-12-26
 
 - **Exactly 100 side cases.** The data held 101, and two of them were called `delegated`: the sandwich of SUBAGENT 4 and the
   tea of the Agency of Agents. The tea took the sandwich's place, so the sandwich never got into the case log. They were the
@@ -139,9 +144,9 @@ Asked by Mislav.
 - **No name twice.** The content reader now reports two cases, steps, rooms, clues, looks or people of the same name. It found
   six looks written down twice; one of them had given SUDO at the gatehouse the colour of a wanted bug.
 - **Version on the home screen.** It was tiny and nearly invisible, now it can be read. It comes from the project settings, and
-  the build stops when that is not the version the phone gets (1.0.1 to 1.0.4 had all said 2.0.0).
+  the build stops when that is not the version the phone gets (0.9.1 to 0.9.4 had all said 2.0.0).
 
-## 1.0.15 (code 17), 2026-12-26
+## 0.9.15 (code 17), 2026-12-26
 From Mislav: a few hours of playtests with different kinds of testers, hundreds if needed, and fix whatever they find.
 
 - **Testers** (`tests/players.gd`). One follows the story, one does every case, one walks up to everything and tries every answer,
@@ -163,19 +168,19 @@ From Mislav: a few hours of playtests with different kinds of testers, hundreds 
   Two screen fades at once no longer fight. Whoever is down when you run from a fight gets up again with 1 HP.
 - `tests/share.tscn`: has everybody and everything room of its own, and is every doorstep free.
 
-## 1.0.14 (code 16), 2026-12-25
+## 0.9.14 (code 16), 2026-12-25
 From Mislav: the save woke up on the Kernel's island, with no boat to the shore. A boat there and back from somewhere, and a
 locked door or a guard at the Kernel.
 
-- **Why.** 1.0.13 took away the middle one of the three old piers. A save made on it was put on the nearest ground, and that was the
+- **Why.** 0.9.13 took away the middle one of the three old piers. A save made on it was put on the nearest ground, and that was the
   island. Now nobody is ever washed up there from the mainland or the other way round. Every place that a save from
-  1.0.12 or 1.0.13 can hold has been tried (88,000): each one ends up somewhere you can stand, and on the right side of the water.
+  0.9.12 or 0.9.13 can hold has been tried (88,000): each one ends up somewhere you can stand, and on the right side of the water.
 - **Ferry.** MODE SWITCH takes you from the quay in the Docks to the island and back, from the beginning of the game. When you are on
   the island and your case is not, the arrow points to the boat. On the last night HELMSMAN goes instead, as before.
 - **Tower.** GENERAL PROTECTION stands at the only door, which is shut (a padlock shows it, like at other shut doors) until chapter 12.
 - `tests/ferry.tscn`: three saves on the island, early, on the last night and after it: boat back, boat over, door shut or open.
 
-## 1.0.13 (code 15), 2026-12-25
+## 0.9.13 (code 15), 2026-12-25
 From Mislav: on the docks the map shows the hero in the water; no people on the Kernel's island, and the map should say what it is
 and that it is restricted; bigger cargo ships, two docks with ships and cranes on both sides, cranes that never stand still, and
 at least two ships of four in port at any time.
@@ -191,7 +196,7 @@ at least two ships of four in port at any time.
   tidies its yard. A ship only leaves when two others stay. Ships on the ocean, the ferry and the small boats keep out of the way.
 - `tests/ships.tscn`: two hours at sea, nothing touches land, a pier or another ship, never fewer than two in port (2.2 on average).
 
-## 1.0.12 (code 14), 2026-12-25
+## 0.9.12 (code 14), 2026-12-25
 From Mislav: at Spin Lock Laundry the bubble that opens the door is far from the entrance. Check every building.
 
 - To keep the name on the roof free, the bubble jumped sideways past the name, up to 246 pixels from the door. At 341 of the 486
@@ -200,7 +205,7 @@ From Mislav: at Spin Lock Laundry the bubble that opens the door is far from the
   picture in front of the door, on the side where the hero isn't. Never more than 17 pixels off, and it covers no name.
 - `tests/bubbles.tscn` walks up to every street door from three sides and measures.
 
-## 1.0.11 (code 13), 2026-12-25
+## 0.9.11 (code 13), 2026-12-25
 From Mislav: the title screen. The lights on the street look unlike the game's and all point one way, the monorail leans left
 above and right below, and the picture visibly starts over.
 
@@ -216,13 +221,13 @@ above and right below, and the picture visibly starts over.
 - All 39 sound effects measured against the new songs. Sixteen that play stood up to 18 dB above the music (the ping, tokens,
   a finished quest, perfect hits, the last blow); they are 1.5 to 7 dB quieter now (`TRIM` in `src/snd.gd`), about 10 dB above it at most.
 
-## 1.0.10 (code 12), 2026-12-25
+## 0.9.10 (code 12), 2026-12-25
 From Mislav: the hero's footsteps are far too loud.
 
 - They were a tap of noise in the middle of what the ear hears best, three times a second, and the new music without hiss no
   longer covered it. Now a short dull thud, 11 dB quieter to the ear, never twice quite as loud, and a little less often.
 
-## 1.0.9 (code 11), 2026-12-25
+## 0.9.9 (code 11), 2026-12-25
 From Mislav: Userland's song without the sweeping sound; longer songs, more of them, some related and some not.
 
 - Before: 12 songs of 27 to 53 seconds, two of them never played anywhere. The sweeping was a brushed drum, with rain hiss
@@ -236,7 +241,7 @@ From Mislav: Userland's song without the sweeping sound; longer songs, more of t
   Three fights and two bosses by place. A song goes on where it stopped when you come back out of a room or a fight.
 - `tests/tunes.tscn`: every room has a song that exists, no song is left over, fights end on the beat.
 
-## 1.0.8 (code 10), 2026-12-25
+## 0.9.8 (code 10), 2026-12-25
 From Mislav: big sea animals keep off the shore and the ships; party boats that do something; ten times more for the
 passers-by to say, without repeats; pop-ups that stay long enough to read.
 
@@ -253,7 +258,7 @@ passers-by to say, without repeats; pop-ups that stay long enough to read.
 - **Pop-ups** stay 4 seconds and longer the more they say, the clock stops during talks and fights, more than four wait for
   their turn, and a new flag says what it does.
 
-## 1.0.7 (code 9), 2026-12-25
+## 0.9.7 (code 9), 2026-12-25
 From Mislav: pictures in the collections list; every road checked; no gap in the light where the shore bends.
 
 - The case log shows each collection with the thing itself, drawn by the same code that draws it in the street (`Art.thing`).
@@ -267,18 +272,18 @@ From Mislav: pictures in the collections list; every road checked; no gap in the
   meets halfway in inner ones, and its colour runs over from one sector into the next. The coast no longer stops at the
   motorway but goes on past it.
 
-## 1.0.6 (code 8), 2026-12-25
+## 0.9.6 (code 8), 2026-12-25
 From Mislav: the light dots belong to the city's streets only.
 
 - The dots, and the tracks they run in, stop at the kerb where a street ends at the motorway. None cross it, and there are
-  none in the scenery outside (`_road` in `tools/bake.gd`). This replaces what 1.0.4 did.
+  none in the scenery outside (`_road` in `tools/bake.gd`). This replaces what 0.9.4 did.
 
-## 1.0.5 (code 7), built again, 2026-12-25
+## 0.9.5 (code 7), built again, 2026-12-25
 - Same game as the build below, with its new number and name. Package id (`com.danglingpointer.game2`) and key are the same
   on purpose: it installs over 2.0.5 and keeps the save. The code goes up by one for every build, whatever the version says.
 - The title screen says POINTER, without the 2. The project now sits at the top of the repository instead of in `v2/`.
 
-## 1.0.5 (code 6), 2026-12-25
+## 0.9.5 (code 6), 2026-12-25
 From Mislav: names that make no sense in a computer; ways that are hard to get through; trains that would collide; the
 station; and a nicer splash screen, home screen and icon.
 
@@ -298,7 +303,7 @@ station; and a nicer splash screen, home screen and icon.
 - **Checked.** Content, talk, walk, signs, trains, pop and save pass; the bot finished the main story at level 30 in
   118 minutes without losing a fight. Not run on a real phone.
 
-## 1.0.4 (code 5), 2026-12-25
+## 0.9.4 (code 5), 2026-12-25
 From Mislav: the highways between the sectors hide too much; and the names at the doors are the names on the roofs again.
 
 - **Highways** only run round the edge of the city, on the ground. The raised ones between sectors, their pillars and
@@ -317,8 +322,8 @@ From Mislav: the highways between the sectors hide too much; and the names at th
 - **Checked.** Content, walk, save, touch, signs and pop (Modulo, Northbridge, chmod close) pass. The bot finished the main
   story twice at level 30, 116 and 127 minutes. Not run on a real phone.
 
-## 1.0.3 (code 4), 2026-12-25
-From Mislav: eight messages after 1.0.2, about streets, doors, collections, danger lines, a walled quarter, levels.
+## 0.9.3 (code 4), 2026-12-25
+From Mislav: eight messages after 0.9.2, about streets, doors, collections, danger lines, a walled quarter, levels.
 
 - **Doors.** 197 enterable doors became 487. Before, a third of all places in the streets had no door on the screen; now 3%
   have none (the middle of the park, the lake shore) and 88% have two or more. Every hatch sits in a wall. Doors have an
@@ -360,10 +365,10 @@ From Mislav: eight messages after 1.0.2, about streets, doors, collections, dang
 - Checked: walk, talk (4,056 conversations), content, save, touch and combo tests. The bot played the main story four
   times with real fights (121 to 134 minutes, level 30; 0, 0, 0 and 2 fights lost) and everything once with the fights won at
   once: every side case closed; four collections stayed open because the bot's coarse map can't get into a few narrow
-  lanes that the walk test does reach. A frame costs about 10% more to draw than in 1.0.2, because of the new doors and
+  lanes that the walk test does reach. A frame costs about 10% more to draw than in 0.9.2, because of the new doors and
   signs. Not run on a real phone.
 
-## 1.0.2 (code 3), 2026-12-25
+## 0.9.2 (code 3), 2026-12-25
 From Mislav: no waterfront on the east side of sector 4, the motorway goes there instead, on the ground; the motorways
 round the map at street level too; and no street that just stops at a building.
 
@@ -381,8 +386,8 @@ round the map at street level too; and no street that just stops at a building.
   Southbridge and loopback row (nothing jumps but the glow of a headlight). The bot played the main story twice, 133 and
   146 minutes, level 30, 0 and 2 fights lost, and the side cases once with the fights skipped. Not run on a real phone.
 
-## 1.0.1 (code 2), 2026-12-25
-From Mislav's first walk through 1.0.0.
+## 0.9.1 (code 2), 2026-12-25
+From Mislav's first walk through 0.8.0.
 
 - **Edge of the map.** 33 streets used to run off it. 27 now stop inside the city, as dead ends with buildings round the
   end. Only the three avenues under the motorways still go on, and each of their six ends has a yellow barrier
@@ -401,17 +406,17 @@ From Mislav's first walk through 1.0.0.
   (`src/labels.gd`). Street names come more often, and shine through when a building or a motorway leans over them.
 - Buttons like "+8" did nothing in the number puzzles. They do now.
 
-**Playthroughs of 1.0.1 by the bot** (on foot, real fights). Main story: 131 minutes, 111 fights, level 30, none lost.
+**Playthroughs of 0.9.1 by the bot** (on foot, real fights). Main story: 131 minutes, 111 fights, level 30, none lost.
 Every side case, twice: 7 h 10 min and 7 h 57 min, about 475 fights each, 0 and 8 lost. Those two closed 74 of 76 cases.
 The other two: the bot dithered between walking and the train for one parity bit (fixed in the bot), and "A page is
 missing" moved its log on before STRCPY had owned up (fixed in the game). A quick run with skipped fights then closed
 both. Old saves that would now be inside a new building or a closed yard are moved to the nearest street.
 Not run on a real phone.
 
-## 1.0.0 (code 1), 2026-12-25
-Asked by Mislav: a completely new game (then 2.0), about ten times bigger, separate from 0.x. The full list is in PLAN.md.
+## 0.8.0 (code 1), 2026-12-25
+Asked by Mislav: a completely new game (then 2.0), about ten times bigger, separate from the demo. The full list is in PLAN.md.
 
-**City.** Seven sectors, each the size of the whole 0.8 map, in a C around an inland sea with an island; boats use the
+**City.** Seven sectors, each the size of the whole demo map, in a C around an inland sea with an island; boats use the
 strait in the east. About 2,700 buildings, baked by a tool into `data/city.dat` and loaded in chunks around the hero.
 Raised motorways run on every sector line and you walk underneath. One station a sector; the monorail loop is a real
 track with bends, and a ride really goes along it (tap to skip).
@@ -427,7 +432,7 @@ have an arrow of its own.
 **Levels.** Enemies have fixed levels up to 30. Each sector shows its range on the map and when you enter, and the tip
 says so when it is far above you. Experience slows down when you are ahead of the story and speeds up when behind.
 
-**Decisions.** People in 1.0 share names with 0.x only where the plan says so. Upgrades that last (RAM, core, heat sink,
+**Decisions.** People in 0.9 share names with the demo only where the plan says so. Upgrades that last (RAM, core, heat sink,
 bus) give tokens a use late in the game. Tokens from side cases were cut by 40% after a playthrough ended with 17,000.
 
 **Found by testing and fixed.**

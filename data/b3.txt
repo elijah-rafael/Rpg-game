@@ -1,4 +1,4 @@
-# The buildings that stand in every block since 1.0.3, sector 3.
+# The buildings that stand in every block since 0.9.3, sector 3.
 
 @case spoons | Forty silver spoons | LADY ALLOC | 3 | met_spoon | Lady Alloc lent out forty silver spoons, and can't remember to whom. She needs them back before Saturday.
 + Ask the butler who keeps count | saw_spoon | spoonbutler

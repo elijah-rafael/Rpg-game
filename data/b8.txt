@@ -1,4 +1,4 @@
-# The buildings that stand in every block since 1.0.3, sector 8.
+# The buildings that stand in every block since 0.9.3, sector 8.
 
 @case bottlepost | Message in eleven bottles | MESSAGE BROKER | 8 | met_bottle | Eleven bottles came out of the sea in one night. In each of them there's a piece of the same letter.
 + Get the last bottle | got_bottle | bottlebar
