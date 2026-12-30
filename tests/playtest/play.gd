@@ -945,9 +945,8 @@ func _kill() -> void:
 	if warned: get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED)
 	for i in fingers.keys(): _lift(i)
 	var had := G.has_save()
-	if M.city and M.city != M.world: M.city.queue_free()
-	remove_child(M)
-	M.queue_free()
+	if M.city and M.city != M.world: M.city.free()
+	M.free()          # at once: nothing of the old one may go on, as when the app is really gone
 	fight_now = {}
 	_launch()
 	if not had: stage = 0

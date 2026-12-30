@@ -3,6 +3,7 @@ extends Control
 ## Small immediate-mode kit: screens draw themselves each frame and register tap areas as they go.
 
 static var draw_every := 1       # automated tests skip frames nobody looks at
+static var notch := Vector2.ZERO # and pretend that there is a camera at the top and a bar at the bottom, in our units
 
 var hits: Array = []
 var down := -1
@@ -38,7 +39,7 @@ func view() -> Vector2:
 ## Room to leave for a camera notch or the gesture bar, in our units.
 static func _safe(bottom: bool) -> float:
 	if OS.get_name() != "Android":
-		return 0.0
+		return notch.y if bottom else notch.x
 	var win := DisplayServer.window_get_size()
 	var safe := DisplayServer.get_display_safe_area()
 	if win.x <= 0 or win.y <= 0 or safe.size.y <= 0:

@@ -36,6 +36,8 @@ def save_at(step, rng):
     a = sorted(glob.glob(os.path.join(SAVES, "*_%s.json" % step)))
     return rng.choice(a) if a else None
 
+HURT = sorted(glob.glob(os.path.join(SAVES, "h_*.json")))
+
 def plans(kind, n, seed0):
     rng = random.Random(seed0)
     out = []
