@@ -5,6 +5,9 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.29 (code 32), 2026-12-30
+Asked by Mislav: the home screen shows only the number, without the word "Version".
+
 ## 0.9.28 (code 31), built again, 2026-12-28
 Asked by Mislav: 1.0.x becomes 0.9.x, and the first build 0.8.0.
 - Same game as the build below with its new number. Package id and key are the same: it installs over 1.0.28 and keeps the save.
