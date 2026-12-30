@@ -21,6 +21,8 @@ game: mashing, poking at everything, killing the app, doing things far too early
   Switches that run out after seconds are not saved as on.
 - **Collections**: the arrow led to the collector, who had nothing new to say. It leads to the nearest missing piece now, and says
   "ping here" for the hidden ones.
+- **Holes in the paving** open as the story goes on. One that opened under your feet next to a wall held you there for good. The city is
+  now checked with the holes of every chapter (`tests/walk.tscn`).
 - **The bill for eleven million**: the arrow pointed at the wrong end of the room.
 - **Things only TEMP said** were not said at all while TEMP was away: 20 lines that matter are TRACE's then (`MT:` in the scripts).
 - **Too early**: LATHE, PICKET and the agency spoke of things that had not happened yet. Nobody mentions TEMP before it is there.
