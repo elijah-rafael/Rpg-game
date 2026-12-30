@@ -23,6 +23,8 @@ func _ready() -> void:
 	await _wait(1)
 	G.reset()
 	Content.read()
+	Data.entities()
+	Puzzle.read()
 	G.step = Content.index_of("gather")
 	G.has_temp = true
 	G.flags.merge({"alley_clear": true, "walked": true, "told_ping": true, "pinged": true})
