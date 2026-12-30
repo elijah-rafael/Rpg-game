@@ -738,6 +738,7 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 		if ent.d.id == target: target = ""
 		wait_ = .15
 		did("tap %s at %s" % [ent.d.id, pl.round()])
+		if talkative: print("         near %s, bubble %s, it is at %s, buttons %s" % [w.near.d.id, M.hud.bubble, w.to_screen(ent.position), M.hud.hits.map(func(h): return h[0])])
 		if w.near == ent: _tap_rect(M.hud.bubble)
 		else: _tap(w.to_screen(ent.position))
 		return

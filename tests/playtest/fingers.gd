@@ -76,6 +76,18 @@ func _ready() -> void:
 	if M.menu: M.menu.close()
 	await _frames(20)
 
+	# two who stand close together: whoever is tapped is the one who talks, not whoever is nearer
+	M._swap("warehouse", "@")
+	M.world.place(Vector2(422, 230))
+	await _frames(40)
+	_ok("SNOWFLAKE is nearer", M.world.near != null and M.world.near.d.id == "snowflake")
+	await _press(M.world.to_screen(M.world.find("star").position))
+	await _frames(20)
+	_ok("a tap on STAR talks to STAR", G.flags.has("met_star"))
+	M.dlg.active = false; M.dlg.visible = false; M.world.busy = false
+	M._swap("office", "@")
+	await _frames(5)
+
 	# everything there is, in a fight
 	for k in Data.ITEMS: G.items[k] = 3
 	for k in Battle.FRIENDS: G.flags[Battle.FRIENDS[k][0]] = true

@@ -188,12 +188,15 @@ func _draw() -> void:
 	if w.near and handles():
 		# somebody else within reach can be tapped as well: two who stand close together must not hide one another.
 		# After the bubble, because whichever comes first is asked first
-		for e in w.ents:
-			if e != w.near and e.can_use() and e.position.distance_to(w.player.position) - (e.r - 21) < REACHABLE:
-				beside_taps.append([Rect2(w.to_screen(e.position) - Vector2(32, 32), Vector2(64, 64)), func(): w.interact(e)])
+		var close: Array = w.ents.filter(func(e): return e == w.near or e.can_use() and e.position.distance_to(w.player.position) - (e.r - 21) < REACHABLE)
+		for e in close:
+			beside_taps.append([_body(w, e, close), func(): w.interact(e)])
 	if bub_a > 0 and w.near:
 		_bubble(w)
 	hits.append_array(beside_taps)
+	if bub_a > 0 and w.near and handles():
+		# between the bubble and the one it belongs to there is nobody else to mean
+		hit(bubble.grow(16).merge(_body(w, w.near, [])), func(): w.interact(w.near))
 	beside_taps.clear()
 	if stick_id >= 0 and (moved or t - press_t > .18):
 		draw_circle(origin, REACH, Color(.3, .6, 1, .06))
@@ -321,8 +324,24 @@ func _bubble(w) -> void:
 		draw_rect(Rect2(nx - tw / 2 - 7, r.position.y - 25, tw + 14, 21), Color(.02, .03, .05, .8 * bub_a))
 		Art.text(self, G.font, Vector2(nx, r.position.y - 9), nm, 15, Color(c.lerp(Color.WHITE, .4), bub_a), 1)
 	if handles():
-		var body := Rect2(w.to_screen(e.position) - Vector2(36, 36), Vector2(72, 72))
-		hit(r.grow(16).merge(body), func(): w.interact(e))
+		hit(r.grow(6), func(): w.interact(e))
+
+## Where a finger means e and not one of the others: its own symbol, up to halfway to the next one.
+func _body(w, e: Ent, others: Array) -> Rect2:
+	var c: Vector2 = w.to_screen(e.position)
+	var a := c - Vector2(36, 36)
+	var b := c + Vector2(36, 36)
+	for o in others:
+		var d: Vector2 = (w.to_screen(o.position) - c) / 2
+		if o == e or d.length() < 4:
+			continue
+		if absf(d.x) >= absf(d.y):
+			if d.x > 0: b.x = minf(b.x, c.x + d.x)
+			else: a.x = maxf(a.x, c.x + d.x)
+		else:
+			if d.y > 0: b.y = minf(b.y, c.y + d.y)
+			else: a.y = maxf(a.y, c.y + d.y)
+	return Rect2(a, b - a)
 
 func _tint(id: String) -> Color:
 	return Art.AMBER if id == "main" else City.CYAN
