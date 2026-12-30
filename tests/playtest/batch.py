@@ -3,6 +3,7 @@
 
   batch.py run NAME PLAN [--jobs 4] [--limit SECONDS]     PLAN: see plans() below
   batch.py report NAME [NAME ...]                         bugs, win rates, where they stop
+  batch.py tables NAME [NAME ...]                         win rates as tables (markdown) for the report
   batch.py replay SEED args...                            one run again, with everything it does written down
 
 Results: tests/playtest/results/NAME.jsonl, one line per run with the command that repeats it.
@@ -165,11 +166,50 @@ def report(ns):
             print("      ", r["cmd"][:200])
             for d in [x for x in r.get("details", []) if b[:30] in x][:1]: print("          ", d[:420])
 
+def tables(ns):
+    rows = []
+    for n in ns: rows += [json.loads(l) for l in open(os.path.join(OUT, n + ".jsonl"))]
+    who = ["skilled", "average", "beginner"]
+    pct = lambda a: "-" if not a else "%d%% of %d" % (round(100 * sum(a) / len(a)), len(a))
+    print("### Playtests by bot\n\n| Bot | Runs | Hours of play | Runs with a bug |\n|---|---|---|---|")
+    for b in who + ["chaos", "idle", "explorer", "menu"]:
+        r = [x for x in rows if x["bot"] == b]
+        print("| %s | %d | %.1f | %d |" % (b, len(r), sum(x.get("min", 0) for x in r) / 60, sum(bool(x["bugs"]) for x in r)))
+    print("| all | %d | %.1f | %d |" % (len(rows), sum(x.get("min", 0) for x in rows) / 60, sum(bool(x["bugs"]) for x in rows)))
+    print("\n### Goals reached\n\n| Goal | %s |\n|---|---|---|---|" % " | ".join(who))
+    for g in ("title", "story", "case", "game", "fight"):
+        print("| %s | %s |" % (g, " | ".join(pct([x["how"] in ("won", "win", "done") for x in rows if x["bot"] == b and x["goal"].split(":")[0] == g]) for b in who)))
+    f = collections.defaultdict(lambda: collections.defaultdict(list))
+    ch = collections.defaultdict(lambda: collections.defaultdict(list))
+    for x in rows:
+        if x["bot"] not in who: continue
+        for e in x["fights"]:
+            f[e[0]][x["bot"]].append(e[1] == "won")
+            if len(e) > 6: ch[e[6]][x["bot"]].append(e[1] == "won")
+    every = {e for e, _ in ENCS}
+    print("\n### Fights by step of the story: tries won\n\n| Step | %s |\n|---|---|---|---|" % " | ".join(who))
+    for k in sorted(ch): print("| %d %s | %s |" % (k, STEPS[k] if 0 <= k < len(STEPS) else "after the end", " | ".join(pct(ch[k][b]) for b in who)))
+    print("\n### Fights: tries won, hardest first\n\n| Fight | %s |\n|---|---|---|---|" % " | ".join(who))
+    rate = lambda e: sum(sum(v) for v in f[e].values()) / max(1, sum(len(v) for v in f[e].values()))
+    for e in sorted(f, key=rate): print("| %s | %s |" % (e, " | ".join(pct(f[e][b]) for b in who)))
+    print("\nNot met by these three: " + (", ".join(sorted(every - set(f))) or "none"))
+    g = collections.defaultdict(lambda: collections.defaultdict(list))
+    for x in rows:
+        if x["bot"] in who and x["goal"].startswith("game:"): g[x["goal"][5:]][x["bot"]].append(x["how"] in ("won", "win", "done"))
+    print("\n### Minigames solved: %d of %d tried. Not solved every time:\n\n| Minigame | %s |\n|---|---|---|---|" % (len(g), len(GAMES), " | ".join(who)))
+    for e in sorted(g):
+        if not all(all(v) for v in g[e].values()): print("| %s | %s |" % (e, " | ".join(pct(g[e][b]) for b in who)))
+    k = {x["goal"][5:] for x in rows if x["goal"].startswith("case:") and x["how"] in ("won", "done")}
+    print("\nSide cases finished at least once: %d of %d" % (len(k), len(CASES)))
+    print("not yet: " + ", ".join(c for c, _, _ in CASES if c not in k))
+    print("Steps of the story played: %d of %d" % (len({x["step0"] for x in rows if x["goal"].startswith("story") or x["goal"] == "title"}), len(STEPS)))
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     opt = lambda k, d: type(d)(a[a.index(k) + 1]) if k in a else d
     if a[0] == "run": run(a[1], a[2], opt("--jobs", 4), opt("--limit", 1e9))
     elif a[0] == "report": report(a[1:])
+    elif a[0] == "tables": tables(a[1:])
     elif a[0] == "replay":
         i = a.index("--")
         d = run_one("replay", int(a[a.index("--fixed-fps") + 1]) if "--fixed-fps" in a else 60, a[i + 1:] + ["log"], 5400, "/tmp/replay.log")

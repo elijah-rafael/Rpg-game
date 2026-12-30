@@ -353,7 +353,8 @@ func _audit(dt: float) -> void:
 	ui_key = k
 	var can: float = {"idle": 1e9, "chaos": 240.0}.get(bot, 90.0)
 	if M.screens.visible and M.screens.mode == "term": can = 240.0     # the terminal at the end writes for a minute and a half, by design
-	if ui_same > can and k != "hud" and not k.begins_with("puzzle") and not (k.begins_with("fight") and M.btl and M.btl.menu == "") and not (M.screens.visible and M.screens.mode in ["term", "title"] and bot == "chaos"):
+	if k.begins_with("fight") and M.btl and M.btl.menu == "": can = maxf(can, 150.0)     # a whole round without a question
+	if ui_same > can and k != "hud" and not k.begins_with("puzzle") and not (M.screens.visible and M.screens.mode in ["term", "title"] and bot == "chaos"):
 		bug("nothing gets past this screen", k)
 		ui_same = 0
 	if w == null:
@@ -728,7 +729,9 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 				ping_t = 2.0
 				_ping()
 				return
-	if ent and ent.can_use() and far - (ent.r - 21) < 96:
+	# somebody else's bubble may lie over the one we want: a person then walks closer to that one
+	var covered: bool = ent and w.near != null and w.near != ent and seen_n.get(ent.d.id, 0) > 0 and M.hud.bubble.has_point(w.to_screen(ent.position)) and far > 42
+	if ent and ent.can_use() and far - (ent.r - 21) < 96 and not covered:
 		_stick(Vector2.ZERO)
 		if acted > 0: return
 		if w.near == null or M.hud.bub_a < .95: return
@@ -746,7 +749,7 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 		return
 	if g.distance_to(path_to) > 30 or path.is_empty():
 		path_to = g
-		path = _find(pl, g, 20.0 if ent == null or ent.d.t == "bit" else 60.0)
+		path = _find(pl, g, 20.0 if ent == null or ent.d.t == "bit" else (34.0 if covered else 60.0))
 		if path.is_empty():
 			if acted <= 0:
 				acted = 6
@@ -979,7 +982,9 @@ func _box(_dt: float) -> void:
 	b = M.btl
 	var h := hand_
 	if b.menu == "" or b.menu == "coach" and b.frozen:
-		if b.frozen and wait_ <= 0 and b.act.get("k", "") != "guess":
+		# a lesson that stands still until there is a tap: after a moment there is one
+		if b.frozen and wait_ <= 0:
+			cue_plan.erase("guess")
 			_tap(_mid(.5, .7))
 			wait_ = .25
 			# a press that has to be held

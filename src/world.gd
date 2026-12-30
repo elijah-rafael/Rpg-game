@@ -590,6 +590,9 @@ func _walk(dt: float) -> void:
 	if id != "city":
 		step += Maps.belt(Maps.at(m, Vector2i((was / Maps.CELL).floor()))) * 130 * dt
 	var p := push_out(was + step)
+	if p.distance_to(was) > step.length() + 14:
+		# in a tight corner one wall pushed into the next, and that one out on its far side
+		p = was + step if walkable(was + step, 12) else was
 	var h := hole(p, 17)
 	if not h.is_empty():
 		p = push_out(h[0] + (p - h[0]).normalized() * (h[1] + 9))
