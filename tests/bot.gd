@@ -163,7 +163,7 @@ func _process(dt: float) -> void:
 		if not all or _chores().is_empty():
 			finish("FINISHED")
 			return
-	if step_t > 5400:
+	if step_t > (30000 if all else 5400):
 		say("STUCK at %s: map %s pos %s to %s busy %s moving %s dlg '%s' %s" % [Content.steps[step].id if step < Content.steps.size() else "end", G.map, G.pos.round(), path_to, M.world.busy, M.moving, M.dlg.mode, M.dlg.line])
 		say("   points %s   btl %s" % [Cases.points("main").map(func(e): return [e.id, e.m, e.p]), [M.btl.menu, M.btl.beat, M.btl.over] if M.btl else ""])
 		finish("STUCK")
@@ -489,8 +489,35 @@ func _find(from: Vector2, to: Vector2, reach: float) -> PackedVector2Array:
 	for x in goals.slice(0, 12):
 		out = g.get_point_path(a, x[1])
 		if not out.is_empty(): break
+	if out.is_empty() and w.id == "city": out = _squeeze(w, g, a, to)
 	for q in put: g.set_point_solid(q, false)
 	return out
+
+## Alleys too narrow for the coarse grid: small steps from the goal outwards until the grid can take over.
+func _squeeze(w, g: AStarGrid2D, a: Vector2i, to: Vector2) -> PackedVector2Array:
+	const T := 8.0
+	var from := {Vector2i((to / T).round()): null}
+	var q := from.keys()
+	var i := 0
+	var tried := {}
+	while i < q.size() and i < 9000:
+		var x: Vector2i = q[i]
+		i += 1
+		var c := Vector2i((Vector2(x) * T / S).round())
+		if not tried.has(c) and g.region.has_point(c) and not g.is_point_solid(c) and (Vector2(c) * S).distance_to(Vector2(x) * T) < 9:
+			tried[c] = true
+			var out := g.get_point_path(a, c)
+			if not out.is_empty():
+				var y = x
+				while y != null:
+					out.append(Vector2(y) * T)
+					y = from[y]
+				return out
+		for o in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if not from.has(x + o) and w.walkable(Vector2(x + o) * T, 17.5):
+				from[x + o] = x
+				q.append(x + o)
+	return PackedVector2Array()
 
 func _open(g: AStarGrid2D, p: Vector2, r: float) -> Vector2i:
 	var c := Vector2i((p / S).round())
