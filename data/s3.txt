@@ -433,7 +433,7 @@ else
 !shop allowlist
 @npc pam.b DOTFILE =pamguest
 "Nobody ever sees me."
-@npc manor.c HEIR =manorheir
+@npc manor.7,6 HEIR =manorheir
 "One day all of this will be mine. I don't want it."
 
 @bark 3 | Do you have an appointment?

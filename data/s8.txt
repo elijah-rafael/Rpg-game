@@ -367,7 +367,7 @@ else
 "A whale brought me here. Really!"
 @npc beacon.b HEARTBEAT =beaconpulse
 "It's nice up here. You can see everybody."
-@npc cable.a CDROM =cablecd
+@npc cable.11,4 CDROM =cablecd
 "I used to be famous. Now I'm a coaster."
 @npc cable.c NAT =nat
 "Forty people live behind me, and I bring everybody their letters."

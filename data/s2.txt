@@ -335,7 +335,7 @@ else
 "I've seen this play eleven times."
 @npc warehouse.8,10 LOADER =loader
 "I carry things in, and I carry things out."
-@npc forest.b REGEX =forestregex
+@npc forest.9,3 REGEX =forestregex
 "I'm looking for one tree. They all look the same."
 @npc museum.b CDROM =museumcd
 "I'm in a museum! A boy asked me if I was a mirror."

@@ -32,6 +32,7 @@ func _ready() -> void:
 			_place(e)
 		elif not City.roomy(e.p, 16) and e.t != "door":
 			bad.append("%s: stands in something at %s" % [e.id, e.p])
+	_hidden()
 	for id in Content.cases:
 		var c: Dictionary = Content.cases[id]
 		_cond(c.open, id)
@@ -82,6 +83,43 @@ func _ready() -> void:
 	print("look but never seen: ", Content.looks.keys().filter(func(l): return not Content.ents.any(func(e): return e.look == l)))
 	print("set, never asked: ", sets.keys().filter(func(f): return not asks.has(f) and not f.begins_with("o_")))
 	get_tree().quit()
+
+## Two things in one spot: the bubble of the first covers the second, so nobody can ever tap it.
+func _hidden() -> void:
+	var by := {}
+	for e in Content.ents:
+		if e.t == "bit" or e.t == "enemy": continue
+		if not by.has(e.m): by[e.m] = []
+		for o in by[e.m]:
+			if _at(o).distance_to(_at(e)) < 40 and not _never_both(o.c, e.c) and not _never_both(e.c, o.c):
+				bad.append("%s and %s are in the same spot in %s" % [o.id, e.id, e.m])
+		by[e.m].append(e)
+
+## In pixels: people in rooms stand on a letter of the map, or on a cell.
+func _at(e: Dictionary) -> Vector2:
+	if e.m == "city": return e.p if e.p is Vector2 else Maps.marker("city", e.p)
+	if e.p is Vector2: return e.p * Maps.CELL
+	var map: Array = Content.rooms[e.m].map
+	for y in map.size():
+		if e.p in map[y]: return Vector2(map[y].find(e.p) + .5, y + .5) * Maps.CELL
+	return Vector2(-9999, -9999)
+
+func _never_both(a: String, b: String) -> bool:
+	if "/" in a or "/" in b: return false
+	if a == "at:crossing" and b == "crossed": return true     # the same talk sets one and ends the other
+	for x in a.split(" ", false):
+		if "!" + x in b.split(" ", false): return true
+		if x.begins_with("ch") or not ":" in x: continue
+		# at, pre, past and from speak of steps, which only go one way
+		var i: int = Content.step_at.get(x.get_slice(":", 1), -1)
+		for y in b.split(" ", false):
+			if y.begins_with("ch") or not ":" in y: continue
+			var j: int = Content.step_at.get(y.get_slice(":", 1), -1)
+			if i < 0 or j < 0: continue
+			var early := {"at": i, "pre": i - 1}
+			var late := {"at": j, "past": j + 1, "from": j}
+			if early.get(x.get_slice(":", 0), 999) < late.get(y.get_slice(":", 0), -999): return true
+	return false
 
 func _finds(a, who: String) -> void:
 	for x in a:
