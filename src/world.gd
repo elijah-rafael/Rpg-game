@@ -618,6 +618,8 @@ func _walk(dt: float) -> void:
 		p.y = GATE.position.y - 17
 	if not walkable(p, 12):
 		p = was            # squeezed between a person and a wall
+		if not walkable(was, 12):
+			p = free_spot(was, 17)     # a hole has opened between here and the wall: nobody is held there for good
 	player.position = p
 	speed = (p - was) / maxf(dt, .0001)
 	if move.length() > .1:

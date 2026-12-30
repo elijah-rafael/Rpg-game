@@ -461,6 +461,18 @@ func _find(from: Vector2, to: Vector2, reach: float) -> PackedVector2Array:
 					if g.region.has_point(q) and not g.is_point_solid(q) and (Vector2(q) * S).distance_to(e.position) < far:
 						put.append(q)
 						g.set_point_solid(q)
+	if w.id == "city":
+		# the grid is made once, and holes open in the paving as the story goes on
+		for b_ in City.d.bad:
+			if not City.is_bad(b_): continue
+			var k := int(b_[1] / S) + 1
+			var c := Vector2i((b_[0] / S).round())
+			for dx in range(-k, k + 1):
+				for dy in range(-k, k + 1):
+					var q := c + Vector2i(dx, dy)
+					if g.region.has_point(q) and not g.is_point_solid(q) and (Vector2(q) * S).distance_to(b_[0]) < b_[1] + 11:
+						put.append(q)
+						g.set_point_solid(q)
 	var a := _open(g, from, 90)
 	var out := PackedVector2Array()
 	# any open cell close enough will do
