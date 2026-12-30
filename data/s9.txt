@@ -269,7 +269,7 @@ else
 !puzzle leakpipes
 if won
   !set leak_solved
-  M: They all lead down to the cellar! There are hundreds of barrels!
+  MT: They all lead down to the cellar! There are hundreds of barrels!
   !xp 19
 @npc leaky.r TRACEROUTE =traceroute
 "I walked here from the Cloud, and stopped at every corner."
@@ -293,7 +293,7 @@ else
 if won
   !set stash_seen
   !xp 18
-  M: It says "TODO: do this first"!
+  MT: It says "TODO: do this first"!
   "TODO? He lives right over there. Can you take it to him?"
 @npc 9@12010,12200 TODO =todo2 name:TODO ? stash_seen
 if done_stash

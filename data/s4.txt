@@ -149,7 +149,7 @@ else
   !puzzle grepwill
   if won
     !set grep_solved
-    M: Here it is! "To my sons: you need each other. The shop is for both of you."
+    MT: Here it is! "To my sons: you need each other. The shop is for both of you."
 @script grep_end FGREP
 !set done_grep
 T: The shop is for both of you. He says you need each other.
@@ -297,7 +297,7 @@ elif met_echo
 else
   !set met_echo
   "I have to sing in five minutes. Minutes. But I don't have a song! I can only repeat things!"
-  M: Then we'll play you something!
+  MT: Then we'll play you something!
   !run echo_try
 @script echo_try ECHO
 !puzzle echosong
@@ -456,8 +456,6 @@ T: No.
 "zzz... uninterruptible... zzz..."
 @npc precinct.c TELNET =lockup
 "I said my password out loud once. Never do that."
-@npc agency.a SUBAGENT =queue_agent ? pre:agency
-"We're opening soon!"
 @npc 4@2580,6700 IDLE =idle name:TAXI_SCHEDULER
 if past:epilogue
   "Evening, TRACE! My daughter drew a picture of you. It's a square."

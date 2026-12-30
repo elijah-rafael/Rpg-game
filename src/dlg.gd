@@ -19,6 +19,7 @@ var redo := ""
 var ended := false
 var fast := false
 var line_t := 0.0
+var called_off := false     # a fight in the story was left: nothing of this conversation happened
 
 func _ready() -> void:
 	visible = false
@@ -36,8 +37,15 @@ func run(label: String) -> void:
 		appear = 0
 	owner_ = Content.owner_of.get(label, "")
 	var ch := G.ch()
+	var before := G.snap() if outer else {}
+	var toasts: Array = G.main.hud.toasts.duplicate(true) if outer else []
 	await _play(Content.tree(label))
 	if outer:
+		if called_off:
+			called_off = false
+			G.unsnap(before)
+			G.main.hud.toasts = toasts
+			G.main.hint("You can try this fight again later. New levels and better items help.")
 		visible = false
 		mode = ""
 		if G.ch() > ch and Content.recaps.has(G.ch()):
@@ -73,6 +81,7 @@ func _play(b: Array) -> bool:
 					_:
 						mode = ""
 						await _cmd(x[1], x[2], x[3])
+						if called_off: return true
 			"if":
 				for arm in x[1]:
 					if arm[0] == "" or G.cond(arm[0]):
@@ -262,8 +271,7 @@ func _cmd(cmd: String, a: PackedStringArray, rest: String) -> void:
 			M.world.refresh()
 		"battle":
 			var r: String = await M.battle(a[1], "", -1, true, a[2] if a.size() > 2 else "")
-			if r != "win":
-				push_error("story battle ended with " + r)
+			called_off = r != "win"
 		"warp":
 			visible = false
 			if "," in a[2]:

@@ -251,40 +251,72 @@ func cond(c: String) -> bool:
 			return false
 	return true
 
+## Everything a conversation can change, to put it back when a fight in the middle of it is called off.
+func snap() -> Dictionary:
+	return {"step": step, "vars": vars.duplicate(), "flags": flags.duplicate(), "items": items.duplicate(), "clues": clues.duplicate(),
+		"flag_gear": flag_gear.duplicate(), "equipped": equipped.duplicate(), "tokens": tokens, "party": party.duplicate(true), "has_temp": has_temp,
+		"follow": follow, "follow_main": follow_main, "case_order": case_order.duplicate(), "case_at": case_at.duplicate()}
+
+func unsnap(d: Dictionary) -> void:
+	# what the player has been shown in the fight need not be shown again
+	for f: String in flags:
+		if f.begins_with("tut_") or f.begins_with("st_"):
+			d.flags[f] = true
+	for k in d:
+		set(k, d[k])
+	heal_all()
+
+## The saved game, or the one before it if that can't be read.
+func _saved() -> Dictionary:
+	for f in [SAVE, SAVE + ".bak"]:
+		if FileAccess.file_exists(f):
+			var js := JSON.new()
+			if js.parse(FileAccess.get_file_as_string(f)) == OK and js.data is Dictionary and js.data.has("party"):
+				return js.data
+	return {}
+
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE)
+	return FileAccess.file_exists(SAVE) or FileAccess.file_exists(SAVE + ".bak")
 
 ## Does the saved game have TEMP in it? For the title screen, before anything is loaded.
 func saved_partner() -> bool:
-	if not has_save():
-		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	return d is Dictionary and d.get("has_temp", false) == true
+	return _saved().get("has_temp", false) == true
 
 func save_game() -> void:
-	var d := {"v": 1, "step": Content.steps[step].id if step < Content.steps.size() else "end", "vars": vars, "flags": flags, "items": items, "clues": clues, "flag_gear": flag_gear,
+	var fl := flags
+	if main and main.world and not main.world.timers.is_empty():
+		# what runs out in a minute is not worth remembering, and nothing would ever make it run out after a restart
+		fl = flags.duplicate()
+		for f in main.world.timers:
+			fl.erase(f)
+	var d := {"v": 2, "step": Content.steps[step].id if step < Content.steps.size() else "end", "vars": vars, "flags": fl, "items": items, "clues": clues, "flag_gear": flag_gear,
 		"equipped": equipped, "tokens": tokens, "party": party, "has_temp": has_temp, "map": map,
 		"x": pos.x, "y": pos.y, "playtime": playtime, "beaten": beaten,
 		"follow": follow, "follow_main": follow_main, "case_order": case_order, "case_seen": case_seen}
-	# write then swap, so a crash mid-write never eats the only save
+	# write then swap, so a crash mid-write or a full phone never eats the only save
 	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return
-	f.store_string(JSON.stringify(d))
+	var ok := f.store_string(JSON.stringify(d))
+	f.flush()
+	ok = ok and f.get_error() == OK
 	f.close()
+	if not ok:
+		return
+	if FileAccess.file_exists(SAVE):
+		DirAccess.rename_absolute(SAVE, SAVE + ".bak")
 	DirAccess.rename_absolute(SAVE + ".tmp", SAVE)
 
 func load_game() -> bool:
-	if not has_save():
-		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	if not (d is Dictionary) or not d.has("party"):
+	var d := _saved()
+	if d.is_empty():
 		return false
 	reset()
 	step = Content.steps.size() if d.step == "end" else Content.index_of(d.step)
 	for k in d.vars:
 		vars[k] = int(d.vars[k])
-	flags = d.flags
+	flags = Content.rename(d.flags) if int(d.get("v", 1)) < 2 else d.flags
+	Content.mend(flags)
 	clues = d.clues
 	flag_gear = d.flag_gear
 	equipped = d.equipped

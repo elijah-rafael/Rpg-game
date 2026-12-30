@@ -129,7 +129,7 @@ elif knows_env
 else
   !set met_runner
   "My machine works at home! I bring it here, and it does nothing! Why?"
-  M: Something here must be different. Let's ask around.
+  MT: Something here must be different. Let's ask around.
 @npc runners.c DOCKHAND =dockhand
 if done_mach
   "I put everything in boxes."
@@ -181,7 +181,7 @@ else
 if !met_quarter
   !set met_quarter
   "Three cranes fell over today! They all had a new part from my shop. One of my parts must be a fake!"
-  M: Every part has two numbers on it. They have to be the same. Let me see!
+  MT: Every part has two numbers on it. They have to be the same. Let me see!
 if !found_fake
   !puzzle hashes
   if won
@@ -269,7 +269,7 @@ else
   if met_ours
     !run merge_end
 @script merge_end
-M: The two halves don't meet. There's a gap in the middle!
+MT: The two halves don't meet. There's a gap in the middle!
 ? They both look at you.
 - Finish it like OURS
   OURS: HA!

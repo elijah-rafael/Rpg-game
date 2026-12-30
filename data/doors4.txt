@@ -213,7 +213,7 @@ once
     T: I don't know.
     "Then take one of each. No, please, keep your money."
     !give servicepack 1
-  - "For my partner"
+  - "For my partner" ?? temp
     M: Is it me? It's ME!
     "A sunflower! It always looks at whatever's interesting."
     !give java 2

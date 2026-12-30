@@ -187,7 +187,7 @@ else
 once
   "In my day we had no maps. We asked the next ship for the way."
   !tokens 20
-  "Here, buy the little one an ice cream."
+  "Here, buy yourself an ice cream."
 else
   "It's going to rain. It always is."
 @folk 8 SWIMMER DEEP_SCAN

@@ -5,6 +5,30 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.30 (code 33), 2026-12-30
+
+Asked by Mislav: a stress test of everything that can lock, break or confuse a player, from the first screen to 100 %, and everything
+found put right. Thousands of odd players went through every script (`tests/chaos.tscn`), and testers with bad habits played the real
+game: mashing, poking at everything, killing the app, doing things far too early (`tests/players.tscn`).
+- **No fight holds anybody.** Boss and case fights could only be tried again. The screen after a loss now has "Come back later" for
+  them too. The conversation the fight was in has then not happened (`G.snap`, `G.unsnap`). Running from a smaller case fight does the
+  same; it used to count as won. Only the first fight in the alley can't be left. Test: `tests/leave.tscn`.
+- **Saves survive updates.** Boxes and enemies without a name were remembered by their line number in the data file, so a new line
+  above them could make a full box empty in an old save, and hold up a case. They go by their place now; `data/moved.txt` has the old
+  names, and a box that wrongly says it is empty is refilled when the save is loaded (`Content.rename`, `Content.mend`).
+- **A damaged save** falls back to the one before it (`save.json.bak`), and says so if both are gone. CONTINUE did nothing before.
+- **Saved in the middle of a talk**: closing the app right after hiring TEMP, or after making up, no longer plays the scene twice.
+  Switches that run out after seconds are not saved as on.
+- **Collections**: the arrow led to the collector, who had nothing new to say. It leads to the nearest missing piece now, and says
+  "ping here" for the hidden ones.
+- **Holes in the paving** open as the story goes on. One that opened under your feet next to a wall held you there for good. The city is
+  now checked with the holes of every chapter (`tests/walk.tscn`).
+- **The bill for eleven million**: the arrow pointed at the wrong end of the room.
+- **Things only TEMP said** were not said at all while TEMP was away: 20 lines that matter are TRACE's then (`MT:` in the scripts).
+- **Too early**: LATHE, PICKET and the agency spoke of things that had not happened yet. Nobody mentions TEMP before it is there.
+- **The phone's back button** works in shops, trains, puzzles (twice), questions, chapter cards and on the title screen.
+- A tap in the moment a puzzle was solved caused an error. Old pop-ups no longer wait on the title screen.
+
 ## 0.9.29 (code 32), 2026-12-30
 Asked by Mislav: the home screen shows only the number, without the word "Version".
 

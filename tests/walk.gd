@@ -26,12 +26,48 @@ func _ready() -> void:
 		_reach(w, id, false)
 		if id == "city":
 			_block(w, id)
+			await _holes(w)
 		else:
 			_reach(w, id, true)
 		remove_child(w)
 		w.free()
 	print("WALK TEST ", "ok" if bad == 0 else "%d problems" % bad)
 	get_tree().quit(bad)
+
+## Holes open in the paving as the story goes on: still everything within reach in every chapter, and whoever stood where
+## one opens can walk away from it.
+func _holes(w: World) -> void:
+	var was := G.step
+	var ch := 0
+	for s in Content.steps.size():
+		G.step = s
+		if G.ch() == ch: continue
+		ch = G.ch()
+		w.refresh()
+		print("chapter ", ch)
+		_reach(w, "city", false)
+	G.step = Content.steps.size() - 2
+	var n := 0
+	for b in City.d.bad:
+		if not City.is_bad(b): continue
+		for i in 25:
+			var p: Vector2 = b[0] + (Vector2.ZERO if i == 24 else Vector2.from_angle(i * TAU / 24) * b[1] * (.95 if i % 2 else .5))
+			# only where one could have stood before it opened
+			G.step = 1
+			var stood: bool = b[2] > 1 and w.walkable(p, 17)
+			G.step = Content.steps.size() - 2
+			if not stood: continue
+			n += 1
+			var far := 0.0
+			for k in 8:
+				w.player.position = p
+				w.move = Vector2.from_angle(k * TAU / 8)
+				for j in 40: w._walk(1 / 30.0)
+				far = maxf(far, w.player.position.distance_to(p))
+			if far < 60: say("held by a hole that opened: %s at %s" % [b[0].round(), p.round()])
+	w.move = Vector2.ZERO
+	print(n, " spots where a hole opens")
+	G.step = was
 
 ## Can this spot be walked on? With bodies, the people standing around count as well.
 func _open(w: World, p: Vector2, wide: Array) -> bool:

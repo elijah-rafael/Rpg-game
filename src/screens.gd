@@ -28,6 +28,15 @@ func open(m: String, d := {}) -> void:
 	scroll = 0
 	visible = true
 
+## The phone's own back button: whatever this screen's way out is.
+func back() -> void:
+	match mode:
+		"shop": out(0)
+		"train": out("")
+		"confirm": out(false)
+		"title":
+			if not G.testing: get_tree().quit()
+
 func out(v) -> void:
 	hits.clear()
 	chose.emit.call_deferred(v)
@@ -187,6 +196,9 @@ func _over(v: Vector2) -> void:
 	btn(Rect2(40, y + 98, v.x - 80, 84), "Restart with relaxed timing", out.bind("assist"), City.GREEN, 24)
 	if not data.story:
 		btn(Rect2(40, y + 196, v.x - 80, 84), "Wake up at the office", out.bind("home"), Color("90a0b8"), 24)
+	elif data.get("later", false):
+		# nobody has to win before they may do anything else
+		btn(Rect2(40, y + 196, v.x - 80, 84), "Come back later", out.bind("later"), Color("90a0b8"), 24)
 
 # ------------------------------------------------------------------ the ending
 

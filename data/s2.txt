@@ -186,7 +186,7 @@ else
 @npc nursery.c VENUS_FLYTRAP =venus r:24 ? !done_venus
 !set met_venus
 "Hello, darling. Do you have a problem? I'll eat it, and then it's gone."
-M: She's full of little voices! They're calling for help!
+MT: She's full of little voices! They're calling for help!
 ? There are about thirty of them in there.
 - "Listen to what they say"
   "'Help, the bridge is broken!' 'Help, I'm lost!' ...Oh! They weren't annoying. They needed somebody!"

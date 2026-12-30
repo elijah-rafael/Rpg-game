@@ -52,7 +52,7 @@ elif saw_ward
   if won
     !set list_ward
     "You see? They're not ill at all!"
-    M: But they all knew ASSERT! That's why they're locked up!
+    MT: But they all knew ASSERT! That's why they're locked up!
     "There's one more thing. Somebody brought a crate into the cellar, before they built the wall. Something is moving in it."
   else
     "Let's try again later."
@@ -102,7 +102,7 @@ else
 if p_wardcellar_z
   * An empty crate.
 elif list_ward
-  M: It's open! And something is behind it!
+  MT: It's open! And something is behind it!
   !battle tmp4 p_wardcellar_z
   if p_wardcellar_z
     T: So they brought the germs along themselves.

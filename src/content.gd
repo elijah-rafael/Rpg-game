@@ -18,7 +18,8 @@ class_name Content
 ##   @recap, @pin, @string                             the case board, see data/board.txt
 ##   @case id | Title | WHO | sector | opens when | about      "+ step | done when | where"     "= ending | paid"
 ##   @collect id | Title | WHO | sector | opens when | about | one of them | many of them
-## Lines:  "said by the owner   T: TRACE   M: TEMP   NAME: others   * narration   !command
+## Lines:  "said by the owner   T: TRACE   M: TEMP (not said while TEMP is away)   MT: TEMP, or TRACE while TEMP is away
+##   NAME: others   * narration   !command
 ##   if cond / elif / else / once    with an indented block
 ##   ? question, then "- answer ?? cond" or "-* answer" (comes back to the question), each with an indented block
 ##   ?clue question, then "- clue" blocks and "- else"
@@ -93,6 +94,56 @@ static func _signs() -> void:
 static func _new(all: Dictionary, id: String, what: String, f: String, n: int) -> void:
 	if all.has(id):
 		bad("%s:%d there is already a %s called %s" % [f, n, what, id])
+
+## What has no name of its own is called after the place where it stands. It used to be the number of its line in the file,
+## and every line added above it gave its neighbours' memories to somebody else: boxes of an old save were empty before
+## they had been opened. `moved` says what everything was called in saves from before 0.9.30 (data/moved.txt).
+static var _names := {}
+static func _named(f: String, place: String, _n: int) -> String:
+	var id := "%s_%s" % [f, place]
+	_names[id] = int(_names.get(id, 0)) + 1
+	return id if _names[id] == 1 else "%s_%d" % [id, _names[id]]
+
+## Flags of an old save under the names things have now.
+static func rename(flags: Dictionary) -> Dictionary:
+	var to := {}
+	for l in FileAccess.get_file_as_string("res://data/moved.txt").split("\n", false):
+		if not l.begins_with("#"):
+			to[l.get_slice(" ", 0)] = l.get_slice(" ", 1)
+	var out := {}
+	for k: String in flags:
+		var id := k
+		if k.begins_with("gone_") and to.has(k.substr(5)):
+			id = "gone_" + to[k.substr(5)]
+		elif k.begins_with("o_"):
+			var cut := k.rfind("_")
+			var who := k.substr(2, cut - 2)
+			if to.has(who):
+				id = "o_" + to[who] + k.substr(cut)
+		out[id] = flags[k]
+	return out
+
+## Something that happens only once and leaves a flag behind has not happened if the flag is not there. Without this, a
+## box that a save wrongly calls empty could hold up a case for good.
+static var _onces := []
+static func mend(flags: Dictionary) -> void:
+	if _onces.is_empty():
+		_onces = blocks.keys().filter(func(label): return blocks[label].any(func(l): return l.strip_edges() == "once"))
+	for label in _onces:
+		_mend(tree(label), flags)
+
+static func _mend(b: Array, flags: Dictionary) -> void:
+	for x in b:
+		if x[0] == "ask":
+			for a in x[2]: _mend(a[3], flags)
+		if x[0] != "if":
+			continue
+		var c: String = x[1][0][0]
+		if c.begins_with("!o_") and flags.has(c.substr(1)):
+			for y in x[1][0][1].slice(1):
+				if y[0] == "cmd" and y[1] == "set" and not flags.has(y[2][1]):
+					flags.erase(c.substr(1))
+		for arm in x[1]: _mend(arm[1], flags)
 
 static func bad(s: String) -> void:
 	errors.append(s)
@@ -202,19 +253,19 @@ static func _file(f: String, txt: String) -> void:
 							e.id = a[1].to_lower()
 						"obj":
 							e.look = a[1]
-							e.id = "%s_%d" % [f, n]
+							e.id = _named(f, a[0], n)
 						"gate":
 							e.col = a[1]
-							e.id = "gate_%s_%d" % [f, n]
+							e.id = "gate_" + _named(f, a[0], n)
 						"foe":
 							e.t = "enemy"
 							e.enc = a[1]
-							e.id = "foe_%s_%d" % [f, n]
+							e.id = "foe_" + _named(f, a[0], n)
 						"door":
 							e.to = a[1]
 							e.at = a[2]
 							from = 3
-							e.id = "door_%s_%d" % [f, n]
+							e.id = "door_" + _named(f, a[0], n)
 				for x in a.slice(from):
 					if x.begins_with("="): e.id = x.substr(1)
 					elif x.begins_with("is:"):
@@ -557,6 +608,11 @@ static func _block(lines: Array, at: Array, ind: int, label: String) -> Array:
 				bad("%s: who says this? %s" % [label, s])
 				continue
 			var w := s.substr(0, k)
+			if w == "MT":
+				# the player has to hear this one: TRACE says it, in his calmer way, when TEMP isn't there to
+				var said := s.substr(k + 2)
+				out.append(["if", [["temp", [["say", "TEMP", said]]], ["", [["say", "TRACE", said.replace("!", ".")]]]]])
+				continue
 			w = {"T": "TRACE", "M": "TEMP"}.get(w, w)
 			if not Data.LOOK.has(w):
 				bad("%s: nobody is called %s" % [label, w])

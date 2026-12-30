@@ -2,7 +2,7 @@
 
 @case bigbill | A bill for eleven million | BUTTON SHOP | 1 | met_shopk | A small shop that sells buttons got a bill for eleven million tokens.
 + Find out what's running | saw_run | billreader
-+ Switch it off | off_run | loopkeeper
++ Switch it off | off_run | loopbox?!p_loophouse_z loopkeeper?p_loophouse_z
 + Tell her | done_bill | shopkeeper
 = The bill is gone. It was all a mistake. | 120 tokens, a patch set
 
@@ -50,7 +50,7 @@ elif saw_run
   "The two machines are at the very back. Neither of them wants to stop first. Switch them off, please!"
 else
   "Don't look at the numbers. They go up when you look."
-@obj loophouse.z box
+@obj loophouse.z box =loopbox name:A_big_switch
 once
   * Two machines, and one big switch. You pull it. It's quiet.
   !set p_loophouse_z

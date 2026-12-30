@@ -94,6 +94,11 @@ static func points(id: String) -> Array:
 	else:
 		ids = Array(Content.cases[id].steps[step(id)][2])
 	var out := []
+	if is_col(id) and G.n(id) < Content.total(id):
+		# whoever collects them has nothing new to say before you have them all: the way to one you haven't got
+		out = _missing(id)
+		if not out.is_empty():
+			return out
 	for x in ids:
 		var c: String = x.get_slice("?", 1).replace(",", " ") if "?" in x else ""
 		if not G.cond(c):
@@ -102,6 +107,48 @@ static func points(id: String) -> Array:
 		if e != null and (G.cond(e.c) or e.t == "door"):
 			out.append(e)
 	return out
+
+## The nearest thing of a collection that is still out there, somewhere you can get to.
+static var _by_col := {}
+static func _missing(id: String) -> Array:
+	if _by_col.is_empty():
+		for e in Data.entities():
+			if e.t == "bit":
+				_by_col.get_or_add(e.col, []).append(e)
+	var w = G.main.world if G.main else null
+	var here := G.pos
+	if w:
+		here = w.player.position if w.id == "city" else _street(w.id)
+	var best := []
+	var bd := INF
+	for e in _by_col.get(id, []):
+		if not G.cond(e.c) or not open_to(e.m):
+			continue
+		var d := here.distance_to(e.p if e.m == "city" else _street(e.m))
+		if w and e.m == w.id and e.m != "city":
+			d = -1.0
+		if d < bd:
+			bd = d
+			best = [e]
+	return best
+
+## Where a room is in the city: its door, or the door of the house it is in.
+static func _street(room: String) -> Vector2:
+	var o: Dictionary = Content.by_id.get("to_" + Content.chain(room)[0], {})
+	return o.p if o.get("p") is Vector2 else City.stop("4")
+
+## Can you walk in there at this point of the story?
+static func open_to(room: String) -> bool:
+	if room == "city":
+		return true
+	for r in Content.chain(room):
+		var d = Content.by_id.get("to_" + r)
+		if d == null or not G.cond(d.c):
+			return false
+		var l: String = d.get("b", d.to)
+		if d.m == "city" and Content.locks.has(l) and G.cond(Content.locks[l][0]):
+			return false
+	return true
 
 ## What the arrows point to: the main case unless it is switched off, and at most one other.
 static func followed() -> Array:

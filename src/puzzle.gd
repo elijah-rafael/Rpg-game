@@ -108,6 +108,15 @@ func _process(dt: float) -> void:
 			set_process(false)
 			done.emit(true)
 
+## The phone's back button leaves too, but not by accident.
+var back_t := -9.0
+func back() -> void:
+	if time - back_t < 2.6:
+		leave(false)
+	else:
+		back_t = time
+		say("Press back again to leave.")
+
 func leave(ok: bool) -> void:
 	if over > 0:
 		return

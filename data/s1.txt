@@ -245,7 +245,7 @@ if bill_read
     !set done_bill
     T: You left the machine on. For eleven months.
     "Oh NO! Do I have to pay all that?"
-    M: No! If you just forgot, you don't have to! It's on page two hundred!
+    MT: No! If you just forgot, you don't have to! It's on page two hundred!
     !tokens 75
     !xp 75
 else
@@ -317,7 +317,7 @@ else
 ? The monkey is sitting on a big pile of plugs.
 - "What do you want to tell us?"
   "Ook!" It points at the clock that counts down to Sunday.
-  M: It knows that something bad will happen on Sunday! It wants everybody to be ready!
+  MT: It knows that something bad will happen on Sunday! It wants everybody to be ready!
   T: Good monkey. But do it in the daytime, please.
   "Ook."
   !set chaos_friend
