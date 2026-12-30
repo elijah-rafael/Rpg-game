@@ -141,7 +141,7 @@ func _screens() -> void:
 		await _wait(90)
 		await _snap("screen_" + q[0], false)
 	M.screens.visible = false
-	for c in range(1, 14):
+	for c in ([2] if "quick" in OS.get_cmdline_user_args() else range(1, 14)):
 		M.chapter(c)
 		await _wait(150)
 		await _snap("chapter_%02d" % c, false)
@@ -159,6 +159,27 @@ func _screens() -> void:
 		await _snap("talk_" + s.replace(":", "_"), false)
 		M.dlg.visible = false
 		M.dlg.active = false
+	for q in [["puzzle", "tuesday"], ["puzzle", "leakpipes"]]:
+		var z := Puzzle.new()
+		M._layer(9).add_child(z)
+		z.start(q[1], [])
+		await _wait(10)
+		await _snap("game_" + q[1], false)
+		z.queue_free()
+	for f in ["m_patch", "m_fork", "m_tee", "m_race", "m_watch", "m_reason", "tut_solo", "tut_duo"] + Battle.STATES.keys().map(func(x): return "st_" + x): G.flags[f] = true
+	for f in Battle.FRIENDS: G.flags[Battle.FRIENDS[f][0]] = true
+	var b := Battle.new()
+	M._layer(7).add_child(b)
+	b.start("butlers", "first", 0)
+	for i in 900:
+		await get_tree().process_frame
+		if b.menu == "coach": b.choose("ok")
+		if b.menu == "cmd": break
+	for mn in ["cmd", "items", "pipes", "target"]:
+		b.menu = mn
+		await _wait(6)
+		await _snap("fight_" + mn, false)
+	b.queue_free()
 	M.screens.play_terminal("print")
 	await _wait(1500)
 	await _snap("terminal", false)
