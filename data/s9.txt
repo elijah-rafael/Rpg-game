@@ -48,21 +48,21 @@ elif thumbs>=10
   !tokens 130
   !xp 85
 elif met_wilson
-  "{thumbs} of {of:thumbs}. The wind took them. Look in the small lanes."
+  "{thumbs} of {of:thumbs}. The wind took them. Look in the small lanes, and in people's houses."
 else
   !set met_wilson
   "Ten empty picture frames! When the truck came, the family pictures blew away. If you find them, I'll pay you."
 !shop pawn
-@col thumbs alley:9:1
+@col thumbs xhandmedowns.1,2
 @col thumbs alley:9:2
 @col thumbs alley:9:3
 @col thumbs alley:9:4
-@col thumbs alley:9:5
-@col thumbs alley:9:6
+@col thumbs soup.13,2
+@col thumbs xragbone.1,2
 @col thumbs alley:9:7
 @col thumbs alley:9:8
 @col thumbs plant.r
-@col thumbs alley:9:9
+@col thumbs school.1,3
 @npc pawn.b HEIR =heir
 "My aunt left me something. I don't know what it is."
 

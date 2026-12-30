@@ -31,7 +31,7 @@ like dotcache
 
 # ---------------------------------------------------------------- packets
 @collect packets | Messages in bottles | UDP | 8 | met_udp | UDP threw ten messages into the sea. Did anybody find them? | bottle | bottles
-+ Pick up the bottles along the Docks | packets>=10 | udp
++ Find the bottles, along the Docks and indoors | packets>=10 | udp
 + Give them to UDP | done_bottle | udp
 = All ten bottles are found. | UDP comes when called, 80 tokens
 @npc 8@8080,8960 UDP =udp
@@ -45,20 +45,20 @@ elif packets>=10
   !tokens 80
   !xp 50
 elif met_udp
-  "{packets} of {of:packets}! That's more than I hoped!"
+  "{packets} of {of:packets}! That's more than I hoped! Some people take them home, so look indoors too."
 else
   !set met_udp
   "CATCH!" UDP throws a bottle. It misses you and falls into the sea. "Oh well!"
   T: What's in the bottles?
   "Messages! I threw ten this morning! They're all along the water. Can you look for them?"
 @col packets alley:8:1
-@col packets alley:8:2
+@col packets bottles.6,1
 @col packets alley:8:3
 @col packets alley:8:4
-@col packets alley:8:5
+@col packets xbarnacle.1,2
 @col packets alley:8:6
 @col packets alley:8:7
-@col packets alley:8:9
+@col packets xwatermarked.12,2
 @col packets yard.f
 @col packets seabed.12,9
 

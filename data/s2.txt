@@ -51,7 +51,7 @@ elif bugs>=10
   !give lts 2
   !xp 145
 elif met_ento
-  "{bugs} of {of:bugs}. Walk softly!"
+  "{bugs} of {of:bugs}. Some of them like it warm, so look indoors too. Walk softly!"
 else
   !set met_ento
   "Careful, don't step on it! There are ten rare bugs around this lake. I want to write them all down in my book. Will you help me?"
@@ -61,10 +61,10 @@ else
 @npc insects.c STUCK_LOOP =beetleman
 "I found a moth in a machine once."
 @col bugs alley:2:1
-@col bugs alley:2:2
-@col bugs alley:2:3
+@col bugs xhedgesort.1,2
+@col bugs lakehouse.1,7
 @col bugs alley:2:4
-@col bugs alley:2:5
+@col bugs nursery.8,1
 @col bugs alley:2:6
 @col bugs alley:2:7
 @col bugs alley:2:8
