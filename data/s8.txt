@@ -194,7 +194,7 @@ elif met_nurse
     T: Say HAT.
     "HAT. AND THE SAFE IS BEHIND THE PICTURE. AND THE PASSWORD IS... Oh no! I can't stop!"
     !set asked_heart
-    M: Look, there's a tube on its arm! Somebody is stealing its secrets!
+    MT: Look, there's a tube on its arm! Somebody is stealing its secrets!
   else
     "Somebody comes at night and asks me things. He's over there."
 else

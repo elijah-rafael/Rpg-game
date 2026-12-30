@@ -768,7 +768,10 @@ else
 like gallery2 flip
 @npc xcountinghou.a HISTORY =wc is:WC
 if p_xcountinghou
-  "One blue square, one yellow triangle. That's two!"
+  if temp
+    "One blue square, one orange triangle. That's two!"
+  else
+    "One blue square. That's one!"
 else
   "I count things. All day long. Do you want to try?"
   !puzzle xcountinghou

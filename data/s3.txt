@@ -137,7 +137,7 @@ else
   "I want you to rob me! Just as a test! Then I know if my safe is any good."
   M: Best job EVER!
 @obj bankvault.b box =safe name:The_safe ? met_vault !safe_open
-M: It makes sounds! Listen!
+MT: It makes sounds! Listen!
 !puzzle safesong
 if won
   !set safe_open
@@ -346,7 +346,7 @@ else
 if won
   !set saw_top
   !xp 34
-  M: "The wallpaper"? Why is the WALLPAPER so busy? There's something on his back!
+  MT: "The wallpaper"? Why is the WALLPAPER so busy? There's something on his back!
 
 # ---------------------------------------------------------------- side: uptime
 @case uptime | Nine thousand days | DEACON | 3 | met_deacon | An old machine in the CHURCH OF UPTIME has never been switched off, and it's very tired.

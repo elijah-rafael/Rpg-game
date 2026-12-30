@@ -7,7 +7,7 @@ extends "res://tests/bot.gd"
 #   early    follows the main case, but before every step looks into rooms where the story hasn't been yet and touches
 #            everything there: nothing done too early may break what comes later
 #   poker    walks up to anything in reach by real touch, tries every answer, plays the puzzles, opens every menu
-#   masher   taps, drags and presses "back" at random, everywhere, with several fingers
+#   masher   ("hop": somewhere else in the city every minute) taps, drags and presses "back" at random, everywhere, with several fingers
 # "shots:DIR" takes a picture every quarter of a minute (with xvfb-run instead of --headless).
 # "save:" starts from a saved game, "keep:" writes a copy of the save at every step and closed case.
 # Every line that starts with "BUG" is something that should not happen. It ends in "PLAYERS ..." with a count.
@@ -257,7 +257,7 @@ func _watch(dt: float) -> void:
 	if M.world == null: return
 	var w = M.world
 	# held up with nothing to look at or tap
-	var showing: bool = M.dlg.active and M.dlg.mode != "" or M.btl != null or M.menu != null or M.screens.visible or _puzzle() != null or w.riding
+	var showing: bool = M.dlg.active and M.dlg.mode != "" or M.btl != null or M.menu != null or M.screens.visible or _puzzle() != null or w.riding or M.board.visible or M.card_a > .5
 	held_t = held_t + dt if (w.busy or M.moving) and not showing else 0.0
 	if held_t > 9.0:
 		bug("held up with nothing on the screen", "busy %s moving %s dlg '%s' card %.1f fader %.1f" % [w.busy, M.moving, M.dlg.mode, M.card_a, M.fader.color.a])
@@ -368,6 +368,8 @@ func _tap(p: Vector2, i := 0) -> void:
 
 ## Whatever is in front.
 func _top():
+	if M.card_a > 0: return M.card
+	if M.board.visible: return M.board
 	if M.screens.visible: return M.screens
 	if M.menu and M.menu.visible: return M.menu
 	var z = _puzzle()
@@ -377,6 +379,8 @@ func _top():
 	return M.hud
 
 func _name(ui) -> String:
+	if ui == M.card: return "chapter card"
+	if ui == M.board: return "board"
 	if ui == M.screens: return "screen " + M.screens.mode
 	if ui == M.menu: return "menu " + M.menu.tab
 	if ui is Puzzle: return "puzzle " + ui.id
@@ -432,7 +436,13 @@ func _poke_screen(ui, n: String) -> void:
 	if ui_t > (150.0 if ui is Puzzle else 60.0) and not n.begins_with("screen term"):
 		bug("no way on from a screen", n)
 		ui_t = 0
-	if ui is Puzzle:
+	if ui == M.card: _tap(v / 2)
+	elif ui == M.board:
+		if ui_t > 8 or rng.randf() < .05:
+			did("back")
+			M.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		else: _hit_some(ui)
+	elif ui is Puzzle:
 		if ui_t > 70:
 			for h in ui.hits:
 				if h[1].is_valid() and h[1].get_method() == "leave" and h[1].get_bound_arguments() == [true]:
@@ -584,6 +594,11 @@ func _mash(dt: float) -> void:
 		bug("stayed on a screen for ages", n)
 		ui_t = 0
 	if M.btl: _mend_mash()
+	hop_t -= dt
+	if hop_t < 0 and args.has("hop") and _free():
+		hop_t = rng.randf_range(15, 70)
+		_hop()
+		return
 	if tap_t > 0: return
 	tap_t = rng.randf_range(.0, .3)
 	var v := get_viewport().get_visible_rect().size
@@ -615,6 +630,21 @@ func _mash(dt: float) -> void:
 		M.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	else:
 		M.notification(NOTIFICATION_APPLICATION_PAUSED)
+
+var hop_t := 5.0
+func _hop() -> void:
+	if G.step == 0: return
+	var all_ := Data.entities()
+	for k in 300:
+		var e: Dictionary = all_[rng.randi() % all_.size()]
+		if not e.t in ["npc", "obj", "enemy", "door", "station"] or e.get("mute", false) or not G.cond(e.c) or e.m != "city" and not _open_to(e.m): continue
+		did("hop to " + e.id)
+		await M.go(e.m, e.p + Vector2(0, 50) if e.m == "city" else "@")
+		var w = M.world
+		if w and e.m != "city":
+			var x = w.find(e.id)
+			if x: w.place(w.free_spot(x.position + Vector2(0, 45)))
+		return
 
 func _mend_mash() -> void:
 	# mashing loses every fight; sometimes let it win one

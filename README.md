@@ -45,7 +45,9 @@ godot --headless --path . res://tests/bubbles.tscn                           # d
 godot --headless --path . res://tests/board.tscn                             # the case board and the chapter cards, with real taps, at every step of the story
 godot --headless --path . res://tests/hurt.tscn                              # what the heroes mutter when hurt: how often, repeats, width
 godot --headless --path . res://tests/share.tscn                             # room of its own for everybody and everything, free doorsteps
-godot --headless --fixed-fps 30 --path . res://tests/players.tscn -- 1 .05 poker min:30   # testers with other habits: story, quitter, poker, masher
+godot --headless --path . res://tests/chaos.tscn -- 1 700                    # hundreds of odd players (first seed, how many) through every script, start to 100 %: early, late, killing the app, leaving fights
+godot --headless --fixed-fps 30 --path . res://tests/leave.tscn              # every story fight lost, left and won: leaving one must undo the talk it was in
+godot --headless --fixed-fps 30 --path . res://tests/players.tscn -- 1 .05 poker min:30   # testers with other habits: story, quitter, early, poker, masher (save:FILE starts there, hop moves about)
 godot --headless --fixed-fps 60 --path . res://tests/minigames.tscn -- 1 0/4 all hints   # five kinds of player at every minigame (part 0 of 4)
 godot --headless --fixed-fps 30 --path . res://tests/marathon.tscn -- 1 .08 goal:all hand:reads jump   # the whole game, start to finish (goal main, side, collect, explore, all; hand reads, plain, tired)
 godot --headless --fixed-fps 30 --path . res://tests/leak.tscn -- 1 .01 calm only:fight rounds:14   # does anything pile up in memory (without "only:": everything, a long run)

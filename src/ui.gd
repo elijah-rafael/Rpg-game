@@ -142,6 +142,8 @@ func tap(p: Vector2) -> void:
 	for i in range(hits.size() - 1, -1, -1):
 		if hits[i][0].has_point(p):
 			var cb: Callable = hits[i][1]
+			if not cb.is_valid():
+				return             # a puzzle that has just been solved
 			Snd.play("tick", -8)
 			cb.call()
 			return

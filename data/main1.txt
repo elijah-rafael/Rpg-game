@@ -317,7 +317,6 @@ if at:agency
     M: Not touching anything! Got it!
   !join
   !gear recursive
-  !save
   M: So who are we looking for?
   T: A man called ASSERT. Somebody took him on Tuesday night.
   M: Then let's read Tuesday's log! It's at /var/log, on the west side of the square.
@@ -513,8 +512,12 @@ if at:canteen !saw_lathe
     "Yes. At midnight the belt runs backwards. It should never do that."
     !set saw_lathe
   !run canteen_check
-else
+elif strike_deal
   "We have a new alarm. It rings when somebody is missing."
+elif past:canteen
+  "I keep looking at the empty chair next to me."
+else
+  "The coffee is hot, and that's all I can say about it."
 
 @npc canteen.d RIVET =rivet
 if at:canteen !saw_rivet
@@ -660,8 +663,10 @@ elif strike_won
   "We're still on strike! FOREMAN sings. It's terrible."
 elif strike_deal
   "The alarm works. It rings all the time!"
-else
+elif past:union
   "Back at work. What else can we do?"
+else
+  "I paint signs. One of them says YES, and one says NO. You never know."
 
 @room smelter | The Smelter | ff6a4d | 1a0c08 | heap | smelter | dark
 gen kind:works len:8 marks:abcdefg wide:15 foes:blg2,blg3,blg4*8
@@ -678,7 +683,7 @@ else
   !sfx gate
   * You shut the hot stream off.
   if sluice1 sluice2
-    M: That's both! The crate at the end should be cool now.
+    MT: That's both! The crate at the end should be cool now.
 @obj smelter.e relay =sluice2 name:Sluice flag:sluice2
 if sluice2
   * This one is shut.
@@ -687,7 +692,7 @@ else
   !sfx gate
   * You shut the hot stream off.
   if sluice1 sluice2
-    M: That's both! The crate at the end should be cool now.
+    MT: That's both! The crate at the end should be cool now.
 @obj smelter.g box =smelterend name:A_hot_crate
 if past:smelter
   * Empty. We took the badges with us.

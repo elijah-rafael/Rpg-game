@@ -12,6 +12,7 @@ var weather: ColorRect
 var fader: ColorRect
 var card: Ui
 var board: CaseBoard
+var puzzle_now: Puzzle
 var card_text := ["", "", ""]
 var card_a := 0.0
 var card_done := false
@@ -72,6 +73,12 @@ func _notification(what: int) -> void:
 			board.close()
 		elif card_a > .9:
 			card_done = true
+		elif screens.visible:
+			screens.back()
+		elif puzzle_now:
+			puzzle_now.back()
+		elif world and world.riding:
+			world.rides.skip = true
 		elif btl and btl.practice:
 			if btl.menu == "practice":
 				btl.choose("done")
@@ -235,7 +242,9 @@ func puzzle(kind: String, args: Array) -> bool:
 	var p := Puzzle.new()
 	_layer(9).add_child(p)
 	p.start(kind, args)
+	puzzle_now = p
 	var ok: bool = await p.done
+	puzzle_now = null
 	p.queue_free()
 	return ok
 
@@ -382,7 +391,7 @@ func battle(enc: String, how := "", pick := -1, story := false, flag := "") -> S
 		btl.queue_free()
 		btl = null
 		Snd.music("")
-		screens.open("over", {"story": story})
+		screens.open("over", {"story": story, "later": enc != "scrubber_first"})
 		var c: String = await screens.chose
 		screens.visible = false
 		G.party = before.duplicate(true)
@@ -395,8 +404,8 @@ func battle(enc: String, how := "", pick := -1, story := false, flag := "") -> S
 		if c == "assist":
 			G.settings.assist = true
 			G.save_settings()
-		if c == "home":
-			res = "home"
+		if c in ["home", "later"]:
+			res = c
 			break
 	await fade(1, .22)
 	for p in G.who():
@@ -466,6 +475,8 @@ func title() -> void:
 				begin(true)
 				return
 			fade(0, .2)
+			screens.open("confirm", {"text": "This save can't be read", "sub": "The file is damaged. Nothing has been deleted.", "yes": "Try again", "no": "Back"})
+			await screens.chose
 			continue
 		if G.has_save():
 			screens.open("confirm", {"text": "Start a new case?", "sub": "This replaces your saved one.", "yes": "Start over", "no": "Keep it"})
@@ -507,6 +518,8 @@ func _drop_world() -> void:
 	hud.visible = false
 	weather.visible = false
 	hud.release()
+	hud.toasts.clear()
+	hud.tip_t = 0
 	if world and world != city:
 		world.queue_free()
 	if city:

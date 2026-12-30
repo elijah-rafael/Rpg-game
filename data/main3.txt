@@ -152,7 +152,6 @@ T: Good. Then I'll teach you something useful.
 !heal
 M: Okay. I'm back! Wait... somebody is coming. It looks like you.
 !clr temp_left
-!save
 !xp 400
 !next mini
 

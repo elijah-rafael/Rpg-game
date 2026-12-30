@@ -48,7 +48,7 @@ if !page1
   !set page1
   !xp 8
 * "We took a family photo today. I was holding the camera, so I'm not in it. Nobody noticed."
-M: The O family has ANOTHER brother?
+MT: The O family has ANOTHER brother?
 
 # ---------------------------------------------------------------- 7
 @room deep7 | The Old Boiler Room | ff944d | 170d08 | heap | alley@4940,11680 | dark sign:Hatch
@@ -97,7 +97,7 @@ if !page3
   !set page3
   !xp 50
 * "O'FAST drove through a wall, and somebody was standing there. He didn't even stop. I don't want to live with them any more."
-M: So that's why he left.
+MT: So that's why he left.
 
 # ---------------------------------------------------------------- 9
 @room deep9 | The Sediment | ff8fb0 | 170c12 | heap | alley@11655,12981 | dark sign:Hatch
@@ -171,7 +171,7 @@ if !page6
   !set page6
   !xp 90
 * "I visited Father. He made tea, and I washed the cups. It was the best day of the year."
-M: So O0 knows where he is!
+MT: So O0 knows where he is!
 
 # ---------------------------------------------------------------- 3
 @room deep3 | The Servants' Passages | ffcf6b | 17120a | heap | alley@11767,418 | dark sign:Hatch

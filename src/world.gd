@@ -431,10 +431,15 @@ func goal(id_: String) -> Array:
 	var best := []
 	var bd := INF
 	for d in Cases.points(id_):
+		var note := ""
 		if d.get("hidden", false) and d.m == id:
 			var h := find(d.id)
 			if h == null or h.revealed <= 0:
-				continue
+				# a bit of a collection you have asked for the way to; what the story hides stays hidden
+				if h == null or d.t != "bit":
+					continue
+				if h.position.distance_to(player.position) < G.PING_RANGE * .8:
+					note = "ping here"
 		var to = Content.towards(id, d)
 		var p: Vector2 = Maps.marker(id, "X") if to is String else spot(to)
 		var e := find(to.id) if to is Dictionary else null
@@ -443,7 +448,7 @@ func goal(id_: String) -> Array:
 		var dd := p.distance_to(player.position)
 		if dd < bd:
 			bd = dd
-			best = [p, ""]
+			best = [p, note]
 	if id == "city" and not best.is_empty():
 		# to the Kernel and back there is only the boat
 		var here := City.sector(player.position) == "5"
