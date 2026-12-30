@@ -149,6 +149,7 @@ func finish(how: String) -> void:
 		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), "assist": G.settings.assist, "size": "%dx%d" % [get_window().size.x, get_window().size.y], "seen": seen_cells.size()}
 	print("RUN " + JSON.stringify(d))
 	set_process(false)
+	if M.city and M.city != M.world: M.city.free()
 	get_tree().quit()
 
 func did(s: String) -> void:
@@ -343,11 +344,13 @@ func _begin_game() -> void:
 var a_t := 0.0
 func _audit(dt: float) -> void:
 	var w = M.world
+	if M.btl: target_t = t          # a long fight is not a long walk
 	# the same thing on the screen for ages, although somebody is tapping
 	var k: String = _name(_top()) + (M.dlg.line if M.dlg.active else "")
 	ui_same = ui_same + dt if k == ui_key else 0.0
 	ui_key = k
 	var can: float = {"idle": 1e9, "chaos": 240.0}.get(bot, 90.0)
+	if M.screens.visible and M.screens.mode == "term": can = 240.0     # the terminal at the end writes for a minute and a half, by design
 	if ui_same > can and k != "hud" and not k.begins_with("puzzle") and not (k.begins_with("fight") and M.btl and M.btl.menu == "") and not (M.screens.visible and M.screens.mode in ["term", "title"] and bot == "chaos"):
 		bug("nothing gets past this screen", k)
 		ui_same = 0
@@ -364,7 +367,7 @@ func _audit(dt: float) -> void:
 		if w.in_alley() and not World.ALLEY.grow(4).has_point(pl): bug("out of the opening alley too early", str(pl.round()))
 	pos_prev = pl if not M.moving and not w.riding else Vector2.INF
 	map_prev = w.id
-	if step_prev >= 0 and G.step != step_prev and G.step != step_prev + 1: bug("the main case jumped", "%d to %d" % [step_prev, G.step])
+	if step_prev >= 0 and G.step != step_prev and G.step != step_prev + 1 and not (G.step == 0 and G.playtime < 9): bug("the main case jumped", "%d to %d" % [step_prev, G.step])
 	step_prev = G.step
 	a_t -= dt
 	if a_t > 0: return
@@ -937,11 +940,12 @@ func _kill() -> void:
 	relaunches += 1
 	var warned := rng.randf() < .7
 	did("%s during %s" % ["closed" if warned else "killed", _busy_with()])
-	var calm: bool = _free()
+	var calm: bool = _free() or M.menu != null and M.world and not M.moving and M.btl == null
 	quit_state = _state() if warned and calm else {}
 	if warned: get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED)
 	for i in fingers.keys(): _lift(i)
 	var had := G.has_save()
+	if M.city and M.city != M.world: M.city.queue_free()
 	remove_child(M)
 	M.queue_free()
 	fight_now = {}

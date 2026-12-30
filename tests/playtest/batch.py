@@ -6,14 +6,14 @@
   batch.py replay SEED args...                            one run again, with everything it does written down
 
 Results: tests/playtest/results/NAME.jsonl, one line per run with the command that repeats it.
-Saves to start from: $SAVES (default /tmp/saves), made by "play.tscn ... keep:DIR".
+Saves to start from: $SAVES (default tests/playtest/saves), made by "play.tscn ... keep:DIR".
 """
 import json, os, random, re, subprocess, sys, time, shutil, threading, queue, collections, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-OUT = os.path.join(HERE, "results")
-SAVES = os.environ.get("SAVES", "/tmp/saves")
+OUT = os.environ.get("RESULTS", os.path.join(HERE, "results"))
+SAVES = os.environ.get("SAVES", os.path.join(HERE, "saves"))
 GODOT = os.environ.get("GODOT", "godot")
 
 def names(pattern, files="*.txt"):
@@ -45,7 +45,7 @@ def plans(kind, n, seed0):
         if step:
             s = save_at(step, rng)
             if not s: return
-            a.append("save:" + s)
+            a.append("save:" + os.path.relpath(s, ROOT))
         if rng.random() < .15 and "assist" not in a: a.append("assist")
         if rng.random() < .1: a.append("nocues")
         out.append((fps or rng.choice([30, 30, 60, 60, 90, 120]), a))
