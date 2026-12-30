@@ -55,16 +55,16 @@ elif eggs>=10
   !tokens 95
   !xp 110
 elif met_intern
-  "{eggs} of {of:eggs}! Look in the small alleys."
+  "{eggs} of {of:eggs}! Look in the small alleys, and inside the houses."
 else
   !set met_intern
   "Hi! I'm new here! Did you know that the builders hid ten little surprises in the Cloud? I'd love to see them, but I'm not allowed to leave."
   M: We'll look for them!
 @col eggs alley:1:1
-@col eggs alley:1:2
-@col eggs alley:1:3
+@col eggs starhut.1,1
+@col eggs xmonkeyhouse.10,2
 @col eggs alley:1:4
-@col eggs alley:1:5
+@col eggs java.1,2
 @col eggs alley:1:6
 @col eggs alley:1:7
 @col eggs alley:1:8

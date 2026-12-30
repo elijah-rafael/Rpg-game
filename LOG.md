@@ -5,6 +5,16 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.31 (code 34), 2026-12-30
+
+Asked by Mislav: collections are there to be found on your own, and not all of it should be outside.
+- **No arrow to missing pieces.** 0.9.30 had one, and "ping here" for the hidden ones; both are gone. A collection has no arrow at all
+  until every piece is found. Then it can lead to whoever collects them (`Cases.searching`).
+- **Half of the pieces are inside now**: 35 of 80, in 25 more buildings (it was 10). Cats 4 of 8, all others about half, spread over
+  their sector. The buildings can all be entered from the start. The 64 parity bits stay outdoors, because they only show up when you
+  ping, and PARITY says so. The collectors say that some are indoors.
+- Pieces that were already found stay found in old saves (the order of the `@col` lines is what saves remember: never change it).
+
 ## 0.9.30 (code 33), 2026-12-30
 
 Asked by Mislav: a stress test of everything that can lock, break or confuse a player, from the first screen to 100 %, and everything

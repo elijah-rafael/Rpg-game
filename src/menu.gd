@@ -215,12 +215,15 @@ func _case(b: Rect2) -> void:
 	else:
 		btn(Rect2(b.position.x, b.position.y, 200, 64), "<  Back", _read.bind(""), Art.BLUE, 20)
 	var id := case if case != "" else ("main" if shelf == "main" else "")
-	if id != "" and Cases.state(id) == "open" and not Cases.unclaimed(id):
+	if id != "" and Cases.state(id) == "open" and not Cases.unclaimed(id) and not Cases.searching(id):
 		var on: bool = G.follow_main if id == "main" else G.follow == id
 		var r := Rect2(b.end.x - 300, b.position.y + (76 if id == "main" else 0), 300, 64)
 		Art.text(self, G.bold, r.position + Vector2(50 if id == "main" else 70, 40), "Show arrow", 20, Color(1, 1, 1, .9))
 		toggle(Vector2(r.end.x - 100, r.get_center().y), on, "follow_" + id)
 		hit(r, _follow.bind(id))
+	elif id != "" and Cases.searching(id):
+		Art.text(self, G.font, Vector2(b.end.x - 300, b.position.y + 28), "No arrow for this one:", 20, Color(1, 1, 1, .6))
+		Art.text(self, G.font, Vector2(b.end.x - 300, b.position.y + 54), "look for them yourself.", 20, Color(1, 1, 1, .6))
 	elif id == "":
 		var c := Cases.list(shelf, "closed").size()
 		btn(Rect2(b.end.x - 240, b.position.y + 76, 240, 54), "Show open" if done else "Closed  %d" % c, _finished, gray, 19)
@@ -311,7 +314,7 @@ func _draw_log() -> void:
 				for i in 0 if Cases.is_col(id) else n:
 					pane.draw_rect(Rect2(r.position.x + 104 + i * seg, by, seg - 4, 6), Color(c, .95) if i < k else Color(1, 1, 1, .14))
 				var tag := "" if open else "CLOSED"
-				if open and G.follow == id:
+				if open and Cases.followed().has(id):
 					tag = "ARROW ON"
 				if tag != "":
 					Art.text(pane, G.bold, Vector2(r.end.x - 22 - G.bold.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, by + 9), tag, 15, Color(c if open else green, .95))

@@ -45,7 +45,7 @@ elif semis>=12
   !xp 31
   "Here, take this."
 elif met_lint
-  "{semis} of {of:semis}. They're small and green. Look in the alleys."
+  "{semis} of {of:semis}. They're small and green. Look in the alleys, and indoors."
 else
   !set met_lint
   "Don't step there! I like things tidy. And now a truck shook the street, and twelve of my little green semicolons rolled away!"
@@ -55,13 +55,13 @@ else
 @col semis alley:7:1
 @col semis alley:7:2
 @col semis alley:7:3
-@col semis alley:7:4
-@col semis alley:7:5
+@col semis docs7.1,3
+@col semis xleftpad.12,1
 @col semis alley:7:6
 @col semis alley:7:7
 @col semis alley:7:11
-@col semis alley:7:9
-@col semis alley:7:10
+@col semis boots.1,2
+@col semis canteen.13,2
 @col semis line.c
 @col semis smelter.6,4
 

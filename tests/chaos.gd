@@ -173,7 +173,7 @@ func _finish() -> void:
 			var collecting: bool = Cases.is_col(id) and G.n(id) < Content.total(id)
 			if collecting:
 				var to := Cases.points(id)
-				if not Cases.unclaimed(id) and (to.is_empty() or to[0].t != "bit" or not _there(to[0])): problem("the arrow does not lead to a missing piece", "%s -> %s" % [id, to.map(func(e): return e.id)])
+				if not to.is_empty(): problem("something says where a piece of a collection is", "%s -> %s" % [id, to.map(func(e): return e.id)])
 				for e in Data.entities():
 					if e.get("col", "") == id and _there(e):
 						_use(e)

@@ -42,10 +42,10 @@ like socket
 like init
 
 # ---------------------------------------------------------------- keys
-@collect keys | Under the doormat | LOCKSMITH | 3 | met_lock | People in Root Hills hide their spare keys outside. There are ten of them. | spare key | spare keys
+@collect keys | Under the doormat | LOCKSMITH | 3 | met_lock | People in Root Hills hide their spare keys in silly places, outdoors and indoors. There are ten of them. | spare key | spare keys
 + Find the spare keys of Root Hills | keys>=10 | locksmith
 + Take them to the LOCKSMITH | done_keys | locksmith
-= All ten keys are off the street. | 130 tokens, two LTS
+= All ten keys are in safe hands. | 130 tokens, two LTS
 @npc 3@13050,2500 LOCKSMITH =locksmith
 if done_keys
   "Everybody bought a new lock from me!"
@@ -56,7 +56,7 @@ elif keys>=10
   !give lts 2
   !xp 170
 elif met_lock
-  "{keys} of {of:keys}. Look in the lanes."
+  "{keys} of {of:keys}. Look in the lanes, and in the houses."
 else
   !set met_lock
   "Seven locks on that door! Nobody can get in!"
@@ -64,14 +64,14 @@ else
   "...Oh no. I bet there are more. I bet there are TEN! Can you find them?"
 @col keys alley:3:1
 @col keys alley:3:2
-@col keys alley:3:3
+@col keys hedge.1,2
 @col keys alley:3:4
-@col keys alley:3:5
-@col keys alley:3:6
+@col keys familytree.1,2
+@col keys xsingleton.11,2
 @col keys alley:3:7
 @col keys alley:3:8
 @col keys undercroft.p
-@col keys 3@11026,3684
+@col keys gallery.14,2
 
 # ---------------------------------------------------------------- side: chain of trust
 @case selfsigned | Who says so? | SELF-SIGNED | 3 | met_self | Nobody lets SELF-SIGNED in, because nobody knows who that is.

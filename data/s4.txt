@@ -52,17 +52,17 @@ elif cats>=8
   !xp 8
   "Here. Something useful, from me and the cats."
 elif met_catlady
-  "{cats} of {of:cats} so far. They like small alleys."
+  "{cats} of {of:cats} so far. They like small alleys, and warm rooms."
 else
   !set met_catlady
   "Have you seen my cats? All eight have run away!"
   M: We'll find them!
 @col cats alley:4:1
-@col cats alley:4:2
+@col cats laundry.1,2
 @col cats alley:4:3
-@col cats alley:4:4
-@col cats alley:4:5
-@col cats alley:4:6
+@col cats noodles.1,2
+@col cats books.14,2
+@col cats hatter.11,2
 @col cats alley:4:7
 @col cats alley:4:8
 
@@ -511,4 +511,4 @@ else
   !set met_parity
   "I count the whole city every night. Sixty-four little bits are missing!"
   T: Where are they?
-  "All over the city. You can't see them. But when you ping, they light up."
+  "Out in the streets, all over the city. You can't see them. But when you ping, they light up."
