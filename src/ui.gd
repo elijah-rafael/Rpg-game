@@ -24,6 +24,8 @@ func _init() -> void:
 func _process(dt: float) -> void:
 	t += dt
 	appear = minf(1, appear + dt * 5)
+	if down >= 0 and not handles():
+		let_go()              # closed under a finger: that finger comes up somewhere else, and the next one has to count
 	if down < 0 and fling != 0:
 		scroll = clampf(scroll + fling * dt, 0, scroll_max)
 		fling = move_toward(fling * (1 - minf(1, dt * 3.2)), 0, 30 * dt)
@@ -104,6 +106,16 @@ func para(p: Vector2, s: String, w: float, size: int, col: Color, f: Font = null
 	draw_multiline_string(f, p + Vector2(0, size), s, HORIZONTAL_ALIGNMENT_LEFT, w, size, max_lines, col)
 	return f.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, size, max_lines).y
 
+## Forgets the finger that is down.
+func let_go() -> void:
+	down = -1
+	dragging = false
+	fling = 0
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		let_go()
+
 func handles() -> bool:
 	return visible and is_inside_tree()
 
@@ -125,7 +137,8 @@ func _input(e: InputEvent) -> void:
 						break
 		elif e.index == down:
 			down = -1
-			if not dragging:
+			# the phone takes a touch away when the hand swipes home or a call comes in: that is not a tap
+			if not dragging and not e.canceled:
 				tap(e.position)
 		get_viewport().set_input_as_handled()
 	elif e is InputEventScreenDrag:
