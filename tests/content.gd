@@ -33,6 +33,10 @@ func _ready() -> void:
 		elif not City.roomy(e.p, 16) and e.t != "door":
 			bad.append("%s: stands in something at %s" % [e.id, e.p])
 	_hidden()
+	for id in Content.rooms:
+		# a line that is no part of the plan makes the room as wide as itself, and the camera looks past it
+		var sz := Maps.size(Content.rooms[id])
+		if sz.x > 24: bad.append("room %s has an odd plan, %d wide" % [id, sz.x])
 	for id in Content.cases:
 		var c: Dictionary = Content.cases[id]
 		_cond(c.open, id)

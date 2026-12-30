@@ -35,7 +35,10 @@ func _ready() -> void:
 	get_tree().quit()
 
 func _wait(n: int) -> void:
-	for i in n: await get_tree().process_frame
+	# only the last frames before a picture are drawn: there is no graphics card here. Needs --fixed-fps.
+	for i in n:
+		RenderingServer.render_loop_enabled = i >= n - 4
+		await get_tree().process_frame
 
 func _mine(l: Array) -> Array:
 	var r := []
@@ -78,7 +81,8 @@ func _fights() -> void:
 		var b := Battle.new()
 		M._layer(7).add_child(b)
 		b.start(id, "first", 0)
-		for i in 400:
+		RenderingServer.render_loop_enabled = false
+		for i in 900:
 			await get_tree().process_frame
 			if b.menu == "coach": b.choose("ok")
 			if b.menu == "cmd": break
