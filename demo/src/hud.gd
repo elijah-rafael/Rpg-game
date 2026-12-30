@@ -59,7 +59,7 @@ func _input(e: InputEvent) -> void:
 				moved = false
 				press_t = t
 		elif e.index == stick_id:
-			var quick := not moved and t - press_t < .35
+			var quick: bool = not moved and t - press_t < .35 and not e.canceled
 			release()
 			if quick:
 				G.main.world.ping()

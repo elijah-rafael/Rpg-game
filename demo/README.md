@@ -25,6 +25,7 @@ godot --headless --path . --import
 godot --headless --fixed-fps 60 --path . res://tests/bot.tscn -- 1 .1 side   # plays the whole story
 godot --headless --fixed-fps 60 --path . res://tests/reach.tscn              # can every place be reached
 godot --headless --fixed-fps 60 --path . res://tests/save.tscn               # save and load
+godot --headless --fixed-fps 60 --path . res://tests/damaged.tscn            # broken saves and settings, touches that go wrong
 godot --headless --fixed-fps 60 --path . res://tests/cases.tscn              # open and close every side case
 godot --headless --path . res://tests/block.tscn                             # does anybody stand in the way
 xvfb-run godot --path . --resolution 720x1280 res://tests/pop.tscn           # do buildings jump in front of each other

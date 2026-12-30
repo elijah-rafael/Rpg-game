@@ -1,0 +1,2 @@
+main1: [10015, 10174, 10171, 10176, 10175, 10216, 10229, 10228, 10214] thrown away and repeated. 10015: the tester closed the app in a way no phone does; the others: the files of the game were moved while the testers ran.
+main1: 10181 too: the tester opened a minigame without stopping the street, and an enemy walked in.

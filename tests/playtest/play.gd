@@ -336,7 +336,9 @@ func _fight_goal(enc: String, pick: int) -> void:
 	stage = 2
 
 func _begin_game() -> void:
+	M.world.busy = true          # as in the talk that opens it: nobody walks into a fight meanwhile
 	var r: bool = await M.puzzle(aim_.substr(5), [])
+	if M.world: M.world.busy = false
 	game_ok = r
 
 # ------------------------------------------------------------------ what must never happen (on top of players.gd)
