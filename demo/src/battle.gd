@@ -173,6 +173,8 @@ func start_practice() -> void:
 
 func _add_foe(n: String, i: int, count: int) -> void:
 	var d: Dictionary = Data.FOES[n].duplicate(true)
+	# after lost fights the other side has less to hit too: down to half after six tries
+	d.hp = maxi(1, int(d.hp * lerpf(1.0, mercy, .7)))
 	var same := foes.filter(func(x): return x.n == n).size() + 1
 	foes.append({"st": "", "mi": 0, "open": 0, "pow0": d.pow, "no": same, "n": n, "d": d, "hp": d.hp, "mhp": d.hp, "slot": i, "count": count, "off": Vector2.ZERO, "flash": 0.0, "alive": true, "fade": 1.0, "stun": 0, "tell": "", "r": float(d.r) * 1.45, "id": "foe%d" % foes.size()})
 	var m: Array = d.get("modes", [])

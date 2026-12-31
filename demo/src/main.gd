@@ -294,7 +294,7 @@ func battle(enc: String, how := "", pick := -1, story := false, flag := "") -> S
 		btl = Battle.new()
 		btl.tint = world.accent if world.id != "city" else City.district(world.player.position)[2]
 		_layer(7).add_child(btl)
-		btl.mercy = maxf(.52, 1.0 - tries * .12)   # every retry hits a little softer
+		btl.mercy = maxf(.3, 1.0 - tries * .12)   # every retry hits a little softer, and has less to hit (Battle._add_foe)
 		btl.start(enc, how, pick)
 		if flag != "":
 			# what changes in the street changes while nobody is looking at it
