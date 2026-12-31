@@ -245,9 +245,15 @@ func _press_btn(ui, m: String, arg = null) -> bool:
 			return true
 	return false
 
+var off_screen := {}          # screen -> [how often in a row, when last]
 func _tap_rect(r: Rect2, ui = null) -> void:
 	var v := get_viewport().get_visible_rect()
-	if not v.grow(1).has_point(r.get_center()): bug("button off the screen", "%s %s" % [_name(ui) if ui else "", r])
+	if not v.grow(1).has_point(r.get_center()):
+		# in the frame after a phone is folded the old places are still there: only what stays away counts
+		var o: Array = off_screen.get(_name(ui) if ui else "", [0, -9.0])
+		off_screen[_name(ui) if ui else ""] = [o[0] + 1 if t - o[1] < 6 else 1, t]
+		if o[0] >= 2 and t - o[1] < 6: bug("button off the screen", "%s %s" % [_name(ui) if ui else "", r])
+		return
 	var p := r.position + r.size * Vector2(rng.randf_range(.3, .7), rng.randf_range(.3, .7))
 	if rng.randf() < hand_.slip: p += Vector2.from_angle(rng.randf() * TAU) * 90
 	_tap(p)
@@ -361,6 +367,7 @@ func _begin_game() -> void:
 # ------------------------------------------------------------------ what must never happen (on top of players.gd)
 
 var a_t := 0.0
+var dt_was := 0.0            # the hero moves after the testers have looked, so a long frame shows one frame later
 func _audit(dt: float) -> void:
 	var w = M.world
 	if M.btl: target_t = t          # a long fight is not a long walk
@@ -381,12 +388,13 @@ func _audit(dt: float) -> void:
 	var quiet: bool = _free()
 	if pos_prev != Vector2.INF and map_prev == w.id and not M.moving and not w.riding and quiet:
 		var far := pl.distance_to(pos_prev)
-		if far > (World.SPEED + 140) * minf(dt, .25) + 24: bug("thrown across the map", "%.0f units from %s to %s in %s" % [far, pos_prev.round(), pl.round(), w.id])
+		if far > (World.SPEED + 140) * minf(maxf(dt, dt_was), .25) + 24: bug("thrown across the map", "%.0f units from %s to %s in %s" % [far, pos_prev.round(), pl.round(), w.id])
 	if w.id == "city" and quiet:
 		if not City.BOUNDS.grow(190).has_point(pl): bug("outside the map", str(pl.round()))
 		if w.in_alley() and not World.ALLEY.grow(4).has_point(pl): bug("out of the opening alley too early", str(pl.round()))
 	pos_prev = pl if not M.moving and not w.riding else Vector2.INF
 	map_prev = w.id
+	dt_was = dt
 	if step_prev >= 0 and G.step != step_prev and G.step != step_prev + 1 and not (G.step == 0 and G.playtime < 9): bug("the main case jumped", "%d to %d" % [step_prev, G.step])
 	step_prev = G.step
 	a_t -= dt
@@ -403,11 +411,15 @@ func _audit(dt: float) -> void:
 	_buttons()
 
 ## Everything one can tap: on the screen, big enough for a thumb, and not on top of something else.
+var view_was := Rect2()
 func _buttons() -> void:
 	var ui = _top()
 	if ui == M.hud or not ui.visible or ui.appear < 1: return
 	if ui == M.btl and ui.menu in ["levelup"]: return
 	var v := get_viewport().get_visible_rect().grow(1)
+	if v != view_was:
+		view_was = v               # folded in this very frame: nothing has been drawn for the new shape yet
+		return
 	var hs: Array = ui.hits.filter(func(h): return h[1].is_valid())
 	for h in hs:
 		if not v.encloses(h[0]) and not (ui == M.dlg): bug("button off the screen", "%s %s %s on %s" % [_name(ui), h[1].get_method(), h[0], v.size])
@@ -445,6 +457,7 @@ func _note_fights() -> void:
 		if h == "": h = "cut short"
 		if h == "lost":
 			tries[fight_now.enc] = tries.get(fight_now.enc, 0) + 1
+			was = fight_now.enc
 			losses += 1
 		elif h == "won": tries.erase(fight_now.enc)
 		results[h] = results.get(h, 0) + 1
@@ -501,7 +514,7 @@ func _chat() -> void:
 		wait_ = hand_.read * rng.randf_range(.4, 1.4)
 		return
 	# a question
-	if M.dlg.appear < 1: return
+	if M.dlg.t < M.dlg.ready_at + .02: return
 	var hs: Array = M.dlg.hits
 	if hs.is_empty():
 		bug("question without answers", M.dlg.prompt)
@@ -523,12 +536,24 @@ func _look_at_board() -> void:
 	else: _press_btn(M.board, "close")
 	wait_ = .5
 
+var curious := 2                 # how often they look at the credits
 func _screen() -> void:
 	var s = M.screens
+	if s.t < s.ready_at + .02: return          # a person sees it first
 	wait_ = hand_.react + .1
 	match s.mode:
 		"title":
+			if s.credits.visible:
+				# reads a little, opens the licences or goes back
+				var ch: Array = s.credits.hits.filter(func(h): return h[1].is_valid())
+				if rng.randf() < .5: _swipe(_mid(.5, .6), Vector2(0, -300))
+				elif not ch.is_empty(): _tap_rect(ch[rng.randi() % ch.size()][0], s.credits)
+				else: M.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+				return
 			if s.hits.is_empty(): return
+			if curious > 0 and rng.randf() < .2:
+				curious -= 1
+				if _press_btn(s, "_credits"): return
 			titles += 1
 			if not _press_btn(s, "out", "continue"): _press_btn(s, "out", "new")
 			wait_ = 1.2
@@ -783,7 +808,7 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 				if nogo_t[what.id] == 3: bug("no way to somewhere the case leads", "%s in %s from %s to %s" % [what.id, w.id, pl.round(), g.round()])
 			_stick(Vector2.from_angle(rng.randf() * TAU))
 			return
-	while not path.is_empty() and pl.distance_to(path[0]) < maxf(9, 145 * dt): path.remove_at(0)
+	while not path.is_empty() and pl.distance_to(path[0]) < maxf(9, (145 if dt < .04 else 260) * dt): path.remove_at(0)
 	var way := (path[0] if not path.is_empty() else g) - pl
 	_stick(_towards(way))
 	stuck = stuck + dt if pl.distance_to(lastp) < 40 * dt and fingers.has(0) and M.hud.moved else 0.0
@@ -988,7 +1013,7 @@ var check_after := 0
 
 ## What a save has to bring back.
 func _state() -> Dictionary:
-	return {"step": G.step, "tokens": G.tokens, "items": G.items.duplicate(), "party": G.party.duplicate(true), "map": G.map, "flags": G.flags.size(), "gear": G.flag_gear.duplicate(), "on": G.equipped.duplicate(), "clues": G.clues.duplicate(), "vars": G.vars.duplicate()}
+	return {"step": G.step, "tokens": G.tokens, "items": G.items.duplicate(), "party": G.party.duplicate(true), "map": G.map, "flags": G.flags.size() - (M.world.timers.size() if M.world else 0), "gear": G.flag_gear.duplicate(), "on": G.equipped.duplicate(), "clues": G.clues.duplicate(), "vars": G.vars.duplicate()}
 
 func _watch(dt: float) -> void:
 	if check_after == 1 and M.world and not M.screens.visible:          # before anybody has touched anything
@@ -1037,7 +1062,7 @@ func _box(_dt: float) -> void:
 					if q != c and absf(q.b - c.b) < .05: q.done = true
 				if fingers.has(1): _lift(1)
 				_tap(_mid(rng.randf_range(.2, .8), rng.randf_range(.3, .85)), 1, .05)
-				if c.len > 0: fingers[1].until = t + 60.0 / b.bpm * c.len + (.12 if rng.randf() > h.forget else -.3)
+				if c.len > 0 and fingers.has(1): fingers[1].until = t + 60.0 / b.bpm * c.len + (.12 if rng.randf() > h.forget else -.3)
 		return
 	if b.menu != last or b.menu == "cmd" and b.actor + str(b.rounds) != box_who:
 		last = b.menu

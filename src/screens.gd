@@ -40,6 +40,7 @@ func open(m: String, d := {}) -> void:
 		art.start(view(), data.pair)
 	appear = 0
 	scroll = 0
+	ready_at = t + Dlg.NOTICE     # a second tap for the screen before must not start the story over or buy something
 	visible = true
 
 ## The phone's own back button: whatever this screen's way out is.
@@ -82,6 +83,8 @@ func _title(v: Vector2) -> void:
 	var on := smoothstep(0, 1, (art.t - TitleArt.HOLD - .7) / .5)
 	if on <= 0:
 		return
+	if on < 1:
+		ready_at = t + .05        # the buttons rise into place: "New case" would slide under the thumb on "Continue"
 	var y := v.y - bot() - v.y * .05 + (1 - on) * 60 - (188 if G.has_save() else 92)
 	if G.has_save():
 		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
@@ -148,15 +151,15 @@ func _shop(v: Vector2) -> void:
 		y += h
 
 func _buy_up(id: String, p: int) -> void:
-	if G.tokens < p:
-		return
+	if G.tokens < p or G.n("up_" + id) >= Data.UPGRADES[id][4] or p != G.upgrade_price(id):
+		return                     # tapped again before the new price was drawn
 	G.tokens -= p
 	G.upgrade(id)
 	Snd.play("quest", -4)
 	G.save_game()
 
 func _buy_flag(id: String, p: int) -> void:
-	if G.tokens >= p:
+	if G.tokens >= p and not G.flag_gear.has(id):
 		G.tokens -= p
 		G.main.dlg._cmd("gear", ["gear", id], "")
 

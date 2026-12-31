@@ -91,6 +91,14 @@ func music(n: String, restart := false) -> void:
 func _vol() -> float:
 	return linear_to_db(maxf(.0001, G.settings.music * .62))
 
+## Only when it changes: each time the volume of something that plays is set, the engine can crash in its sound thread, very
+## rarely (godot issue 124217). Set in every frame, that was sixty chances a second instead of a few in every fade.
+var set_n := 0
+func _loud(p: AudioStreamPlayer, db: float) -> void:
+	if absf(p.volume_db - db) > .001:
+		p.volume_db = db
+		set_n += 1
+
 func _process(dt: float) -> void:
 	mix = minf(1, mix + dt * .8)
 	if mus.playing:
@@ -101,9 +109,9 @@ func _process(dt: float) -> void:
 				music.call_deferred(G.main.place_music())
 		was_at = p
 	if mus.playing:
-		mus.volume_db = _vol() + linear_to_db(maxf(.001, mix))
+		_loud(mus, _vol() + linear_to_db(maxf(.001, mix)))
 	if old.playing:
-		old.volume_db = _vol() + linear_to_db(maxf(.001, 1 - mix))
+		_loud(old, _vol() + linear_to_db(maxf(.001, 1 - mix)))
 		if mix >= 1:
 			old.stop()
 

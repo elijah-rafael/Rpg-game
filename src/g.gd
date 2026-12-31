@@ -63,9 +63,17 @@ func _ready() -> void:
 					settings[k] = d[k] if d[k] is bool else clampf(d[k], -.05 if k == "offset" else 0.0, .2 if k == "offset" else 1.0)
 
 func save_settings() -> void:
-	var f := FileAccess.open(CONF, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(settings))
+	if _put(CONF + ".tmp", JSON.stringify(settings)):
+		DirAccess.rename_absolute(CONF + ".tmp", CONF)
+
+## Writes a file and reads it back: on a full phone the engine says that all went well and leaves an empty file behind.
+func _put(path: String, text: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.close()
+	return FileAccess.get_file_as_string(path) == text
 
 func reset() -> void:
 	step = 0
@@ -325,14 +333,7 @@ func save_game() -> void:
 		"x": pos.x, "y": pos.y, "playtime": playtime, "beaten": beaten,
 		"follow": follow, "follow_main": follow_main, "case_order": case_order, "case_seen": case_seen}
 	# write then swap, so a crash mid-write or a full phone never eats the only save
-	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
-	if f == null:
-		return
-	var ok := f.store_string(JSON.stringify(d))
-	f.flush()
-	ok = ok and f.get_error() == OK
-	f.close()
-	if not ok:
+	if not _put(SAVE + ".tmp", JSON.stringify(d)):
 		return
 	if FileAccess.file_exists(SAVE):
 		DirAccess.rename_absolute(SAVE, SAVE + ".bak")

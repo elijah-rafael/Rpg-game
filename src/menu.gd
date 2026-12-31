@@ -467,6 +467,8 @@ func _items(b: Rect2) -> void:
 		Art.text(self, G.font, b.get_center(), "Empty pockets.", 20, Color(1, 1, 1, .5), 1)
 
 func _use(id: String) -> void:
+	if G.count(id) < 1:
+		return                     # tapped again before the bag was drawn without it
 	var h := G.heals(id)
 	var stat := "hp" if h[0] > 0 else "cyc"
 	var n: int = maxi(h[0], h[1])

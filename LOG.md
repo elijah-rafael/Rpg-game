@@ -5,6 +5,20 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.36 (code 39), 2026-12-31
+
+Asked by Mislav: a second stress test that doesn't trust the first. Everything is in STRESS_TEST_REPORT_2.md. Eight bugs fixed, nothing else changed:
+- **A full phone wiped the save.** With no room left the engine says "saved" and leaves an empty file; after two saves the spare copy was gone too.
+  Every save is read back now before it replaces the old one (`G._put`). Test: `tests/playtest/full.sh`.
+- **Two taps in one frame** (slow phones): an upgrade bought twice for the first price, or above its maximum; a flag paid for twice; two hotfixes for
+  one tap, the second for nothing; the next question answered by the tap on the last one. Test: `tests/playtest/instant.tscn`.
+- **"New case" under a thumb on "Continue".** The buttons of the home screen rise into place, and a press on the one ended on the other. The question
+  after it opened under the next tap: "Start over", and the story was gone. Buttons count once they stand still, and a new screen takes presses after a
+  third of a second (`Ui.ready_at`).
+- **Tapping quickly through a talk** answered the question that came up. Its answers take taps after a third of a second now (`Dlg.NOTICE`).
+- **A very rare crash of the engine's sound thread** (godot issue 124217), seen once in the tests: it can happen whenever the volume of something that
+  plays is set, and the game did that in every frame. Now it does so only while a song fades or the slider moves. Test: `tests/playtest/sound.tscn`.
+
 ## 0.9.35 (code 38), 2026-12-31
 
 - 0.9.34 was handed out just before the last fix of 0.9.33 was in: two answers in the same instant on "Start a new case?" left the home screen dead.

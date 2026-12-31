@@ -38,6 +38,16 @@ godot --headless --fixed-fps 60 --path . res://tests/playtest/saves.tscn     # a
 godot --headless --fixed-fps 60 --path . res://tests/playtest/twice.tscn     # two taps at once on every minigame
 godot --headless --fixed-fps 60 --path . res://tests/playtest/fingers.tscn   # touches that go wrong
 godot --headless --fixed-fps 60 --path . res://tests/playtest/fps.tscn -- 60  # run with 30, 60, 90 and 120 and compare: the same at 30, 60, 90 and 120 frames a second
+tests/playtest/cover.py make /tmp/copy                                        # a copy with counters: which rooms, people, fights, answers did the testers reach? (cover.py sum)
+tests/playtest/batch.py run NAME people:1000:200000                          # round 2 (play2.gd): runner, completionist, breaker, edge, clumsy, returning; also visits, wanted, mutants, hundred, whole
+godot --headless --fixed-fps 60 --path . res://tests/playtest/instant.tscn   # two taps in one frame, and tapping quickly through a talk: nothing is bought, used or answered twice or by accident
+godot --headless --fixed-fps 60 --path . res://tests/playtest/rules.tscn     # rules that planted bugs broke without anybody noticing: defence, saves of beaten enemies, silence at 0, trains, lost fights
+godot --headless --fixed-fps 60 --path . res://tests/playtest/extremes.tscn  # huge numbers, nothing left, years of playing time
+godot --headless --path . res://tests/playtest/sound.tscn                    # the volume is set only while it changes (an engine crash, very rare)
+tests/playtest/full.sh                                                       # no room left on the phone: the old save must stay (needs root)
+tests/playtest/chain.py 1 12                                                 # the app killed for real, again and again, on one save
+godot --headless --path . res://tests/playtest/update.tscn -- check DIR      # saves made by older versions ("make" in the old one): nothing may be lost
+tests/playtest/plants10.py                                                   # ten planted bugs, one at a time, in throwaway copies
 godot --headless --path . res://tests/content.tscn                           # mistakes in the content files
 godot --headless --path . res://tests/nowall.tscn                                 # nothing can be used through a wall, everything from this side of it
 godot --headless --path . res://tests/walk.tscn                              # can every place be reached, does anybody block a way

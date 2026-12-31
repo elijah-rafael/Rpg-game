@@ -53,6 +53,114 @@ def save_at(step, rng):
 
 HURT = sorted(glob.glob(os.path.join(SAVES, "h_*.json")))
 
+# ------------------------------------------------------------------ the second stress test (play2.gd)
+
+KINDS2 = ("runner", "complete", "breaker", "edge", "clumsy", "returning")
+SECOND = {"lag", "resume", "second"}
+WHERE = os.environ.get("WHERE", "/tmp/where.json")       # made by where.tscn
+
+def plan_visits(n, seed0, rng):
+    """People, things, doors, enemies and pieces, a few at a time, those first that are named in $TODO (one id a line) and
+    then everything there is. Each from a save in which it is there."""
+    w = json.load(open(WHERE))
+    todo = [l.strip() for l in open(os.environ["TODO"])] if "TODO" in os.environ else list(w["ents"])
+    at = collections.defaultdict(list)
+    for s, l in w["saves"].items():
+        if "_00_" in s: continue            # nobody gets out of the first alley before its fight
+        for e in l: at[e].append(s)
+    rooms = {e["to"]: k for k, e in w["ents"].items() if e["t"] == "door"}
+    def place(i):
+        e = w["ents"][i]
+        k = 0
+        while e["m"] != "city" and e["m"] in rooms and k < 6: e = w["ents"][rooms[e["m"]]]; k += 1
+        return e["p"] or [0, 0]
+    out = []
+    left = [i for i in todo if i in at and w["ents"][i]["t"] in ("npc", "obj", "door", "enemy", "bit", "station") and not w["ents"][i]["mute"]]
+    while len(out) < n:
+        if not left: left = list(at); rng.shuffle(left)
+        first = left.pop(0)
+        s = rng.choice(at[first])
+        here = set(w["saves"][s])
+        p = place(first)
+        near = sorted((i for i in left if i in here), key=lambda i: (place(i)[0] - p[0]) ** 2 + (place(i)[1] - p[1]) ** 2)[:4]
+        near = [i for i in near if (place(i)[0] - p[0]) ** 2 + (place(i)[1] - p[1]) ** 2 < 2500 ** 2]
+        gone = set(near)
+        left = [i for i in left if i not in gone]
+        bot = rng.choice(["edge", "clumsy", "breaker", "edge", "clumsy", "breaker", "skilled", "average", "beginner", "runner", "complete", "returning"])
+        a = [str(seed0 + len(out)), "bot:" + bot, "goal:visit:" + ",".join([first] + near), "min:20", "save:tests/playtest/saves/" + s, "second"]
+        if rng.random() < .25: a.append("lag")
+        if rng.random() < .1: a.append("nocues")
+        out.append((rng.choice([12, 20, 20, 30, 30, 30, 30, 60 if bot != "breaker" else 30]), a))
+    return out
+
+def plan_people(n, seed0, rng):
+    """The new kinds of players in the main story and in side cases."""
+    out = []
+    steps, cases = [], []
+    while len(out) < n:
+        i = len(out)
+        bot = KINDS2[i % 6] if i % 6 != 1 else "breaker"
+        if not steps: steps = STEPS[1:]; rng.shuffle(steps)
+        if not cases: cases = [c for c in CASES if not c[2]]; rng.shuffle(cases)
+        if i % 12 == 0: a, s = ["goal:title"], None
+        elif i % 3 == 2:
+            c, sec, _ = cases.pop()
+            a, s = ["goal:case:" + c], save_at(LATE.get(c, SECTOR_AT.get(sec, "gather")), rng)
+        else: st = steps.pop(); a, s = ["goal:story:%d" % rng.choice([1, 1, 2])], save_at(st, rng)
+        a = [str(seed0 + i), "bot:" + bot] + a + ["min:40", "second"] + (["save:" + os.path.relpath(s, ROOT)] if s else [])
+        if rng.random() < .2: a.append("lag")
+        if rng.random() < .15: a.append("assist")
+        out.append((rng.choice([12, 20, 20, 30, 30, 30, 30, 60 if bot != "breaker" else 30]), a))
+    return out
+
+def plan_wanted(n, seed0, rng):
+    """The wanted enemies of every sector and the other long cases, by players who are strong enough for them."""
+    ids = [c[0] for c in CASES if re.match(r"bo\d", c[0])] + sorted(LATE)
+    out = []
+    while len(out) < n:
+        i = len(out)
+        s = save_at(rng.choice(["gather"] + STEPS[-6:-1]), rng)
+        a = [str(seed0 + i), "bot:" + KINDS2[i // len(ids) % 6], "goal:case:" + ids[i % len(ids)], "min:60", "second", "save:" + os.path.relpath(s, ROOT)]
+        out.append((rng.choice([12, 20, 30, 30, 30]), a))
+    return out
+
+def plan_mutants(n, seed0, rng):
+    """The runs of $FROM (a results file) that came closest to going wrong, again up to somewhere on the way, and from there on
+    with other luck and a clumsier hand."""
+    rows = [json.loads(l) for f in os.environ["FROM"].split(":") for l in open(f)]
+    def close(r):
+        k = r.get("near", {})
+        return (1 - k.get("hp", 1)) * 3 + min(k.get("ui", 0), 90) / 30 + min(k.get("walk", 0), 420) / 100 + k.get("wriggle", 0) / 6 + 2 * r["wins"]["lost"] + 3 * (r["how"] not in ("won", "win", "done"))
+    rows = sorted((r for r in rows if r.get("frames", 0) > 200 and "goal:hundred" not in r["cmd"] and "goal:full" not in r["cmd"]
+                   and r["how"] != "turned back"), key=close, reverse=True)[:max(20, n // 5)]
+    out = []
+    while len(out) < n:
+        r = rows[len(out) % len(rows)]
+        fps, rest = re.match(r"--fixed-fps (\d+) -- (.*)", r["cmd"]).groups()
+        a = [x for x in rest.split(" ") if not x.startswith(("after:", "mut:"))]
+        i = seed0 + len(out)
+        out.append((int(fps), a + ["second", "after:%d" % rng.randrange(1, max(2, int(r["frames"] * .9))), "mut:%d" % i, "as:%d" % i]))
+    return out
+
+def plan_hundred(n, seed0, rng):
+    """Everything, from the first alley or from the beginning of a chapter, to 100 %."""
+    out = []
+    for i in range(n):
+        s = None if i < 2 else save_at(STEPS[[5, 19, 28, 35, 45, 50][i % 6]], rng)
+        a = [str(seed0 + i), "bot:" + ["complete", "returning"][i % 2], "goal:hundred", "min:1500", "second"]
+        out.append((30, a + (["save:" + os.path.relpath(s, ROOT)] if s else [])))
+    return out
+
+def plan_whole(n, seed0, rng):
+    """The main story from the alley to the last page."""
+    return [(30, [str(seed0 + i), "bot:" + ["runner", "edge", "clumsy", "breaker", "returning"][i % 5], "goal:full", "min:600", "second"]) for i in range(n)]
+
+NEW = {"wanted": plan_wanted, "visits": plan_visits, "people": plan_people, "mutants": plan_mutants, "hundred": plan_hundred, "whole": plan_whole}
+
+def seed_of(a):
+    """The number a run is filed under: a mutant has the seed of the run it comes from, and one of its own."""
+    return int(next((x[3:] for x in a if x.startswith("as:")), a[0]))
+
 def plans(kind, n, seed0):
     rng = random.Random(seed0)
     out = []
@@ -106,6 +214,7 @@ def plans(kind, n, seed0):
             elif r == 18: add(rng.choice(["chaos", "menu", "chaos"]), rng.choice(["fight:%s:%d" % next(encs), "game:" + next(games)]), rng.choice(STEPS[5:-1]), 4)
             else: add(rng.choice(["idle", "explorer", "menu"]), "roam:2" if rng.random() < .8 else "title", next(steps), 4)
         return out
+    if kind in NEW: return NEW[kind](n, seed0, rng)
     if kind == "full":
         for i in range(n): add(humans[i % 4], "full", None, 600, 30)
         return out
@@ -120,7 +229,8 @@ def plans(kind, n, seed0):
 def run_one(slot, fps, args, limit, log=None):
     home = "/tmp/playtest/%s" % slot
     os.makedirs(home, exist_ok=True)
-    cmd = [GODOT, "--headless", "--fixed-fps", str(fps), "--path", ROOT, "res://tests/playtest/play.tscn", "--"] + args
+    scene = "play2" if set(args[1:]) & SECOND or any(a.startswith(("goal:visit", "goal:hundred", "bot:") ) and (a.startswith("goal") or a[4:] in KINDS2) for a in args) else "play"
+    cmd = [GODOT, "--headless", "--fixed-fps", str(fps), "--path", ROOT, "res://tests/playtest/%s.tscn" % scene, "--"] + args
     t0 = time.time()
     env = dict(os.environ, XDG_DATA_HOME=home)
     hung = False
@@ -131,14 +241,17 @@ def run_one(slot, fps, args, limit, log=None):
         txt, code, hung = (e.stdout or b"").decode("utf8", "replace"), -99, True
     if log: open(log, "w").write(txt)
     d = {"seed": int(args[0]), "bot": "", "goal": "", "how": "no end", "bugs": {}}
+    near = {}
     for l in txt.split("\n"):
-        if l.startswith("RUN "): d = json.loads(l[4:])
+        if l.startswith("NEAR "): near = json.loads(l[5:])
+        if l.startswith("RUN "): d = dict(json.loads(l[4:]), **near)
     # nothing may be printed as an error that the testers' own ears did not already count
     said = [l for l in txt.split("\n") if re.match(r"(SCRIPT |USER )?(ERROR|WARNING)", l) and not re.search("leaked at exit|still in use at exit", l)]
     for l in said:
         if not any(l[l.find(":") + 2:][:60] in b for b in d["bugs"]): d["bugs"]["printed: " + l[:160]] = d["bugs"].get("printed: " + l[:160], 0) + 1
     if d["how"] == "no end": d["bugs"]["the game hung" if hung else "the game crashed (code %d)" % code] = 1
     d["details"] = [l[:700] for l in txt.split("\n") if " BUG " in l][:6]
+    d["seed"] = seed_of(args)
     d["cmd"] = "--fixed-fps %d -- %s" % (fps, " ".join(args))
     d["fps"] = fps
     d["real"] = round(time.time() - t0, 1)
@@ -151,7 +264,7 @@ def run(name, plan, jobs, limit):
     done = set()
     if os.path.exists(f): done = {json.loads(l)["seed"] for l in open(f)}
     kind, n, seed0 = plan.split(":")
-    todo = [p for p in plans(kind, int(n), int(seed0)) if int(p[1][0]) not in done]
+    todo = [p for p in plans(kind, int(n), int(seed0)) if seed_of(p[1]) not in done]
     q = queue.Queue()
     for p in todo: q.put(p)
     lock = threading.Lock()
@@ -161,7 +274,7 @@ def run(name, plan, jobs, limit):
         while time.time() - t0 < limit:
             try: fps, a = q.get_nowait()
             except queue.Empty: return
-            d = run_one("%s-%d" % (name, slot), fps, a, 9000 if "goal:full" in a or "min:200" in a else 1500)
+            d = run_one("%s-%d" % (name, slot), fps, a, 14000 if "goal:hundred" in a else 9000 if "goal:full" in a or "min:200" in a else 1500)
             with lock:
                 open(f, "a").write(json.dumps(d, ensure_ascii=False) + "\n")
                 count[0] += 1

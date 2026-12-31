@@ -110,6 +110,7 @@ func _ask(x: Array) -> bool:
 			return false
 		prompt = _fill(x[1])
 		mode = "pick"
+		ready_at = t + NOTICE
 		appear = 0
 		scroll = 0
 		var i: int = await chosen
@@ -146,6 +147,7 @@ func _show(x: Array) -> bool:
 		choices.append(["Say nothing", ""])
 		prompt = _fill(x[1])
 		mode = "pick"
+		ready_at = t + NOTICE
 		appear = 0
 		scroll = 0
 		var i: int = await chosen
@@ -335,9 +337,13 @@ func tap_empty(_p: Vector2) -> void:
 			mode = ""
 			advanced.emit()
 
+## Whoever taps their way quickly through the lines must not give an answer with the tap that was meant for the line before.
+const NOTICE := .35
+
 func pick(i: int) -> void:
 	if mode == "pick":
 		mode = ""
+		hits = []                  # the next question may come at once: this tap is not for that one
 		chosen.emit(i)
 
 func _draw() -> void:
