@@ -186,11 +186,11 @@ func _touch(p: Vector2, on: bool, i := 0) -> void:
 	e.position = p
 	_send(e)
 
-func _drag(p: Vector2, rel: Vector2, i := 0) -> void:
+func _drag(p: Vector2, rel: Vector2, i := 0, slowly := false) -> void:
 	var e := InputEventScreenDrag.new()
 	e.index = i
 	e.relative = rel
-	e.velocity = rel * 60
+	e.velocity = Vector2.ZERO if slowly else rel * 60
 	e.position = p
 	_send(e)
 
@@ -253,10 +253,10 @@ func _tap_rect(r: Rect2, ui = null) -> void:
 	_tap(p)
 
 ## A drag that scrolls, all in one go.
-func _swipe(p: Vector2, by: Vector2) -> void:
+func _swipe(p: Vector2, by: Vector2, slowly := false) -> void:
 	if fingers.has(1): return
 	_touch(p, true, 1)
-	for k in 6: _drag(p + by * (k + 1) / 6.0, by / 6.0, 1)
+	for k in 6: _drag(p + by * (k + 1) / 6.0, by / 6.0, 1, slowly)
 	_touch(p + by, false, 1)
 
 # ------------------------------------------------------------------ the loop
@@ -511,7 +511,9 @@ func _chat() -> void:
 	picks[key] = rng.randi() % M.dlg.choices.size() if not picks.has(key) else picks[key] + 1
 	var i: int = picks[key] % M.dlg.choices.size()
 	if not _press_btn(M.dlg, "pick", i):
-		_swipe(_mid(.5, .75), Vector2(0, -260 if rng.randf() < .7 else 260))     # further down the list
+		# further down the list; whoever keeps flying past the row they want drags slowly
+		if state_t > 20 and rng.randf() < .7: _swipe(_mid(.5, .75), Vector2(0, rng.randf_range(80, 260) * (-1 if rng.randf() < .6 else 1)), true)
+		else: _swipe(_mid(.5, .75), Vector2(0, -260 if rng.randf() < .7 else 260))
 		picks[key] -= 1
 	wait_ = hand_.react
 

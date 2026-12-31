@@ -5,3 +5,5 @@ main1 10378: the tester wanted something outside the opening alley, which is shu
 main1 10652: the tester's own way finding gave up on a door in a wall (it finished the case later). Kept in the results.
 Demo tester 133 (seed 133, 960x1280): walked into a corner beside the bolted gate and never turned round; it could walk away. A fault of that older tester.
 main1 11235: the tester switched a flag on after starting again and before it had compared. Kept in the results.
+main2 20333: the same way-finding fault of the tester as 10652, from the same narrow lane; a search by foot shows the lane is open.
+full 50002 repeated: the tester flung PAM's long list of clues back and forth and never stopped at the row it wanted; it drags slowly now. I stopped the run.
