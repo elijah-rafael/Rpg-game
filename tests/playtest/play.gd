@@ -536,13 +536,24 @@ func _look_at_board() -> void:
 	else: _press_btn(M.board, "close")
 	wait_ = .5
 
+var curious := 2                 # how often they look at the credits
 func _screen() -> void:
 	var s = M.screens
 	if s.t < s.ready_at + .02: return          # a person sees it first
 	wait_ = hand_.react + .1
 	match s.mode:
 		"title":
+			if s.credits.visible:
+				# reads a little, opens the licences or goes back
+				var ch: Array = s.credits.hits.filter(func(h): return h[1].is_valid())
+				if rng.randf() < .5: _swipe(_mid(.5, .6), Vector2(0, -300))
+				elif not ch.is_empty(): _tap_rect(ch[rng.randi() % ch.size()][0], s.credits)
+				else: M.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+				return
 			if s.hits.is_empty(): return
+			if curious > 0 and rng.randf() < .2:
+				curious -= 1
+				if _press_btn(s, "_credits"): return
 			titles += 1
 			if not _press_btn(s, "out", "continue"): _press_btn(s, "out", "new")
 			wait_ = 1.2
