@@ -5,6 +5,18 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.33 (code 36), 2026-12-31
+
+Asked by Mislav: the five suggestions of the stress test, and no action button through a wall (the board could be read from the bedroom).
+- **Walls**: the bubble, tapping somebody directly and people who speak up first all need a way to see each other now (`World.reaches`). Tables, counters,
+  shelves and pillars are no walls. 88 people, doors and things could be used through a wall in some spot. Test: `tests/nowall.tscn`.
+- **Showing a clue** (PAM, INIT): five to choose from, the right ones always among them (`Dlg._few`).
+- **PEEPHOLE and DEAD STORE**: about an eighth less health and a seventh less strength.
+- **The terminal at the end** has a Skip button; the back button does the same.
+- **A finger that slides** from one button to another, or off it, presses nothing. One that rolls a little over the edge still counts.
+- **Demo 0.8.1** (code 12): enemies lose health as well as strength after a lost fight, and go on getting weaker for six losses. The report blamed THE STEWARD
+  for the tester who got stuck, but it was BLEEDER; the change is for every fight.
+
 ## 0.9.32 (code 35), 2026-12-31
 
 Asked by Mislav: a full stress test, everything found put right, and a report ([STRESS_TEST_REPORT.md](STRESS_TEST_REPORT.md)). Seven
