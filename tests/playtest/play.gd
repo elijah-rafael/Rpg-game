@@ -361,6 +361,7 @@ func _begin_game() -> void:
 # ------------------------------------------------------------------ what must never happen (on top of players.gd)
 
 var a_t := 0.0
+var dt_was := 0.0            # the hero moves after the testers have looked, so a long frame shows one frame later
 func _audit(dt: float) -> void:
 	var w = M.world
 	if M.btl: target_t = t          # a long fight is not a long walk
@@ -381,12 +382,13 @@ func _audit(dt: float) -> void:
 	var quiet: bool = _free()
 	if pos_prev != Vector2.INF and map_prev == w.id and not M.moving and not w.riding and quiet:
 		var far := pl.distance_to(pos_prev)
-		if far > (World.SPEED + 140) * minf(dt, .25) + 24: bug("thrown across the map", "%.0f units from %s to %s in %s" % [far, pos_prev.round(), pl.round(), w.id])
+		if far > (World.SPEED + 140) * minf(maxf(dt, dt_was), .25) + 24: bug("thrown across the map", "%.0f units from %s to %s in %s" % [far, pos_prev.round(), pl.round(), w.id])
 	if w.id == "city" and quiet:
 		if not City.BOUNDS.grow(190).has_point(pl): bug("outside the map", str(pl.round()))
 		if w.in_alley() and not World.ALLEY.grow(4).has_point(pl): bug("out of the opening alley too early", str(pl.round()))
 	pos_prev = pl if not M.moving and not w.riding else Vector2.INF
 	map_prev = w.id
+	dt_was = dt
 	if step_prev >= 0 and G.step != step_prev and G.step != step_prev + 1 and not (G.step == 0 and G.playtime < 9): bug("the main case jumped", "%d to %d" % [step_prev, G.step])
 	step_prev = G.step
 	a_t -= dt
