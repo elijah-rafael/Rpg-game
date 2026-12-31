@@ -271,6 +271,7 @@ func _now_() -> Dictionary:
 	d.step = G.step
 	return d
 
+var killed_in := {}
 func _worst() -> void:
 	var now := _now_()
 	if now == moment: return
@@ -291,7 +292,12 @@ func _worst() -> void:
 		M.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 		if rng.randf() < .4: M.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	elif r < .36: _away(rng.randf() < .4)
-	elif r < .52: _kill()
+	elif r < .52:
+		# closing the app loses the fight: whoever does it four times over the same one would like to see its end now
+		var k: String = str(G.step) + (M.btl.enc_id if M.btl else "")
+		if not M.btl or killed_in.get(k, 0) < 4:
+			if M.btl: killed_in[k] = killed_in.get(k, 0) + 1
+			_kill()
 	elif r < .60: get_window().size = SIZES[rng.randi() % SIZES.size()]
 	elif not hs.is_empty():
 		# two different buttons, or the same one twice, without a picture in between
