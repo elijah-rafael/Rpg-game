@@ -6,6 +6,7 @@ signal chose(v)
 
 var mode := ""
 var data := {}
+var answered := false
 var term: Array = []
 var cur := ""
 var skipped := false          # the terminal at the end
@@ -31,6 +32,7 @@ func _credits() -> void:
 func open(m: String, d := {}) -> void:
 	mode = m
 	data = d
+	answered = false
 	art.visible = m == "title"
 	if m == "title":
 		data.pair = G.saved_partner()
@@ -52,7 +54,10 @@ func back() -> void:
 		"title":
 			if not G.testing: get_tree().quit()
 
+## One answer for each question: a second finger or the back button in the same instant must not answer the next one.
 func out(v) -> void:
+	if answered: return
+	answered = true
 	hits.clear()
 	chose.emit.call_deferred(v)
 
