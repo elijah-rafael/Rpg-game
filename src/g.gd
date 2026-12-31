@@ -357,7 +357,7 @@ func load_game() -> bool:
 	has_temp = d.has_temp
 	map = d.map
 	pos = Vector2(d.x, d.y)
-	if lost or not (City.BOUNDS.has_point(pos) if map == "city" else Content.rooms.has(map)):
+	if lost or not (City.BOUNDS.grow(1).has_point(pos) if map == "city" else Content.rooms.has(map)):
 		# a place that is gone, or a save that has lost it: the office is always there
 		map = "office"
 		pos = Maps.marker("office", "@")

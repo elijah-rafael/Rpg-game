@@ -3,3 +3,4 @@ main1: 10181 too: the tester opened a minigame without stopping the street, and 
 main1: 10313 repeated: cut off by the batch's own limit of 400 s while the machine was busy; it finishes. Runs under way when the batch moved to the version with the wall fix (about seed 10410) were started again.
 main1 10378: the tester wanted something outside the opening alley, which is shut on purpose. Kept in the results.
 main1 10652: the tester's own way finding gave up on a door in a wall (it finished the case later). Kept in the results.
+Demo tester 133 (seed 133, 960x1280): walked into a corner beside the bolted gate and never turned round; it could walk away. A fault of that older tester.
