@@ -113,6 +113,17 @@ def plan_people(n, seed0, rng):
         out.append((rng.choice([12, 20, 20, 30, 30, 30, 30, 60 if bot != "breaker" else 30]), a))
     return out
 
+def plan_wanted(n, seed0, rng):
+    """The wanted enemies of every sector and the other long cases, by players who are strong enough for them."""
+    ids = [c[0] for c in CASES if re.match(r"bo\d", c[0])] + sorted(LATE)
+    out = []
+    while len(out) < n:
+        i = len(out)
+        s = save_at(rng.choice(["gather"] + STEPS[-6:-1]), rng)
+        a = [str(seed0 + i), "bot:" + KINDS2[i // len(ids) % 6], "goal:case:" + ids[i % len(ids)], "min:60", "second", "save:" + os.path.relpath(s, ROOT)]
+        out.append((rng.choice([12, 20, 30, 30, 30]), a))
+    return out
+
 def plan_mutants(n, seed0, rng):
     """The runs of $FROM (a results file) that came closest to going wrong, again up to somewhere on the way, and from there on
     with other luck and a clumsier hand."""
@@ -143,7 +154,7 @@ def plan_whole(n, seed0, rng):
     """The main story from the alley to the last page."""
     return [(30, [str(seed0 + i), "bot:" + ["runner", "edge", "clumsy", "breaker", "returning"][i % 5], "goal:full", "min:600", "second"]) for i in range(n)]
 
-NEW = {"visits": plan_visits, "people": plan_people, "mutants": plan_mutants, "hundred": plan_hundred, "whole": plan_whole}
+NEW = {"wanted": plan_wanted, "visits": plan_visits, "people": plan_people, "mutants": plan_mutants, "hundred": plan_hundred, "whole": plan_whole}
 
 def seed_of(a):
     """The number a run is filed under: a mutant has the seed of the run it comes from, and one of its own."""

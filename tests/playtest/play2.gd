@@ -129,6 +129,9 @@ func _reached(dt: float) -> bool:
 		if _free() and acted <= 0 and _left().is_empty():
 			finish("won" if missed.is_empty() else "done")
 			return true
+	elif aim_.begins_with("case:") and _free() and results.lost >= 5:
+		finish("turned back")          # the list says "level 15", the player is level 7
+		return true
 	elif aim_ == "hundred":
 		if step_seen != G.step:
 			step_seen = G.step
