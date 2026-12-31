@@ -507,7 +507,7 @@ func _chat() -> void:
 		wait_ = hand_.read * rng.randf_range(.4, 1.4)
 		return
 	# a question
-	if M.dlg.t - M.dlg.asked_at < Dlg.NOTICE + .02: return
+	if M.dlg.t < M.dlg.ready_at + .02: return
 	var hs: Array = M.dlg.hits
 	if hs.is_empty():
 		bug("question without answers", M.dlg.prompt)
@@ -994,7 +994,7 @@ var check_after := 0
 
 ## What a save has to bring back.
 func _state() -> Dictionary:
-	return {"step": G.step, "tokens": G.tokens, "items": G.items.duplicate(), "party": G.party.duplicate(true), "map": G.map, "flags": G.flags.size(), "gear": G.flag_gear.duplicate(), "on": G.equipped.duplicate(), "clues": G.clues.duplicate(), "vars": G.vars.duplicate()}
+	return {"step": G.step, "tokens": G.tokens, "items": G.items.duplicate(), "party": G.party.duplicate(true), "map": G.map, "flags": G.flags.size() - (M.world.timers.size() if M.world else 0), "gear": G.flag_gear.duplicate(), "on": G.equipped.duplicate(), "clues": G.clues.duplicate(), "vars": G.vars.duplicate()}
 
 func _watch(dt: float) -> void:
 	if check_after == 1 and M.world and not M.screens.visible:          # before anybody has touched anything

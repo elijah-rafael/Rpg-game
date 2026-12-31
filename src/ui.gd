@@ -15,6 +15,8 @@ var scroll := 0.0
 var scroll_max := 0.0
 var dragging := false
 var appear := 0.0
+var ready_at := 0.0              # a press before this moment was meant for what was there before, or for a button that still moves
+var down_at := 0.0
 var fling := 0.0                 # leftover scroll speed after a flick
 var knobs := {}                  # switch id -> how far across its knob is
 
@@ -127,6 +129,7 @@ func _input(e: InputEvent) -> void:
 		if e.pressed:
 			if down < 0:
 				down = e.index
+				down_at = t
 				down_pos = e.position
 				held = e.position
 				dragging = false
@@ -161,6 +164,8 @@ func _at(p: Vector2) -> int:
 
 ## A finger comes up at p. It only counts for what it went down on; one that slid somewhere else presses nothing.
 func _up(p: Vector2) -> void:
+	if down_at < ready_at:
+		return
 	if _at(p) == _at(down_pos):
 		tap(p)
 	elif p.distance_to(down_pos) <= 18:

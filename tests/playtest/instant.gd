@@ -111,13 +111,56 @@ func _ready() -> void:
 			for k in 18:
 				await _frames(1)
 				if k % every == 0:
-					for h in d.hits.slice(0, 1): d.tap(h[0].get_center())
+					for h in d.hits.slice(0, 1): _finger(d, h[0].get_center())
 			hasty += int(took[0])
 			await _frames(20)
-			for h in d.hits.slice(0, 1): d.tap(h[0].get_center())
+			for h in d.hits.slice(0, 1): _finger(d, h[0].get_center())
 			if not took[0]: hasty += 100         # and after that it does answer
 			d.queue_free()
 	_ok("a question is not answered by somebody tapping their way through the lines (%d tried)" % asked, hasty == 0 and asked > 0, str(hasty))
+	# the home screen: its buttons rise into place, and "New case" must not slide under a thumb that went down on "Continue"
+	var other := 0
+	var none := 0
+	var over := 0
+	var held := 0
+	for size: Vector2i in [Vector2i(720, 1280), Vector2i(720, 1600), Vector2i(1536, 2048)]:
+		get_window().size = size
+		for wait in [0, 3, 6, 10, 15, 20, 26, 34, 45]:
+			for hold in [1, 6, 14, 30]:
+				var z := Screens.new()
+				M.screens.get_parent().add_child(z)
+				await _frames(1)
+				var got := [null]
+				z.chose.connect(func(v): got[0] = v)
+				z.open("title")
+				z.art.t = TitleArt.HOLD + .69          # just before they appear
+				for k in 200:
+					await _frames(1)
+					if _spot(z, "continue") != null: break
+				await _frames(wait)
+				var at = _spot(z, "continue")
+				_press(z, at, true)
+				await _frames(hold)
+				_press(z, at, false)
+				await _frames(2)
+				held += 1
+				other += int(got[0] != null and str(got[0]) != "continue")
+				if got[0] == null:
+					await _frames(40)
+					_finger(z, _spot(z, "continue"))
+					await _frames(2)
+					none += int(str(got[0]) != "continue")
+				# and the hasty tap after it on "Start a new case?"
+				got[0] = null
+				z.open("confirm", {"text": "", "sub": "", "yes": "Start over", "no": "Keep it"})
+				await _frames(hold)
+				_finger(z, _spot(z, true))
+				await _frames(2)
+				over += int(got[0] != null and hold < 20)
+				z.queue_free()
+	get_window().size = Vector2i(720, 1280)
+	_ok("a thumb on Continue never presses New case (%d presses)" % held, other == 0 and none == 0, "%d wrong, %d dead" % [other, none])
+	_ok("a hasty tap does not start the story over", over == 0, str(over))
 	# the tap that solves a minigame, twice
 	var odd := {}
 	var done := 0
@@ -194,3 +237,19 @@ func _frames(n: int) -> void:
 func _ok(what: String, good: bool, more := "") -> void:
 	if not good: fails += 1
 	print("%s %s%s" % ["ok  " if good else "FAIL", what, "" if good else "   " + more])
+
+func _spot(ui, arg):
+	for h in ui.hits:
+		if h[1].is_valid() and h[1].get_bound_arguments() == [arg]: return h[0].get_center()
+	return null
+
+func _press(ui, p: Vector2, on: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = 0
+	e.pressed = on
+	e.position = p
+	ui._input(e)
+
+func _finger(ui, p: Vector2) -> void:
+	_press(ui, p, true)
+	_press(ui, p, false)

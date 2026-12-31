@@ -7,11 +7,14 @@ messages, pull requests and older APKs still show the number they had on the day
 
 ## 0.9.36 (code 39), 2026-12-31
 
-Asked by Mislav: a second stress test that doesn't trust the first. Everything is in STRESS_TEST_REPORT_2.md. Six bugs fixed, nothing else changed:
+Asked by Mislav: a second stress test that doesn't trust the first. Everything is in STRESS_TEST_REPORT_2.md. Seven bugs fixed, nothing else changed:
 - **A full phone wiped the save.** With no room left the engine says "saved" and leaves an empty file; after two saves the spare copy was gone too.
   Every save is read back now before it replaces the old one (`G._put`). Test: `tests/playtest/full.sh`.
 - **Two taps in one frame** (slow phones): an upgrade bought twice for the first price, or above its maximum; a flag paid for twice; two hotfixes for
   one tap, the second for nothing; the next question answered by the tap on the last one. Test: `tests/playtest/instant.tscn`.
+- **"New case" under a thumb on "Continue".** The buttons of the home screen rise into place, and a press on the one ended on the other. The question
+  after it opened under the next tap: "Start over", and the story was gone. Buttons count once they stand still, and a new screen takes presses after a
+  third of a second (`Ui.ready_at`).
 - **Tapping quickly through a talk** answered the question that came up. Its answers take taps after a third of a second now (`Dlg.NOTICE`).
 
 ## 0.9.35 (code 38), 2026-12-31
