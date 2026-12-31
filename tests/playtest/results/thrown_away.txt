@@ -7,3 +7,5 @@ Demo tester 133 (seed 133, 960x1280): walked into a corner beside the bolted gat
 main1 11235: the tester switched a flag on after starting again and before it had compared. Kept in the results.
 main2 20333: the same way-finding fault of the tester as 10652, from the same narrow lane; a search by foot shows the lane is open.
 full 50002 repeated: the tester flung PAM's long list of clues back and forth and never stopped at the row it wanted; it drags slowly now. I stopped the run.
+main2 21113: the same way-finding fault as 10652 and 20333; the tester now goes back out of a narrow lane the way it came.
+fresh.jsonl: started before the last fix (fitting minigames), stopped when that came. The fresh round that counts is final.jsonl.

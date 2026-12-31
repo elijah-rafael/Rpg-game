@@ -769,7 +769,10 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 	if g.distance_to(path_to) > 30 or path.is_empty():
 		path_to = g
 		path = _find(pl, g, 20.0 if ent == null or ent.d.t == "bit" else (34.0 if covered else 60.0))
-		if path.is_empty() and ent == null: path = _find(pl, g, 60.0)          # a door in a wall that is still asleep
+		if path.is_empty():
+			# out of a lane that is too narrow for the grid: the way in, backwards
+			path = _find(g, pl, 60.0)
+			path.reverse()
 		if path.is_empty():
 			if acted <= 0:
 				acted = 6
