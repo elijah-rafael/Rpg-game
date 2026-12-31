@@ -531,6 +531,7 @@ func _look_at_board() -> void:
 
 func _screen() -> void:
 	var s = M.screens
+	if s.t < s.ready_at + .02: return          # a person sees it first
 	wait_ = hand_.react + .1
 	match s.mode:
 		"title":
