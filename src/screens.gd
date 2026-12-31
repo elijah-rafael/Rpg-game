@@ -148,15 +148,15 @@ func _shop(v: Vector2) -> void:
 		y += h
 
 func _buy_up(id: String, p: int) -> void:
-	if G.tokens < p:
-		return
+	if G.tokens < p or G.n("up_" + id) >= Data.UPGRADES[id][4] or p != G.upgrade_price(id):
+		return                     # tapped again before the new price was drawn
 	G.tokens -= p
 	G.upgrade(id)
 	Snd.play("quest", -4)
 	G.save_game()
 
 func _buy_flag(id: String, p: int) -> void:
-	if G.tokens >= p:
+	if G.tokens >= p and not G.flag_gear.has(id):
 		G.tokens -= p
 		G.main.dlg._cmd("gear", ["gear", id], "")
 
