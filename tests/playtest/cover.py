@@ -110,7 +110,7 @@ def make(dest):
     json.dump(marks, open(os.path.join(dest, "cover_map.json"), "w"))
     p = os.path.join(dest, "tests", "playtest", "play.gd")
     t = open(p, encoding="utf8").read()
-    t = t.replace('func finish(how: String) -> void:\n\tif not is_processing(): return\n', 'func finish(how: String) -> void:\n\tif not is_processing(): return\n\tCov.save(str(args[0]))\n', 1)
+    t = t.replace('func finish(how: String) -> void:\n\tif not is_processing(): return\n', 'func finish(how: String) -> void:\n\tif not is_processing(): return\n\tCov.save(str(args[0]) + "".join(Array(args).filter(func(x): return str(x).begins_with("as:"))).replace(":", "_"))\n', 1)
     assert "Cov.save" in t
     open(p, "w", encoding="utf8").write(t)
     print("%d counters in %d functions" % (len(marks), sum(m[3] for m in marks)))

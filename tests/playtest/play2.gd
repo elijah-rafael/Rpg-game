@@ -16,6 +16,8 @@ extends "res://tests/playtest/play.gd"
 ##       hundred           everything there is, then the last page
 ##       and those of play.gd, except fight: and game:
 ## more  resume     goes on from the save that is there (a real restart of the app)
+##       real       the game does not know that it is tested: its real clock, the music's beat, the slow chapter cards. Start it
+##                  without --fixed-fps, so that it runs in real time
 ##       lag        every now and then a frame that takes as long as the engine allows
 ##       after:F mut:N   the first F frames as always for this seed, then different luck and a worse hand (mutator)
 ## In the RUN line: near = how close it came to going wrong; hits = for every fight how hard and how suddenly it hurt.
@@ -32,6 +34,7 @@ var targets := []
 var missed := {}
 var resume := {}
 var lag := false
+var real_ := false
 var mut_at := -1
 var mut := 0
 var near_ := {"hp": 1.0, "ui": 0.0, "wriggle": 0, "walk": 0.0}
@@ -53,6 +56,7 @@ func _ready() -> void:
 			for f in [G.SAVE, G.SAVE + ".bak", G.SAVE + ".tmp"]:
 				if FileAccess.file_exists(f): resume[f] = FileAccess.get_file_as_bytes(f)
 		if x == "lag": lag = true
+		if x == "real": real_ = true
 		if x.begins_with("after:"): mut_at = int(x.substr(6))
 		if x.begins_with("mut:"): mut = int(x.substr(4))
 	super()
@@ -79,6 +83,7 @@ func finish(how: String) -> void:
 # ------------------------------------------------------------------ the loop
 
 func _process(dt: float) -> void:
+	if real_: G.testing = false
 	if lag: Engine.time_scale = _spike() if rng.randf() < .012 else 1.0
 	if frames == mut_at and mut > 0:
 		seed(mut)

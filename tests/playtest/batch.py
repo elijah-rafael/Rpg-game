@@ -89,7 +89,7 @@ def plan_visits(n, seed0, rng):
         a = [str(seed0 + len(out)), "bot:" + bot, "goal:visit:" + ",".join([first] + near), "min:30", "save:tests/playtest/saves/" + s, "second"]
         if rng.random() < .25: a.append("lag")
         if rng.random() < .1: a.append("nocues")
-        out.append((rng.choice([12, 20, 30, 30, 60, 60, 90, 120]), a))
+        out.append((rng.choice([12, 20, 20, 30, 30, 30, 30, 60]), a))
     return out
 
 def plan_people(n, seed0, rng):
@@ -109,7 +109,7 @@ def plan_people(n, seed0, rng):
         a = [str(seed0 + i), "bot:" + bot] + a + ["min:40", "second"] + (["save:" + os.path.relpath(s, ROOT)] if s else [])
         if rng.random() < .2: a.append("lag")
         if rng.random() < .15: a.append("assist")
-        out.append((rng.choice([12, 20, 30, 30, 60, 60, 90, 120]), a))
+        out.append((rng.choice([12, 20, 20, 30, 30, 30, 30, 60]), a))
     return out
 
 def plan_mutants(n, seed0, rng):
