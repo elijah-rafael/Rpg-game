@@ -1,2 +1,5 @@
 main1: [10015, 10174, 10171, 10176, 10175, 10216, 10229, 10228, 10214] thrown away and repeated. 10015: the tester closed the app in a way no phone does; the others: the files of the game were moved while the testers ran.
 main1: 10181 too: the tester opened a minigame without stopping the street, and an enemy walked in.
+main1: 10313 repeated: cut off by the batch's own limit of 400 s while the machine was busy; it finishes. Runs under way when the batch moved to the version with the wall fix (about seed 10410) were started again.
+main1 10378: the tester wanted something outside the opening alley, which is shut on purpose. Kept in the results.
+main1 10652: the tester's own way finding gave up on a door in a wall (it finished the case later). Kept in the results.
