@@ -730,7 +730,7 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 				_ping()
 				return
 	# somebody else's bubble may lie over the one we want: a person then walks closer to that one
-	var covered: bool = ent and w.near != null and w.near != ent and seen_n.get(ent.d.id, 0) > 0 and M.hud.bubble.has_point(w.to_screen(ent.position)) and far > 42
+	var covered: bool = ent and w.near != null and w.near != ent and seen_n.get(ent.d.id, 0) > 0 and M.hud.bubble.grow(16).has_point(w.to_screen(ent.position)) and far > 42
 	if ent and ent.can_use() and far - (ent.r - 21) < 96 and not covered:
 		_stick(Vector2.ZERO)
 		if acted > 0: return
@@ -794,7 +794,7 @@ func _ping() -> void:
 func _anything(w) -> Array:
 	var a := []
 	for e in w.ents:
-		if e.visible and e.can_use() and not nogo.has(e.d.id) and seen_n.get(e.d.id, 0) < 2 and not (w.id == "city" and City.on_isle(e.position) != City.on_isle(w.player.position)): a.append(e.d)
+		if e.visible and (not w.in_alley() or World.ALLEY.has_point(e.position)) and e.can_use() and not nogo.has(e.d.id) and seen_n.get(e.d.id, 0) < 2 and not (w.id == "city" and City.on_isle(e.position) != City.on_isle(w.player.position)): a.append(e.d)
 	if w.id != "city" and (a.is_empty() or rng.randf() < .002):
 		var c = Content.by_id.get("to_" + w.id)
 		return [c] if c else []

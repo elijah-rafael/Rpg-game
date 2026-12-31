@@ -324,7 +324,7 @@ func _bubble(w) -> void:
 		draw_rect(Rect2(nx - tw / 2 - 7, r.position.y - 25, tw + 14, 21), Color(.02, .03, .05, .8 * bub_a))
 		Art.text(self, G.font, Vector2(nx, r.position.y - 9), nm, 15, Color(c.lerp(Color.WHITE, .4), bub_a), 1)
 	if handles():
-		hit(r.grow(6), func(): w.interact(e))
+		hit(r, func(): w.interact(e))          # its edge counts too, but only after the others within reach (above)
 
 ## Where a finger means e and not one of the others: its own symbol, up to halfway to the next one.
 func _body(w, e: Ent, others: Array) -> Rect2:

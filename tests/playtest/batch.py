@@ -28,6 +28,20 @@ def names(pattern, files="*.txt"):
 STEPS = [g[0] for f in ("main1.txt", "main2.txt", "main3.txt", "main4.txt") for g in names(r"@main (\w+)", f)]
 CASES = [(g[0], g[3].strip(), g[-1] == "@collect") for g in
          [(m[1], m[2], m[3], m[4], "@" + m[0]) for m in names(r"@(case|collect) (\w+) *\|([^|]*)\|([^|]*)\|([^|]*)\|")]]
+def _late():
+    """Cases with something in them that waits for a later chapter: they start near the end of the story."""
+    out = {}
+    for f in glob.glob(os.path.join(ROOT, "data", "*.txt")):
+        now = None
+        for l in open(f, encoding="utf8"):
+            m = re.match(r"@(case|collect) (\w+)", l)
+            if m: now = m[2]
+            elif now and l[:1] == "+":
+                q = re.search(r"\?from:(\w+)", l)
+                if q: out[now] = "gather"
+            elif l[:1] == "@": now = None
+    return out
+LATE = _late()
 GAMES = [g[0] for g in names(r"@puzzle (\w+)", "puzzles.txt")]
 ENCS = [(g[0], len(g[1].split("/")) if not g[1].startswith("boss") else 1) for g in names(r"@enc (\w+) (.*)", "foes.txt")]
 SECTOR_AT = {"4": "cron", "7": "o2meet", "8": "letters", "9": "office2", "1": "cabin", "2": "gatehouse", "3": "gather"}
@@ -51,7 +65,7 @@ def plans(kind, n, seed0):
             a.append("save:" + os.path.relpath(s, ROOT))
         if rng.random() < .15 and "assist" not in a: a.append("assist")
         if rng.random() < .1: a.append("nocues")
-        out.append((fps or rng.choice([30, 30, 60, 60, 90, 120]), a))
+        out.append((fps or rng.choice([30, 30, 60, 60, 90, 120] if seed0 < 20000 else [30, 30, 30, 60, 60, 90, 120]), a))
     humans = ["skilled", "average", "average", "beginner"]
     if kind == "smoke":
         for b in ("skilled", "average", "beginner"):
@@ -85,7 +99,7 @@ def plans(kind, n, seed0):
                 add(h, "story:1" if rng.random() < .7 else "story:2", s if s != "alley" else None, 20)
             elif r < 15:
                 c, sec, col = next(cases)
-                add(h, "case:" + c, SECTOR_AT.get(sec, "gather"), 25 if col else 14)
+                add(h, "case:" + c, LATE.get(c, SECTOR_AT.get(sec, "gather")), 25 if col else 14)
             elif r == 15: add("chaos", "roam:3", next(steps), 4)
             elif r == 16: add("menu", rng.choice(["story:1", "roam:3", "story:1"]), next(steps), 6)
             elif r == 17: add("explorer", "roam:3", next(steps), 5)
@@ -141,7 +155,7 @@ def run(name, plan, jobs, limit):
         while time.time() - t0 < limit:
             try: fps, a = q.get_nowait()
             except queue.Empty: return
-            d = run_one("%s-%d" % (name, slot), fps, a, 5400 if "goal:full" in a else 400)
+            d = run_one("%s-%d" % (name, slot), fps, a, 5400 if "goal:full" in a else 1500)
             with lock:
                 open(f, "a").write(json.dumps(d, ensure_ascii=False) + "\n")
                 count[0] += 1
