@@ -785,7 +785,7 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 				if nogo_t[what.id] == 3: bug("no way to somewhere the case leads", "%s in %s from %s to %s" % [what.id, w.id, pl.round(), g.round()])
 			_stick(Vector2.from_angle(rng.randf() * TAU))
 			return
-	while not path.is_empty() and pl.distance_to(path[0]) < maxf(9, 145 * dt): path.remove_at(0)
+	while not path.is_empty() and pl.distance_to(path[0]) < maxf(9, (145 if dt < .04 else 260) * dt): path.remove_at(0)
 	var way := (path[0] if not path.is_empty() else g) - pl
 	_stick(_towards(way))
 	stuck = stuck + dt if pl.distance_to(lastp) < 40 * dt and fingers.has(0) and M.hud.moved else 0.0

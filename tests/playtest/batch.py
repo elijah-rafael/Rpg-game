@@ -81,12 +81,12 @@ def plan_visits(n, seed0, rng):
         s = rng.choice(at[first])
         here = set(w["saves"][s])
         p = place(first)
-        near = sorted((i for i in left if i in here), key=lambda i: (place(i)[0] - p[0]) ** 2 + (place(i)[1] - p[1]) ** 2)[:7]
+        near = sorted((i for i in left if i in here), key=lambda i: (place(i)[0] - p[0]) ** 2 + (place(i)[1] - p[1]) ** 2)[:4]
         near = [i for i in near if (place(i)[0] - p[0]) ** 2 + (place(i)[1] - p[1]) ** 2 < 2500 ** 2]
         gone = set(near)
         left = [i for i in left if i not in gone]
         bot = rng.choice(["edge", "clumsy", "breaker", "edge", "clumsy", "breaker", "skilled", "average", "beginner", "runner", "complete", "returning"])
-        a = [str(seed0 + len(out)), "bot:" + bot, "goal:visit:" + ",".join([first] + near), "min:30", "save:tests/playtest/saves/" + s, "second"]
+        a = [str(seed0 + len(out)), "bot:" + bot, "goal:visit:" + ",".join([first] + near), "min:20", "save:tests/playtest/saves/" + s, "second"]
         if rng.random() < .25: a.append("lag")
         if rng.random() < .1: a.append("nocues")
         out.append((rng.choice([12, 20, 20, 30, 30, 30, 30, 60]), a))

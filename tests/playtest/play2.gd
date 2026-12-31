@@ -85,6 +85,8 @@ func finish(how: String) -> void:
 func _process(dt: float) -> void:
 	if real_: G.testing = false
 	if lag: Engine.time_scale = _spike() if rng.randf() < .012 else 1.0
+	# three runs in four draw no light on the roads: nobody looks, and it takes a fifth of the time
+	if M and is_instance_valid(M) and M.world and M.world.traffic and int(args[0]) % 4 > 0: M.world.traffic.visible = false
 	if frames == mut_at and mut > 0:
 		seed(mut)
 		rng.seed = mut
