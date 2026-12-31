@@ -146,8 +146,8 @@ def plan_hundred(n, seed0, rng):
     """Everything, from the first alley or from the beginning of a chapter, to 100 %."""
     out = []
     for i in range(n):
-        s = None if i % 2 == 0 else save_at(STEPS[[5, 19, 28, 35, 45, 50][(i // 2) % 6]], rng)
-        a = [str(seed0 + i), "bot:" + ["complete", "returning"][(i // 2) % 2], "goal:hundred", "min:1500", "second"]
+        s = None if i < 2 else save_at(STEPS[[5, 19, 28, 35, 45, 50][i % 6]], rng)
+        a = [str(seed0 + i), "bot:" + ["complete", "returning"][i % 2], "goal:hundred", "min:1500", "second"]
         out.append((30, a + (["save:" + os.path.relpath(s, ROOT)] if s else [])))
     return out
 
