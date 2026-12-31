@@ -131,7 +131,8 @@ def plan_mutants(n, seed0, rng):
     def close(r):
         k = r.get("near", {})
         return (1 - k.get("hp", 1)) * 3 + min(k.get("ui", 0), 90) / 30 + min(k.get("walk", 0), 420) / 100 + k.get("wriggle", 0) / 6 + 2 * r["wins"]["lost"] + 3 * (r["how"] not in ("won", "win", "done"))
-    rows = sorted((r for r in rows if r.get("frames", 0) > 200 and "goal:hundred" not in r["cmd"] and "goal:full" not in r["cmd"]), key=close, reverse=True)[:max(20, n // 5)]
+    rows = sorted((r for r in rows if r.get("frames", 0) > 200 and "goal:hundred" not in r["cmd"] and "goal:full" not in r["cmd"]
+                   and r["how"] != "turned back"), key=close, reverse=True)[:max(20, n // 5)]
     out = []
     while len(out) < n:
         r = rows[len(out) % len(rows)]

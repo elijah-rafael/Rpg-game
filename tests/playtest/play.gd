@@ -457,6 +457,7 @@ func _note_fights() -> void:
 		if h == "": h = "cut short"
 		if h == "lost":
 			tries[fight_now.enc] = tries.get(fight_now.enc, 0) + 1
+			was = fight_now.enc
 			losses += 1
 		elif h == "won": tries.erase(fight_now.enc)
 		results[h] = results.get(h, 0) + 1
