@@ -18,7 +18,8 @@ kinds of testers with nothing but fingers played the real game (`tests/playtest/
   dead; the game was not saved on the way out while the case file was open, nor before a street fight.
 - **Two people close together**: the tap went to the nearer one, whoever was tapped. The same at the edge of a speech bubble.
 - **Five rooms** had a stray strip of floor under them and a camera that was off (a comment read as a line of the plan).
-- **A thin wall** could be stepped through from a tight corner.
+- **Jumps through a wall**: for a few exact spots Godot's `is_point_in_polygon` says "inside" of a building that is far away, and the hero was pushed to
+  its edge. `World.inside` asks twice, and nobody is ever pushed further than they walked.
 - The list of items in a fight fits on short screens with 15 things in it.
 - The demo got the same fixes for damaged saves and touches. No new build of it.
 

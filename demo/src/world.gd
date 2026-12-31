@@ -419,11 +419,15 @@ func door_color(e: Ent) -> Color:
 
 # ------------------------------------------------------------------ queries
 
+## Geometry2D says "inside" for a few exact spots that lie far outside (a ray through a corner). Asked again a hair further on, it knows better.
+static func inside(p: Vector2, poly: PackedVector2Array) -> bool:
+	return Geometry2D.is_point_in_polygon(p, poly) and Geometry2D.is_point_in_polygon(p + Vector2(.013, .017), poly)
+
 func walkable(p: Vector2, r := 17.0) -> bool:
 	var ks = grid.get(Vector2i(int(floor(p.x / 200)), int(floor(p.y / 200))), [])
 	for k in ks:
 		var poly: PackedVector2Array = solids[k]
-		if Geometry2D.is_point_in_polygon(p, poly):
+		if inside(p, poly):
 			return false
 		for i in poly.size():
 			if Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()]).distance_squared_to(p) < r * r:

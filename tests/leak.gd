@@ -157,7 +157,7 @@ func _talk(_i: int) -> void:
 			var s := "\n".join(Content.blocks[l])
 			if not "!" in s and not "?" in s and s.length() > 200: story.append(l)
 	var flags: Dictionary = G.flags.duplicate()
-	for j in 12: await M.dlg.run(story[j])
+	for j in 12: await M.dlg.run(story[j % story.size()])      # few are this long since the talk got shorter
 	G.flags = flags
 	await _free()
 

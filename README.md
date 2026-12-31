@@ -36,7 +36,7 @@ tests/playtest/batch.py run NAME main:1500:20000                             # h
 godot --headless --path . res://tests/playtest/walls.tscn                    # nobody walks through a wall
 godot --headless --fixed-fps 60 --path . res://tests/playtest/saves.tscn     # a hundred broken saves, and the app killed while saving
 godot --headless --fixed-fps 60 --path . res://tests/playtest/fingers.tscn   # touches that go wrong
-godot --headless --path . res://tests/playtest/fps.tscn                      # the same at 30, 60, 90 and 120 frames a second
+godot --headless --fixed-fps 60 --path . res://tests/playtest/fps.tscn -- 60  # run with 30, 60, 90 and 120 and compare: the same at 30, 60, 90 and 120 frames a second
 godot --headless --path . res://tests/content.tscn                           # mistakes in the content files
 godot --headless --path . res://tests/walk.tscn                              # can every place be reached, does anybody block a way
 godot --headless --path . res://tests/talk.tscn                              # every conversation outside the cases, to its end

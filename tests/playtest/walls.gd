@@ -22,6 +22,10 @@ func _ready() -> void:
 	for i in 30: await get_tree().process_frame
 	M.set_process(false)
 	M.world.set_process(false)
+	# the engine takes this spot for inside, though it is 60 units away (demo tester 229)
+	var odd := PackedVector2Array([Vector2(960, 3926), Vector2(1214, 3912), Vector2(1226, 4060), Vector2(950, 4066)])
+	print("the engine alone says ", Geometry2D.is_point_in_polygon(Vector2(898.542847, 3888), odd))
+	if World.inside(Vector2(898.542847, 3888), odd) or not World.inside(Vector2(1000, 4000), odd): fails += 1
 	_step(M.world, Vector2(1094.949, 12776.62), Vector2(2.088, 1.83).normalized(), 90)      # playtest 10236 went through here
 	_check(M.world, 3)
 	var city := fails
