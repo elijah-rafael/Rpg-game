@@ -338,6 +338,7 @@ func tap_empty(_p: Vector2) -> void:
 func pick(i: int) -> void:
 	if mode == "pick":
 		mode = ""
+		hits = []                  # the next question may come at once: this tap is not for that one
 		chosen.emit(i)
 
 func _draw() -> void:
