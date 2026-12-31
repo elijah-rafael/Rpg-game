@@ -28,12 +28,12 @@
 @foe scrubber2 | 4 | Log Scrubber | wide e8eefc dots | 28 | 2.4 | crypt,-,run |
   tidy up | charge | 1 | 3:a
   redact | shot | .7 | 3:a 4:b
-@foe peephole | 3 | PEEPHOLE | circle b0c8d8 eye | 40 | 7 | -,run,charge | xp:1.6
+@foe peephole | 3 | PEEPHOLE | circle b0c8d8 eye | 35 | 6 | -,run,charge | xp:1.6
   look away | shot | .8 | 3:a 4:a
   tiny window | charge | 1 | 2:x 3.5:a
   strength reduction | beam | 1 | 3:h:1.5
 phase .5 | I only ever see three lines at a time. | charge,run |
-@foe deadstore | 4 | DEAD STORE | hex 9098a8 x | 46 | 9 | shield,-,charge | xp:1.8 solo
+@foe deadstore | 4 | DEAD STORE | hex 9098a8 x | 40 | 7.8 | shield,-,charge | xp:1.8 solo
   write, never read | shot | .7 | 3:a 4:a
   overwrite | drop | 1 | 2:x 4:a
   no observers | wave | .9 | 4:a

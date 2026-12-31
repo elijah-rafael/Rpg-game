@@ -533,6 +533,9 @@ func _screen() -> void:
 			if not _press_btn(s, "out", "continue"): _press_btn(s, "out", "new")
 			wait_ = 1.2
 		"confirm": _press_btn(s, "out", s.data.yes != "Start over")
+		"term":
+			# half of them have seen enough after a while
+			if int(args[0]) % 2 == 0 and state_t > 8: _press_btn(s, "skip")
 		"over":
 			var n: int = tries.get(fight_now.enc if not fight_now.is_empty() else was, 1)
 			if won == "": tries["_all"] = tries.get("_all", 0) + 1
@@ -750,7 +753,7 @@ func _go_to(dt: float, w, pl: Vector2, what: Dictionary, to, g: Vector2) -> void
 				return
 	# somebody else's bubble may lie over the one we want: a person then walks closer to that one
 	var covered: bool = ent and w.near != null and w.near != ent and seen_n.get(ent.d.id, 0) > 0 and M.hud.bubble.grow(16).has_point(w.to_screen(ent.position)) and far > 42
-	if ent and ent.can_use() and far - (ent.r - 21) < 96 and not covered:
+	if ent and ent.can_use() and far - (ent.r - 21) < 96 and not covered and w.reaches(pl, ent):
 		_stick(Vector2.ZERO)
 		if acted > 0: return
 		if w.near == null or M.hud.bub_a < .95: return
