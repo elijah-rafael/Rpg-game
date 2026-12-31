@@ -1043,7 +1043,7 @@ func _box(_dt: float) -> void:
 					if q != c and absf(q.b - c.b) < .05: q.done = true
 				if fingers.has(1): _lift(1)
 				_tap(_mid(rng.randf_range(.2, .8), rng.randf_range(.3, .85)), 1, .05)
-				if c.len > 0: fingers[1].until = t + 60.0 / b.bpm * c.len + (.12 if rng.randf() > h.forget else -.3)
+				if c.len > 0 and fingers.has(1): fingers[1].until = t + 60.0 / b.bpm * c.len + (.12 if rng.randf() > h.forget else -.3)
 		return
 	if b.menu != last or b.menu == "cmd" and b.actor + str(b.rounds) != box_who:
 		last = b.menu

@@ -213,10 +213,19 @@ func _fights() -> void:
 	var was := _battles()
 	for i in 3:
 		M.battle("lak4")
-		for k in 1200:
+		var lost := 0
+		for k in 2400:
 			await _frames(1)
+			if M.screens.visible and M.screens.mode == "over" and k % 20 == 0: M.screens.out("retry")
 			if M.btl and M.btl.menu == "coach": M.btl.choose("ok")
-			if M.btl and M.btl.menu == "cmd":
+			if M.btl and M.btl.menu == "cmd" and not M.btl.over:
+				if lost < i:
+					# lost first, once or twice, and started again
+					lost += 1
+					M.btl.menu = ""
+					M.btl.over = true
+					M.btl._finish_after("lose", .2)
+					continue
 				M.btl._win()
 				break
 		for k in 1500:
