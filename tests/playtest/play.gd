@@ -139,6 +139,22 @@ func _launch() -> void:
 	last = ""
 	wait_ = .5
 
+## Every quarter of an hour of play: what is in memory, and how long frames took on this machine.
+var quarters := []
+var frame_at := 0
+var spent := [0, 0, 0]           # frames, microseconds, frames over 33 ms
+func _meter() -> void:
+	var now := Time.get_ticks_usec()
+	if frame_at > 0:
+		spent[0] += 1
+		spent[1] += now - frame_at
+		if now - frame_at > 33000: spent[2] += 1
+	frame_at = now
+	if t < (quarters.size() + 1) * 900: return
+	quarters.append([int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576), int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), snappedf(spent[1] / 1000.0 / spent[0], .01), spent[2], M.world.id if M.world else ""])
+	print("QUARTER %d  mem %d MB  objects %d  nodes %d  %.2f ms a frame, %d over 33 ms, in %s" % ([quarters.size()] + quarters[-1]))
+	spent = [0, 0, 0]
+
 func finish(how: String) -> void:
 	if not is_processing(): return
 	_hear()
@@ -146,7 +162,7 @@ func finish(how: String) -> void:
 	var d := {"seed": int(args[0]), "bot": bot, "goal": aim_, "how": won, "min": snappedf(t / 60, .01), "bugs": bugs, "step0": start_step, "step": G.step, "lv": G.party.trace.lv,
 		"fights": fight_log, "wins": results, "talks": done_n, "quits": relaunches, "titles": titles, "trace": trace, "frames": frames, "ms": snappedf(slow_sum / maxi(1, frames), .01), "worst": snappedf(slow, .1),
 		"mem": int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1024), "objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)), "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
-		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), "assist": G.settings.assist, "size": "%dx%d" % [get_window().size.x, get_window().size.y], "seen": seen_cells.size()}
+		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), "assist": G.settings.assist, "size": "%dx%d" % [get_window().size.x, get_window().size.y], "seen": seen_cells.size(), "quarters": quarters}
 	print("RUN " + JSON.stringify(d))
 	set_process(false)
 	if M.city and M.city != M.world: M.city.free()
@@ -252,6 +268,7 @@ func _process(dt: float) -> void:
 	slow_sum += ms
 	if frames > 120: slow = maxf(slow, ms)
 	_hear()
+	_meter()
 	t += dt
 	if M.world: trace = hash([trace, M.world.player.position.round()])
 	if t > limit:
@@ -966,7 +983,7 @@ func _state() -> Dictionary:
 	return {"step": G.step, "tokens": G.tokens, "items": G.items.duplicate(), "party": G.party.duplicate(true), "map": G.map, "flags": G.flags.size(), "gear": G.flag_gear.duplicate(), "on": G.equipped.duplicate(), "clues": G.clues.duplicate(), "vars": G.vars.duplicate()}
 
 func _watch(dt: float) -> void:
-	if check_after == 1 and M.world and _free() and M.fader.color.a < .5:
+	if check_after == 1 and M.world and not M.screens.visible:          # before anybody has touched anything
 		check_after = 0
 		if not quit_state.is_empty():
 			var now := _state()

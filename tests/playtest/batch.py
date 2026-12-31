@@ -109,6 +109,12 @@ def plans(kind, n, seed0):
     if kind == "full":
         for i in range(n): add(humans[i % 4], "full", None, 600, 30)
         return out
+    if kind == "long":
+        # hours of play without a break
+        for i in range(n):
+            b = ["explorer", "average", "menu", "chaos", "idle", "skilled"][i % 6]
+            add(b, "roam:%d" % (120 if b != "idle" else 180), ["gather", "archive", "letters", "office2", "cabin", "gatehouse"][i % 6], 200, 30)
+        return out
     raise SystemExit("no plan " + kind)
 
 def run_one(slot, fps, args, limit, log=None):
@@ -155,7 +161,7 @@ def run(name, plan, jobs, limit):
         while time.time() - t0 < limit:
             try: fps, a = q.get_nowait()
             except queue.Empty: return
-            d = run_one("%s-%d" % (name, slot), fps, a, 5400 if "goal:full" in a else 1500)
+            d = run_one("%s-%d" % (name, slot), fps, a, 9000 if "goal:full" in a or "min:200" in a else 1500)
             with lock:
                 open(f, "a").write(json.dumps(d, ensure_ascii=False) + "\n")
                 count[0] += 1
