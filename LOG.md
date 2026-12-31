@@ -20,6 +20,7 @@ kinds of testers with nothing but fingers played the real game (`tests/playtest/
 - **Five rooms** had a stray strip of floor under them and a camera that was off (a comment read as a line of the plan).
 - **Jumps through a wall**: for a few exact spots Godot's `is_point_in_polygon` says "inside" of a building that is far away, and the hero was pushed to
   its edge. `World.inside` asks twice, and nobody is ever pushed further than they walked.
+- A double tap on a number in the fitting minigames caused an error.
 - The list of items in a fight fits on short screens with 15 things in it.
 - The demo got the same fixes for damaged saves and touches. No new build of it.
 

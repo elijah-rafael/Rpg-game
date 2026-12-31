@@ -698,7 +698,7 @@ func _take(i: int) -> void:
 ## A number in a row was tapped: with one in hand that means the row, else it comes out again.
 func _out(i: int) -> void:
 	if s.pick >= 0:
-		_bin(s.in[i])
+		if s.in.has(i): _bin(s.in[i])      # not there any more: tapped twice before the board was drawn again
 		return
 	s.in.erase(i)
 	s.pick = i

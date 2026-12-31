@@ -35,6 +35,7 @@ godot --headless --path . --import
 tests/playtest/batch.py run NAME main:1500:20000                             # hundreds of playtests by seven kinds of testers with nothing but fingers; report, tables, replay
 godot --headless --path . res://tests/playtest/walls.tscn                    # nobody walks through a wall
 godot --headless --fixed-fps 60 --path . res://tests/playtest/saves.tscn     # a hundred broken saves, and the app killed while saving
+godot --headless --fixed-fps 60 --path . res://tests/playtest/twice.tscn     # two taps at once on every minigame
 godot --headless --fixed-fps 60 --path . res://tests/playtest/fingers.tscn   # touches that go wrong
 godot --headless --fixed-fps 60 --path . res://tests/playtest/fps.tscn -- 60  # run with 30, 60, 90 and 120 and compare: the same at 30, 60, 90 and 120 frames a second
 godot --headless --path . res://tests/content.tscn                           # mistakes in the content files
