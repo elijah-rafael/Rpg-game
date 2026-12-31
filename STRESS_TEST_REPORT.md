@@ -72,7 +72,7 @@ No known bug of the big game stops anybody. Small things that are left:
 
 - "NO DAMAGE" can lie over the heroes for a moment on small screens.
 - The marker on the city map covers part of the words "THE DOCKS".
-- The demo has no help after lost fights: one very clumsy tester of 200 lost to THE STEWARD 58 times and never got past it.
+- The demo has no help after lost fights: one very clumsy tester of 200 lost 53 times to BLEEDER at level 1 and never got past it. (An earlier version of this report named THE STEWARD by mistake.) Fixed in demo 0.8.1.
 
 ## 5. Where players get stuck or die
 
@@ -364,14 +364,14 @@ Measured on the test machine without a picture, so it shows growth and slowdown,
 
 ## 8. Suggestions that need your decision
 
-Nothing of this was changed.
+Nothing of this was changed in 0.9.32. Mislav said yes to all five; they are in 0.9.33 (see LOG.md).
 
-1. **PAM's question near the end** lists every clue you have, up to 32 rows, and one wrong answer starts the three questions again. The beginner needed more than 20 tries
+1. **PAM's question near the end** lists every clue you have, up to 32 rows, and a wrong answer ends the talk. The beginner needed more than 20 tries
    in 2 of 4 whole games. Idea: show only four or five clues.
 2. **PEEPHOLE and DEAD STORE at ASSERT's flat** are a jump in difficulty for beginners, right after the first alley. Idea: make them slightly weaker.
 3. **The terminal at the very end** (about 90 seconds) cannot be skipped.
 4. **Sliding from one button to another** presses the second one. Many apps press nothing then.
-5. **THE STEWARD in the demo** could get weaker after lost tries, as enemies in the big game do.
+5. **Bosses in the demo** could lose health after lost tries as well, as enemies in the big game do. Until now they only lost strength.
 
 ---
 
@@ -423,7 +423,7 @@ On the final code, or on the version with all but the last fix (which only touch
 - 61,283 taps on all 241 minigames, twice on everything: no error. 316,559 steps along walls: none goes through.
 - Pictures: 501 rooms, 241 minigames, 105 encounters, the whole city and every menu, looked at for mistakes; menus and fights also at 480x800 and 1080x2400 with a notch
   and at 1536x2048.
-- Demo: 200 whole games, 198 finished. One tester stood in a corner (its own fault), one never got past THE STEWARD. 114 hurt saves without a problem.
+- Demo: 200 whole games, 198 finished. One tester stood in a corner (its own fault), one never got past BLEEDER. 114 hurt saves without a problem.
 
 ## Findings of the testers that were not bugs of the game
 

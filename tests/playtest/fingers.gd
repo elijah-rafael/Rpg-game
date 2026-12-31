@@ -1,6 +1,7 @@
 extends "res://tests/players.gd"
 ## Touches that go wrong: taken away by the phone, a second finger, a screen that closes under a finger, the app sent
-## to the background. And whether every row of the longest list in a fight is on the screen.
+## to the background. And whether every row of the longest list in a fight is on the screen,
+## a finger that slides from button to button, and the way out of the terminal at the end.
 ##   godot --headless --fixed-fps 60 --path . res://tests/playtest/fingers.tscn
 
 var fails := 0
@@ -110,26 +111,61 @@ func _ready() -> void:
 		M.btl.queue_free()
 		await _frames(2)
 		M.btl = null
-	# every row of the longest question there is ("show me what you have", with every clue) can be dragged to where it can be pressed
+	# "show me what you have", with every clue in the bag: a handful to choose from, and always one that is right
 	G.clues = Content.clues.keys()
+	for ask in [["mail", "ines"], ["receipt"]]:
+		var arms := [["badge", "", true, []], [" ".join(ask), "", false, []], ["else", "", false, []]]
+		for turn in 6:
+			G.clues.shuffle()
+			var few: Array = M.dlg._few(arms)
+			_ok("%d clues to choose from, a right one among them" % few.size(), few.size() == Dlg.FEW and ask.all(func(c): return c in few))
 	for size in [Vector2i(480, 800), Vector2i(720, 1280), Vector2i(1080, 2400), Vector2i(1600, 2560)]:
 		get_window().size = size
 		await _frames(3)
 		M.dlg.active = true
 		M.dlg.visible = true
-		M.dlg._show(["", "Show me something.", [], ""])
+		M.dlg._show(["", "Show me something.", [["ines mail", "", false, []]], ""])
 		await _frames(20)
 		var rows: int = M.dlg.choices.size()
-		var seen := {}
-		var at := 0.0
-		while at <= M.dlg.scroll_max + 20:
-			M.dlg.scroll = at
-			await _frames(1)
-			for h in M.dlg.hits: seen[h[1].get_bound_arguments()[0]] = true
-			at += 40
-		_ok("all %d rows of the longest list can be pressed at %s" % [rows, size], seen.size() == rows)
+		var screen := Rect2(Vector2.ZERO, M.dlg.view()).grow(1)
+		_ok("all %d rows of that question are on the screen at %s" % [rows, size], rows == 6 and M.dlg.hits.size() == rows and M.dlg.hits.all(func(h): return screen.encloses(h[0])))
 		M.dlg.pick(rows - 1)
 		await _frames(3)
+	M.dlg.active = false
+	M.dlg.visible = false
+
+	# a finger that slides from one button to another presses neither; one that only rolls a little still counts
+	get_window().size = Vector2i(720, 1280)
+	await _frames(3)
+	got.clear()
+	M.screens.open("confirm", {"text": "Really?", "sub": "", "yes": "Yes", "no": "No"})
+	await _frames(40)
+	var one: Rect2 = M.screens.hits[-1][0]
+	var two: Rect2 = M.screens.hits[-2][0]
+	await _slide(one.get_center(), two.get_center())
+	_ok("sliding from one button to the other presses nothing", got.is_empty())
+	await _slide(one.get_center(), Vector2(one.get_center().x, one.position.y - 60))
+	_ok("nor does sliding off a button", got.is_empty())
+	await _slide(Vector2(one.get_center().x, one.position.y + 5), Vector2(one.get_center().x, one.position.y - 5))
+	_ok("a thumb that rolls over the edge still presses", got.size() == 1)
+	M.screens.visible = false
+	await _frames(5)
+
+	# the terminal at the end: all of it for those who wait, and a way out for those who don't
+	for how in ["Skip", "the back button"]:
+		var over := [false]
+		var run := func():
+			await M.screens.play_terminal("print")
+			over[0] = true
+		run.call()
+		await _frames(200)
+		_ok("the terminal writes", not over[0] and M.screens.term.size() > 1)
+		await _press(Vector2(200, 500))
+		_ok("a tap on the text skips nothing", not over[0])
+		if how == "Skip": await _press(M.screens.hits[-1][0].get_center())
+		else: M.screens.back(); await _frames(3)
+		_ok("%s ends it" % how, over[0])
+	M.screens.visible = false
 	M.dlg.active = false
 	_ok("no errors %s" % [ears.heard.slice(0, 3)], ears.heard.is_empty())
 	print("FINGERS TEST ", "ok" if fails == 0 else "%d problems" % fails)
@@ -152,6 +188,16 @@ func _touch(p: Vector2, on: bool, i := 0, gone := false) -> void:
 func _press(p: Vector2) -> void:
 	_touch(p, true); await _frames(3)
 	_touch(p, false); await _frames(8)
+
+func _slide(from: Vector2, to: Vector2) -> void:
+	_touch(from, true); await _frames(2)
+	for i in 6:
+		var e := InputEventScreenDrag.new()
+		e.position = get_viewport().get_screen_transform() * from.lerp(to, (i + 1) / 6.0)
+		e.relative = (to - from) / 6
+		Input.parse_input_event(e)
+		await _frames(1)
+	_touch(to, false); await _frames(8)
 
 func _frames(n: int) -> void:
 	for i in n: await get_tree().process_frame

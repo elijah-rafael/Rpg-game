@@ -131,3 +131,8 @@
 # 0.8.0, built again as the demo
 - Same game as before. New number, called "Dangling Pointer Demo", DEMO on the title screen, version code 11. Same package and key, so it
   installs over the old one and keeps the save. No further versions are planned.
+
+## Weaker after each loss (demo 0.8.1), 2026-12-31
+- A lost fight now takes health from the enemies as well, not only strength, and this goes on for six losses (down to 51% health and 30% strength; it stopped at 52% strength). A clumsy tester at level 1 had lost to BLEEDER 53 times without a way out.
+- Damaged saves are mended, a touch the phone takes away is no tap, nobody is thrown through a wall (from the stress test of the big game, 0.9.32).
+- Version code 12, same signing key.

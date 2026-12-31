@@ -140,7 +140,7 @@ func _input(e: InputEvent) -> void:
 			down = -1
 			# the phone takes a touch away when the hand swipes home or a call comes in: that is not a tap
 			if not dragging and not e.canceled:
-				tap(e.position)
+				_up(e.position)
 		get_viewport().set_input_as_handled()
 	elif e is InputEventScreenDrag:
 		if e.index == down:
@@ -151,6 +151,20 @@ func _input(e: InputEvent) -> void:
 				fling = clampf(lerpf(fling, -e.velocity.y, .5), -3500, 3500)
 			held = e.position
 		get_viewport().set_input_as_handled()
+
+## What lies on top at p: its number in hits, or -1.
+func _at(p: Vector2) -> int:
+	for i in range(hits.size() - 1, -1, -1):
+		if hits[i][0].has_point(p):
+			return i
+	return -1
+
+## A finger comes up at p. It only counts for what it went down on; one that slid somewhere else presses nothing.
+func _up(p: Vector2) -> void:
+	if _at(p) == _at(down_pos):
+		tap(p)
+	elif p.distance_to(down_pos) <= 18:
+		tap(down_pos)             # a thumb that rolled a little over the edge of a button
 
 func tap(p: Vector2) -> void:
 	for i in range(hits.size() - 1, -1, -1):
