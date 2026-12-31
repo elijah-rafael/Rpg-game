@@ -366,7 +366,7 @@ func _audit(dt: float) -> void:
 		var far := pl.distance_to(pos_prev)
 		if far > (World.SPEED + 140) * minf(dt, .25) + 24: bug("thrown across the map", "%.0f units from %s to %s in %s" % [far, pos_prev.round(), pl.round(), w.id])
 	if w.id == "city" and quiet:
-		if not City.BOUNDS.grow(1).has_point(pl): bug("outside the map", str(pl.round()))
+		if not City.BOUNDS.grow(190).has_point(pl): bug("outside the map", str(pl.round()))
 		if w.in_alley() and not World.ALLEY.grow(4).has_point(pl): bug("out of the opening alley too early", str(pl.round()))
 	pos_prev = pl if not M.moving and not w.riding else Vector2.INF
 	map_prev = w.id

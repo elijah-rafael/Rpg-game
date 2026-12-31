@@ -41,9 +41,9 @@ func _ready() -> void:
 	bad["nobody has any health"] = _with(d, {"party": _party(d, {"hp": 0})})
 	bad["too many flags on"] = _with(d, {"flag_gear": Data.FLAGS.keys(), "equipped": Data.FLAGS.keys()})
 	if only == "":
-		# at the very edge of the city: playtest 10836 stood at x 16000, and the save was taken for a lost one
+		# at the very edge of the city: playtest 10836 stood there, and the save was taken for a lost one
 		_clear()
-		_write(G.SAVE, _with(d, {"map": "city", "x": City.BOUNDS.end.x, "y": 9607.0}))
+		_write(G.SAVE, _with(d, {"map": "city", "x": 16183.0, "y": 2100.0}))
 		G.load_game()
 		_say("a save at the eastern edge of the city", G.map, G.map == "city" and G.pos.x > 15000)
 	var got := {}
