@@ -110,6 +110,27 @@ func _ready() -> void:
 		M.btl.queue_free()
 		await _frames(2)
 		M.btl = null
+	# every row of the longest question there is ("show me what you have", with every clue) can be dragged to where it can be pressed
+	G.clues = Content.clues.keys()
+	for size in [Vector2i(480, 800), Vector2i(720, 1280), Vector2i(1080, 2400), Vector2i(1600, 2560)]:
+		get_window().size = size
+		await _frames(3)
+		M.dlg.active = true
+		M.dlg.visible = true
+		M.dlg._show(["", "Show me something.", [], ""])
+		await _frames(20)
+		var rows: int = M.dlg.choices.size()
+		var seen := {}
+		var at := 0.0
+		while at <= M.dlg.scroll_max + 20:
+			M.dlg.scroll = at
+			await _frames(1)
+			for h in M.dlg.hits: seen[h[1].get_bound_arguments()[0]] = true
+			at += 40
+		_ok("all %d rows of the longest list can be pressed at %s" % [rows, size], seen.size() == rows)
+		M.dlg.pick(rows - 1)
+		await _frames(3)
+	M.dlg.active = false
 	_ok("no errors %s" % [ears.heard.slice(0, 3)], ears.heard.is_empty())
 	print("FINGERS TEST ", "ok" if fails == 0 else "%d problems" % fails)
 	get_tree().quit(1 if fails else 0)
