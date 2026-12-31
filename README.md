@@ -43,6 +43,7 @@ tests/playtest/batch.py run NAME people:1000:200000                          # r
 godot --headless --fixed-fps 60 --path . res://tests/playtest/instant.tscn   # two taps in one frame, and tapping quickly through a talk: nothing is bought, used or answered twice or by accident
 godot --headless --fixed-fps 60 --path . res://tests/playtest/rules.tscn     # rules that planted bugs broke without anybody noticing: defence, saves of beaten enemies, silence at 0, trains, lost fights
 godot --headless --fixed-fps 60 --path . res://tests/playtest/extremes.tscn  # huge numbers, nothing left, years of playing time
+godot --headless --path . res://tests/playtest/sound.tscn                    # the volume is set only while it changes (an engine crash, very rare)
 tests/playtest/full.sh                                                       # no room left on the phone: the old save must stay (needs root)
 tests/playtest/chain.py 1 12                                                 # the app killed for real, again and again, on one save
 godot --headless --path . res://tests/playtest/update.tscn -- check DIR      # saves made by older versions ("make" in the old one): nothing may be lost
