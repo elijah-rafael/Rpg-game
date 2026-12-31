@@ -455,3 +455,16 @@ full 50002 repeated: the tester flung PAM's long list of clues back and forth an
 main2 21113: the same way-finding fault as 10652 and 20333; the tester now goes back out of a narrow lane the way it came.
 fresh.jsonl: started before the last fix (fitting minigames), stopped when that came. The fresh round that counts is final.jsonl.
 
+## After the report: 0.9.33 and 0.9.35
+
+The five suggestions and "no action button through walls" were played by the same bots, all with new seeds:
+
+| Round | Version | Playtests | Runs with a finding |
+|---|---|---|---|
+| `r33` | 0.9.33 before the last fix | 500 | 1 (seed 70437: two answers at once left the title screen dead; fixed) |
+| `r33full` | the same, whole games | 4, all finished | 0 |
+| `r33b` | 0.9.33 with the fix | 200 | 0 |
+| `r35` | 0.9.35 | 80 | 0 |
+| demo | demo 0.8.1 | 40 whole games, all finished | 0 |
+
+One demo run logged a script error at its very end, because the tester quit while the last terminal was still writing.
