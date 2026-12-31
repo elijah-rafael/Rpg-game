@@ -151,6 +151,18 @@ func _ready() -> void:
 	M.screens.visible = false
 	await _frames(5)
 
+	# two answers in the same instant: the second is not for the question after it
+	for d in 2:
+		got.clear()
+		M.screens.open("confirm", {"text": "Really?", "sub": "", "yes": "Yes", "no": "No"})
+		await _frames(40)
+		M.screens.back()
+		if d == 0: M.screens.back()
+		else: M.screens.out(true)
+		await _frames(5)
+		_ok("two answers at once count as one", got.size() == 1 and got[0] == false)
+	M.screens.visible = false
+
 	# the terminal at the end: all of it for those who wait, and a way out for those who don't
 	for how in ["Skip", "the back button"]:
 		var over := [false]

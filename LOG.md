@@ -14,6 +14,8 @@ Asked by Mislav: the five suggestions of the stress test, and no action button t
 - **PEEPHOLE and DEAD STORE**: about an eighth less health and a seventh less strength.
 - **The terminal at the end** has a Skip button; the back button does the same.
 - **A finger that slides** from one button to another, or off it, presses nothing. One that rolls a little over the edge still counts.
+- **Two answers in the same instant** (two fingers, or a finger and the back button) on "Start a new case?" left the title screen dead until the app was closed.
+  Found by the chaos bot, seed 70437. Each question takes one answer now, in the demo too.
 - **Demo 0.8.1** (code 12): enemies lose health as well as strength after a lost fight, and go on getting weaker for six losses. The report blamed THE STEWARD
   for the tester who got stuck, but it was BLEEDER; the change is for every fight.
 

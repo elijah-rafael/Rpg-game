@@ -6,6 +6,7 @@ signal chose(v)
 
 var mode := ""
 var data := {}
+var answered := false
 var term: Array = []
 var cur := ""
 var term_full := ""
@@ -14,13 +15,17 @@ var paint_t := 0.0
 func open(m: String, d := {}) -> void:
 	mode = m
 	data = d
+	answered = false
 	if m == "title":
 		data.pair = G.saved_partner()
 	appear = 0
 	scroll = 0
 	visible = true
 
+## One answer for each question: a second finger or the back button in the same instant must not answer the next one.
 func out(v) -> void:
+	if answered: return
+	answered = true
 	hits.clear()
 	chose.emit.call_deferred(v)
 
