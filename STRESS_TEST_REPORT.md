@@ -10,19 +10,19 @@ Version 0.9.31 was **not** ready: three doors of the main story could not be ope
 
 ## 2. What was played
 
-**4,005 playtests of the big game, 189 hours of play**, all through real touches: thumb, taps, swipes, holds. 16 of them are whole games from
+**4,398 playtests of the big game, 203 hours of play**, all through real touches: thumb, taps, swipes, holds. 16 of them are whole games from
 the alley to the last page (16 of 16 finished). The retired demo got 200 whole games on top, not counted here.
 
 | Bot | Playtests | Hours of play | Fights | Conversations and things tapped |
 |---|---|---|---|---|
-| skilled | 727 | 21.2 | 2083 | 25848 |
-| average | 1553 | 50.1 | 3949 | 55287 |
-| beginner | 727 | 48.2 | 2389 | 29774 |
-| chaos | 335 | 18.7 | 165 | 9910 |
-| idle | 62 | 6.4 | 0 | 63 |
-| explorer | 274 | 23.8 | 1313 | 6451 |
-| menu | 327 | 20.3 | 342 | 48663 |
-| **all** | **4005** | **188.7** | 10241 | 175996 |
+| skilled | 806 | 22.6 | 2253 | 27573 |
+| average | 1699 | 53.9 | 4248 | 59367 |
+| beginner | 794 | 51.6 | 2553 | 31975 |
+| chaos | 367 | 20.2 | 188 | 10762 |
+| idle | 66 | 6.5 | 0 | 67 |
+| explorer | 303 | 26.0 | 1425 | 7043 |
+| menu | 363 | 22.2 | 395 | 52890 |
+| **all** | **4398** | **202.9** | 11062 | 189677 |
 
 | Round | Version | Playtests | Hours of play | Runs with a finding |
 |---|---|---|---|---|
@@ -30,15 +30,15 @@ the alley to the last page (16 of 16 finished). The retired demo got 200 whole g
 | First 1,500 (`main1`) | fixes added as they came | 1500 | 51.8 | 5 |
 | Second 1,500, new seeds (`main2`) | all but the last fix | 1500 | 50.7 | 3 |
 | Fresh round, stopped for one more fix (`fresh`) | all but the last fix | 356 | 11.6 | 0 |
-| Fresh round, new seeds (`final`) | final | 607 | 20.7 | 0 |
+| Fresh round, new seeds (`final`) | final | 1000 | 34.9 | 0 |
 | Whole games, alley to last page (`full`) | all but the last fix | 16 | 32.6 | 3 |
 | Sessions of 200 minutes (`long`) | all but the last fix | 6 | 20.0 | 0 |
 
 "Finding" means that the tester raised its hand. All 11 were looked at: 3 were bugs of the game (now fixed), the others were faults of the testers or
-of their limits (listed at the end). The worst bugs, such as the blocked doors, were found while the testers were being built, before these rounds. **The last round, 607 playtests with new seeds on the final code, has 0 findings.**
+of their limits (listed at the end). The worst bugs, such as the blocked doors, were found while the testers were being built, before these rounds. **The last round, 1,000 playtests with new seeds on the final code, has 0 findings.**
 
-Spread: 1537 runs at 30 fps, 1224 runs at 60 fps, 602 runs at 90 fps, 642 runs at 120 fps; screens 480x800, 720x1280, 720x1600, 1080x1920, 1080x2340, 1080x2520, 1812x2176, 1600x2560;
-688 runs with relaxed timing on. All 61 steps of the story, 241 minigames, 105 encounters and 108 cases and collections were tried.
+Spread: 1699 runs at 30 fps, 1334 runs at 60 fps, 663 runs at 90 fps, 702 runs at 120 fps; screens 480x800, 720x1280, 720x1600, 1080x1920, 1080x2340, 1080x2520, 1812x2176, 1600x2560;
+756 runs with relaxed timing on. All 61 steps of the story, 241 minigames, 105 encounters and 108 cases and collections were tried.
 
 Any run can be repeated exactly: `tests/playtest/batch.py replay` with the line under `cmd` in its log.
 
@@ -60,7 +60,7 @@ Each one has an automatic test that fails on the old version and passes now. Wha
 | Medium | Two people close together: the tap talked to the wrong one, also at the edge of a speech bubble | The one you tap is the one you get |
 | Medium | A save made on the eastern pier woke up in the office | The pier counts as part of the city |
 | Medium | Five rooms (Linker, Load Balancer, Opera(), Port 53, Department of Forms) had a stray strip of floor and a camera that was off | A line of the plan was read wrongly |
-| Low | Very rarely one step threw the hero through a wall (once in 189 hours) | A mistake in Godot itself, now checked twice |
+| Low | Very rarely one step threw the hero through a wall (seen once in all the playtests of the big game and once in the demo) | A mistake in Godot itself, now checked twice |
 | Low | A double tap on a number in the fitting minigames caused a hidden error | The second tap does nothing |
 | Low | The item list in a fight did not fit on short screens with 15 things in it | It fits |
 
@@ -83,10 +83,10 @@ worse than most people.
 
 | Goal | skilled | average | beginner |
 |---|---|---|---|
-| a step of the story | 100% of 200 | 100% of 400 | 98% of 192 |
-| a whole side case | 97% of 87 | 99% of 210 | 89% of 99 |
-| a minigame | 100% of 184 | 96% of 420 | 96% of 190 |
-| a single fight | 100% of 247 | 99% of 510 | 76% of 238 |
+| a step of the story | 100% of 219 | 100% of 439 | 98% of 214 |
+| a whole side case | 96% of 96 | 99% of 232 | 89% of 108 |
+| a minigame | 100% of 206 | 96% of 456 | 96% of 209 |
+| a single fight | 100% of 276 | 99% of 559 | 78% of 255 |
 
 Out of the 16 whole games:
 
@@ -119,171 +119,171 @@ Three cases take longer than the bots' normal time limit and were played again w
 
 | Step | skilled | average | beginner |
 |---|---|---|---|
-| 0 alley | 100% of 4 | 100% of 10 | 100% of 3 |
+| 0 alley | 100% of 5 | 100% of 11 | 100% of 3 |
 | 4 flat | 100% of 13 | 97% of 30 | 24% of 21 |
-| 5 cron | 98% of 122 | 86% of 121 | 60% of 84 |
-| 7 archive | 100% of 7 | 100% of 12 | 38% of 8 |
-| 8 redactor | 100% of 9 | 100% of 15 | 62% of 24 |
-| 9 sign | 100% of 16 | 90% of 30 | 89% of 18 |
-| 10 gate7 | 100% of 5 | 100% of 20 | 67% of 9 |
-| 11 make | 100% of 7 | 100% of 15 | 60% of 5 |
-| 12 canteen | 100% of 11 | 97% of 32 | 56% of 25 |
-| 13 line | 100% of 5 | 97% of 30 | 86% of 14 |
-| 14 osco | 100% of 24 | 100% of 44 | 65% of 37 |
-| 15 union | 100% of 8 | 100% of 7 | 50% of 4 |
-| 16 smelter | 100% of 10 | 99% of 68 | 83% of 52 |
-| 17 linker | 100% of 16 | 98% of 47 | 92% of 12 |
-| 18 testfloor | 100% of 22 | 100% of 31 | 57% of 7 |
-| 19 o2meet | 99% of 76 | 97% of 158 | 87% of 100 |
-| 20 harbour | 100% of 3 | 94% of 16 | 75% of 8 |
-| 21 customs | 100% of 5 | 100% of 13 | 82% of 11 |
-| 22 yard | 100% of 12 | 100% of 33 | 93% of 14 |
-| 23 symlink | 100% of 14 | 100% of 46 | 77% of 22 |
-| 24 ofast | 100% of 18 | 98% of 44 | 89% of 19 |
-| 25 beacon | 100% of 10 | 100% of 28 | 65% of 17 |
-| 26 cable | 100% of 12 | 94% of 35 | 67% of 12 |
-| 27 firewall | 100% of 14 | 100% of 21 | 45% of 20 |
-| 28 letters | 100% of 54 | 99% of 204 | 85% of 96 |
-| 29 gran | 100% of 34 | 100% of 44 | 83% of 18 |
-| 30 malloc | 100% of 4 | 100% of 11 | 75% of 4 |
-| 31 oom | 100% of 13 | 100% of 22 | 50% of 16 |
-| 32 plant | 100% of 6 | 100% of 26 | 64% of 25 |
-| 33 lost | 100% of 6 | 100% of 22 | 73% of 11 |
-| 34 lost2 | - | 100% of 3 | 71% of 7 |
-| 35 office2 | 100% of 67 | 99% of 151 | 84% of 73 |
-| 36 lanyard | 100% of 1 | 100% of 10 | 25% of 4 |
-| 37 balancer | 100% of 15 | 97% of 74 | 66% of 79 |
-| 38 gala | 100% of 27 | 100% of 43 | 77% of 26 |
-| 39 boardroom | 100% of 8 | 100% of 9 | 67% of 3 |
-| 40 o2 | 100% of 13 | 96% of 26 | 45% of 31 |
-| 41 replaced | 100% of 7 | 100% of 18 | 67% of 3 |
-| 42 prove | 100% of 10 | 86% of 14 | 75% of 4 |
-| 43 latent | 93% of 30 | 95% of 43 | 66% of 62 |
+| 5 cron | 98% of 123 | 87% of 134 | 60% of 86 |
+| 7 archive | 100% of 7 | 100% of 13 | 38% of 8 |
+| 8 redactor | 100% of 9 | 100% of 17 | 68% of 28 |
+| 9 sign | 100% of 16 | 91% of 33 | 85% of 20 |
+| 10 gate7 | 100% of 6 | 100% of 23 | 67% of 9 |
+| 11 make | 100% of 7 | 100% of 17 | 67% of 6 |
+| 12 canteen | 100% of 12 | 97% of 35 | 59% of 27 |
+| 13 line | 100% of 5 | 97% of 31 | 88% of 16 |
+| 14 osco | 100% of 24 | 100% of 45 | 65% of 37 |
+| 15 union | 100% of 9 | 100% of 10 | 50% of 4 |
+| 16 smelter | 100% of 11 | 99% of 74 | 81% of 59 |
+| 17 linker | 100% of 16 | 96% of 53 | 92% of 13 |
+| 18 testfloor | 100% of 23 | 100% of 32 | 57% of 7 |
+| 19 o2meet | 98% of 84 | 96% of 166 | 85% of 111 |
+| 20 harbour | 100% of 3 | 95% of 21 | 75% of 8 |
+| 21 customs | 100% of 7 | 100% of 14 | 82% of 11 |
+| 22 yard | 100% of 12 | 100% of 33 | 94% of 16 |
+| 23 symlink | 100% of 14 | 100% of 53 | 77% of 22 |
+| 24 ofast | 100% of 21 | 98% of 53 | 89% of 19 |
+| 25 beacon | 100% of 12 | 100% of 33 | 65% of 17 |
+| 26 cable | 92% of 13 | 95% of 41 | 67% of 12 |
+| 27 firewall | 100% of 15 | 100% of 24 | 48% of 21 |
+| 28 letters | 100% of 55 | 98% of 226 | 84% of 103 |
+| 29 gran | 100% of 34 | 100% of 54 | 84% of 19 |
+| 30 malloc | 100% of 4 | 100% of 12 | 75% of 4 |
+| 31 oom | 100% of 15 | 100% of 25 | 50% of 16 |
+| 32 plant | 100% of 8 | 100% of 29 | 65% of 26 |
+| 33 lost | 100% of 8 | 100% of 24 | 75% of 12 |
+| 34 lost2 | - | 100% of 3 | 75% of 8 |
+| 35 office2 | 100% of 82 | 98% of 165 | 84% of 73 |
+| 36 lanyard | 100% of 1 | 100% of 11 | 40% of 5 |
+| 37 balancer | 100% of 16 | 97% of 74 | 66% of 92 |
+| 38 gala | 100% of 27 | 98% of 49 | 77% of 26 |
+| 39 boardroom | 100% of 8 | 100% of 10 | 67% of 3 |
+| 40 o2 | 100% of 14 | 93% of 29 | 50% of 36 |
+| 41 replaced | 100% of 10 | 100% of 21 | 67% of 3 |
+| 42 prove | 100% of 11 | 86% of 14 | 75% of 4 |
+| 43 latent | 93% of 30 | 96% of 47 | 66% of 62 |
 | 44 mini | 100% of 17 | 100% of 23 | 64% of 11 |
-| 45 cabin | 99% of 115 | 99% of 270 | 88% of 104 |
-| 46 woods | 100% of 20 | 96% of 25 | 81% of 21 |
-| 47 volatile | 100% of 7 | 100% of 21 | 80% of 10 |
-| 48 tree | 100% of 6 | 100% of 32 | 64% of 14 |
-| 49 museum | 94% of 31 | 97% of 68 | 76% of 80 |
-| 50 gatehouse | 98% of 49 | 96% of 235 | 72% of 88 |
-| 51 auction | 100% of 12 | 100% of 18 | 62% of 8 |
-| 52 ines | 94% of 17 | 100% of 25 | 90% of 29 |
-| 53 pam | 100% of 8 | 100% of 16 | 83% of 6 |
-| 54 mainframe | 100% of 33 | 98% of 63 | 84% of 43 |
-| 55 gather | 98% of 249 | 97% of 296 | 79% of 175 |
-| 56 crossing | 100% of 5 | 100% of 21 | 89% of 9 |
-| 57 rings | 100% of 27 | 100% of 41 | 58% of 76 |
-| 58 o3 | 100% of 11 | 100% of 18 | 53% of 15 |
+| 45 cabin | 99% of 130 | 99% of 290 | 86% of 137 |
+| 46 woods | 100% of 22 | 96% of 26 | 84% of 25 |
+| 47 volatile | 100% of 8 | 100% of 22 | 80% of 10 |
+| 48 tree | 100% of 7 | 100% of 39 | 57% of 30 |
+| 49 museum | 94% of 33 | 98% of 87 | 76% of 82 |
+| 50 gatehouse | 98% of 64 | 96% of 270 | 73% of 92 |
+| 51 auction | 100% of 13 | 100% of 18 | 62% of 8 |
+| 52 ines | 94% of 17 | 100% of 25 | 90% of 30 |
+| 53 pam | 100% of 8 | 100% of 18 | 67% of 9 |
+| 54 mainframe | 100% of 33 | 99% of 77 | 79% of 56 |
+| 55 gather | 99% of 314 | 98% of 325 | 78% of 181 |
+| 56 crossing | 100% of 7 | 100% of 22 | 80% of 10 |
+| 57 rings | 100% of 39 | 100% of 47 | 57% of 90 |
+| 58 o3 | 100% of 13 | 100% of 19 | 53% of 17 |
 | 59 last | - | 100% of 8 | 67% of 3 |
 
 **Fights: tries won, hardest first**
 
 | Fight | skilled | average | beginner |
 |---|---|---|---|
-| bo1_5 | - | 100% of 2 | 0% of 4 |
+| bo1_5 | - | 100% of 3 | 0% of 4 |
 | bo4_4 | 100% of 4 | 50% of 6 | 0% of 4 |
 | bo2_5 | - | 83% of 6 | 0% of 4 |
-| scheduler | 100% of 6 | 100% of 7 | 27% of 22 |
-| bo4_3 | 100% of 2 | 100% of 3 | 29% of 7 |
-| o2 | 100% of 7 | 92% of 12 | 35% of 23 |
-| bo4_2 | - | 100% of 7 | 29% of 7 |
-| o3 | 100% of 7 | 82% of 11 | 20% of 10 |
-| firewall | 100% of 6 | 92% of 12 | 40% of 20 |
-| bo7_4 | 100% of 5 | 100% of 3 | 0% of 4 |
+| scheduler | 100% of 8 | 100% of 8 | 27% of 26 |
+| bo7_4 | 100% of 5 | 100% of 4 | 0% of 7 |
+| bo4_3 | 100% of 3 | 100% of 3 | 29% of 7 |
+| o2 | 100% of 8 | 92% of 13 | 38% of 26 |
+| bo4_2 | - | 100% of 7 | 38% of 8 |
+| o3 | 100% of 8 | 85% of 13 | 25% of 12 |
 | sirena | 100% of 1 | 100% of 2 | 33% of 3 |
-| collector | 100% of 4 | 100% of 8 | 44% of 16 |
-| curator | 100% of 4 | 91% of 11 | 36% of 11 |
-| forkbomb | - | 100% of 3 | 60% of 10 |
+| firewall | 100% of 6 | 93% of 14 | 40% of 20 |
+| balancerb | 100% of 4 | 100% of 12 | 41% of 17 |
 | kraken | 100% of 4 | 100% of 2 | 25% of 4 |
-| peephole | 100% of 4 | 100% of 9 | 33% of 9 |
-| bo2_3 | 100% of 1 | 100% of 6 | 25% of 4 |
-| balancerb | 100% of 4 | 100% of 12 | 43% of 14 |
+| collector | 100% of 5 | 100% of 9 | 44% of 16 |
+| curator | 100% of 4 | 92% of 13 | 36% of 11 |
+| forkbomb | - | 100% of 3 | 64% of 11 |
+| peephole | 100% of 4 | 100% of 9 | 40% of 10 |
 | butlers | 100% of 3 | 100% of 2 | 33% of 3 |
-| oom | 100% of 6 | 100% of 12 | 43% of 14 |
-| mainframe | 100% of 6 | 100% of 9 | 45% of 11 |
-| krn3 | 100% of 9 | 100% of 13 | 59% of 22 |
-| tree | 100% of 1 | 89% of 9 | 60% of 5 |
-| subagents | 100% of 1 | 100% of 3 | 0% of 1 |
-| bo3_3 | 100% of 2 | 100% of 5 | 50% of 4 |
+| mainframe | 100% of 7 | 100% of 11 | 43% of 14 |
+| bo2_3 | 100% of 2 | 100% of 6 | 25% of 4 |
+| tree | 100% of 1 | 92% of 12 | 50% of 8 |
+| oom | 100% of 8 | 100% of 13 | 43% of 14 |
+| krn3 | 100% of 12 | 100% of 15 | 56% of 25 |
 | os | 100% of 4 | 100% of 10 | 64% of 14 |
 | deadstore | 100% of 8 | 94% of 18 | 38% of 8 |
+| wood2 | 100% of 6 | 98% of 44 | 56% of 27 |
+| bo3_3 | 100% of 2 | 100% of 6 | 50% of 4 |
 | deadlock | 100% of 1 | 100% of 5 | 67% of 6 |
-| krn2 | 100% of 15 | 100% of 25 | 61% of 28 |
-| redactor | 100% of 6 | 100% of 10 | 60% of 10 |
+| subagents | 100% of 2 | 100% of 3 | 0% of 1 |
+| krn2 | 100% of 19 | 100% of 30 | 61% of 33 |
 | bo3_2 | 100% of 5 | 100% of 5 | 33% of 3 |
-| mini | 100% of 12 | 100% of 10 | 33% of 6 |
-| bo8_4 | - | 100% of 4 | 67% of 3 |
-| wood2 | 100% of 6 | 97% of 36 | 64% of 22 |
-| wood1 | 96% of 27 | 98% of 53 | 70% of 46 |
-| lak4 | 100% of 12 | 95% of 41 | 61% of 18 |
+| redactor | 100% of 6 | 100% of 10 | 67% of 12 |
+| bo4_5 | 100% of 2 | 80% of 5 | - |
+| cld4 | 94% of 18 | 96% of 48 | 63% of 27 |
+| mini | 100% of 13 | 100% of 10 | 33% of 6 |
+| wood1 | 97% of 30 | 98% of 59 | 71% of 55 |
 | bleeder | 100% of 1 | 100% of 4 | 67% of 3 |
 | bear | - | 100% of 7 | 0% of 1 |
-| cld4 | 94% of 18 | 98% of 43 | 67% of 24 |
-| usr4 | 100% of 23 | 91% of 45 | 76% of 34 |
-| bo1_4 | 100% of 3 | 100% of 4 | 50% of 2 |
-| bo9_5 | 100% of 3 | 80% of 5 | 100% of 1 |
-| bo2_2 | - | 100% of 7 | 50% of 2 |
-| lak2 | 96% of 28 | 94% of 70 | 75% of 32 |
-| bo8_5 | 100% of 1 | 100% of 8 | 0% of 1 |
+| lak4 | 100% of 15 | 94% of 51 | 61% of 18 |
+| usr4 | 100% of 28 | 92% of 49 | 76% of 37 |
+| bo8_4 | 100% of 1 | 100% of 5 | 67% of 3 |
 | bo7_5 | 100% of 2 | 88% of 8 | - |
-| latent2 | 98% of 47 | 98% of 87 | 68% of 44 |
-| cld1 | 96% of 26 | 96% of 50 | 82% of 51 |
-| hil4 | 100% of 47 | 93% of 67 | 74% of 35 |
+| bo9_5 | 100% of 4 | 80% of 5 | 100% of 1 |
+| bo2_2 | - | 100% of 8 | 50% of 2 |
+| latent2 | 98% of 52 | 98% of 91 | 69% of 52 |
+| hil4 | 100% of 53 | 93% of 73 | 73% of 37 |
+| tmp3 | 97% of 37 | 92% of 59 | 79% of 24 |
 | regression | 100% of 6 | 100% of 13 | 33% of 3 |
-| tmp3 | 97% of 32 | 91% of 58 | 83% of 23 |
+| lak2 | 97% of 31 | 95% of 79 | 76% of 33 |
+| bo1_4 | 100% of 4 | 100% of 5 | 50% of 2 |
+| cld1 | 97% of 31 | 96% of 54 | 83% of 59 |
 | bo3_4 | 100% of 5 | 100% of 5 | 50% of 2 |
-| lak3 | 100% of 46 | 97% of 125 | 75% of 59 |
-| cld3 | 100% of 23 | 96% of 54 | 78% of 32 |
-| tmp4 | 100% of 35 | 94% of 63 | 81% of 37 |
-| usr3 | 100% of 32 | 100% of 58 | 74% of 38 |
-| hil2 | 98% of 103 | 97% of 139 | 78% of 87 |
-| dck3 | 100% of 25 | 99% of 74 | 74% of 35 |
-| cld2 | 100% of 31 | 100% of 58 | 78% of 46 |
-| krn1 | 100% of 8 | 100% of 14 | 67% of 6 |
-| blg4 | 100% of 35 | 98% of 87 | 81% of 54 |
-| latent1 | 98% of 48 | 100% of 95 | 80% of 59 |
-| blg3 | 98% of 52 | 99% of 108 | 82% of 67 |
-| lak1 | 91% of 22 | 98% of 55 | 86% of 21 |
-| dck1 | 100% of 44 | 98% of 141 | 83% of 66 |
-| hil3 | 99% of 87 | 99% of 114 | 82% of 67 |
-| blg2 | 100% of 44 | 98% of 130 | 86% of 63 |
-| dck2 | 100% of 44 | 96% of 102 | 91% of 53 |
-| ofast | 100% of 5 | 100% of 14 | 75% of 4 |
-| symlinkb | 100% of 4 | 100% of 14 | 80% of 5 |
-| hil1 | 97% of 32 | 100% of 41 | 86% of 21 |
-| watchdog | 100% of 2 | 100% of 16 | 89% of 9 |
-| dck4 | 100% of 33 | 100% of 53 | 85% of 26 |
-| blg1 | 100% of 29 | 99% of 71 | 93% of 41 |
-| usr2 | 100% of 15 | 100% of 32 | 93% of 27 |
-| tmp1 | 100% of 21 | 100% of 53 | 93% of 27 |
-| tmp2 | 100% of 21 | 100% of 43 | 95% of 20 |
-| landlord | 100% of 1 | 100% of 4 | 100% of 2 |
-| bo7_1 | 100% of 3 | 100% of 5 | 100% of 3 |
-| bo1_2 | 100% of 2 | 100% of 5 | 100% of 2 |
-| bo4_1 | 100% of 2 | 100% of 6 | 100% of 2 |
-| bo8_3 | 100% of 1 | 100% of 7 | 100% of 2 |
-| panics | 100% of 1 | 100% of 5 | 100% of 1 |
-| bo3_5 | 100% of 5 | 100% of 5 | - |
-| usr1 | 100% of 18 | 100% of 40 | 100% of 22 |
-| scrubber_first | 100% of 7 | 100% of 12 | 100% of 5 |
-| scabs | 100% of 1 | 100% of 6 | 100% of 4 |
-| bo7_2 | 100% of 3 | 100% of 4 | 100% of 3 |
-| bo7_3 | 100% of 3 | 100% of 5 | 100% of 3 |
-| room2207 | 100% of 5 | 100% of 3 | 100% of 1 |
-| chaosmonkey | 100% of 4 | 100% of 2 | 100% of 1 |
-| bo9_3 | 100% of 4 | 100% of 4 | - |
-| bo9_4 | 100% of 1 | 100% of 7 | - |
-| bo2_4 | 100% of 2 | 100% of 5 | 100% of 1 |
-| bo8_1 | - | 100% of 7 | 100% of 2 |
-| bo8_2 | 100% of 1 | 100% of 6 | 100% of 1 |
-| bo4_5 | 100% of 2 | 100% of 4 | - |
+| bo8_5 | 100% of 1 | 100% of 10 | 0% of 1 |
+| hil2 | 98% of 114 | 97% of 153 | 77% of 95 |
+| tmp4 | 100% of 39 | 94% of 71 | 81% of 37 |
+| cld3 | 100% of 30 | 96% of 56 | 81% of 36 |
+| lak3 | 100% of 53 | 97% of 143 | 76% of 62 |
+| dck3 | 100% of 29 | 99% of 84 | 73% of 37 |
+| latent1 | 98% of 51 | 100% of 104 | 78% of 67 |
+| usr3 | 100% of 33 | 100% of 66 | 75% of 40 |
+| blg4 | 100% of 37 | 97% of 97 | 82% of 57 |
+| blg3 | 96% of 56 | 98% of 123 | 82% of 73 |
+| cld2 | 100% of 35 | 100% of 64 | 82% of 55 |
+| krn1 | 100% of 11 | 100% of 15 | 71% of 7 |
+| hil3 | 99% of 94 | 99% of 129 | 81% of 77 |
+| lak1 | 93% of 28 | 98% of 62 | 87% of 23 |
+| blg2 | 100% of 47 | 98% of 136 | 86% of 70 |
+| dck1 | 100% of 49 | 98% of 156 | 84% of 69 |
+| hil1 | 97% of 36 | 100% of 42 | 83% of 23 |
+| dck4 | 97% of 36 | 98% of 60 | 85% of 27 |
+| dck2 | 100% of 48 | 97% of 117 | 89% of 56 |
+| symlinkb | 100% of 4 | 100% of 16 | 80% of 5 |
+| ofast | 100% of 6 | 100% of 16 | 75% of 4 |
+| watchdog | 100% of 3 | 100% of 17 | 90% of 10 |
+| blg1 | 100% of 34 | 99% of 75 | 91% of 43 |
+| usr2 | 100% of 20 | 100% of 37 | 93% of 28 |
+| tmp2 | 100% of 25 | 98% of 47 | 95% of 22 |
+| tmp1 | 100% of 25 | 100% of 59 | 93% of 27 |
+| landlord | 100% of 2 | 100% of 4 | 100% of 2 |
+| bo7_1 | 100% of 3 | 100% of 6 | 100% of 4 |
+| bo1_2 | 100% of 2 | 100% of 6 | 100% of 2 |
+| bo4_1 | 100% of 2 | 100% of 7 | 100% of 2 |
+| bo8_3 | 100% of 1 | 100% of 9 | 100% of 2 |
+| panics | 100% of 1 | 100% of 6 | 100% of 1 |
+| bo3_5 | 100% of 6 | 100% of 5 | - |
+| usr1 | 100% of 20 | 100% of 44 | 100% of 23 |
+| scrubber_first | 100% of 8 | 100% of 14 | 100% of 5 |
+| scabs | 100% of 2 | 100% of 6 | 100% of 4 |
+| bo7_2 | 100% of 4 | 100% of 4 | 100% of 4 |
+| bo7_3 | 100% of 3 | 100% of 5 | 100% of 4 |
+| room2207 | 100% of 5 | 100% of 3 | 100% of 2 |
+| chaosmonkey | 100% of 4 | 100% of 2 | 100% of 2 |
+| bo9_3 | 100% of 5 | 100% of 4 | 100% of 1 |
+| bo9_4 | 100% of 2 | 100% of 8 | - |
+| bo2_4 | 100% of 2 | 100% of 6 | 100% of 1 |
+| bo8_1 | - | 100% of 8 | 100% of 2 |
+| bo8_2 | 100% of 1 | 100% of 7 | 100% of 2 |
 | bo2_1 | 100% of 1 | 100% of 6 | 100% of 3 |
-| bo3_1 | 100% of 4 | 100% of 5 | 100% of 1 |
-| bo9_2 | 100% of 2 | 100% of 6 | 100% of 1 |
-| bo9_1 | 100% of 1 | 100% of 3 | 100% of 2 |
-| spam | 100% of 3 | 100% of 3 | 100% of 5 |
-| bo1_1 | 100% of 1 | 100% of 6 | 100% of 1 |
-| bo1_3 | - | 100% of 3 | 100% of 1 |
+| bo3_1 | 100% of 4 | 100% of 5 | 100% of 2 |
+| bo9_2 | 100% of 3 | 100% of 6 | 100% of 1 |
+| bo9_1 | 100% of 2 | 100% of 3 | 100% of 2 |
+| spam | 100% of 3 | 100% of 4 | 100% of 5 |
+| bo1_1 | 100% of 1 | 100% of 7 | 100% of 2 |
+| bo1_3 | - | 100% of 5 | 100% of 1 |
 | copypasta | 100% of 1 | 100% of 5 | 100% of 3 |
 
 Not met by these three: none
@@ -295,26 +295,27 @@ Not met by these three: none
 | chest7 | - | 100% of 4 | 0% of 1 |
 | coldpanel | 100% of 2 | 100% of 2 | 0% of 1 |
 | ducts | 100% of 1 | 50% of 2 | 100% of 3 |
-| labelsort | 100% of 1 | 0% of 1 | 0% of 1 |
+| halting | - | 100% of 1 | 50% of 2 |
+| labelsort | 100% of 1 | 50% of 2 | 0% of 1 |
 | leastpriv | 100% of 1 | 50% of 2 | - |
 | privacy | - | 67% of 3 | - |
-| q_goldfish | - | 100% of 1 | 50% of 2 |
-| q_milkfloat | - | 0% of 1 | - |
+| q_goldfish | 100% of 1 | 100% of 1 | 67% of 3 |
+| q_milkfloat | - | 0% of 1 | 100% of 1 |
 | repeater | 100% of 2 | 100% of 1 | 0% of 1 |
 | shanty | - | 100% of 3 | 0% of 1 |
-| socks | 100% of 2 | 0% of 1 | 100% of 1 |
+| socks | 100% of 2 | 50% of 2 | 100% of 1 |
 | tuesday | 100% of 1 | 50% of 2 | 100% of 2 |
 | xabstractgar | - | 50% of 2 | 100% of 3 |
 | xanchortags | - | 100% of 1 | 50% of 2 |
 | xbilllading | - | 75% of 4 | 100% of 1 |
 | xcontinuousd | 100% of 3 | 50% of 2 | - |
 | xdeepcopypor | 100% of 1 | 50% of 2 | 100% of 1 |
-| xfusebox | 100% of 1 | 0% of 1 | 100% of 1 |
-| xmarblepipel | 100% of 2 | 50% of 2 | - |
-| xsharedrespo | 100% of 1 | 50% of 2 | - |
+| xfusebox | 100% of 1 | 0% of 1 | 100% of 2 |
+| xmarblepipel | 100% of 3 | 50% of 2 | - |
+| xsharedrespo | 100% of 1 | 50% of 2 | 100% of 1 |
 | xsinglesigno | 100% of 1 | 100% of 1 | 0% of 1 |
-| xsocketwrenc | - | 67% of 3 | 100% of 1 |
-| xstickybit | - | 67% of 3 | 100% of 1 |
+| xsocketwrenc | - | 50% of 4 | 100% of 1 |
+| xstickybit | - | 75% of 4 | 100% of 1 |
 | xthreepillar | - | 50% of 2 | 100% of 1 |
 | xtincantelep | - | 67% of 3 | - |
 
@@ -338,7 +339,8 @@ Measured on the test machine without a picture, so it shows growth and slowdown,
   that stays behind.
 - Loading the city takes 1 to 2.5 seconds in one frame here. On a phone that shows as a short stop when a game is loaded.
 - Walking, sprite switching, the monorail, doors, the start of fights and the beat of the music were timed at 30, 60, 90 and 120 frames a second: the same on all four.
-TODO
+- With a picture, drawn without a graphics chip (your phone has one): 1,350 to 1,590 draw calls in each sector, 60 to 75 ms a frame everywhere, no sector stands out. The city was
+  ready after 1.3 seconds.
 
 ## 7. What could not be tested
 
@@ -409,7 +411,13 @@ screens nothing gets past, and long standing still. They live in `tests/playtest
 
 ## Other tests
 
-TODO
+On the final code, or on the version with all but the last fix (which only touches the fitting minigames; those were tested again):
+
+- The game's own older tests: save, combo, board, hurt, alley, walk, talk (4,065 conversations), chaos (120 odd players), share, bubbles (487 doors), tunes, leave (175 fights), signs, ships,
+  minigames (1,205 rows, all solved), content, trains, leak, pop (104 changes of order, 0 pixels off), title loop, ferry, perf, and touch in real time. All pass.
+- On the files unpacked from the finished APK, on the computer: the save test, the touch test in real time, ten minutes of the chaos bot, ten minutes of the menu bot. No error.
+- A save made by the 0.9.31 APK goes on in 0.9.32 (played three steps further).
+- The APK: signed (v2 and v3) with the same key as 0.9.31, same package name, code 35, aligned, 64 and 32 bit, all data, scripts, music and fonts inside, no test files, no keys.
 
 - Hurt saves: 101 kinds of broken save and settings files, and the app killed at every point of saving. No problem left (137 before).
 - 61,283 taps on all 241 minigames, twice on everything: no error. 316,559 steps along walls: none goes through.
