@@ -122,14 +122,26 @@ func _ask(x: Array) -> bool:
 		used[arms[i][4]] = true
 	return false
 
+const FEW := 5                   # clues on offer when somebody asks to see one
+
+## The clues to choose from, newest first: those the question has an answer for, and the newest of the others.
+func _few(arms: Array) -> Array:
+	var known := []
+	for a in arms: known.append_array(a[0].split(" "))
+	var all: Array = G.clues.duplicate()
+	all.reverse()
+	var named := all.filter(func(c): return c in known)
+	var rest := all.filter(func(c): return not c in known).slice(0, maxi(0, FEW - named.size()))
+	return all.filter(func(c): return c in named or c in rest)
+
 ## "Show me what you've got": the player picks something out of the case file.
 func _show(x: Array) -> bool:
 	while true:
 		choices = []
 		var ids := []
-		for i in range(G.clues.size() - 1, -1, -1):
-			ids.append(G.clues[i])
-			choices.append([Content.clues[G.clues[i]][0], Content.clues[G.clues[i]][1]])
+		for id in _few(x[2]):
+			ids.append(id)
+			choices.append([Content.clues[id][0], Content.clues[id][1]])
 		ids.append("")
 		choices.append(["Say nothing", ""])
 		prompt = _fill(x[1])

@@ -1754,6 +1754,13 @@ func _input(e: InputEvent) -> void:
 			release_btn()
 	super(e)
 
+## The app goes to the background: a held button is let go, since its finger never comes up here.
+func let_go() -> void:
+	super()
+	if holding >= 0:
+		holding = -1
+		release_btn()
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e.is_echo() or not e is InputEventKey or menu != "":
 		return
@@ -2516,17 +2523,18 @@ func friends() -> Array:
 func _menu_list(v: Vector2, rows: Array) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(0, 0, 0, .55))
 	var w := v.x - 32
-	var h := 90.0
 	var foot := v.y - bot() - 86
 	btn(Rect2(16, foot, w, 74), "Back", choose.bind("back"), Color("90a0b8"), 24)
+	# a full bag and a lot of friends: thinner rows, so that the first ones stay on the screen
+	var h := minf(90, (foot - 14 - top() - 10) / maxi(1, rows.size()) - 10)
 	var y := foot - 14 - rows.size() * (h + 10)
 	for r in rows:
 		var q := Rect2(16, y, w, h)
 		btn(q, "", choose.bind(r[3]), r[4], 22, r[5])
 		var a := 1.0 if r[5] else .4
-		Art.text(self, G.bold, q.position + Vector2(22, 38), r[0], 25, Color(1, 1, 1, a))
-		Art.text(self, G.font, q.position + Vector2(22, 69), r[1], fit(G.font, r[1], 18, q.size.x - 44), Color(1, 1, 1, .68 * a))
-		Art.text(self, G.bold, Vector2(q.end.x - 96, y + 38), r[2], 21, Color(r[4].lerp(Color.WHITE, .3), a))
+		Art.text(self, G.bold, q.position + Vector2(22, h * .42), r[0], 25, Color(1, 1, 1, a))
+		Art.text(self, G.font, q.position + Vector2(22, h * .77), r[1], fit(G.font, r[1], 18, q.size.x - 44), Color(1, 1, 1, .68 * a))
+		Art.text(self, G.bold, Vector2(q.end.x - 96, y + h * .42), r[2], 21, Color(r[4].lerp(Color.WHITE, .3), a))
 		y += h + 10
 
 func _menu_pipes(v: Vector2) -> void:

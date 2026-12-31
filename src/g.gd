@@ -39,6 +39,9 @@ var glow: Texture2D
 func _ready() -> void:
 	font = load("res://assets/fonts/mono.woff2")
 	bold = load("res://assets/fonts/mono_bold.woff2")
+	# letters of other languages: ć, č, ž and so on
+	font.fallbacks = [load("res://assets/fonts/mono_ext.woff2")]
+	bold.fallbacks = [load("res://assets/fonts/mono_bold_ext.woff2")]
 	disp = load("res://assets/fonts/display.woff2")
 	var gr := Gradient.new()
 	gr.offsets = PackedFloat32Array([0.0, 0.18, 0.45, 0.75, 1.0])
@@ -56,8 +59,8 @@ func _ready() -> void:
 		var d = JSON.parse_string(FileAccess.get_file_as_string(CONF))
 		if d is Dictionary:
 			for k in d:
-				if settings.has(k):
-					settings[k] = d[k]
+				if settings.has(k) and typeof(d[k]) == typeof(settings[k]):
+					settings[k] = d[k] if d[k] is bool else clampf(d[k], -.05 if k == "offset" else 0.0, .2 if k == "offset" else 1.0)
 
 func save_settings() -> void:
 	var f := FileAccess.open(CONF, FileAccess.WRITE)
@@ -266,21 +269,49 @@ func unsnap(d: Dictionary) -> void:
 		set(k, d[k])
 	heal_all()
 
-## The saved game, or the one before it if that can't be read.
+## What is in a saved game, and what a part that is missing or broken is replaced with.
+const PARTS := {"vars": {}, "flags": {}, "items": {}, "clues": [], "flag_gear": [], "equipped": [], "tokens": 0.0, "has_temp": false, "map": "city",
+	"x": 0.0, "y": 0.0, "playtime": 0.0, "beaten": {}}
+## The same for what older versions did not write.
+const LATER := {"v": 1.0, "follow": "", "follow_main": true, "case_order": [], "case_seen": {}}
+
+## The saved game. If something is wrong with it, the one before it; if that is no better, what can be saved of either.
 func _saved() -> Dictionary:
+	var found := []
 	for f in [SAVE, SAVE + ".bak"]:
 		if FileAccess.file_exists(f):
 			var js := JSON.new()
-			if js.parse(FileAccess.get_file_as_string(f)) == OK and js.data is Dictionary and js.data.has("party"):
-				return js.data
-	return {}
+			if js.parse(FileAccess.get_file_as_string(f)) == OK and js.data is Dictionary and _playable(js.data):
+				if _whole(js.data):
+					return js.data
+				found.append(js.data)
+	return found[0] if not found.is_empty() else {}
+
+## Without these two there is no telling where somebody was.
+func _playable(d: Dictionary) -> bool:
+	return d.get("step") is String and (d.step == "end" or Content.step_at.has(d.step)) and d.get("party") is Dictionary and d.party.get("trace") is Dictionary
+
+func _whole(d: Dictionary) -> bool:
+	for k in PARTS:
+		if typeof(d.get(k)) != typeof(PARTS[k]):
+			return false
+	for k in LATER:
+		if d.has(k) and typeof(d[k]) != typeof(LATER[k]):
+			return false
+	for p in party:
+		if not d.party.get(p) is Dictionary:
+			return false
+		for k in party[p]:
+			if typeof(d.party[p].get(k)) != (TYPE_STRING if k == "name" else TYPE_FLOAT):
+				return false
+	return d.map == "city" or Content.rooms.has(d.map)
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE) or FileAccess.file_exists(SAVE + ".bak")
 
 ## Does the saved game have TEMP in it? For the title screen, before anything is loaded.
 func saved_partner() -> bool:
-	return _saved().get("has_temp", false) == true
+	return is_same(_saved().get("has_temp"), true)
 
 func save_game() -> void:
 	var fl := flags
@@ -312,18 +343,27 @@ func load_game() -> bool:
 	if d.is_empty():
 		return false
 	reset()
+	var lost: bool = not (d.get("map") is String and d.get("x") is float and d.get("y") is float)
+	for q in [PARTS, LATER]:
+		for k in q:
+			if typeof(d.get(k)) != typeof(q[k]):
+				d[k] = q[k].duplicate() if q[k] is Dictionary or q[k] is Array else q[k]
 	step = Content.steps.size() if d.step == "end" else Content.index_of(d.step)
 	for k in d.vars:
-		vars[k] = int(d.vars[k])
-	flags = Content.rename(d.flags) if int(d.get("v", 1)) < 2 else d.flags
+		if d.vars[k] is float:
+			vars[k] = int(d.vars[k])
+	flags = Content.rename(d.flags) if int(d.v) < 2 else d.flags
 	Content.mend(flags)
-	clues = d.clues
-	flag_gear = d.flag_gear
-	equipped = d.equipped
-	tokens = int(d.tokens)
+	clues = d.clues.filter(func(c): return Content.clues.has(c))
+	flag_gear = d.flag_gear.filter(func(f): return Data.FLAGS.has(f))
+	tokens = maxi(0, int(d.tokens))
 	has_temp = d.has_temp
 	map = d.map
 	pos = Vector2(d.x, d.y)
+	if lost or not (City.BOUNDS.grow(250).has_point(pos) if map == "city" else Content.rooms.has(map)):
+		# a place that is gone, or a save that has lost it: the office is always there
+		map = "office"
+		pos = Maps.marker("office", "@")
 	if step == 0 and (map != "city" or not World.ALLEY.has_point(pos)):
 		map = "city"
 		pos = START
@@ -331,14 +371,26 @@ func load_game() -> bool:
 	beaten = d.beaten
 	items = {}
 	for k in d.items:
-		items[k] = int(d.items[k])
-	for p in d.party:
-		for k in d.party[p]:
-			party[p][k] = d.party[p][k] if k == "name" else int(d.party[p][k])
+		if Data.ITEMS.has(k) and d.items[k] is float and d.items[k] >= 1:
+			items[k] = int(d.items[k])
+	for p in party:
+		var q = d.party.get(p)
+		if not q is Dictionary:
+			continue
+		for k in party[p]:
+			if k == "name":
+				party[p].name = q.name if q.get("name") is String else party[p].name
+			elif q.get(k) is float:
+				party[p][k] = maxi(0, int(q[k]))
+		party[p].lv = clampi(party[p].lv, 1, TOP)
+		party[p].mhp = maxi(1, party[p].mhp)
+		party[p].hp = clampi(party[p].hp, 1, party[p].mhp)
+		party[p].cyc = clampi(party[p].cyc, 0, party[p].mcyc)
+	equipped = d.equipped.filter(func(f): return flag_gear.has(f)).slice(0, slots())
 	level_with()
-	follow = d.get("follow", "")
-	follow_main = d.get("follow_main", true)
-	case_order = d.get("case_order", [])
-	case_seen = d.get("case_seen", {})
+	follow = d.follow if Content.cases.has(d.follow) else ""
+	follow_main = d.follow_main
+	case_order = d.case_order.filter(func(c): return Content.cases.has(c))
+	case_seen = d.case_seen
 	Cases.check(true)
 	return true

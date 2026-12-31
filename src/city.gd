@@ -122,7 +122,7 @@ static func folk(s: String, k: int) -> Vector2:
 static func roomy(p: Vector2, r := 17.0) -> bool:
 	for k in d.grid.get(Vector2i((p / 200).floor()), []):
 		var poly: PackedVector2Array = d.solids[k]
-		if Geometry2D.is_point_in_polygon(p, poly):
+		if World.inside(p, poly):
 			return false
 		for i in poly.size():
 			if Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()]).distance_squared_to(p) < r * r:

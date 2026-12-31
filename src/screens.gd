@@ -6,20 +6,34 @@ signal chose(v)
 
 var mode := ""
 var data := {}
+var answered := false
 var term: Array = []
 var cur := ""
+var skipped := false          # the terminal at the end
 var term_full := ""
 var paint_t := 0.0
 var art := TitleArt.new()
+var credits := Credits.new()     # opens over the title, which waits underneath
 
 func _init() -> void:
 	art.show_behind_parent = true
 	art.visible = false
 	add_child(art)
+	credits.closed.connect(func(): art.visible = mode == "title")
+	add_child(credits)
+
+func handles() -> bool:
+	return super() and not credits.visible
+
+func _credits() -> void:
+	if answered: return           # the title is on its way out
+	art.visible = false
+	credits.open()
 
 func open(m: String, d := {}) -> void:
 	mode = m
 	data = d
+	answered = false
 	art.visible = m == "title"
 	if m == "title":
 		data.pair = G.saved_partner()
@@ -30,14 +44,21 @@ func open(m: String, d := {}) -> void:
 
 ## The phone's own back button: whatever this screen's way out is.
 func back() -> void:
+	if credits.visible:
+		credits.back()
+		return
 	match mode:
 		"shop": out(0)
 		"train": out("")
 		"confirm": out(false)
+		"term": skip()
 		"title":
 			if not G.testing: get_tree().quit()
 
+## One answer for each question: a second finger or the back button in the same instant must not answer the next one.
 func out(v) -> void:
+	if answered: return
+	answered = true
 	hits.clear()
 	chose.emit.call_deferred(v)
 
@@ -54,6 +75,8 @@ func _draw() -> void:
 		"term": _term(v)
 
 func _title(v: Vector2) -> void:
+	if credits.visible:
+		return
 	if art.size != v:
 		art.fit(v)
 	var on := smoothstep(0, 1, (art.t - TitleArt.HOLD - .7) / .5)
@@ -64,6 +87,13 @@ func _title(v: Vector2) -> void:
 		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
 		y += 98
 	btn(Rect2(v.x / 2 - 230, y, 460, 84), "NEW CASE", out.bind("new"), City.ROSE, 30)
+	# faint, out of the way of the name, but with room for a thumb around it
+	var c := Rect2(v.x - 156, minf(top() + 22, v.y * .115 - 60), 136, 44)
+	var lit := .95 if down >= 0 and not dragging and held_rect == c.grow(22) else .55
+	draw_rect(c, Color(.02, .03, .07, .4 * on))
+	draw_rect(c, Color(.75, .86, 1, lit * .5 * on), false, 1.5)
+	Art.text(self, G.font, Vector2(c.get_center().x, c.position.y + 29), "Credits", 20, Color(1, 1, 1, lit * on), 1)
+	hit(c.grow(22), _credits)
 	Art.text(self, G.font, Vector2(20, v.y - bot() - 6), str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, .75))
 
 func _confirm(v: Vector2) -> void:
@@ -226,26 +256,40 @@ const LOG_END := [
 func play_terminal(kind: String) -> void:
 	open("term")
 	term = []
+	cur = ""
+	skipped = false
 	for l in LOG_START + LOG_KIND.get(kind, LOG_KIND.print) + LOG_END:
+		if skipped: return
 		var s: String = l[0]
 		if s.begins_with("$ "):
 			cur = "$ "
 			for ch in s.substr(2):
+				if skipped: return
 				cur += ch
 				Snd.play("key", -9, randf_range(.9, 1.1))
-				await get_tree().create_timer(randf_range(.03, .09)).timeout
-			await get_tree().create_timer(.25).timeout
+				await _still(randf_range(.03, .09))
+			await _still(.25)
 			term.append(cur)
 			cur = ""
 		else:
 			term.append(s)
-		await get_tree().create_timer(l[1]).timeout
-	await get_tree().create_timer(1.0).timeout
+		await _still(l[1])
+	await _still(1.0)
+
+## Waits, but not for somebody who has seen enough.
+func _still(s: float) -> void:
+	var till := t + s
+	while t < till and not skipped:
+		await get_tree().process_frame
+
+func skip() -> void:
+	hits.clear()
+	skipped = true
 
 func _term(v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(.006, .010, .012))
 	var lines := term + [cur]
-	var room := int((v.y - top() - bot() - 80) / 38)
+	var room := int((v.y - top() - bot() - 150) / 38)
 	lines = lines.slice(maxi(0, lines.size() - room))
 	var y := top() + 60
 	for i in lines.size():
@@ -254,3 +298,4 @@ func _term(v: Vector2) -> void:
 		var c := Color("ff7080") if s.contains("NOT") or s.contains("FAILED") else (Color("9fd8ff") if s.begins_with("\"") else Color("a8f0c0"))
 		Art.text(self, G.font, Vector2(24, y), s + ("_" if last and fmod(t, 1) < .5 else ""), 18, c)
 		y += 38
+	btn(Rect2(v.x - 164, v.y - bot() - 72, 140, 60), "Skip", skip, Color("5a6a88"), 20)

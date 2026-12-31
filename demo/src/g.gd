@@ -55,8 +55,8 @@ func _ready() -> void:
 		var d = JSON.parse_string(FileAccess.get_file_as_string(CONF))
 		if d is Dictionary:
 			for k in d:
-				if settings.has(k):
-					settings[k] = d[k]
+				if settings.has(k) and typeof(d[k]) == typeof(settings[k]):
+					settings[k] = d[k] if d[k] is bool else clampf(d[k], -.05 if k == "offset" else 0.0, .2 if k == "offset" else 1.0)
 
 func save_settings() -> void:
 	var f := FileAccess.open(CONF, FileAccess.WRITE)
@@ -160,7 +160,7 @@ func saved_partner() -> bool:
 	if not has_save():
 		return false
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	return d is Dictionary and d.get("has_temp", false) == true
+	return d is Dictionary and is_same(d.get("has_temp"), true)
 
 func save_game() -> void:
 	var d := {"v": 2, "stage": stage, "flags": flags, "items": items, "clues": clues, "flag_gear": flag_gear,
@@ -175,18 +175,30 @@ func save_game() -> void:
 	f.close()
 	DirAccess.rename_absolute(SAVE + ".tmp", SAVE)
 
+## What a part of a saved game is replaced with if it is missing or broken.
+const PARTS := {"v": 2.0, "flags": {}, "items": {}, "clues": [], "flag_gear": [], "equipped": [], "tokens": 0.0, "has_temp": false, "map": "",
+	"x": 0.0, "y": 0.0, "playtime": 0.0, "bits": 0.0, "beaten": {}, "follow": "main", "case_order": [], "case_seen": {}}
+
 func load_game() -> bool:
 	if not has_save():
 		return false
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	if not (d is Dictionary) or not d.has("party"):
+	if not d is Dictionary or not d.get("party") is Dictionary or not d.party.get("trace") is Dictionary or not d.get("stage") is float:
 		return false
 	reset()
-	stage = int(d.stage)
+	for k in PARTS:
+		if typeof(d.get(k)) != typeof(PARTS[k]):
+			d[k] = PARTS[k].duplicate() if PARTS[k] is Dictionary or PARTS[k] is Array else PARTS[k]
+			if k in ["x", "y"]: d.map = ""
+	if d.map != "city" and not Maps.ALL.has(d.map):
+		d.map = "office"          # a place that is gone, or a save that has lost it
+		d.x = Maps.marker("office", "@").x
+		d.y = Maps.marker("office", "@").y
+	stage = clampi(int(d.stage), 0, 13)
 	flags = d.flags
-	clues = d.clues
-	flag_gear = d.flag_gear
-	equipped = d.equipped
+	clues = d.clues.filter(func(c): return Data.CLUES.has(c))
+	flag_gear = d.flag_gear.filter(func(f): return Data.FLAGS.has(f))
+	equipped = d.equipped.filter(func(f): return flag_gear.has(f)).slice(0, 3)
 	tokens = int(d.tokens)
 	has_temp = d.has_temp
 	map = d.map
@@ -203,10 +215,15 @@ func load_game() -> bool:
 	beaten = d.beaten
 	items = {}
 	for k in d.items:
-		items[k] = int(d.items[k])
-	for p in d.party:
-		for k in d.party[p]:
-			party[p][k] = d.party[p][k] if k == "name" else int(d.party[p][k])
+		if Data.ITEMS.has(k) and d.items[k] is float and d.items[k] >= 1:
+			items[k] = int(d.items[k])
+	for p in party:
+		var q = d.party.get(p)
+		if q is Dictionary:
+			for k in party[p]:
+				if q.get(k) is String and k == "name": party[p][k] = q[k]
+				elif q.get(k) is float: party[p][k] = maxi(0, int(q[k]))
+			party[p].hp = clampi(party[p].hp, 1, maxi(1, party[p].mhp))
 	follow = d.get("follow", "main")
 	case_order = d.get("case_order", [])
 	case_seen = d.get("case_seen", {})

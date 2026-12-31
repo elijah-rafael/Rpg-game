@@ -396,18 +396,50 @@ func hole(p: Vector2, r: float) -> Array:
 				return b
 	return []
 
+## Geometry2D says "inside" for a few exact spots that lie far outside (a ray through a corner). Asked again a hair further on, it knows better.
+static func inside(p: Vector2, poly: PackedVector2Array) -> bool:
+	return Geometry2D.is_point_in_polygon(p, poly) and Geometry2D.is_point_in_polygon(p + Vector2(.013, .017), poly)
+
 func walkable(p: Vector2, r := 17.0) -> bool:
 	if not hole(p, r - 1).is_empty():
 		return false
 	var ks = grid.get(Vector2i(int(floor(p.x / 200)), int(floor(p.y / 200))), [])
 	for k in ks:
 		var poly: PackedVector2Array = solids[k]
-		if Geometry2D.is_point_in_polygon(p, poly):
+		if inside(p, poly):
 			return false
 		for i in poly.size():
 			if Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()]).distance_squared_to(p) < r * r:
 				return false
 	return true
+
+const THIN := 24.0               # so much of a wall may be in the way: the corner of one, or the frame a door sits in
+
+## Is there no wall between p and somebody or something? Tables, counters and shelves are no walls.
+func reaches(p: Vector2, e: Ent) -> bool:
+	var q := e.position
+	var far := p.distance_to(q)
+	if far <= THIN:
+		return true
+	var walls := 0.0
+	if id != "city":
+		# somebody by a wall, or something in it: their own square doesn't count
+		var own := Vector2i((q / Maps.CELL).floor())
+		var n := int(ceil(far / 4))
+		for i in n:
+			var c := Vector2i((p.lerp(q, (i + .5) / n) / Maps.CELL).floor())
+			if c != own and Maps.at(m, c) in ["#", "w", " "]:
+				walls += far / n
+		return walls <= THIN
+	var line := PackedVector2Array([p, q])
+	var done := {}
+	for c in [p, (p + q) / 2, q]:
+		for k in grid.get(Vector2i((c / 200).floor()), []):
+			if done.has(k): continue
+			done[k] = true
+			for s in Geometry2D.intersect_polyline_with_polygon(line, solids[k]):
+				walls += s[0].distance_to(s[-1])
+	return walls <= THIN
 
 ## How much of the world fits on the screen.
 func view_size() -> Vector2:
@@ -574,7 +606,7 @@ func push_out(p: Vector2, r := 17.0) -> Vector2:
 				if dd < bd:
 					bd = dd
 					best = q
-			var inside := bd < 90000 and Geometry2D.is_point_in_polygon(p, poly)
+			var inside := bd < 90000 and inside(p, poly)
 			if inside or bd < r * r - .01:
 				var d := sqrt(bd)
 				var n := (p - best) / d if d > .01 else Vector2.UP
@@ -590,6 +622,9 @@ func _walk(dt: float) -> void:
 	if id != "city":
 		step += Maps.belt(Maps.at(m, Vector2i((was / Maps.CELL).floor()))) * 130 * dt
 	var p := push_out(was + step)
+	if p.distance_to(was) > step.length() + 14:
+		# nobody is ever pushed further than they went: not by one wall into the next, not by a wall that is wrong about where it is
+		p = was + step if walkable(was + step, 12) else was
 	var h := hole(p, 17)
 	if not h.is_empty():
 		p = push_out(h[0] + (p - h[0]).normalized() * (h[1] + 9))
@@ -636,6 +671,8 @@ func _walk(dt: float) -> void:
 			continue
 		if e.can_use():
 			var dd := e.position.distance_to(player.position) - (e.r - 21)
+			if dd >= 230 or not reaches(player.position, e):
+				continue
 			if dd < bd:
 				bd = dd
 				near = e

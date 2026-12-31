@@ -5,6 +5,54 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.35 (code 38), 2026-12-31
+
+- 0.9.34 was handed out just before the last fix of 0.9.33 was in: two answers in the same instant on "Start a new case?" left the home screen dead.
+- Credits, tapped while the home screen fades away after New case, opened unseen over the game and took every touch. It no longer opens then.
+
+## 0.9.34 (code 37), 2026-12-31
+
+Asked by Mislav: credits and a legal page, for a release on mislav.org instead of Google Play. Approved from pictures.
+- **Credits**: a faint button at the top right of the home screen opens them (`src/credits.gd`, words in `data/credits.txt`): who made the game, how AI
+  was used, what players may and may not do, privacy, flashing lights, no warranty, names, engine and fonts, contact.
+- **Full licence texts**, one tap further. They come from the engine itself and `assets/fonts/OFL.txt`, which is now in the APK.
+- **LICENSE.md**: the repository is public but not open source.
+- **Letters of other languages** (ć, č, ž) in the game's font: two small files from the same version of JetBrains Mono, used when the first has no such letter.
+- Test: `tests/credits.tscn`.
+
+## 0.9.33 (code 36), 2026-12-31
+
+Asked by Mislav: the five suggestions of the stress test, and no action button through a wall (the board could be read from the bedroom).
+- **Walls**: the bubble, tapping somebody directly and people who speak up first all need a way to see each other now (`World.reaches`). Tables, counters,
+  shelves and pillars are no walls. 88 people, doors and things could be used through a wall in some spot. Test: `tests/nowall.tscn`.
+- **Showing a clue** (PAM, INIT): five to choose from, the right ones always among them (`Dlg._few`).
+- **PEEPHOLE and DEAD STORE**: about an eighth less health and a seventh less strength.
+- **The terminal at the end** has a Skip button; the back button does the same.
+- **A finger that slides** from one button to another, or off it, presses nothing. One that rolls a little over the edge still counts.
+- **Two answers in the same instant** (two fingers, or a finger and the back button) on "Start a new case?" left the title screen dead until the app was closed.
+  Found by the chaos bot, seed 70437. Each question takes one answer now, in the demo too.
+- **Demo 0.8.1** (code 12): enemies lose health as well as strength after a lost fight, and go on getting weaker for six losses. The report blamed THE STEWARD
+  for the tester who got stuck, but it was BLEEDER; the change is for every fight.
+
+## 0.9.32 (code 35), 2026-12-31
+
+Asked by Mislav: a full stress test, everything found put right, and a report ([STRESS_TEST_REPORT.md](STRESS_TEST_REPORT.md)). Seven
+kinds of testers with nothing but fingers played the real game (`tests/playtest/`), and every fix has a test.
+- **Three doors of the main story could not be opened by touch**: CDROM stood exactly on the trapdoor at the Cable Landing, REGEX on the way
+  into the Deep Wood, HEIR on the stairs of Mainframe Manor. Whoever comes first got every tap. They stand beside them now.
+- **Damaged saves**: a save or settings file with a missing or wrong part could end in a black screen or an endless error. What can be mended is
+  mended, otherwise the save before it is used.
+- **Saves on the eastern pier** woke up in the office: the pier lies past the line that counted as the end of the city.
+- **Touches**: a touch the phone takes away (a call, the swipe home) counted as a tap; a finger on a screen that closed could leave the next screen
+  dead; the game was not saved on the way out while the case file was open, nor before a street fight.
+- **Two people close together**: the tap went to the nearer one, whoever was tapped. The same at the edge of a speech bubble.
+- **Five rooms** had a stray strip of floor under them and a camera that was off (a comment read as a line of the plan).
+- **Jumps through a wall**: for a few exact spots Godot's `is_point_in_polygon` says "inside" of a building that is far away, and the hero was pushed to
+  its edge. `World.inside` asks twice, and nobody is ever pushed further than they walked.
+- A double tap on a number in the fitting minigames caused an error.
+- The list of items in a fight fits on short screens with 15 things in it.
+- The demo got the same fixes for damaged saves and touches. No new build of it.
+
 ## 0.9.31 (code 34), 2026-12-30
 
 Asked by Mislav: collections are there to be found on your own, and not all of it should be outside.

@@ -66,7 +66,7 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and hud:
 		hud.release()          # a thumb that was down when a call came in never comes up again
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if world and btl == null and not world.busy and not moving:
+		if world and btl == null and (not world.busy or menu) and not moving:
 			G.save_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if board.visible:
@@ -249,6 +249,7 @@ func puzzle(kind: String, args: Array) -> bool:
 	return ok
 
 func field_fight(e: Ent, how: String) -> void:
+	G.save_game()             # a phone may close the app in the middle of the fight
 	var res := await battle(e.d.enc, how, e.d.pick)
 	if world:
 		world.busy = false
@@ -260,6 +261,7 @@ func field_fight(e: Ent, how: String) -> void:
 			if not e.d.get("wild", false):
 				G.flags["gone_" + e.d.id] = true
 			world.refresh()
+			G.save_game()
 		elif res == "flee":
 			e.stun = 5.0
 

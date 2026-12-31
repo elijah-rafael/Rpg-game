@@ -16,7 +16,7 @@ static func _plans() -> void:
 		if s.begins_with("== "):
 			id = s.substr(3)
 			plans[id] = []
-		elif s.strip_edges() != "":
+		elif s.strip_edges() != "" and not s.begins_with("# --"):
 			plans[id].append(s)
 
 static func make(id: String, a: PackedStringArray) -> Array:

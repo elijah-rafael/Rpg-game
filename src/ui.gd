@@ -3,6 +3,7 @@ extends Control
 ## Small immediate-mode kit: screens draw themselves each frame and register tap areas as they go.
 
 static var draw_every := 1       # automated tests skip frames nobody looks at
+static var notch := Vector2.ZERO # and pretend that there is a camera at the top and a bar at the bottom, in our units
 
 var hits: Array = []
 var down := -1
@@ -24,6 +25,8 @@ func _init() -> void:
 func _process(dt: float) -> void:
 	t += dt
 	appear = minf(1, appear + dt * 5)
+	if down >= 0 and not handles():
+		let_go()              # closed under a finger: that finger comes up somewhere else, and the next one has to count
 	if down < 0 and fling != 0:
 		scroll = clampf(scroll + fling * dt, 0, scroll_max)
 		fling = move_toward(fling * (1 - minf(1, dt * 3.2)), 0, 30 * dt)
@@ -36,7 +39,7 @@ func view() -> Vector2:
 ## Room to leave for a camera notch or the gesture bar, in our units.
 static func _safe(bottom: bool) -> float:
 	if OS.get_name() != "Android":
-		return 0.0
+		return notch.y if bottom else notch.x
 	var win := DisplayServer.window_get_size()
 	var safe := DisplayServer.get_display_safe_area()
 	if win.x <= 0 or win.y <= 0 or safe.size.y <= 0:
@@ -104,6 +107,16 @@ func para(p: Vector2, s: String, w: float, size: int, col: Color, f: Font = null
 	draw_multiline_string(f, p + Vector2(0, size), s, HORIZONTAL_ALIGNMENT_LEFT, w, size, max_lines, col)
 	return f.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, size, max_lines).y
 
+## Forgets the finger that is down.
+func let_go() -> void:
+	down = -1
+	dragging = false
+	fling = 0
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		let_go()
+
 func handles() -> bool:
 	return visible and is_inside_tree()
 
@@ -125,8 +138,9 @@ func _input(e: InputEvent) -> void:
 						break
 		elif e.index == down:
 			down = -1
-			if not dragging:
-				tap(e.position)
+			# the phone takes a touch away when the hand swipes home or a call comes in: that is not a tap
+			if not dragging and not e.canceled:
+				_up(e.position)
 		get_viewport().set_input_as_handled()
 	elif e is InputEventScreenDrag:
 		if e.index == down:
@@ -137,6 +151,20 @@ func _input(e: InputEvent) -> void:
 				fling = clampf(lerpf(fling, -e.velocity.y, .5), -3500, 3500)
 			held = e.position
 		get_viewport().set_input_as_handled()
+
+## What lies on top at p: its number in hits, or -1.
+func _at(p: Vector2) -> int:
+	for i in range(hits.size() - 1, -1, -1):
+		if hits[i][0].has_point(p):
+			return i
+	return -1
+
+## A finger comes up at p. It only counts for what it went down on; one that slid somewhere else presses nothing.
+func _up(p: Vector2) -> void:
+	if _at(p) == _at(down_pos):
+		tap(p)
+	elif p.distance_to(down_pos) <= 18:
+		tap(down_pos)             # a thumb that rolled a little over the edge of a button
 
 func tap(p: Vector2) -> void:
 	for i in range(hits.size() - 1, -1, -1):

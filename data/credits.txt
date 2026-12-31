@@ -1,0 +1,42 @@
+# The credits and legal screen (src/credits.gd). Lines that start with # are not shown.
+# "== " a heading, "* name | what" a credit, "> " small print, "[licences]" the button to the full licence texts.
+
+== MADE BY
+* Mislav Mijatović | Idea, direction, decisions and playtesting
+* Claude, an AI by Anthropic | Code, writing, art, music, sound and automated tests
+
+== MADE WITH AI
+This game was made by a person working with an AI. Mislav came up with it, made the decisions and played the builds. Claude, an AI model by Anthropic, wrote the code, the story and the dialogue, and the programs that draw every picture and play every note.
+There is no AI running inside the game.
+Anthropic did not commission, check or endorse this game.
+
+== WHAT YOU MAY DO
+The game is free. You may download it, play it, and make screenshots, videos and streams of it, paid ones too.
+Without written permission you may not sell it, upload it anywhere else, hand out changed versions, or reuse its code, story, characters, art, music or sound.
+All other rights are reserved. The parts made by others, listed below, keep their own licences.
+
+== PRIVACY
+No ads, no purchases, no accounts, no tracking. The game works offline and sends nothing to anybody. Your progress is saved on your phone.
+
+== FLASHING LIGHTS
+Some scenes flicker and flash. If you are sensitive to that, please take care, and stop if you feel unwell.
+
+== NO WARRANTY
+The game comes as it is, without any warranty. As far as the law allows, Mislav Mijatović is not liable for any damage or loss from using it, lost saves included.
+Nothing on this page takes away rights that the law gives you, or limits liability that the law does not allow to be limited.
+
+== NAMES
+Everyone in this story is made up. Any likeness to real people, or to processes still running, is a coincidence.
+Names of real products and companies belong to their owners. They are only mentioned in jest, and none of those companies has anything to do with this game.
+
+== BUILT WITH
+* Godot Engine | © Juan Linietsky, Ariel Manzur and Godot Engine contributors. MIT licence
+* Oxanium | Font. © 2019 The Oxanium Project Authors. SIL Open Font License 1.1
+* JetBrains Mono | Font. © 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1
+* AndroidX and Kotlin | © The Android Open Source Project, © JetBrains s.r.o. and contributors. Apache License 2.0
+> Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.
+[licences]
+
+== CONTACT
+Questions, permissions, bugs: mislav.org
+Please get the game only from there. Copies from other places may have been changed.
