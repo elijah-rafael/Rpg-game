@@ -11,11 +11,21 @@ var cur := ""
 var term_full := ""
 var paint_t := 0.0
 var art := TitleArt.new()
+var credits := Credits.new()     # opens over the title, which waits underneath
 
 func _init() -> void:
 	art.show_behind_parent = true
 	art.visible = false
 	add_child(art)
+	credits.closed.connect(func(): art.visible = mode == "title")
+	add_child(credits)
+
+func handles() -> bool:
+	return super() and not credits.visible
+
+func _credits() -> void:
+	art.visible = false
+	credits.open()
 
 func open(m: String, d := {}) -> void:
 	mode = m
@@ -30,6 +40,9 @@ func open(m: String, d := {}) -> void:
 
 ## The phone's own back button: whatever this screen's way out is.
 func back() -> void:
+	if credits.visible:
+		credits.back()
+		return
 	match mode:
 		"shop": out(0)
 		"train": out("")
@@ -54,6 +67,8 @@ func _draw() -> void:
 		"term": _term(v)
 
 func _title(v: Vector2) -> void:
+	if credits.visible:
+		return
 	if art.size != v:
 		art.fit(v)
 	var on := smoothstep(0, 1, (art.t - TitleArt.HOLD - .7) / .5)
@@ -64,6 +79,13 @@ func _title(v: Vector2) -> void:
 		btn(Rect2(v.x / 2 - 230, y, 460, 84), "CONTINUE", out.bind("continue"), Art.BLUE, 30)
 		y += 98
 	btn(Rect2(v.x / 2 - 230, y, 460, 84), "NEW CASE", out.bind("new"), City.ROSE, 30)
+	# faint, out of the way of the name, but with room for a thumb around it
+	var c := Rect2(v.x - 156, minf(top() + 22, v.y * .115 - 60), 136, 44)
+	var lit := .95 if down >= 0 and not dragging and held_rect == c.grow(22) else .55
+	draw_rect(c, Color(.02, .03, .07, .4 * on))
+	draw_rect(c, Color(.75, .86, 1, lit * .5 * on), false, 1.5)
+	Art.text(self, G.font, Vector2(c.get_center().x, c.position.y + 29), "Credits", 20, Color(1, 1, 1, lit * on), 1)
+	hit(c.grow(22), _credits)
 	Art.text(self, G.font, Vector2(20, v.y - bot() - 6), str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, .75))
 
 func _confirm(v: Vector2) -> void:

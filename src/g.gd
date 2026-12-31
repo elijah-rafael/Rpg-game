@@ -39,6 +39,9 @@ var glow: Texture2D
 func _ready() -> void:
 	font = load("res://assets/fonts/mono.woff2")
 	bold = load("res://assets/fonts/mono_bold.woff2")
+	# letters of other languages: ć, č, ž and so on
+	font.fallbacks = [load("res://assets/fonts/mono_ext.woff2")]
+	bold.fallbacks = [load("res://assets/fonts/mono_bold_ext.woff2")]
 	disp = load("res://assets/fonts/display.woff2")
 	var gr := Gradient.new()
 	gr.offsets = PackedFloat32Array([0.0, 0.18, 0.45, 0.75, 1.0])

@@ -49,6 +49,7 @@ xvfb-run godot --path . res://tests/ferry.tscn                                # 
 godot --headless --path . res://tests/ships.tscn                             # two hours at sea: does any ship hit anything
 godot --headless --path . res://tests/bubbles.tscn                           # do the door bubbles point at their doors
 godot --headless --path . res://tests/board.tscn                             # the case board and the chapter cards, with real taps, at every step of the story
+xvfb-run godot --fixed-fps 60 --path . --resolution 720x1600 res://tests/credits.tscn   # the credits and the licences, opened and closed by touch
 godot --headless --path . res://tests/hurt.tscn                              # what the heroes mutter when hurt: how often, repeats, width
 godot --headless --path . res://tests/share.tscn                             # room of its own for everybody and everything, free doorsteps
 godot --headless --path . res://tests/chaos.tscn -- 1 700                    # hundreds of odd players (first seed, how many) through every script, start to 100 %: early, late, killing the app, leaving fights
@@ -70,5 +71,7 @@ xvfb-run godot --path . --resolution 720x1600 res://tests/perf.tscn          # w
 ```
 
 `touch` and `perf` run in real time: start them with nothing else running.
+
+© 2027 Mislav Mijatović. All rights reserved, see [LICENSE.md](LICENSE.md). The credits in the game are `data/credits.txt`.
 
 Fonts: JetBrains Mono and Oxanium, SIL Open Font License (see `assets/fonts/OFL.txt`).
