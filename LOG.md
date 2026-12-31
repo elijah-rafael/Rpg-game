@@ -5,6 +5,23 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.32 (code 35), 2026-12-31
+
+Asked by Mislav: a full stress test, everything found put right, and a report ([STRESS_TEST_REPORT.md](STRESS_TEST_REPORT.md)). Seven
+kinds of testers with nothing but fingers played the real game (`tests/playtest/`), and every fix has a test.
+- **Three doors of the main story could not be opened by touch**: CDROM stood exactly on the trapdoor at the Cable Landing, REGEX on the way
+  into the Deep Wood, HEIR on the stairs of Mainframe Manor. Whoever comes first got every tap. They stand beside them now.
+- **Damaged saves**: a save or settings file with a missing or wrong part could end in a black screen or an endless error. What can be mended is
+  mended, otherwise the save before it is used.
+- **Saves on the eastern pier** woke up in the office: the pier lies past the line that counted as the end of the city.
+- **Touches**: a touch the phone takes away (a call, the swipe home) counted as a tap; a finger on a screen that closed could leave the next screen
+  dead; the game was not saved on the way out while the case file was open, nor before a street fight.
+- **Two people close together**: the tap went to the nearer one, whoever was tapped. The same at the edge of a speech bubble.
+- **Five rooms** had a stray strip of floor under them and a camera that was off (a comment read as a line of the plan).
+- **A thin wall** could be stepped through from a tight corner.
+- The list of items in a fight fits on short screens with 15 things in it.
+- The demo got the same fixes for damaged saves and touches. No new build of it.
+
 ## 0.9.31 (code 34), 2026-12-30
 
 Asked by Mislav: collections are there to be found on your own, and not all of it should be outside.
