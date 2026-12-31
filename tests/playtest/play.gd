@@ -245,9 +245,15 @@ func _press_btn(ui, m: String, arg = null) -> bool:
 			return true
 	return false
 
+var off_screen := {}          # screen -> [how often in a row, when last]
 func _tap_rect(r: Rect2, ui = null) -> void:
 	var v := get_viewport().get_visible_rect()
-	if not v.grow(1).has_point(r.get_center()): bug("button off the screen", "%s %s" % [_name(ui) if ui else "", r])
+	if not v.grow(1).has_point(r.get_center()):
+		# in the frame after a phone is folded the old places are still there: only what stays away counts
+		var o: Array = off_screen.get(_name(ui) if ui else "", [0, -9.0])
+		off_screen[_name(ui) if ui else ""] = [o[0] + 1 if t - o[1] < 6 else 1, t]
+		if o[0] >= 2 and t - o[1] < 6: bug("button off the screen", "%s %s" % [_name(ui) if ui else "", r])
+		return
 	var p := r.position + r.size * Vector2(rng.randf_range(.3, .7), rng.randf_range(.3, .7))
 	if rng.randf() < hand_.slip: p += Vector2.from_angle(rng.randf() * TAU) * 90
 	_tap(p)
