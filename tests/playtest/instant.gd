@@ -78,8 +78,7 @@ func _ready() -> void:
 				d.visible = true
 				d._ask(one)
 				await _frames(2)
-				d.appear = 1
-				await _frames(1)
+				await _frames(24)
 				var n: int = d.choices.size()
 				if d.hits.size() >= n and n > 0:
 					var at: Vector2 = d.hits[n - 1][0].get_center()
@@ -95,6 +94,30 @@ func _ready() -> void:
 				await _frames(1)
 	ears.heard.clear()
 	_ok("the next question is never answered by the tap on the last one (%d tried, %d come straight back)" % [loops, again], broke.is_empty(), str(broke.size()))
+	# tapping fast through the lines: the question that comes up must not be answered by that
+	var hasty := 0
+	var asked := 0
+	for l in ["pam", "auctioneer", "init"]:
+		if not Content.blocks.has(l): continue
+		for every in [3, 6, 9]:
+			var d = M.dlg.get_script().new()
+			M.dlg.get_parent().add_child(d)
+			d.active = true
+			d.visible = true
+			var took := [false]
+			d.chosen.connect(func(_i): took[0] = true)
+			d._ask([0, "\"A line?\"", [["\"One\"", "", false, [], 0], ["\"Two\"", "", false, [], 1], ["\"Three\"", "", false, [], 2]], null])
+			asked += 1
+			for k in 18:
+				await _frames(1)
+				if k % every == 0:
+					for h in d.hits.slice(0, 1): d.tap(h[0].get_center())
+			hasty += int(took[0])
+			await _frames(20)
+			for h in d.hits.slice(0, 1): d.tap(h[0].get_center())
+			if not took[0]: hasty += 100         # and after that it does answer
+			d.queue_free()
+	_ok("a question is not answered by somebody tapping their way through the lines (%d tried)" % asked, hasty == 0 and asked > 0, str(hasty))
 	# the tap that solves a minigame, twice
 	var odd := {}
 	var done := 0

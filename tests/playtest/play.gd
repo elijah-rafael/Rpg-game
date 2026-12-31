@@ -507,7 +507,7 @@ func _chat() -> void:
 		wait_ = hand_.read * rng.randf_range(.4, 1.4)
 		return
 	# a question
-	if M.dlg.appear < 1: return
+	if M.dlg.t - M.dlg.asked_at < Dlg.NOTICE + .02: return
 	var hs: Array = M.dlg.hits
 	if hs.is_empty():
 		bug("question without answers", M.dlg.prompt)
