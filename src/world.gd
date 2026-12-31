@@ -413,6 +413,34 @@ func walkable(p: Vector2, r := 17.0) -> bool:
 				return false
 	return true
 
+const THIN := 24.0               # so much of a wall may be in the way: the corner of one, or the frame a door sits in
+
+## Is there no wall between p and somebody or something? Tables, counters and shelves are no walls.
+func reaches(p: Vector2, e: Ent) -> bool:
+	var q := e.position
+	var far := p.distance_to(q)
+	if far <= THIN:
+		return true
+	var walls := 0.0
+	if id != "city":
+		# somebody by a wall, or something in it: their own square doesn't count
+		var own := Vector2i((q / Maps.CELL).floor())
+		var n := int(ceil(far / 4))
+		for i in n:
+			var c := Vector2i((p.lerp(q, (i + .5) / n) / Maps.CELL).floor())
+			if c != own and Maps.at(m, c) in ["#", "w", " "]:
+				walls += far / n
+		return walls <= THIN
+	var line := PackedVector2Array([p, q])
+	var done := {}
+	for c in [p, (p + q) / 2, q]:
+		for k in grid.get(Vector2i((c / 200).floor()), []):
+			if done.has(k): continue
+			done[k] = true
+			for s in Geometry2D.intersect_polyline_with_polygon(line, solids[k]):
+				walls += s[0].distance_to(s[-1])
+	return walls <= THIN
+
 ## How much of the world fits on the screen.
 func view_size() -> Vector2:
 	return (get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)) / zoom
@@ -643,6 +671,8 @@ func _walk(dt: float) -> void:
 			continue
 		if e.can_use():
 			var dd := e.position.distance_to(player.position) - (e.r - 21)
+			if dd >= 230 or not reaches(player.position, e):
+				continue
 			if dd < bd:
 				bd = dd
 				near = e

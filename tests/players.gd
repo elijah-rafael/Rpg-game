@@ -489,7 +489,7 @@ func _stroll(dt: float) -> void:
 	var g: Vector2 = goal_ent.position
 	if goal_ent.d.has("_x"): g = goal_ent.d._x
 	var far: float = pl.distance_to(g) - (goal_ent.r - 21)
-	if goal_ent.can_use() and far < 100 and acted <= 0:
+	if goal_ent.can_use() and far < 100 and acted <= 0 and w.reaches(pl, goal_ent):
 		w.move = Vector2.ZERO
 		if w.near != goal_ent and w.near != null and goal_t < 60 and far > 40:
 			pass          # somebody else is nearer: step closer

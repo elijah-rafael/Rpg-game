@@ -188,7 +188,7 @@ func _draw() -> void:
 	if w.near and handles():
 		# somebody else within reach can be tapped as well: two who stand close together must not hide one another.
 		# After the bubble, because whichever comes first is asked first
-		var close: Array = w.ents.filter(func(e): return e == w.near or e.can_use() and e.position.distance_to(w.player.position) - (e.r - 21) < REACHABLE)
+		var close: Array = w.ents.filter(func(e): return e == w.near or e.can_use() and e.position.distance_to(w.player.position) - (e.r - 21) < REACHABLE and w.reaches(w.player.position, e))
 		for e in close:
 			beside_taps.append([_body(w, e, close), func(): w.interact(e)])
 	if bub_a > 0 and w.near:

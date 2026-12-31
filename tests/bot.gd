@@ -475,15 +475,16 @@ func _find(from: Vector2, to: Vector2, reach: float) -> PackedVector2Array:
 						g.set_point_solid(q)
 	var a := _open(g, from, 90)
 	var out := PackedVector2Array()
-	# any open cell close enough will do
+	# any open cell close enough will do, on this side of the wall
 	var goals := []
+	var who: Array = w.ents.filter(func(e): return e.can_use() and e.position == to)
 	var k := int(maxf(reach, 104) / S) + 1
 	var c := Vector2i((to / S).round())
 	for dx in range(-k, k + 1):
 		for dy in range(-k, k + 1):
 			var q := c + Vector2i(dx, dy)
 			var d := (Vector2(q) * S).distance_to(to)
-			if g.region.has_point(q) and not g.is_point_solid(q) and d < (100.0 if reach > 30 else 30.0):
+			if g.region.has_point(q) and not g.is_point_solid(q) and d < (100.0 if reach > 30 else 30.0) and (who.is_empty() or w.reaches(Vector2(q) * S, who[0])):
 				goals.append([d, q])
 	goals.sort_custom(func(x, y): return x[0] < y[0])
 	for x in goals.slice(0, 12):
