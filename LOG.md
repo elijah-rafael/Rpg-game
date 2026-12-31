@@ -5,6 +5,16 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.34 (code 37), 2026-12-31
+
+Asked by Mislav: credits and a legal page, for a release on mislav.org instead of Google Play. Approved from pictures.
+- **Credits**: a faint button at the top right of the home screen opens them (`src/credits.gd`, words in `data/credits.txt`): who made the game, how AI
+  was used, what players may and may not do, privacy, flashing lights, no warranty, names, engine and fonts, contact.
+- **Full licence texts**, one tap further. They come from the engine itself and `assets/fonts/OFL.txt`, which is now in the APK.
+- **LICENSE.md**: the repository is public but not open source.
+- **Letters of other languages** (ć, č, ž) in the game's font: two small files from the same version of JetBrains Mono, used when the first has no such letter.
+- Test: `tests/credits.tscn`.
+
 ## 0.9.33 (code 36), 2026-12-31
 
 Asked by Mislav: the five suggestions of the stress test, and no action button through a wall (the board could be read from the bedroom).
