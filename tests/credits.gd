@@ -68,8 +68,11 @@ func _ready() -> void:
 	await wait(.2)
 	check(not C.visible, "the phone's own back button closes it")
 	await tap(Vector2(v.x / 2, v.y - Ui.bot() - v.y * .05 - 50))
+	await wait(.15)
+	await tap(button)             # while the title fades away
 	await wait(1.5)
 	check(S.mode != "title" or not S.visible, "the title still works afterwards")
+	check(not C.visible, "a late tap on Credits does not open it over the game")
 	print("CREDITS TEST ", "ok" if fails == 0 else "%d problems" % fails)
 	get_tree().quit(fails)
 

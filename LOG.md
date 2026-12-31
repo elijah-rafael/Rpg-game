@@ -5,6 +5,11 @@ became 0.8.0, and 1.0.1 to 1.0.28 became 0.9.1 to 0.9.28; there is no 0.9.0. Thi
 `demo/` keeps its own: 0.0.0 to 0.8.0, always with the word demo. Its 0.8.0 is a different game from the 0.8.0 in this log. Commit
 messages, pull requests and older APKs still show the number they had on the day. The code, which Android goes by, never goes down.
 
+## 0.9.35 (code 38), 2026-12-31
+
+- 0.9.34 was handed out just before the last fix of 0.9.33 was in: two answers in the same instant on "Start a new case?" left the home screen dead.
+- Credits, tapped while the home screen fades away after New case, opened unseen over the game and took every touch. It no longer opens then.
+
 ## 0.9.34 (code 37), 2026-12-31
 
 Asked by Mislav: credits and a legal page, for a release on mislav.org instead of Google Play. Approved from pictures.

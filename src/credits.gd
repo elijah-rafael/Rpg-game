@@ -29,6 +29,10 @@ func _init() -> void:
 	body.draw.connect(_page)
 	add_child(body)
 
+## Never takes a touch while the title it lies on is away.
+func handles() -> bool:
+	return super() and is_visible_in_tree()
+
 func open() -> void:
 	kept = 0
 	_show("")

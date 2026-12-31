@@ -26,6 +26,7 @@ func handles() -> bool:
 	return super() and not credits.visible
 
 func _credits() -> void:
+	if answered: return           # the title is on its way out
 	art.visible = false
 	credits.open()
 
