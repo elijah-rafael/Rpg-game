@@ -35,6 +35,7 @@ var missed := {}
 var resume := {}
 var lag := false
 var real_ := false
+var dim_ := 0
 var mut_at := -1
 var mut := 0
 var near_ := {"hp": 1.0, "ui": 0.0, "wriggle": 0, "walk": 0.0}
@@ -85,8 +86,15 @@ func finish(how: String) -> void:
 func _process(dt: float) -> void:
 	if real_: G.testing = false
 	if lag: Engine.time_scale = _spike() if rng.randf() < .012 else 1.0
-	# three runs in four draw no light on the roads: nobody looks, and it takes a fifth of the time
-	if M and is_instance_valid(M) and M.world and M.world.traffic and int(args[0]) % 4 > 0: M.world.traffic.visible = false
+	# three runs in four do not draw what is only there to be looked at (traffic, boats, birds, passers-by, signs): it goes on
+	# moving, and leaving out the pictures takes a third of the time off a run. The other runs draw everything
+	if int(args[0]) % 4 > 0 and M and is_instance_valid(M) and M.world and dim_ != M.world.get_instance_id():
+		dim_ = M.world.get_instance_id()
+		for c in M.world.get_children():
+			if c is Traffic or c is Port or c is Boats or c is SeaLife or c is DeckCars or c is Crowd: c.visible = false
+			elif c is Labels:
+				c.visible = false
+				c.set_process(false)
 	if frames == mut_at and mut > 0:
 		seed(mut)
 		rng.seed = mut
@@ -114,6 +122,10 @@ func _reached(dt: float) -> bool:
 		if M.btl and not M.btl.practice:
 			for e in M.world.ents:
 				if e.d.t == "enemy" and e.d.id in targets and e.position.distance_to(M.world.player.position) < 90: seen_n[e.d.id] = 1
+		if _free() and results.lost >= 5:
+			# a place far too dangerous for this level: a person has turned back by now
+			finish("turned back")
+			return true
 		if _free() and acted <= 0 and _left().is_empty():
 			finish("won" if missed.is_empty() else "done")
 			return true
