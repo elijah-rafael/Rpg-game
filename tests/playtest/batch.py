@@ -66,6 +66,7 @@ def plan_visits(n, seed0, rng):
     todo = [l.strip() for l in open(os.environ["TODO"])] if "TODO" in os.environ else list(w["ents"])
     at = collections.defaultdict(list)
     for s, l in w["saves"].items():
+        if "_00_" in s: continue            # nobody gets out of the first alley before its fight
         for e in l: at[e].append(s)
     rooms = {e["to"]: k for k, e in w["ents"].items() if e["t"] == "door"}
     def place(i):

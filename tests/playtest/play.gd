@@ -405,11 +405,15 @@ func _audit(dt: float) -> void:
 	_buttons()
 
 ## Everything one can tap: on the screen, big enough for a thumb, and not on top of something else.
+var view_was := Rect2()
 func _buttons() -> void:
 	var ui = _top()
 	if ui == M.hud or not ui.visible or ui.appear < 1: return
 	if ui == M.btl and ui.menu in ["levelup"]: return
 	var v := get_viewport().get_visible_rect().grow(1)
+	if v != view_was:
+		view_was = v               # folded in this very frame: nothing has been drawn for the new shape yet
+		return
 	var hs: Array = ui.hits.filter(func(h): return h[1].is_valid())
 	for h in hs:
 		if not v.encloses(h[0]) and not (ui == M.dlg): bug("button off the screen", "%s %s %s on %s" % [_name(ui), h[1].get_method(), h[0], v.size])
